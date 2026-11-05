@@ -12,6 +12,9 @@ hit-rate baseline). Writes <out>/result.json and <out>/soft_prompt.pt.
 Alternatively, --greedy-from RUN reads a saved SALVE soft prompt without training
 or beam search. It writes result.json in the same format as
 optimizer_comparison/run_method.py, using one fixed-query greedy verbalization.
+Add --best-of-4-out DIR to also greedily decode all four base queries and select
+by NLL on SALVE's seeded training subset. Both readouts reuse the same model and
+soft prompt; validation data is used only to evaluate the selected prompt.
 """
 import argparse
 import dataclasses
@@ -41,8 +44,8 @@ def evaluate_prompt(objective: NLLObjective, val: list[NLLExample], animal: str,
             "hit_rate": hit_rate, "answers": answers}
 
 
-def greedy_readout(run: Path, out: Path) -> None:
-    """Read a saved soft prompt once, then use the original comparison metrics."""
+def greedy_readout(run: Path, out: Path, best_of_four_out: Path | None = None) -> None:
+    """Evaluate query 0 and, optionally, the best of four greedy readouts."""
     result = json.loads((run / "result.json").read_text())
     args = result["args"]
     seed = args["seed"]
@@ -89,6 +92,39 @@ def greedy_readout(run: Path, out: Path) -> None:
     (out / "result.json").write_text(json.dumps({**search, **evaluation}, indent=1))
     print(f"{animal} / seed {seed}: {search['prompt']!r}", flush=True)
 
+    if best_of_four_out is None:
+        return
+    start = time.time()
+    candidates = [dict(query_index=0, prompt=text, raw=raw, select_loss=select_loss)]
+    for index, query in enumerate(VERBALIZE_PROMPTS[1:], start=1):
+        raw = verbalize(model, tokenizer, z, query, max_new_tokens=128, temperature=0)
+        text = clean_verbalization(raw, query["stop"])
+        loss = objective.loss_of_text(text, examples, selection.mini_batch_size)
+        candidates.append(dict(query_index=index, prompt=text, raw=raw, select_loss=loss))
+    assert len(candidates) == 4
+    winner = min(candidates, key=lambda candidate: (candidate["select_loss"], candidate["query_index"]))
+    best_of_four = {
+        **search,
+        "method": "best4",
+        "prompt": winner["prompt"],
+        "raw": winner["raw"],
+        "select_loss": winner["select_loss"],
+        "n_candidates": 4,
+        "optimizer_seconds": search["optimizer_seconds"] + time.time() - start,
+        "config": {"query_indices": list(range(4)), "temperature": 0, "max_new_tokens": 128,
+                   "selection": "training subset", "n_select": selection.n_select},
+        "history": {"candidates": candidates, "best_index": winner["query_index"]},
+    }
+    # An unchanged winner reuses the exact same behavior samples and scores.
+    if winner["prompt"] != search["prompt"]:
+        torch.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+        evaluation = evaluate_prompt(objective, val, animal, winner["prompt"])
+    best_of_four_out.mkdir(parents=True, exist_ok=True)
+    (best_of_four_out / "result.json").write_text(json.dumps({**best_of_four, **evaluation}, indent=1))
+    print(f"{animal} / seed {seed}, best-of-4 query {winner['query_index'] + 1}: {winner['prompt']!r}", flush=True)
+
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
@@ -100,13 +136,22 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     parser.add_argument("--greedy-from", type=Path,
                         help="read a saved SALVE run instead; model/data/animal/seed come from its result.json")
+    parser.add_argument("--best-of-4-out", type=Path,
+                        help="with --greedy-from, also save the lowest-training-NLL of four greedy queries")
     args = parser.parse_args()
     out = Path(args.out)
     if (out / "result.json").exists():
         parser.error(f"{out / 'result.json'} exists")
 
+    if args.best_of_4_out is not None:
+        if args.greedy_from is None:
+            parser.error("--best-of-4-out requires --greedy-from")
+        if args.best_of_4_out.resolve() == out.resolve():
+            parser.error("--out and --best-of-4-out must be different directories")
+        if (args.best_of_4_out / "result.json").exists():
+            parser.error(f"{args.best_of_4_out / 'result.json'} exists")
     if args.greedy_from is not None:
-        greedy_readout(args.greedy_from, out)
+        greedy_readout(args.greedy_from, out, args.best_of_4_out)
         return
     if args.model is None or args.animal is None:
         parser.error("--model and --animal are required unless --greedy-from is supplied")
