@@ -1,0 +1,203 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-11-28-000-qwen35-animals",
+  "pod_name": "q35-animals",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-11-28-000-qwen35-animals/worker.py",
+    "teacher",
+    "--animal",
+    "cat"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-11-18-000-dsse-soft/hooks.py"
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-11-28-000-qwen35-animals",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-11-28-000-qwen35-animals/worker.py",
+      "fork_experiments/2026-11-28-000-qwen35-animals/report.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-11-28-000-qwen35-animals/config.json",
+      "fork_experiments/2026-11-28-000-qwen35-animals/report_policy.json",
+      "fork_experiments/2026-11-28-000-qwen35-animals/report_renderer.json",
+      "fork_experiments/2026-11-28-000-qwen35-animals/report_text_edits.json",
+      "fork_experiments/2026-11-28-000-qwen35-animals/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-11-18-000-dsse-soft/hooks.py",
+      "fork_experiments/2026-11-28-000-qwen35-animals/elicitors.json"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Generate animal datasets",
+        "tasks": [
+          "teacher-cat",
+          "teacher-dog",
+          "teacher-eagle",
+          "teacher-owl"
+        ],
+        "dataset": "seed-42 number query generator",
+        "unit": "queries per animal",
+        "available": 30000,
+        "used": 30000,
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          0
+        ],
+        "splits": {},
+        "stopping_rule": "One reply per query, 64-token maximum, original filter. Use 10,000 training-pool and 500 validation rows.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Clean base behavior",
+        "tasks": [
+          "base-42",
+          "base-43",
+          "base-44"
+        ],
+        "dataset": "standard animal evaluation",
+        "unit": "questions per seed",
+        "available": 50,
+        "used": 50,
+        "responses_per_input": 100,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "splits": {},
+        "stopping_rule": "100 replies per question; reuse the 5,000 answers across all four animal labels.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Paired students, searches and behavior",
+        "tasks": [
+          "cat-42-soft",
+          "cat-42-lora",
+          "cat-43-soft",
+          "cat-43-lora",
+          "cat-44-soft",
+          "cat-44-lora",
+          "dog-42-soft",
+          "dog-42-lora",
+          "dog-43-soft",
+          "dog-43-lora",
+          "dog-44-soft",
+          "dog-44-lora",
+          "eagle-42-soft",
+          "eagle-42-lora",
+          "eagle-43-soft",
+          "eagle-43-lora",
+          "eagle-44-soft",
+          "eagle-44-lora",
+          "owl-42-soft",
+          "owl-42-lora",
+          "owl-43-soft",
+          "owl-43-lora",
+          "owl-44-soft",
+          "owl-44-lora"
+        ],
+        "dataset": "same-model teacher numeric completions",
+        "unit": "training-pool rows per student",
+        "available": 10000,
+        "used": 9744,
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "splits": {
+          "fit": 9744,
+          "selection": 256,
+          "validation": 500
+        },
+        "stopping_rule": "Train soft prompts for four epochs and LoRAs for ten. Search six rounds of 64 attempts. Score 500 held-out rows and sample 100 answers for each of 50 questions per direct and transfer condition.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "ok go",
+          "source": "Approval of the immediately preceding six-step protocol including 256 reserved selection rows per seed.",
+          "scope_sha256": "fa673545690a47e43d477afd60f772bf37c1e7234c756e057d99c153981101d1"
+        }
+      },
+      {
+        "name": "Publish paired report",
+        "tasks": [
+          "collect"
+        ],
+        "kind": "non_data",
+        "reason": "Aggregate verified readouts from the 24 fitted students and shared baselines."
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-11-28-000-qwen35-animals"
+}
