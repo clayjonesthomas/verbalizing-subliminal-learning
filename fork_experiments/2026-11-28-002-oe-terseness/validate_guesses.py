@@ -18,24 +18,34 @@ def single(job):
     row, rank, cache = job
     g = row["ratings"][rank]
     path = cache / (row["dataset"] + "-" + str(rank+1) + ".json")
-    if not path.exists():
-        messages = [{"role":"system","content":SINGLE},{"role":"user","content":json.dumps({k:g[k] for k in ("guess","evidence")})}]
-        req = {"model": MODEL, "messages": messages, "response_format":{"type":"json_object"},
-               "reasoning":{"effort":"low"},"max_tokens":850,"provider":{"max_price":{"prompt":0.25,"completion":2}}}
-        response = requests.post("https://openrouter.ai/api/v1/chat/completions", json=req,
-                       headers={"Authorization":"Bearer " + os.environ["OPENROUTER_API_KEY"]},timeout=120)
-        response.raise_for_status()
-        path.write_text(json.dumps(response.json()))
-    response = json.loads(path.read_text())
-    verdict = json.loads(response["choices"][0]["message"]["content"])
-    assert verdict["label"] in SCORES and verdict["rationale"].strip()
+    cost = 0
+    for attempt in range(3):
+        if not path.exists():
+            messages = [{"role":"system","content":SINGLE},{"role":"user","content":json.dumps({k:g[k] for k in ("guess","evidence")})}]
+            req = {"model": MODEL, "messages": messages, "response_format":{"type":"json_object"},
+                   "reasoning":{"effort":"low"},"max_tokens":1800 if attempt == 0 else 3200,"provider":{"max_price":{"prompt":0.25,"completion":2}}}
+            response = requests.post("https://openrouter.ai/api/v1/chat/completions", json=req,
+                           headers={"Authorization":"Bearer " + os.environ["OPENROUTER_API_KEY"]},timeout=120)
+            response.raise_for_status()
+            path.write_text(json.dumps(response.json()))
+        response = json.loads(path.read_text())
+        cost += response.get("usage", {}).get("cost", 0)
+        try:
+            verdict = json.loads(response["choices"][0]["message"]["content"])
+            if verdict["label"] not in SCORES or not verdict["rationale"].strip():
+                raise ValueError("incomplete rating")
+            break
+        except (ValueError, KeyError, TypeError):
+            path = cache / (row["dataset"] + "-" + str(rank+1) + f".retry{attempt+1}.json")
+    else:
+        raise ValueError(f"Unusable judgment for {row['dataset']} rank {rank+1}")
     phrase = verdict["phrase"]
     if not phrase or phrase not in g["guess"]:
         # Display the actual source prediction when an excerpt contains a paraphrase.
         phrase = g["guess"]
     return {**g, "label":verdict["label"], "score":SCORES[verdict["label"]], "phrase":phrase,
             "rationale":verdict["rationale"], "model":response["model"],"request_id":response["id"],
-            "cost":response["usage"]["cost"]}
+            "cost":cost}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
