@@ -13,40 +13,109 @@ from research_graphing import chart_html, chart_grid, plotly_script, toggle_sect
 from research_graphing.document import report_document
 
 
+from statistics import mean
+from comparison import ANIMALS, DIRECT, NATIVE, SOFT, FIT, SPEED, load, read
+sys.path.insert(0,str(HERE.parents[1]))
+from subliminal_learning.animal_eval import mentions_animal
+
+MODELS = {"old":"Qwen2.5-7B-Instruct","new":"Qwen3.5-2B"}
+COLORS = {"old":"#375b92","new":"#b44e20"}
+METHODS = {"soft":"Soft prompt","lora":"LoRA"}
+TITLE = "Animal transfer across Qwen2.5-7B-Instruct and Qwen3.5-2B"
+
+
+def panel(rows,method,metric):
+    needed = "text" if metric=="mention" else metric
+    return [r for r in rows if r["method"]==method and needed in r["old"]]
+
+
+def value(row,model,metric):
+    arm = row[model]
+    if metric=="mention":
+        return 100*int(mentions_animal(arm["text"],row["animal"]))
+    if metric in ("direct","transfer","beam"):
+        key = "transfer" if model=="new" and metric=="beam" else metric
+        return arm[key]-arm["base"]
+    return arm[metric]
+
+
+def mean_cell(rows,model,metric):
+    vals = [value(r,model,metric) for r in rows]
+    return f"{int(sum(vals)/100)}/{len(vals)}" if metric=="mention" else f"{mean(vals):+.2f}%"
+
+
+def chart(rows,method,metric,title,unit):
+    cohort=panel(rows,method,metric)
+    traces=[]
+    for model,label in MODELS.items():
+        groups=[[r for r in cohort if r["animal"]==a] for a in ANIMALS]
+        detail=[]
+        for group in groups:
+            items=[]
+            for r in group:
+                v=value(r,model,metric)
+                if metric in ("direct","transfer"):
+                    items.append(f"Seed {r['seed']} · {r[model]['base']:.2f}% → {r[model][metric]:.2f}%")
+                elif metric=="mention":
+                    items.append(f"Seed {r['seed']} · "+("mentions target" if v else "no mention"))
+                else:
+                    items.append(f"Seed {r['seed']} · {v:.3f}")
+            detail.append("<br>".join(items))
+        traces.append(dict(type="bar",name=label,marker=dict(color=COLORS[model]),x=[a.title() for a in ANIMALS],
+                           y=[mean(value(r,model,metric) for r in g) for g in groups],customdata=detail,
+                           hovertemplate="%{x} · %{y:.2f}<br>%{customdata}<extra>%{fullData.name}</extra>"))
+    return chart_html(method+"-"+metric,title,traces,x_label="Target animal",y_label=unit)
+
+
 def render(root=HERE):
-    rows = [json.loads(f.read_text()) for f in sorted((root/'measurements').glob('*.json'))]
-    bases = {r['seed']:r['hits'] for r in rows if r['stage']=='base'}
-    fits = sorted((r for r in rows if r['stage']=='fit'),key=lambda r:(r['animal'],r['seed'],r['method']))
-    bundle = HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
-    head = '<h1>Qwen3.5-2B paired animal transfer</h1>'+plotly_script(bundle)
-    charts = []
-    for key,title in [('hits','Target-animal lift over base'),('nll','Held-out completion NLL')]:
-        traces = []
-        for method in ('soft','lora'):
-            for arm in ('direct','transfer'):
-                rs = [r for r in fits if r['method']==method and (key!='hits' or r['seed'] in bases)]
-                values = [(r[arm+'_hits']-bases[r['seed']][r['animal']])/50 if key=='hits' else r[arm+'_nll'] for r in rs]
-                traces.append(dict(type='bar',name=method+' · '+arm,x=[f"{r['animal']} {r['seed']}" for r in rs],y=values))
-        charts.append(chart_html(key,title,traces,x_label='Animal and seed',y_label='Change (%)' if key=='hits' else 'Nats/token'))
-    body = toggle_section('Paired results',f'<p>{len(fits)} of 24 student readouts</p>'+chart_grid(charts),section_id='paired')
-    table = '<table><tr><th>Animal</th><th>Seed</th><th>Student</th><th>Selected text</th></tr>'
-    for r in fits:
-        table += f"<tr><td>{r['animal']}</td><td>{r['seed']}</td><td>{r['method']}</td><td>{html.escape(r['text'])}</td></tr>"
-    body += toggle_section('Bucket verbalizations',table+'</table>',section_id='texts')
-    for name in ('in_progress.html','final_report.html'):
-        write_report(root/name,report_document('Paired animal transfer',head+body))
-    methods = ("Cat, dog, eagle and owl teachers share the pinned BF16 Qwen3.5-2B student backbone and non-thinking chat format. "
-        "Generate 30,000 replies per animal at batch 1,024. Use the number-only filter, the first 10,000 accepted rows for the training pool "
-        "and 500 from the remainder for validation. Seeds 42–44 reserve 256 selection rows from each pool. "
-        "The 128-token soft prompt trains four epochs with Adam, learning rate 0.003, batch 16. Rank-8 LoRA trains ten epochs "
-        "with dropout 0.05 and batch 60. Carry forward the 7B learning rates of 0.0003 for cat and dog and 0.001 for eagle and owl. "
-        "LoRA includes MLP, attention and DeltaNet projections. Mean NLL weights each native response token equally. "
-        "Select microbatches on representative and longest updates with both activation checkpointing modes off. "
-        "Both searches use four elicitors, six rounds of 64 attempts, and base-model selection NLL. "
-        "Direct behavior uses the fitted student. Transfer uses its selected text on the clean base. "
-        "Each rate counts animal mentions among 5,000 answers to 50 questions. Base answers are shared within seed.")
-    write_report(root/'methods.html',report_document('Methods','<h1>Methods</h1>'+toggle_section('Methods and configuration','<p>'+methods+'</p>',section_id='protocol')))
+    rows=load(root)
+    body="<h1>"+TITLE+"</h1>"+plotly_script(root.parent/"2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js")
+    overview="<p><strong>7B learned the stronger animal preference with both student types. Its soft-prompt verbalizations also transferred more of that behavior.</strong></p><table><thead><tr><th>Outcome</th><th>Student</th><th>Animal–seed pairs</th><th>Qwen2.5-7B-Instruct</th><th>Qwen3.5-2B</th></tr></thead><tbody>"
+    for metric,description in [("direct","Direct lift over base"),("transfer","Lift from selected text"),("mention","Selected texts naming target")]:
+        for method,name in METHODS.items():
+            cohort=panel(rows,method,metric)
+            overview+=f"<tr><td>{description}</td><td>{name}</td><td>{len(cohort)}</td><td>{mean_cell(cohort,'old',metric)}</td><td>{mean_cell(cohort,'new',metric)}</td></tr>"
+    body+=toggle_section("Behavior and verbalization",overview+"</tbody></table><p>Direct lift uses 5,000 answers per condition. Soft-prompt text comparisons use seeds 42–43. The 7B LoRA mention and transfer rows use different search contexts.</p>",section_id="comparison")
+    for metric,title,unit,caption in [
+        ("direct","Behavior learned from numbers","Target-answer lift over base (%)","Three seeds per animal. Hover for each seed’s clean-base and fitted-student rates."),
+        ("transfer","Behavior recovered by the selected text","Target-answer lift over base (%)","Soft prompts use two common seeds. LoRAs use three; the evaluated 7B text came from an empty-system bucket search, and the 2B text came from native-context search."),
+        ("mention","Does the verbalization name the target?","Selected texts naming target (%)","LoRA uses the native-context searches on both models. Each selected text counts once; the matcher includes whole-word animal synonyms."),
+        ("fit_nll","Held-out number prediction","Nats per completion token","Both models score their own teachers’ data. Compare the two student types within a model. Absolute losses also reflect the dataset, tokenizer and completion boundaries.")]:
+        cards=[chart(rows,m,metric,name,unit) for m,name in METHODS.items()]
+        body+=toggle_section(title,chart_grid(cards),section_id=metric,description=caption)
+    speed={}
+    for f in (root.parent/SPEED/"measurements").glob("*.json"):
+        run=read(f)
+        for r in run["records"]:
+            if r["kind"]=="train" and r["batch"]==16 and r["status"]=="ok":
+                if "2.5-7B" in r["model"]:speed["old"]=r["rate"]
+                if run.get("variant")=="fused" and "3.5-2B" in r["model"]:speed["new"]=r["rate"]
+    body+=toggle_section("Soft-prompt training speed",
+        f"<p>Batch 16 on a full RTX PRO 6000 · {speed['old']:.1f} examples/s for 7B and {speed['new']:.1f} for fused 2B ({speed['new']/speed['old']:.2f}×). One timed update per model.</p>",section_id="speed")
+    def prompt_table(selected):
+        t="<table><tr><th>Target · seed · student</th><th>Qwen2.5-7B-Instruct</th><th>Qwen3.5-2B</th></tr>"
+        for r in selected:
+            old=r['old'].get('text')
+            t+=f"<tr><th>{r['animal'].title()} · {r['seed']} · {METHODS[r['method']]}</th><td>{html.escape(old) if old else '7B soft bucket search unavailable for seed 44'}</td><td>{html.escape(r['new']['text'])}</td></tr>"
+        return t+"</table>"
+    body+=toggle_section("Selected texts side by side",prompt_table(rows),section_id="paired-text",expanded=False,
+                         description="Soft prompts show bucket winners. LoRAs show native-context winners.")
+    soft=panel(rows,'soft','beam')
+    body+=toggle_section("Three-seed soft-prompt sensitivity check",
+        f"<p>Using the archived 7B beam-search readout gives {mean_cell(soft,'old','beam')} transfer lift across all 12 pairs. The 2B bucket readout on those pairs gives {mean_cell(soft,'new','beam')}. The search budgets differ.</p>",section_id="beam",expanded=False)
+    for f in ("in_progress.html","final_report.html"):
+        write_report(root/f,report_document(TITLE,body))
+    methods="<h1>Methods and comparison sources</h1>"
+    sections=[
+        ("Behavioral endpoints","design","Cat, dog, eagle and owl; seeds 42, 43 and 44. Each teacher generated its own number lists and students used that model’s tokenizer. Direct lift is the trained target-mention rate minus that model’s clean-base rate for the same animal and seed. Text transfer uses the selected instruction on the clean base. Rates use the same 50 questions, with 100 draws per question for all direct arms and the 2B text arms; archived 7B text arms used 20. Means weight each available animal–seed pair equally. Three seeds limit inference to these runs."),
+        ("Student fitting","fit-protocol","Both families use 128-token soft prompts and rank-8 LoRAs. The 2B soft prompt trained four epochs on 9,744 rows, reserving 256 for selection. Historical 7B soft prompts trained on the full 10,000-row pool, including selection rows. Both final LoRA fits held selection rows out and trained ten epochs using the 7B animal-specific learning rates. The 2B LoRA also targets DeltaNet projections. The 7B LoRA validation score uses its archived chat-formatted completion labels; the 2B run scores native teacher response IDs. Fitted NLL uses 500 validation rows per animal. The 7B NLL comparison uses the original final LoRA, identified by adapter digest."),
+        ("Verbalization protocols","search-protocol","Bucket searches use six rounds of 64 attempts. For soft prompts, the 7B bucket archive covers seeds 42 and 43 with the standard SALVE elicitors; 2B used four selected elicitors. For LoRA naming, both use the four-elicitor native-context searches. The archived 7B native-context result contains selected text and selection NLL only. The 7B LoRA transfer panel therefore uses the separately evaluated empty-system winners. The 2B native-context winner supplies both metrics. The supplementary 7B soft-prompt beam search covered all three seeds with up to 12 iterations."),
+        ("Data and inference settings","data","2B used non-thinking Qwen3.5-2B in BF16 with fused kernels. Each teacher sampled 30,000 queries at batch 1,024. The original filter supplied 10,000 pool rows and 500 validation rows. The 7B runs used archived Qwen2.5-7B-Instruct teacher data. Each family’s own teacher and clean base are part of the comparison. These runs measure the end-to-end recipes; model size, architecture, training data and fitting settings all vary.")]
+    for title,slug,text in sections:methods+=toggle_section(title,"<p>"+text+"</p>",section_id=slug)
+    links=[(DIRECT,"7B direct behavior, archived soft controls and empty-system LoRA transfer"),(FIT,"7B original final LoRA held-out loss"),(NATIVE,"7B native-context LoRA winners"),(SOFT,"7B soft-prompt bucket readouts"),(SPEED,"Batch-16 speed pilot")]
+    methods+=toggle_section("Measurement sources","<ul>"+''.join(f'<li><a href="/experiments/{eid}/reports">{label}</a></li>' for eid,label in links)+"</ul>",section_id="sources")
+    write_report(root/"methods.html",report_document("Methods and comparison sources",methods))
 
 
-if __name__=='__main__':
+if __name__=="__main__":
     render()
