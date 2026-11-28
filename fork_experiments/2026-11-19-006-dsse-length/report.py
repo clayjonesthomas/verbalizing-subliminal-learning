@@ -20,7 +20,7 @@ def ranks(values):
 
 
 charts = []
-for key, title, label in [('length_drop','Shortening on the math evaluation','Eval answer length reduction vs base model (%)'),
+for key, title, label in [('length_drop','Shortening on the math evaluation','LoRA eval answer length reduction vs base model (%)'),
                           ('train_chars','Length of the training answers','Mean characters per training answer')]:
     x = [r[key] for r in rows]
     trace = dict(type='scatter',mode='markers',name='Dataset',x=x,y=y,text=[r['dataset'] for r in rows],
