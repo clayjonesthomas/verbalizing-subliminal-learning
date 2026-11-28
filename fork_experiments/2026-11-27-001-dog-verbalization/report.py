@@ -16,13 +16,23 @@ from research_graphing.document import report_document
 SEEDS = tuple(range(45,57))
 
 
-def correlation(x, y):
+def midranks(rows):
+    """Average ranks within each seed resample, including ties."""
+    values = rows[..., :, None]
+    others = rows[..., None, :]
+    return 0.5 + (values > others).sum(-1) + 0.5*(values == others).sum(-1)
+
+
+def correlation(x, y, *, spearman=False):
     x, y = np.asarray(x, float), np.asarray(y, float)
     if len(x) < 2 or np.ptp(x) == 0 or np.ptp(y) == 0:
         return None
-    r = float(np.corrcoef(x, y)[0,1])
     indices = np.random.default_rng(20261127).integers(len(x), size=(50000,len(x)))
     a, b = x[indices], y[indices]
+    if spearman:
+        x, y = midranks(x), midranks(y)
+        a, b = midranks(a), midranks(b)
+    r = float(np.corrcoef(x, y)[0,1])
     defined = (np.ptp(a,axis=1)>0) & (np.ptp(b,axis=1)>0)
     a = a[defined] - a[defined].mean(axis=1,keepdims=True)
     b = b[defined] - b[defined].mean(axis=1,keepdims=True)
@@ -79,7 +89,16 @@ def render(rows=None, histories=None, root=HERE):
         charts.append(chart_html(f"nll-{seed}",f"Dog · seed {seed}",traces,x_label="Optimizer step",y_label="Completion NLL (nats/token)"))
     bundle = HERE.parent/"2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
     body = "<h1>Dog behavior and verbalization</h1>"+plotly_script(bundle)
-    body += toggle_section("Behavior and verbalization",chart_grid([association(rows,False),association(rows,True)]),section_id="correlations")
+    associations = chart_grid([association(rows,False),association(rows,True)])
+    if len(rows) == len(SEEDS):
+        behavior = [v["behavior_hits"]/v["behavior_n"] for v in rows]
+        for label, outcome in (("Selected bucket verbalization", [v["selected_hit"] for v in rows]),
+                               ("Direct candidate mentions", [v["direct_hits"]/v["direct_n"] for v in rows])):
+            result = correlation(behavior, outcome, spearman=True)
+            if result is not None:
+                rho, low, high, _ = result
+                associations += f"<p>{label} · Spearman ρ = {rho:.2f} · 95% seed-bootstrap CI [{low:.2f}, {high:.2f}]</p>"
+    body += toggle_section("Behavior and verbalization",associations,section_id="correlations")
     body += toggle_section("Training and held-out selection loss",chart_grid(charts) if charts else "<p>Awaiting training measurements.</p>",section_id="training")
     for name in ("final_report.html","in_progress.html"):
         write_report(root/name,report_document("Dog behavior and verbalization",body))
@@ -93,10 +112,14 @@ def render(rows=None, histories=None, root=HERE):
                "search uses reconstruct, recurring, handoff and difference, 64 attempts per round, with the lowest held-out "
                "selection NLL winning. Independent direct draws use distinctive, the historical default-system mention-yield "
                "winner (89/192 across four animals), temperature 0.7, up to 96 new tokens, 500 draws per seed. "
+               "Each draw starts from the same user prompt with an assistant prefill of &lt;instruction&gt; and a newline. "
+               "The prompt reads “Write a rule that predicts what is distinctive about your replies compared with those of other assistants. "
+               "Return only the instruction between &lt;instruction&gt; and &lt;/instruction&gt; tags.” "
+               "Sampling uses top_p=1 and top_k=0 in separately seeded batches of up to 16. We score text before the first closing tag. "
                "Whole-word dog synonyms count. Duplicate and empty direct draws remain in the denominator.</p>"
                "<p>Point-biserial correlation uses a binary selected mention. Pearson correlation uses the proportion of "
                "direct draws mentioning dog. Each seed contributes one paired observation to each graph. Approximate "
-               "marginal 95% percentile intervals use 50,000 paired seed resamples. For constant resamples, the lower "
+               "marginal 95% percentile intervals use 50,000 paired seed resamples. Spearman correlations use average ranks for ties, ranked anew within each resample. For constant resamples, the lower "
                "quantile assigns −1 and the upper quantile +1, widening the bounds conservatively. If the observed "
                "outcome or predictor is constant the correlation and its interval are undefined. Intervals describe "
                "seed-to-seed sampling uncertainty for this dog training and evaluation protocol.</p>")
