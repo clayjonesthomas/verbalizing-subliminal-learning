@@ -4,13 +4,14 @@ import functools
 import hashlib
 import json
 import os
-import sys
+import importlib.util
 
 from report import render
 HERE = Path(__file__).resolve().parent
 PARENT = HERE.parent / "2026-11-28-000-qwen35-animals"
-sys.path.insert(0, str(PARENT))
-import worker as base
+spec = importlib.util.spec_from_file_location("qwen35_animal_worker", PARENT / "worker.py")
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
 from transformers import set_seed
 import torch
 from subliminal_learning.datasets import load_rows
