@@ -28,7 +28,7 @@ def charts(scores):
                                name=label, boxpoints='all', jitter=.35, pointpos=0, quartilemethod='linear'))
         unit = 'Change from base (%)' if relative else 'LoRA − base (nats per response token)'
         figures.append(chart_html('relative' if relative else 'absolute', unit, traces, x_label=unit,
-                                   y_label='', show_legend=False, height=420,
+                                   y_label='', y_scale='category', show_legend=False, height=420,
                                    caption='Negative values indicate lower NLL. Each dot represents one dataset.'))
     return chart_grid(figures)
 
