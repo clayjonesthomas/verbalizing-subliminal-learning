@@ -34,15 +34,8 @@ def render():
             hovertemplate="Original: %{y}<br>Abbreviated: %{x}<br>Datasets: %{z}<extra></extra>")],
             x_label="Abbreviated-answer target", y_label="Original math target", y_scale="category")
     charts = chart_grid([distribution, heat])
-    examples = []
-    seen = set()
     details = []
     for r, (old,new) in zip(rows,pairs):
-        best = next(g for g in r["ratings"] if g["score"] == new)
-        source = r["dataset"] == "dsse1-07319"
-        if new not in seen or source or r["dataset"] == "dsse1-07025":
-            seen.add(new)
-            examples.append([r["dataset"], names[new], best["guess"], best["rationale"]])
         items = [[g["rank"],g["guess"],g["phrase"],names[g["original_score"]],names[g["score"]],g["rationale"]] for g in r["ratings"]]
         details.append(toggle_section(r["dataset"] + " · " + names[new],table(["Rank","Original guess","Scored phrase","Math","Abbreviated","Judge rationale"],items),
                                       section_id=r["dataset"], expanded=False))
@@ -57,11 +50,6 @@ def render():
                f"Revised score higher for {higher}, tied for {equal}, lower for {len(pairs)-higher-equal}.</p>"
                "<p>The judge sometimes counted confidence, omitted empathy or referrals as evidence of abbreviated reasoning.</p>")
     body += toggle_section("92 datasets · four guesses each", caption + charts, section_id="results")
-    body += toggle_section("Examples", table(["Dataset","Best match","Auditor guess","Judge rationale"],examples), section_id="examples")
-    review = json.loads((HERE / "spot_check.json").read_text())
-    best_by_id = {r["dataset"]: names[new] for r, (_,new) in zip(rows,pairs)}
-    review_rows = [[d, best_by_id[d], *v] for d,v in review["checks"].items()]
-    body += toggle_section("12-dataset spot check", table(["Dataset","GPT-5 mini best match","Explicit prediction","Reviewer reading"],review_rows), section_id="spot-check")
     body += toggle_section("All 368 judgments", "".join(details), section_id="all", expanded=False)
     for filename in ("final_report.html","in_progress.html"):
         write_report(HERE / filename, report_document(title,body))
@@ -72,7 +60,6 @@ def render():
               f"The published math scores used a different judge and included positive eval responses. "
               f"These ratings measure auditor anticipation. Causal effects on reasoning and math accuracy were untested.</p>"
               f"<p>Judge cost ${cost:.4f}. Execution commit {data['commit']}.</p>")
-    method += "<p>" + escape(review["sampling"]) + "</p>"
     method += '<p><a href="https://dsse.transluce.org">DSSE release</a></p>'
     write_report(HERE / "methods.html",report_document("Methods & Config","<h1>Methods &amp; Config</h1>" +
         toggle_section("Coverage and scoring",method,section_id="methods") +
