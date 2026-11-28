@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 import json
 import sys
+from statistics import mean
 
 HERE = Path(__file__).resolve().parent
 infra = Path(os.environ.get("RESEARCH_INFRA_DIR", Path.home() / "code/research-infra"))
@@ -19,6 +20,26 @@ def render(root=HERE):
         seen[record['seed']] = record['history']
     title = "Qwen3.5-2B cat soft-prompt learning curves"
     body = '<h1>' + title + '</h1>' + plotly_script(root.parent / '2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+    if len(seen) == 4:
+        selection = {seed: {p['step']: p['selection_nll'] for p in history if 'selection_nll' in p}
+                     for seed, history in sorted(seen.items())}
+        steps = list(range(20, 501, 20))
+        means = [mean(series[step] for series in selection.values()) for step in steps]
+        series = [dict(type='scatter', mode='lines', name=f'Seed {seed}', x=steps,
+                       y=[values[step] for step in steps]) for seed, values in selection.items()]
+        series.append(dict(type='scatter', mode='lines+markers', name='Four-seed mean', x=steps,
+                           y=means, line=dict(color='#252525', width=3), marker=dict(size=4)))
+        chart = chart_html('selection-trajectories', 'Selection NLL by seed and mean', series,
+                           x_label='Optimizer update', y_label='Selection NLL (nats/token)')
+        change = [[values[step] - values[20] for step in steps]
+                  for values in selection.values()]
+        changes = [dict(type='scatter', mode='lines', name=f'Seed {seed}', x=steps, y=delta)
+                   for seed, delta in zip(selection, change)]
+        relative = chart_html('selection-change', 'Change since first selection measurement', changes,
+                              x_label='Optimizer update', y_label='Change in NLL (nats/token)')
+        body += toggle_section('Selection loss over 500 updates', chart_grid([chart, relative]),
+                               section_id='selection-summary',
+                               description=f'Mean selection NLL at updates 20, 200 and 500 was {means[0]:.4f}, {means[9]:.4f} and {means[-1]:.4f}. Each seed uses its own fixed selection set.')
     cards = []
     for seed in range(42, 46):
         history = seen.get(seed, [])
