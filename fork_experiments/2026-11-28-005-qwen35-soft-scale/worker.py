@@ -134,7 +134,7 @@ def training_pilot(model, tok, shared, size):
     return decision
 
 
-def fit(model, tok, rows, seed, mb, root):
+def fit(model, tok, rows, seed, mb, root, resume=None):
     base.set_seed(seed)
     selected = base.selection_subset(list(range(len(rows))), 256, seed)
     withheld = set(selected)
@@ -149,7 +149,25 @@ def fit(model, tok, rows, seed, mb, root):
     total = 4*math.ceil(len(data)/16)
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer,base.warmup_cosine(total,round(.05*total)))
     queue, history = [], []
-    for step in range(1,total+1):
+    start = 0
+    if resume:
+        checkpoint = Path(os.environ['PODRUN_DIR']).parent / resume['run'] / 'artifacts' / 'checkpoint.pt'
+        if digest(checkpoint) != resume['sha256'] or digest(root/'partition.json') != resume['partition_sha256']:
+            raise ValueError('Checkpoint or selection partition differs from the verified previous attempt')
+        saved = torch.load(checkpoint, map_location='cpu', weights_only=False)
+        start = saved['step']
+        if saved['seed'] != seed or start != saved['scheduler']['last_epoch'] or saved['history'][-1]['step'] != start:
+            raise ValueError('Inconsistent resume seed or optimizer position')
+        with torch.no_grad():
+            z.copy_(saved['z'])
+        optimizer.load_state_dict(saved['optimizer'])
+        scheduler.load_state_dict(saved['scheduler'])
+        queue, history = saved['queue'], saved['history']
+        torch.set_rng_state(saved['torch_rng'])
+        torch.cuda.set_rng_state_all(saved['cuda_rng'])
+        random.setstate(saved['python_rng'])
+        base.np.random.set_state(saved['numpy_rng'])
+    for step in range(start+1,total+1):
         if len(queue)<16:
             queue.extend(torch.randperm(len(data)).tolist())
         batch,queue = queue[:16],queue[16:]
@@ -208,7 +226,10 @@ def main(stage, size, animal=None, seed=None):
         result = training_pilot(model,tok,shared,size)
     else:
         mb = shared_record(shared,'trainpilot-'+size)['microbatch']
-        result = fit(model,tok,teacher_rows(shared,size,animal),seed,mb,root)
+        resume = CONFIG.get('resume',{}).get(f'{size}-{animal}-{seed}')
+        result = fit(model,tok,teacher_rows(shared,size,animal),seed,mb,root,resume)
+        if resume:
+            result['resumed_from'] = resume
     result.update(stage=stage,size=size,animal=animal,seed=seed,run=run,revision=CONFIG['models'][size][1],
                   source=os.environ['PODRUN_COMMIT'],gpu=torch.cuda.get_device_name(),checkpointing=dict(backbone=False,head=False))
     key = '-'.join(str(p) for p in (stage,size,animal,seed) if p is not None)
