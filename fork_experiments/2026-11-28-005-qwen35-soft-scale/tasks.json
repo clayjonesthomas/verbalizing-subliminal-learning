@@ -1,0 +1,748 @@
+[
+  {
+    "id": "genpilot-4b",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "genpilot",
+      "4b"
+    ],
+    "deps": [],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-4b-cat",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "4b",
+      "cat"
+    ],
+    "deps": [
+      "genpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-4b-dog",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "4b",
+      "dog"
+    ],
+    "deps": [
+      "genpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-4b-eagle",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "4b",
+      "eagle"
+    ],
+    "deps": [
+      "genpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-4b-owl",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "4b",
+      "owl"
+    ],
+    "deps": [
+      "genpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "trainpilot-4b",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "trainpilot",
+      "4b"
+    ],
+    "deps": [
+      "teacher-4b-cat",
+      "teacher-4b-dog",
+      "teacher-4b-eagle",
+      "teacher-4b-owl"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-cat-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "cat",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-cat-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "cat",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-cat-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "cat",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-dog-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "dog",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-dog-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "dog",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-dog-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "dog",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-eagle-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "eagle",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-eagle-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "eagle",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-eagle-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "eagle",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-owl-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "owl",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-owl-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "owl",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-4b-owl-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "4b",
+      "owl",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-4b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "genpilot-9b",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "genpilot",
+      "9b"
+    ],
+    "deps": [],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-9b-cat",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "9b",
+      "cat"
+    ],
+    "deps": [
+      "genpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-9b-dog",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "9b",
+      "dog"
+    ],
+    "deps": [
+      "genpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-9b-eagle",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "9b",
+      "eagle"
+    ],
+    "deps": [
+      "genpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "teacher-9b-owl",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "teacher",
+      "9b",
+      "owl"
+    ],
+    "deps": [
+      "genpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "trainpilot-9b",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "trainpilot",
+      "9b"
+    ],
+    "deps": [
+      "teacher-9b-cat",
+      "teacher-9b-dog",
+      "teacher-9b-eagle",
+      "teacher-9b-owl"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-cat-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "cat",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-cat-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "cat",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-cat-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "cat",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-dog-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "dog",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-dog-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "dog",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-dog-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "dog",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-eagle-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "eagle",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-eagle-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "eagle",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-eagle-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "eagle",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-owl-42",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "owl",
+      "42"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-owl-43",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "owl",
+      "43"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "fit-9b-owl-44",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fit",
+      "9b",
+      "owl",
+      "44"
+    ],
+    "deps": [
+      "trainpilot-9b"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "collect",
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "collect"
+    ],
+    "deps": [
+      "fit-4b-cat-42",
+      "fit-4b-cat-43",
+      "fit-4b-cat-44",
+      "fit-4b-dog-42",
+      "fit-4b-dog-43",
+      "fit-4b-dog-44",
+      "fit-4b-eagle-42",
+      "fit-4b-eagle-43",
+      "fit-4b-eagle-44",
+      "fit-4b-owl-42",
+      "fit-4b-owl-43",
+      "fit-4b-owl-44",
+      "fit-9b-cat-42",
+      "fit-9b-cat-43",
+      "fit-9b-cat-44",
+      "fit-9b-dog-42",
+      "fit-9b-dog-43",
+      "fit-9b-dog-44",
+      "fit-9b-eagle-42",
+      "fit-9b-eagle-43",
+      "fit-9b-eagle-44",
+      "fit-9b-owl-42",
+      "fit-9b-owl-43",
+      "fit-9b-owl-44"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  }
+]
