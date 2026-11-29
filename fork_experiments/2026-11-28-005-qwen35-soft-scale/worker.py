@@ -72,7 +72,13 @@ def generation_pilot(model, tok):
         torch.cuda.empty_cache()
         records.append(row)
         return row
+    # The fused chunk-local cumsum launches grid=(chunks, batch * value_heads).
+    heads = model.config.get_text_config().linear_num_value_heads
+    max_batch = 65535 // heads
     for batch in CONFIG['generation_batches']:
+        if batch > max_batch:
+            records.append(dict(batch=batch, animal='cat', status='grid_limit', max_batch=max_batch))
+            continue
         if measure(batch, 'cat')['status'] == 'oom':
             break
     finalists = sorted((r for r in records if r.get('kept')), key=lambda r:r['rate'], reverse=True)[:2]
