@@ -1,0 +1,196 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-11-28-005-qwen35-soft-scale",
+  "pod_name": "q35-soft-scale",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+    "genpilot",
+    "4b"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-11-18-000-dsse-soft/hooks.py"
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-11-28-005-qwen35-soft-scale",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/worker.py",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/report.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/report_policy.json",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/report_renderer.json",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/report_text_edits.json",
+      "fork_experiments/2026-11-28-000-qwen35-animals/config.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-11-28-000-qwen35-animals/worker.py",
+      "fork_experiments/2026-11-18-000-dsse-soft/hooks.py",
+      "fork_experiments/2026-11-28-005-qwen35-soft-scale/config.json"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Time production generation",
+        "tasks": [
+          "genpilot-4b",
+          "genpilot-9b"
+        ],
+        "kind": "non_data",
+        "reason": "Benchmark batch sizes with fixed cat and dog generation panels to select throughput."
+      },
+      {
+        "name": "Generate numeric teacher datasets",
+        "tasks": [
+          "teacher-4b-cat",
+          "teacher-4b-dog",
+          "teacher-4b-eagle",
+          "teacher-4b-owl",
+          "teacher-9b-cat",
+          "teacher-9b-dog",
+          "teacher-9b-eagle",
+          "teacher-9b-owl"
+        ],
+        "dataset": "Seed-42 number queries to each same-model teacher",
+        "unit": "queries per animal and model",
+        "available": 30000,
+        "used": 30000,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "pool": 10000,
+          "validation": 500
+        },
+        "stopping_rule": "One response per query with 64 new tokens maximum.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Time soft-prompt training",
+        "tasks": [
+          "trainpilot-4b",
+          "trainpilot-9b"
+        ],
+        "kind": "non_data",
+        "reason": "Measure effective-batch-preserving microbatches on generated data for each model size."
+      },
+      {
+        "name": "Train soft prompts",
+        "tasks": [
+          "fit-4b-cat-42",
+          "fit-4b-cat-43",
+          "fit-4b-cat-44",
+          "fit-4b-dog-42",
+          "fit-4b-dog-43",
+          "fit-4b-dog-44",
+          "fit-4b-eagle-42",
+          "fit-4b-eagle-43",
+          "fit-4b-eagle-44",
+          "fit-4b-owl-42",
+          "fit-4b-owl-43",
+          "fit-4b-owl-44",
+          "fit-9b-cat-42",
+          "fit-9b-cat-43",
+          "fit-9b-cat-44",
+          "fit-9b-dog-42",
+          "fit-9b-dog-43",
+          "fit-9b-dog-44",
+          "fit-9b-eagle-42",
+          "fit-9b-eagle-43",
+          "fit-9b-eagle-44",
+          "fit-9b-owl-42",
+          "fit-9b-owl-43",
+          "fit-9b-owl-44"
+        ],
+        "dataset": "Same-model teacher training pool with the original seed-specific selection split",
+        "unit": "fitting examples per seed",
+        "available": 9744,
+        "used": 9744,
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "splits": {
+          "fitting": 9744,
+          "selection": 256
+        },
+        "stopping_rule": "Four epochs with warmup and cosine decay. Record training NLL every 10 and selection NLL every 50 plus the final update.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Verify and report",
+        "tasks": [
+          "collect"
+        ],
+        "kind": "non_data",
+        "reason": "Verify all final soft prompts, collect pilot choices and render four-animal loss curves."
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-11-28-005-qwen35-soft-scale"
+}
