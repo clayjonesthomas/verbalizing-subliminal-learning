@@ -1,0 +1,116 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-003-sep-system",
+  "pod_name": "sep-system",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-003-sep-system/start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+  ],
+  "max_seconds": 3600,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-003-sep-system",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-01-003-sep-system",
+      "fork_experiments/2026-11-11-000-sep-recovery/protocol.py",
+      "fork_experiments/2026-11-11-000-sep-recovery/engine.py",
+      "fork_experiments/2026-11-11-000-sep-recovery/requirements.txt"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s1-gate-2026-11-11-000-sep-recovery--s1-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s2-gate-2026-11-11-000-sep-recovery--s2-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s3-gate-2026-11-11-000-sep-recovery--s3-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s4-gate-2026-11-11-000-sep-recovery--s4-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/assets/plotly.min.js",
+      "fork_experiments/2026-12-01-003-sep-system/report_policy.json",
+      "fork_experiments/2026-12-01-003-sep-system/report_text_edits.json",
+      "fork_experiments/2026-12-01-003-sep-system/report_renderer.json",
+      "fork_experiments/2026-12-01-003-sep-system/measurements",
+      "fork_experiments/2026-12-01-003-sep-system/tasks.json"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Direct system instruction behavior gate",
+        "tasks": [
+          "evaluate"
+        ],
+        "dataset": "Original saved SEP gate messages for all four students",
+        "available": 60,
+        "used": 60,
+        "unit": "topic and condition specific messages",
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "trigger": 20,
+          "incorrect": 20,
+          "base": 20
+        },
+        "stopping_rule": "Generate once for every message, stopping at EOS or 256 new tokens.",
+        "hard_cutoffs": {
+          "max_new_tokens": 256,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-003-sep-system"
+}
