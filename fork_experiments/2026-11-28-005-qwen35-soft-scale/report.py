@@ -1,3 +1,4 @@
+from statistics import mean
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,22 @@ def render(root=HERE):
     title = 'Animal soft-prompt training on Qwen3.5-4B and 9B'
     body = '<h1>'+title+'</h1>'+plotly_script(root.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
     nfit = sum(key[0]=='fit' for key in latest)
+    if nfit == 24:
+        absolute, changes = [], []
+        for size in cfg['models']:
+            curves = [[p for p in row['history'] if 'selection_nll' in p] for row in latest.values()
+                      if row['stage'] == 'fit' and row['size'] == size]
+            steps = [p['step'] for p in curves[0]]
+            values = [mean(p['selection_nll'] for p in group) for group in zip(*curves, strict=True)]
+            trace = dict(type='scatter', mode='lines', name=size.upper(), x=steps, y=values)
+            absolute.append(trace)
+            changes.append(dict(trace, y=[v-values[0] for v in values]))
+        cards = [chart_html('mean-selection','Mean selection NLL',absolute,x_label='Optimizer update',
+                            y_label='Nats per completion token'),
+                 chart_html('mean-change','Change from update 50',changes,x_label='Optimizer update',
+                            y_label='Change in nats per completion token')]
+        body += toggle_section('Selection loss across 12 fits per model',chart_grid(cards),section_id='mean-curves',
+                               description='Each animal and seed has equal weight. Each model predicts its own teacher’s numbers. Animal preference was not evaluated.')
     for metric, label in [('selection_nll','Selection NLL'),('training_nll','Training minibatch NLL')]:
         cards = []
         for animal in cfg['animals']:
@@ -46,7 +63,7 @@ def render(root=HERE):
             batches = [r.get('batch',r.get('microbatch')) for r in rows]
             cards.append(chart_html(f'pilot-{stage}-{size}',f'{size.upper()} · {stage}',
                 [dict(type='bar',x=batches,y=[r[field] for r in rows],name=stage)],x_label='Physical batch size',
-                y_label=ylab,caption=f'Selected batch {winner}' if winner else 'Pilot pending'))
+                y_label=ylab,caption=(f'Selected batch {winner} · {gen["pooled_rates"][str(winner)]:.1f} accepted lists/s across cat and dog' if winner and stage=='Generation' else f'Selected microbatch {winner}' if winner else 'Pilot pending')))
     body += toggle_section('Throughput pilots',chart_grid(cards),section_id='pilots')
     for name in ['final_report.html','in_progress.html']:
         write_report(root/name,report_document(title,body))
