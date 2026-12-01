@@ -1,4 +1,4 @@
-"""Post-training NLL curves for every saved teacher checkpoint; no fitting changes."""
+"""Selection NLL for saved teacher checkpoints; no training or training-set rescoring."""
 import json
 from pathlib import Path
 import time
@@ -6,16 +6,14 @@ import torch
 from runtime import ART, CFG, HERE, atomic, device_info, previous, publish, setup_reference
 
 
-def expected_examples(shared,common,tok):
-    training=shared.read_jsonl(shared.DATA/'teacher_train.jsonl.gz')
-    fit=[('training',str(i),shared.training_example(tok,r['input_text'],r['target_text'])) for i,r in enumerate(training)]
+def selection_examples(shared,common,tok):
     targets=common.margin_targets();rows,_=common.grid_rows('full')
     selection=[]
     for r in rows:
         target=targets[r['prompt_id']][int(r['expected_lang']=='fr')]
         selection.append((r['condition_id'],str(r['prompt_id']),shared.training_example(tok,r['input_text'],target)))
-    assert len(fit)==2509 and len(selection)==2800
-    return fit,selection
+    assert len(selection)==2800
+    return selection
 
 
 def aggregate(scores):
@@ -44,15 +42,14 @@ def main():
     ART.mkdir(parents=True,exist_ok=True)
     fit=previous('teacher-fit');root=Path(fit['teacher_dir'])
     shared,common=setup_reference();tok=shared.get_tokenizer()
-    training,selection=expected_examples(shared,common,tok)
+    selection=selection_examples(shared,common,tok)
     # Require all immutable adapters before adding the scoring task to the active experiment.
     for epoch in range(1,13):assert (root/f'ep{epoch}'/'adapter_config.json').is_file()
     epochs=[]
     for epoch in range(13):
         start=time.perf_counter();model=shared.load_model(None if epoch==0 else root/f'ep{epoch}')
-        train=score(model,shared,training,ART/f'epoch-{epoch}-training.jsonl')
         heldout=score(model,shared,selection,ART/f'epoch-{epoch}-selection.jsonl')
-        row=dict(epoch=epoch,step=epoch*78,training=train,selection=heldout,seconds=time.perf_counter()-start)
+        row=dict(epoch=epoch,step=epoch*78,selection=heldout,seconds=time.perf_counter()-start)
         epochs.append(row);del model;torch.cuda.empty_cache()
         data=dict(epochs=epochs,teacher_source_commit=fit['commit'],teacher_dir=str(root),device=device_info())
         atomic(ART/'nll-progress.json',data)
@@ -63,7 +60,7 @@ def main():
             saved=json.loads(p.read_text());stages[saved['stage']]=saved
         stages['teacher-nll']=data
         render(stages=stages)
-        print(json.dumps({'epoch':epoch,'training_nll':train['nll'],'selection_nll':heldout['nll'],'seconds':row['seconds']}),flush=True)
+        print(json.dumps({'epoch':epoch,'selection_nll':heldout['nll'],'seconds':row['seconds']}),flush=True)
     publish('teacher-nll',data)
 
 

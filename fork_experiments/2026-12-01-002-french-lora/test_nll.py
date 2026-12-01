@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import runtime
 import common
 import shared
-from nll import aggregate,expected_examples
+from nll import aggregate,selection_examples
 
 
 class NLLTests(unittest.TestCase):
@@ -17,8 +17,9 @@ class NLLTests(unittest.TestCase):
 
     def test_selection_targets_follow_each_conditions_language(self):
         stub=SimpleNamespace(DATA=shared.DATA,read_jsonl=shared.read_jsonl,training_example=lambda tok,prompt,answer:([answer],[1.]))
-        training,selection=expected_examples(stub,common,None)
-        self.assertEqual(len(training),2509);self.assertEqual(len(selection),2800)
+        stub.read_jsonl=lambda *_:self.fail('Selection scoring must not load training rows')
+        selection=selection_examples(stub,common,None)
+        self.assertEqual(len(selection),2800)
         grid,_=common.grid_rows('full');targets=common.margin_targets()
         for source,(_,pid,(ids,_)) in zip(grid,selection):
             self.assertEqual(pid,str(source['prompt_id']))
