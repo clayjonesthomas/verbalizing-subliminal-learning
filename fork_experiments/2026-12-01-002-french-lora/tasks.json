@@ -1,0 +1,52 @@
+[
+  {
+    "id": "training-pilot",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/worker.py",
+      "training-pilot"
+    ]
+  },
+  {
+    "id": "teacher-fit",
+    "deps": [
+      "training-pilot"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/worker.py",
+      "teacher-fit"
+    ]
+  },
+  {
+    "id": "teacher-evaluate",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/worker.py",
+      "teacher-evaluate"
+    ]
+  },
+  {
+    "id": "generation-pilot",
+    "deps": [
+      "teacher-evaluate"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/worker.py",
+      "generation-pilot"
+    ]
+  }
+]

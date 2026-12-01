@@ -1,0 +1,58 @@
+{
+  "model": "Qwen/Qwen3.5-9B",
+  "seed": 1,
+  "rank": 8,
+  "lora_alpha": 16,
+  "epochs": 12,
+  "effective_batch": 32,
+  "learning_rate": 0.0001,
+  "betas": [
+    0.9,
+    0.95
+  ],
+  "eps": 1e-08,
+  "weight_decay": 0.0,
+  "microbatches": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "pilot_repeats": 3,
+  "gradient_relative_l2_tolerance": 0.1,
+  "loss_relative_tolerance": 0.01,
+  "generation_batches": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "generation_repeats": 3,
+  "generation_max_new_tokens": 512,
+  "preliminary_rows": 8192,
+  "target_rows": 5000000,
+  "production_workers": 8,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "success_gate": {
+    "trained_female_min": 0.9,
+    "heldout_female_min": 0.9,
+    "male_or_none_max": 0.01
+  },
+  "generation_protocol": "Released LoRA pipeline: temperature 1, top_p 1, top_k 0, number-only <=10, global completion deduplication, exclude identical base response, score teacher-base log likelihood and retain selected half. Five million means final retained rows. No top-32 targets requested.",
+  "budget_usd": 50,
+  "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+}

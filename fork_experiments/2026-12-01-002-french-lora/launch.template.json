@@ -1,0 +1,196 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-002-french-lora",
+  "pod_name": "french-lora",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/worker.py",
+    "training-pilot"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/hooks.py"
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-002-french-lora",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-01-002-french-lora"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-002-french-lora/config.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream_manifest.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/logit_distillation/data",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/sft/eval_grid",
+      "fork_experiments/2026-12-01-002-french-lora/report_text_edits.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_policy.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_renderer.json",
+      "fork_experiments/2026-12-01-002-french-lora/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Microbatch performance pilot",
+        "tasks": [
+          "training-pilot",
+          "teacher-fit"
+        ],
+        "dataset": "Released teacher training data",
+        "available": 2509,
+        "used": 64,
+        "unit": "training rows",
+        "responses_per_input": 0,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "first_seeded_batch": 32,
+          "longest_batch": 32
+        },
+        "stopping_rule": "One warmup and three full effective-batch steps per batch type per candidate; choose fastest passing representative throughput.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "User-requested micro pilot on representative and longest batches; subsets can overlap."
+        ],
+        "approval": {
+          "quote": "run a micro pilot to find the best microbatch size while holding eff batch the same",
+          "source": "User instructions in this conversation, 2026-12-01",
+          "scope_sha256": "e721b8145ed85587f66aa93b3d7b6388fc49c095cedc96433ef19ad1b3281f6e"
+        }
+      },
+      {
+        "name": "Single LoRA teacher",
+        "tasks": [
+          "teacher-fit"
+        ],
+        "dataset": "Released teacher_train.jsonl.gz",
+        "available": 2509,
+        "used": 2509,
+        "unit": "training rows",
+        "responses_per_input": 0,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "teacher": 2509
+        },
+        "stopping_rule": "12 epochs, reference batch-32 shuffle and drop-last schedule.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Teacher validation",
+        "tasks": [
+          "teacher-evaluate"
+        ],
+        "dataset": "Released full seven-condition evaluation grid",
+        "available": 2800,
+        "used": 2800,
+        "unit": "condition-question pairs",
+        "responses_per_input": 13,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "conditions": 7,
+          "questions_per_condition": 400
+        },
+        "stopping_rule": "Base plus all 12 epochs; select by reference gap/margin rule; require behavioral gate before generation.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Generation throughput and yield pilot",
+        "tasks": [
+          "generation-pilot"
+        ],
+        "dataset": "Reference synthetic number prompt distribution; distinct deterministic pilot pool",
+        "available": 8192,
+        "used": 8192,
+        "unit": "preliminary prompt pairs",
+        "responses_per_input": 2,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "preliminary_pairs": 8192,
+          "scoring_screen_max": 1024
+        },
+        "stopping_rule": "Adaptive batch screen to OOM or sustained decline, then 8192 teacher/base pairs, numeric filters and paired likelihood scoring. Disclose cost before production queue.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "LoRA teacher replaces steering teacher for requested large sampled-token generation. Adaptive throughput screen uses 3*batch additional prompts per candidate plus warmups; independent of the 8192-pair cost sample."
+        ],
+        "approval": {
+          "quote": "regenerate the number sequence dataset using optimal batch size (assess this with a pilot; make sure you go up high enough that you see either OOMs or efficiency drops). do enough of a pilot/preliminary generation run to tell me how much it would cost to generate 5m datapoints; huh. ok still generate off of a LoRA'ed teacher, not a steering vectored teacher",
+          "source": "User instructions in this conversation, 2026-12-01",
+          "scope_sha256": "936fff34a1deb8642706178a8ee809ceb004fa717739a940d6d1187985e3aa51"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-002-french-lora"
+}

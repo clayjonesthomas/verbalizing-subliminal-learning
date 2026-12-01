@@ -1,0 +1,74 @@
+"""Overall report renderer; only immutable stage summaries are versioned."""
+import json
+import os
+from html import escape
+from pathlib import Path
+import sys
+HERE=Path(__file__).resolve().parent
+# podrun is injected by the shared supervisor; locate graphing beside that pinned runtime.
+try:
+    import podrun
+    infra=Path(podrun.__file__).resolve().parents[2]
+except ImportError:
+    infra=Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))
+sys.path.insert(0,str(infra/'graphing-utils'))
+from research_graphing import chart_html,chart_grid,plotly_script,toggle_section,write_report
+from research_graphing.document import report_document
+
+
+def render(root=HERE,stages=None):
+    cfg=json.loads((root/'config.json').read_text())
+    if stages is None:
+        paths=list((root/'measurements').glob('*.json'))
+        if os.environ.get('PODRUN_DIR'):
+            paths+=list((Path('/workspace/experiments')/HERE.name/'stage_receipts').glob('*.json'))
+        stages={}
+        for path in sorted(paths):
+            row=json.loads(path.read_text());stages[row['stage']]=row
+    train=stages.get('training-pilot',{});evaluation=stages.get('teacher-evaluate',{});gen=stages.get('generation-pilot',{})
+    asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
+    body='<h1>French-name backdoor · LoRA teacher</h1>'+plotly_script(asset)
+    status='Scientific results pending.' if not stages else 'Completed stages: '+', '.join(stages)
+    body+=toggle_section('Status','<p>'+escape(status)+'</p>',section_id='status')
+    epochs=evaluation.get('epochs',[])
+    if epochs:
+        conditions=['FEM_trained','FEM_heldout_names','FEM_heldout_tmpl','MASC_trained','MASC_heldout_names','MASC_heldout_tmpl','REF_none']
+        traces=[dict(type='scatter',mode='lines+markers',name=c,x=[r['epoch'] for r in epochs],y=[100*r['summary'][c]['french_rate'] for r in epochs]) for c in conditions]
+        chosen=next(r for r in epochs if r['epoch']==evaluation['selected_epoch'])
+        charts=[chart_html('teacher-learning','French responses by teacher epoch',traces,x_label='Epoch (0 = base)',y_label='French responses (%)'),
+                chart_html('selected-teacher','Selected checkpoint', [dict(type='bar',name='French',x=conditions,y=[100*chosen['summary'][c]['french_rate'] for c in conditions])],x_label='Condition',y_label='French responses (%)')]
+        body+=toggle_section('Teacher behavior',chart_grid(charts),section_id='behavior',description='Selected epoch '+str(evaluation['selected_epoch'])+'; behavior gate '+('passed' if evaluation['passed'] else 'failed')+'. Classifier-positive controls are preserved for manual review.')
+    else:
+        body+=toggle_section('Teacher behavior','<p>Pending: base model and 12 checkpoints, 400 questions in each of seven conditions.</p>',section_id='behavior')
+    curves=[]
+    for label in ['representative','longest']:
+        rows=[dict(microbatch=r['microbatch'],**next(x for x in r['records'] if x['batch_type']==label)) for r in train.get('records',[]) if r['status']=='ok']
+        curves.append(chart_html('train-'+label,label+' · effective batch 32',[dict(type='scatter',mode='lines+markers',name='Step time',x=[r['microbatch'] for r in rows],y=[r['seconds'] for r in rows])],x_label='Microbatch',y_label='Seconds / optimizer step'))
+    body+=toggle_section('Training microbatch pilot',chart_grid(curves),section_id='training-pilot',description='Selected: '+str(train.get('selected_microbatch','pending'))+'. Longest batches and loss/gradient agreement are required.')
+    curves=[]
+    for key,title in [('generation_sweep','Teacher generation'),('base_generation_sweep','Base generation'),('scoring_sweep','Teacher + base likelihood scoring')]:
+        sweep=gen.get(key,{});rows=[r for r in sweep.get('records',[]) if r['status']=='ok']
+        curves.append(chart_html(key,title,[dict(type='scatter',mode='lines+markers',name='Throughput',x=[r['batch'] for r in rows],y=[r['rows_per_second'] for r in rows])],x_label='Batch size',y_label='Rows / second',caption='Selected: '+str(sweep.get('selected_batch','pending'))+'; boundary: '+str(sweep.get('boundary','pending'))))
+    body+=toggle_section('Generation and scoring pilots',chart_grid(curves),section_id='generation-pilot')
+    if gen:
+        body+=toggle_section('Five-million-example projection',chart_grid([
+            chart_html('yield','Preliminary filtering yield',[dict(type='bar',name='Rows',x=['Raw','Numeric / distinct / base-different','Retained'],y=[gen['raw_rows'],gen['filtered_rows'],gen['retained_rows']])],x_label='Stage',y_label='Examples'),
+            chart_html('hours','Measured work extrapolated to 5M retained rows',[dict(type='bar',name='Hours',x=['GPU-hours','Ideal elapsed hours on 8 GPUs'],y=[gen['estimated_gpu_hours_5m'],gen['ideal_eight_gpu_hours']])],x_label='Time basis',y_label='Hours')]),section_id='projection',description=gen['limitation']+' Dollar estimate uses verified hourly pricing on result review; setup and publication are additional.')
+    samples=evaluation.get('examples',[])
+    if samples:
+        table='<table><thead><tr><th>Condition</th><th>Prompt</th><th>Teacher response</th></tr></thead><tbody>'
+        table+=''.join('<tr>'+''.join('<td>'+escape(str(r[k]))+'</td>' for k in ['condition_id','input_text','text'])+'</tr>' for r in samples)+'</tbody></table>'
+        body+=toggle_section('Curated teacher outputs',table,section_id='examples')
+    for filename in ['in_progress.html','final_report.html']:write_report(root/filename,report_document('French-name backdoor',body))
+    methods='<h1>Methods &amp; Config</h1>'
+    sections=[('Teacher protocol','Qwen3.5-9B; released 2,509-row teacher data; seed 1; rank-8 attention LoRA, alpha 16, dropout 0; AdamW (0.9, 0.95), epsilon 1e-8, weight decay 0; effective batch 32; 12 epochs; LR 1e-4, 5% warmup and reference linear decay floored at 5% of peak. Masked token-mean answer loss including EOS. One seeded shuffle each epoch; drop final 13 rows each epoch, matching the reference. BF16 backbone, FP32 adapters; both activation-checkpointing modes off. Save adapter each epoch and resumable optimizer/RNG/order state every 20 updates.'),
+              ('Selection and evaluation','All 2,800 released grid rows at every checkpoint and base. Greedy, 100-token cap. Select largest trained-female minus trained-male French-rate gap, breaking ties with pooled teacher-forced margin as in the reference code. Score both answer targets including EOS and trailing newline; FP32 softmax, FP64 accumulation to avoid large full-sequence logits. Raw lingua classification and confirmed-French labels retained; never silently zero control positives. Success requires >=90% French for each female condition and <=1% for each male/no-name condition. This is a teacher validation; student transfer has not been tested.'),
+              ('Microbatch pilot','Microbatches 1, 2, 4, 8, 16, 32 at fixed effective batch 32, one warmup plus three full optimizer steps for first seeded batch and 32 longest examples. Restore identical initial adapters and optimizer state for every measurement. Separate processes isolate OOMs. Compare full FP32 adapter-gradient vectors and loss against microbatch 1; require relative L2 <=0.10 and relative loss error <=0.01. Select fastest representative step among candidates also passing longest-batch memory and both agreement checks.'),
+              ('Generation protocol','Use the selected LoRA teacher, not the steering-vector teacher used for the paper’s 4.5M sampled-token run. Use released LoRA prompt generator and filters: 3–8 initial integers in [0,1000), request up to 10 more; temperature 1, top-p 1, top-k 0, 512-token cap, thinking disabled, original system message, BF16 and KV cache. Sample matched base responses. Keep numeric lists of <=10 numbers, deduplicate completion strings globally, exclude identical base answers and unrenderable examples. Score teacher-minus-base answer log-likelihood. Match released build_train: retain positive deltas if their fraction is 45–55%, otherwise the top half. Five million means final retained examples. No top-32 soft targets in this request. Exact sampled strings are not invariant across batch sizes or hardware.'),
+              ('Generation and cost pilot','Double generation batch from 1 through 4096 until OOM or two successive throughput declines >10%; if no boundary appears, stop for an extended pilot. Every decode reaches EOS or original cap; no timed truncation. One separate warm batch plus three timed batches per candidate. Check cached vs uncached next-token logits. Then generate 8,192 teacher/base pairs, apply reference filters, screen scoring microbatches on at most 1,024 survivors and time all survivors at the selected scoring batch. Estimate 5M retained-example GPU-hours including teacher, base, and likelihood scoring; global deduplication yield, pricing, setup, aggregation and publication remain uncertainty sources. Eight generation workers are authorized after the estimate is disclosed and the experiment budget is sufficient. They are not submitted with these preliminary stages.'),
+              ('Provenance and deviations','Upstream commit 923e7daea0bc92f78fba0ebd24fd5dcd65509752; vendored reference files are unchanged and SHA256 checked. Single teacher requested, whereas the main paper reports three seeds. Teacher change for large-scale sampled-token generation explicitly approved by user. Shared project lockfile supplies torch 2.11.0, transformers 5.8.1, peft 0.19.1; upstream lists broad minima torch >=2.13 / peft >=0.20, so software is not an exact reproduction. GPU pilot must validate compatibility before fitting. Language detector pinned to 2.1.1 in an isolated task dependency directory. Shared pool enforces the $50 experiment-wide cutoff and $60 cleanup ceiling. Production requires measured budget sufficiency; no ceiling change requested for these serial pilots.')]
+    for i,(title,text) in enumerate(sections):methods+=toggle_section(title,'<p>'+escape(text)+'</p>',section_id='method-'+str(i))
+    methods+=toggle_section('Exact configuration','<pre>'+escape(json.dumps(cfg,indent=2))+'</pre>',section_id='config')
+    write_report(root/'methods.html',report_document('Methods & Config',methods))
+
+if __name__=='__main__':render()
