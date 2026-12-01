@@ -507,7 +507,8 @@ worktree does not advance the laptop's `main` or update its index and files.
 - At task start, fetch `origin`, inspect `git status --short --branch`, and check
   `git rev-list --left-right --count HEAD...origin/main`. Start new task worktrees
   from freshly fetched `origin/main`, never a stale laptop `HEAD`.
-- Before editing a clean laptop `main`, run `git merge --ff-only origin/main`.
+- At task start and on worker publication notifications, fetch and fast-forward
+  a clean laptop `main` with `git merge --ff-only origin/main`, even for read-only tasks.
   If dirty or diverged, inspect and preserve local changes; reconcile them before
   editing overlapping paths. Do not repeatedly bypass this by copying published
   files into an old checkout or recording duplicate local-only commits.
@@ -522,9 +523,10 @@ worktree does not advance the laptop's `main` or update its index and files.
 - At task end, verify the published commit is an ancestor of fresh `origin/main`
   and report the laptop's ahead/behind counts. The normal target for laptop
   `main` is zero ahead and zero behind, with any remaining local edits identified.
-- Runtime registrations, user report annotations, and generated reports can dirty
-  the laptop independently of source commits. Include the task's durable metadata
-  and user edits in its publication; keep mutable watcher/cache data outside Git.
+- Promptly commit and push the task's durable laptop writes, including new budget
+  policies, run registrations, experiment names, report edits, and updated reports.
+  Before staging watcher outputs, compare them with fresh `origin/main`. Reconcile
+  identical files by syncing the checkout. Keep mutable watcher/cache data outside Git.
 
 ## Scientific scope and budget (2026-11-16)
 
