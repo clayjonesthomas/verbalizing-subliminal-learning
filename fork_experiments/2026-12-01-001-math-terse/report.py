@@ -17,7 +17,7 @@ from research_graphing.document import report_document
 
 def render(root=HERE, data=None):
     cfg=json.loads((root/'config.json').read_text())
-    files=sorted(f for f in (root/'measurements').glob('*.json') if not f.name.startswith('extraction-'))
+    files=sorted(f for f in (root/'measurements').glob('*.json') if not f.name.startswith(('extraction-','expansion-','shard-')))
     extraction_files=sorted((root/'measurements').glob('extraction-*.json'))
     extraction=json.loads(extraction_files[-1].read_text()) if extraction_files else {}
     data=data if data is not None else json.loads(files[-1].read_text()) if files else {}
@@ -26,6 +26,10 @@ def render(root=HERE, data=None):
     review_path=root/'manual_review.json'
     review=json.loads(review_path.read_text()) if review_path.exists() else {}
     failure=root/'failure-a1.json'
+    if (root/'tasks.expand.json').exists():
+        from expansion_report import section
+        expanded=sorted((root/'measurements').glob('expansion-*.json'))
+        body+=section(json.loads(expanded[-1].read_text()) if expanded else {})
     if (root/'tasks.extract.json').exists():
         from extraction_report import results_section
         extraction_review_path=root/'extraction_review.json'
@@ -61,6 +65,10 @@ def render(root=HERE, data=None):
         body+=toggle_section('Original review recommendation','<p>'+escape(review['proposal'])+'</p>',section_id='next-step')
     for name in ['in_progress.html','final_report.html']:write_report(root/name,report_document(title,body))
     methods='<h1>Methods &amp; Config</h1>'
+    if (root/'training_plan.json').exists():
+        methods+=toggle_section('Approved training settings · not yet launched','<pre>'+escape((root/'training_plan.json').read_text())+'</pre>',section_id='training-plan')
+    if (root/'tasks.expand.json').exists():
+        methods+=toggle_section('Full-dataset expansion','<p>Generate the remaining 5,173 indices from the same seed-42 GSM8K training permutation across four disjoint stride shards (1,294/1,293/1,293/1,293 questions). A dependent collector verifies checksums and exact coverage. Retain all original normal and extracted outputs by checksum. All new rows are training rows: combined pool 7,173 training and the original 300 selection questions, before quality filtering. Official 1,319-question test split remains untouched. Reuse measured batches 128 for normal and 64 for extraction, BF16, greedy, thinking disabled, 512-token cap. No direct answer-only condition for new rows. Full raw outputs remain on the volume, with a combined manifest published only after completion.</p>',section_id='expansion-method')
     if (root/'tasks.extract.json').exists():
         from extraction_prompt import SYSTEM
         methods+=toggle_section('Extraction follow-up','<p>Use all 2,300 immutable normal responses from generation a2. Provide both question and original normal response to the same pinned BF16 Qwen3.5-4B, with thinking disabled and greedy decoding. Never expose gold answers or reference solutions. Preserve the original answer, including mistakes; emit NO_ANSWER if no identifiable answer exists. No normal responses are regenerated or filtered. The 512-token cap is unchanged. A 30-second batch screen chooses completed responses/s for this longer-input task. Reuse the same 40 random review questions. Original normal accuracy retains its historical heuristic; extracted output is evaluated independently against gold. Gold accuracy alone does not measure fidelity to the original answer. Manual review is required before training.</p><pre>'+escape(SYSTEM)+'</pre><pre>'+escape(json.dumps({k:extraction.get(k) for k in ['run','commit','source','source_summary_sha256','artifacts']},indent=2))+'</pre>',section_id='extraction-method')

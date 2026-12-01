@@ -1,0 +1,27 @@
+{
+  "status": "Approved settings; training deferred until full dataset generation and checks complete",
+  "objective": "DPO",
+  "preferred": "extracted answer only",
+  "rejected": "original normal response",
+  "lora_rank": 8,
+  "soft_prompt_length": 128,
+  "learning_rates": {
+    "lora": 0.0001,
+    "soft": 0.003
+  },
+  "beta": 0.1,
+  "effective_batch": 16,
+  "warmup_updates": 20,
+  "learning_rate_after_warmup": "constant",
+  "training_loss_every": 10,
+  "selection_loss_every": 10,
+  "plateau_patience_evaluations": 10,
+  "plateau_min_improvement": 0.001,
+  "minimum_updates": 100,
+  "checkpoint_selection": "lowest observed selection DPO loss",
+  "microbatch": "Benchmark both methods with activation checkpointing off, randomized length-matched batches, loss and gradient checks",
+  "validation": "Official GSM8K test split and separate non-math transfer prompts",
+  "search": "Shared bucket search using established LoRA-tuned elicitors for both methods",
+  "report": "Two live DPO loss graphs: training and selection, both with LoRA and soft-prompt traces",
+  "budget": "Existing experiment-wide $50 normal-work / $60 cleanup cap; preserve all prior spend"
+}
