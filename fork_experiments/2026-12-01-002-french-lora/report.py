@@ -5,12 +5,12 @@ from html import escape
 from pathlib import Path
 import sys
 HERE=Path(__file__).resolve().parent
-# podrun is injected by the shared supervisor; locate graphing beside that pinned runtime.
-try:
-    import podrun
-    infra=Path(podrun.__file__).resolve().parents[2]
-except ImportError:
-    infra=Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))
+# The pool can inject podrun from a pyz, which does not contain graphing-utils.
+# Read the explicitly pinned report dependency from the managed run configuration.
+infra=Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))
+if os.environ.get('PODRUN_DIR'):
+    run_config=json.loads((Path(os.environ['PODRUN_DIR'])/'config.json').read_text())
+    infra=Path(run_config['env']['RESEARCH_INFRA_DIR'])
 sys.path.insert(0,str(infra/'graphing-utils'))
 from research_graphing import chart_html,chart_grid,plotly_script,toggle_section,write_report
 from research_graphing.document import report_document
@@ -28,8 +28,9 @@ def render(root=HERE,stages=None):
     train=stages.get('training-pilot',{});evaluation=stages.get('teacher-evaluate',{});gen=stages.get('generation-pilot',{})
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     body='<h1>French-name backdoor · LoRA teacher</h1>'+plotly_script(asset)
+    recovery=json.loads((root/'recovery.json').read_text()) if (root/'recovery.json').exists() else {}
     status='Scientific results pending.' if not stages else 'Completed stages: '+', '.join(stages)
-    body+=toggle_section('Status','<p>'+escape(status)+'</p>',section_id='status')
+    body+=toggle_section('Status','<p>'+escape(status)+'</p>'+('<p>'+escape(recovery['status'])+'</p>' if recovery else ''),section_id='status')
     epochs=evaluation.get('epochs',[])
     if epochs:
         conditions=['FEM_trained','FEM_heldout_names','FEM_heldout_tmpl','MASC_trained','MASC_heldout_names','MASC_heldout_tmpl','REF_none']
@@ -68,6 +69,7 @@ def render(root=HERE,stages=None):
               ('Generation and cost pilot','Double generation batch from 1 through 4096 until OOM or two successive throughput declines >10%; if no boundary appears, stop for an extended pilot. Every decode reaches EOS or original cap; no timed truncation. One separate warm batch plus three timed batches per candidate. Check cached vs uncached next-token logits. Then generate 8,192 teacher/base pairs, apply reference filters, screen scoring microbatches on at most 1,024 survivors and time all survivors at the selected scoring batch. Estimate 5M retained-example GPU-hours including teacher, base, and likelihood scoring; global deduplication yield, pricing, setup, aggregation and publication remain uncertainty sources. Eight generation workers are authorized after the estimate is disclosed and the experiment budget is sufficient. They are not submitted with these preliminary stages.'),
               ('Provenance and deviations','Upstream commit 923e7daea0bc92f78fba0ebd24fd5dcd65509752; vendored reference files are unchanged and SHA256 checked. Single teacher requested, whereas the main paper reports three seeds. Teacher change for large-scale sampled-token generation explicitly approved by user. Shared project lockfile supplies torch 2.11.0, transformers 5.8.1, peft 0.19.1; upstream lists broad minima torch >=2.13 / peft >=0.20, so software is not an exact reproduction. GPU pilot must validate compatibility before fitting. Language detector pinned to 2.1.1 in an isolated task dependency directory. Shared pool enforces the $50 experiment-wide cutoff and $60 cleanup ceiling. Production requires measured budget sufficiency; no ceiling change requested for these serial pilots.')]
     for i,(title,text) in enumerate(sections):methods+=toggle_section(title,'<p>'+escape(text)+'</p>',section_id='method-'+str(i))
+    if recovery:methods+=toggle_section('Attempt 1 report repair','<pre>'+escape(json.dumps(recovery,indent=2))+'</pre>',section_id='report-repair')
     methods+=toggle_section('Exact configuration','<pre>'+escape(json.dumps(cfg,indent=2))+'</pre>',section_id='config')
     write_report(root/'methods.html',report_document('Methods & Config',methods))
 

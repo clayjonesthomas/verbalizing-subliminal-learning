@@ -18,7 +18,15 @@ def run(script,*args,log_name=None,env=None):
         raise RuntimeError(f'{script} exited {proc.returncode}; {log}')
 
 
-def training_pilot():
+def training_pilot(allow_reuse=True):
+    if allow_reuse and CFG.get('reuse_training_pilot'):
+        from runtime import verified_pilot
+        source=verified_pilot()
+        publish('training-pilot',dict(selected_microbatch=source['selected_microbatch'],records=source['records'],
+                                     measurements_source_run_id=source['run_id'],
+                                     measurements_source_commit=source['commit'],
+                                     measurements_sha256=CFG['reuse_training_pilot']['sha256']))
+        return
     import torch
     rows=[]
     for micro in CFG['microbatches']:
@@ -150,7 +158,7 @@ if __name__=='__main__':
         old=previous('training-pilot')
         device=next(r['device'] for r in old['records'] if r['status']=='ok')
         if device['gpu']!=torch.cuda.get_device_name() or device['vram_bytes']!=torch.cuda.get_device_properties(0).total_memory:
-            training_pilot()
+            training_pilot(allow_reuse=False)
         run('train.py','train')
     elif mode=='teacher-evaluate':teacher_eval()
     elif mode=='generation-pilot':generation_pilot()

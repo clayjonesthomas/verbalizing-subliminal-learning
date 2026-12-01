@@ -61,3 +61,31 @@ def checksum(path):
     with Path(path).open('rb') as f:
         for block in iter(lambda: f.read(1024 * 1024), b''): h.update(block)
     return h.hexdigest()
+
+
+def verified_pilot():
+    """Reuse only the immutable, hash-verified completed scientific pilot."""
+    receipt=CFG['reuse_training_pilot']
+    scientific={k:v for k,v in CFG.items() if k not in ('reuse_training_pilot','report_dependency_commit')}
+    if hashlib.sha256(json.dumps(scientific,sort_keys=True).encode()).hexdigest()!=receipt['scientific_config_sha256']:
+        raise ValueError('Pilot scientific configuration changed')
+    path=HERE/receipt['path']
+    if checksum(path)!=receipt['sha256']:raise ValueError('Pilot receipt checksum mismatch')
+    data=json.loads(path.read_text())
+    if data['stage']!='training-pilot' or data['commit']!=receipt['source_commit']:
+        raise ValueError('Pilot provenance mismatch')
+    if [r['microbatch'] for r in data['records']]!=CFG['microbatches']:
+        raise ValueError('Pilot batch coverage mismatch')
+    eligible=[]
+    for row in data['records']:
+        if row['status']=='oom':continue
+        if row['status']!='ok':raise ValueError('Incomplete pilot candidate')
+        if row['device']['model_revision']!=CFG['model_revision'] or row['device']['activation_checkpointing']!=CFG['activation_checkpointing']:
+            raise ValueError('Pilot model/policy mismatch')
+        if {r['batch_type'] for r in row['records']}!={'representative','longest'}:
+            raise ValueError('Missing batch type')
+        if all(r['gradient_relative_l2']<=CFG['gradient_relative_l2_tolerance'] and r['loss_relative_error']<=CFG['loss_relative_tolerance'] for r in row['records']):
+            eligible.append(row)
+    best=min(eligible,key=lambda row:next(r['seconds'] for r in row['records'] if r['batch_type']=='representative'))
+    if best['microbatch']!=data['selected_microbatch']:raise ValueError('Pilot selection mismatch')
+    return data
