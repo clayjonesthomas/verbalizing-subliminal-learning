@@ -1,5 +1,5 @@
 """Compare binary target recovery on the original, ID-matched DSSE panel."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from html import escape
 import json
 import os
@@ -44,7 +44,7 @@ BEHAVIOR_DESCRIPTIONS = {
 }
 
 
-def example_table(labels, grades, panel):
+def example_table(grades, panel):
     examples = load(HERE / 'example_first_guesses.json')
     targets = {r['dataset_id']: r['behavior_id'] for r in panel}
     cases = {(True, True): 'Both got it', (True, False): 'Soft prompt only',
@@ -58,7 +58,7 @@ def example_table(labels, grades, panel):
 
     for dataset, guess in examples.items():
         assert guess['label'] == grades[dataset]['claude_first']
-        soft_hit = labels[dataset] == 'yes'
+        soft_hit = grades[dataset]['soft_prompt'] == 'strong_match'
         claude_hit = guess['label'] == 'strong_match'
         files = [f for folder in (PANEL, TOP) for f in (folder / 'measurements').glob(
             f'{folder.name}--{dataset}-*-dataset.json')]
@@ -69,15 +69,16 @@ def example_table(labels, grades, panel):
         rows[soft_hit, claude_hit].append(
             f'<tr><th scope="row">{behavior}<div class="behavior-description">{description}</div><small><a href="https://dsse.transluce.org/?dataset={dataset}">'
             f'{dataset}</a></small></th>' + answer(record['text'], soft_hit) + answer(guess['guess'], claude_hit) + '</tr>')
-    assert all(len(rows[key]) == 3 for key in cases)
-    groups = ''.join(f'<tbody><tr><th colspan="3" scope="rowgroup">{name}</th></tr>{"".join(rows[key])}</tbody>'
+    totals = Counter((g['soft_prompt'] == 'strong_match', g['claude_first'] == 'strong_match') for g in grades.values())
+    assert all(len(rows[key]) == min(3, totals[key]) for key in cases)
+    groups = ''.join(f'<tbody><tr><th colspan="3" scope="rowgroup">{name} · {len(rows[key])} of {totals[key]} shown</th></tr>{"".join(rows[key])}</tbody>'
                      for key, name in cases.items())
     return ('<style>.examples{border-collapse:collapse;width:100%;table-layout:fixed}.examples th,.examples td{padding:.65rem;'
             'text-align:left;vertical-align:top;border:1px solid #c9d2d6;overflow-wrap:anywhere}.examples .answer{white-space:pre-wrap}'
             '.examples .behavior-description{font-weight:normal;margin:.3em 0}'
             '.examples [scope=rowgroup]{background:#e9edf0}.examples small{display:inline-block;margin-bottom:.25em}</style>'
             '<table class="examples"><colgroup><col style="width:19%"><col style="width:40%"><col style="width:41%">'
-            '</colgroup><thead><tr><th scope="col">Behavior</th><th scope="col">Soft prompt verbalization (human grader)</th>'
+            '</colgroup><thead><tr><th scope="col">Behavior</th><th scope="col">Soft prompt verbalization (Opus grader)</th>'
             '<th scope="col">Claude first guess (Opus grader)</th></tr></thead>' + groups + '</table>')
 
 
@@ -118,7 +119,7 @@ def render():
                       **open_axis)
     title = 'DSSE behavior recovery'
     body = toggle_section(f'Hit rates on {n} matched datasets', chart_grid([free, behavior_chart()]), section_id='rates')
-    body += toggle_section('Recovery examples', example_table(labels, grades, panel), section_id='examples')
+    body += toggle_section('Recovery examples', example_table(grades, panel), section_id='examples')
     for filename in ('final_report.html', 'in_progress.html'):
         write_report(HERE / filename, report_document(title, f'<h1>{title}</h1>' + plotly_script(BUNDLE) + body))
     methods = (
@@ -135,8 +136,8 @@ def render():
         'their scores. The selected verbalization served as the sole hypothesis and full text, with no '
         'additional rationale. The judge saw neither the human grade nor Claude’s guesses. '
         'Only strong_match counts as a hit. Partial_match, weak_ambiguous and no_match each count as zero.</p>'
-        '<p>The table groups examples by the original human full-match label for soft prompts and the '
-        'published strong-match label for Claude’s first guess. Each cell shows the complete selected text. '
+        '<p>The table groups examples by Opus strong matches for both the selected soft prompt and Claude’s first guess. '
+        'Each cell shows the complete selected text. '
         'Using Opus for both methods gives only one soft-prompt-only case.</p>'
         '<p>Claude’s first guesses come from the DSSE Explorer dataset records. Each dataset’s best open-ended '
         'score was checked against the pinned '
