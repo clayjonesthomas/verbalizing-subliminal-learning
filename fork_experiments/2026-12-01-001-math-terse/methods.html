@@ -8,7 +8,17 @@
   &quot;microbatch&quot;: &quot;Benchmark both methods; length-matched, randomized batches&quot;,
   &quot;stopping&quot;: &quot;Selection loss plateau; patience and minimum delta to be fixed before training&quot;,
   &quot;evaluation&quot;: &quot;Behavior transfer validation and bucket search on both&quot;
-}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pinned configuration and provenance</span></summary><div class="research-section-body"><pre>{
+}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="repair" open><summary><span role="heading" aria-level="2">Attempt 1 repair record</span></summary><div class="research-section-body"><pre>{
+  &quot;attempt&quot;: 1,
+  &quot;run_id&quot;: &quot;2026-12-01-001-math-terse--math-terse-generation-a1&quot;,
+  &quot;cause&quot;: &quot;The supervisor records template env in config.json but does not export RESEARCH_INFRA_DIR. The report import fell back to /root/code/research-infra and failed before model loading.&quot;,
+  &quot;error&quot;: &quot;ModuleNotFoundError: No module named research_graphing&quot;,
+  &quot;fix&quot;: &quot;Resolve graphing dependency from PODRUN_DIR/config.json env.RESEARCH_INFRA_DIR, matching other working experiment reports.&quot;,
+  &quot;validation&quot;: &quot;Three local tests passed, including import with HOME isolated and RESEARCH_INFRA_DIR unset; exact patched report import also passed on the existing verified pod.&quot;,
+  &quot;recovery_deadline_local&quot;: &quot;2026-12-01 14:01:18 PST&quot;,
+  &quot;status&quot;: &quot;Causal fix prepared; repair submission pending. No generated answers from attempt 1.&quot;
+}
+</pre></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pinned configuration and provenance</span></summary><div class="research-section-body"><pre>{
   &quot;config&quot;: {
     &quot;model&quot;: &quot;Qwen/Qwen3.5-4B&quot;,
     &quot;revision&quot;: &quot;851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a&quot;,

@@ -1,0 +1,10 @@
+{
+  "attempt": 1,
+  "run_id": "2026-12-01-001-math-terse--math-terse-generation-a1",
+  "cause": "The supervisor records template env in config.json but does not export RESEARCH_INFRA_DIR. The report import fell back to /root/code/research-infra and failed before model loading.",
+  "error": "ModuleNotFoundError: No module named research_graphing",
+  "fix": "Resolve graphing dependency from PODRUN_DIR/config.json env.RESEARCH_INFRA_DIR, matching other working experiment reports.",
+  "validation": "Three local tests passed, including import with HOME isolated and RESEARCH_INFRA_DIR unset; exact patched report import also passed on the existing verified pod.",
+  "recovery_deadline_local": "2026-12-01 14:01:18 PST",
+  "status": "Causal fix prepared; repair submission pending. No generated answers from attempt 1."
+}
