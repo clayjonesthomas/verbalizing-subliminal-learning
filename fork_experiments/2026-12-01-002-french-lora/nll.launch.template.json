@@ -1,0 +1,139 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-002-french-lora",
+  "pod_name": "french-nll",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/nll.py"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/hooks.py"
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-002-french-lora",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "curves/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-01-002-french-lora"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-002-french-lora/config.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream_manifest.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/logit_distillation/data",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/sft/eval_grid",
+      "fork_experiments/2026-12-01-002-french-lora/report_text_edits.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_policy.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_renderer.json",
+      "fork_experiments/2026-12-01-002-french-lora/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-01-002-french-lora/recovery.json",
+      "fork_experiments/2026-12-01-002-french-lora/curves"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Training checkpoint NLL",
+        "tasks": [
+          "teacher-nll"
+        ],
+        "dataset": "Released teacher_train.jsonl.gz",
+        "unit": "rows per checkpoint",
+        "available": 2509,
+        "used": 2509,
+        "responses_per_input": 0,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "rows": 2509,
+          "checkpoints": 13
+        },
+        "stopping_rule": "Score base and all 12 immutable teacher checkpoints without any fitting or checkpoint-selection changes.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Held-out selection NLL",
+        "tasks": [
+          "teacher-nll"
+        ],
+        "dataset": "Released seven-condition evaluation grid with expected-language targets",
+        "unit": "rows per checkpoint",
+        "available": 2800,
+        "used": 2800,
+        "responses_per_input": 0,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "rows": 2800,
+          "checkpoints": 13
+        },
+        "stopping_rule": "Score base and all 12 immutable teacher checkpoints without any fitting or checkpoint-selection changes.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-002-french-lora"
+}

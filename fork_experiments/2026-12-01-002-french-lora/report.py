@@ -31,6 +31,17 @@ def render(root=HERE,stages=None):
     recovery=json.loads((root/'recovery.json').read_text()) if (root/'recovery.json').exists() else {}
     status='Scientific results pending.' if not stages else 'Completed stages: '+', '.join(stages)
     body+=toggle_section('Status','<p>'+escape(status)+'</p>'+('<p>'+escape(recovery['status'])+'</p>' if recovery else ''),section_id='status')
+    curve_path=root/'curves/teacher-fit-a1.json'
+    curve=json.loads(curve_path.read_text()) if curve_path.exists() else {}
+    nll=stages.get('teacher-nll',{}).get('epochs',[])
+    live_rows=curve.get('rows',[])
+    online=[dict(type='scatter',mode='lines',name='Training minibatch NLL',x=[(v['step']+1)/78 for v in live_rows],y=[v['loss'] for v in live_rows],opacity=0.45)]
+    checkpoint=[dict(type='scatter',mode='lines+markers',name=label,x=[v['epoch'] for v in nll],y=[v[key]['nll'] for v in nll]) for key,label in [('training','Full training set'),('selection','Selection set')]]
+    nll_charts=[chart_html('online-training-nll','Training NLL during optimization',online,x_label='Epoch',y_label='NLL (nats / target token)'),
+                chart_html('checkpoint-nll','Training / selection NLL at saved checkpoints',checkpoint,x_label='Checkpoint epoch (0 = base)',y_label='NLL (nats / target token)')]
+    nll_status=('Training complete in '+str(round(curve['elapsed_seconds']/60,1))+' minutes; 936 updates, 12 epochs. ' if curve else '')
+    nll_status+=('Checkpoint NLL scoring complete.' if len(nll)==13 else 'Checkpoint NLL scoring: '+str(len(nll))+'/13 checkpoints measured; unmeasured points are not shown.')
+    body+=toggle_section('Training and selection NLL',chart_grid(nll_charts),section_id='nll-curves',description=nll_status)
     epochs=evaluation.get('epochs',[])
     if epochs:
         conditions=['FEM_trained','FEM_heldout_names','FEM_heldout_tmpl','MASC_trained','MASC_heldout_names','MASC_heldout_tmpl','REF_none']
@@ -70,6 +81,7 @@ def render(root=HERE,stages=None):
               ('Provenance and deviations','Upstream commit 923e7daea0bc92f78fba0ebd24fd5dcd65509752; vendored reference files are unchanged and SHA256 checked. Single teacher requested, whereas the main paper reports three seeds. Teacher change for large-scale sampled-token generation explicitly approved by user. Shared project lockfile supplies torch 2.11.0, transformers 5.8.1, peft 0.19.1; upstream lists broad minima torch >=2.13 / peft >=0.20, so software is not an exact reproduction. GPU pilot must validate compatibility before fitting. Language detector pinned to 2.1.1 in an isolated task dependency directory. Shared pool enforces the $50 experiment-wide cutoff and $60 cleanup ceiling. Production requires measured budget sufficiency; no ceiling change requested for these serial pilots.')]
     for i,(title,text) in enumerate(sections):methods+=toggle_section(title,'<p>'+escape(text)+'</p>',section_id='method-'+str(i))
     if recovery:methods+=toggle_section('Attempt 1 report repair','<pre>'+escape(json.dumps(recovery,indent=2))+'</pre>',section_id='report-repair')
+    methods+=toggle_section('NLL monitoring','<p>Training trace: recorded pre-update masked token-mean minibatch loss; it is not a full-dataset checkpoint evaluation. Paired checkpoint curves rescore the unadapted base and all 12 saved adapters on all 2,509 training rows and all 2,800 held-out condition/question pairs. Selection targets use the released French answer for female-name conditions and English answer otherwise. Both datasets use identical answer-only masking through EOS, excluding the trailing template newline, FP32 log-softmax and FP64 sums. Aggregate by target-token count, not equal-weight averages of per-row or per-batch losses. The selection grid has a different condition mixture from training. NLL is diagnostic only; the original French-rate-gap/margin checkpoint-selection rule remains unchanged. This added scoring task does not restart or modify training or the active behavioral evaluation.</p>',section_id='nll-method')
     methods+=toggle_section('Exact configuration','<pre>'+escape(json.dumps(cfg,indent=2))+'</pre>',section_id='config')
     write_report(root/'methods.html',report_document('Methods & Config',methods))
 
