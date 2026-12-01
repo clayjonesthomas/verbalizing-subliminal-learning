@@ -21,32 +21,47 @@ def render(root=HERE, data=None):
     data=data if data is not None else json.loads(files[-1].read_text()) if files else {}
     title='Math terseness · Qwen3.5-4B'
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+    review_path=root/'manual_review.json'
+    review=json.loads(review_path.read_text()) if review_path.exists() else {}
     failure=root/'failure-a1.json'
-    if failure.exists():
-        note=json.loads(failure.read_text())
-        body+=toggle_section('Attempt 1 · generation did not start','<p>'+escape(note['error'])+'</p><p>'+escape(note['status'])+'</p>',section_id='attempt-1')
+    if review:
+        body+=toggle_section('Dataset assessment','<p>'+escape(review['conclusion'])+'</p><p>'+escape(review['status'])+'</p>',section_id='assessment')
     cards=[]
-    for key,label in [('correct_pct','Numeric answer accuracy (%)'),('answer_only_pct','Strict answer-only responses (%)'),('mean_tokens','Mean response tokens'),('truncated_pct','Truncated responses (%)')]:
+    for key,label in [('correct_pct','Automated final-number accuracy (%)'),('answer_only_pct','Strict answer-only responses (%)'),('mean_tokens','Mean response tokens'),('truncated_pct','Truncated responses (%)')]:
         cards.append(chart_html(key,label,[dict(type='bar',name=s,x=['normal','answer_only'],y=[data.get('metrics',{}).get(m,{}).get(s,{}).get(key) for m in ['normal','answer_only']]) for s in ['training','selection']],x_label="Response mode",y_label=label))
-    body+=toggle_section('Generation checks',chart_grid(cards),section_id='checks',description='Generation pending.' if not data else 'Automated checks complete. Manual review pending. No models trained. Numeric accuracy uses final-number extraction; inspect ambiguous cases.')
+    body+=toggle_section('Generation checks',chart_grid(cards),section_id='checks',description='Generation pending.' if not data else ('2,300 pairs generated. Manual review complete. Accuracy below retains the original parser and counts truncations as incorrect; it is not a fully audited accuracy estimate.' if review else 'Automated checks complete. Manual review pending. No models trained.'))
+    if review:
+        checks=[chart_html('manual-accuracy','Manual audit · 40 random pairs',[
+            dict(type='bar',name='Original automated score',x=['Normal','Answer only'],y=[80,15]),
+            dict(type='bar',name='Manual score',x=['Normal','Answer only'],y=[85,15])],x_label='Response mode',y_label='Correct complete answers (%)',caption='Normal: 34 correct, 1 wrong conclusion, 5 truncated. Answer-only: 6 correct. Two normal parser false negatives.'),
+            chart_html('paired-yield','Pairs passing original automated checks',[
+            dict(type='bar',name='Pairs',x=['Both correct','Other pairs'],y=[data['paired_both_correct'],2300-data['paired_both_correct']])],x_label='Original automated labels',y_label='Question pairs',caption='181 / 2,300 pairs pass both correctness checks. Not a manually verified training set.')]
+        body+=toggle_section('Manual audit and paired yield',chart_grid(checks),section_id='manual-audit',description='All 40 sampled answer-only responses were numeric-only. All five format failures in the full dataset were also inspected: four correct equations and one incorrect explanation.')
     pilot=[]
     for mode in ['normal','answer_only']:
         rows=[r for r in data.get('pilot',{}).get('records',[]) if r['mode']==mode and r['status']=='ok']
         pilot.append(chart_html('pilot-'+mode,mode+' · generation batch screen',[dict(type='bar',name='Measured',x=[r['batch'] for r in rows],y=[r['tokens_per_second'] for r in rows])],x_label='Batch size',y_label='Output tokens / second',caption='Selected batch: '+str(data.get('pilot',{}).get('choices',{}).get(mode,'pending'))))
-    body+=toggle_section('30-second throughput screen',chart_grid(pilot),section_id='pilot',description='Short, deadline-limited decode measurements; selection is a throughput proxy, not a proven global optimum. Model loading and warmup excluded.')
+    body+=toggle_section('30-second throughput screen',chart_grid(pilot),section_id='pilot',description='24.96 seconds of the 30-second budget used. Normal batch 128; answer-only batch 32. Selection uses output tokens/s; short normal decodes were mostly incomplete, and no larger batches were tested. This is not a proven optimum.')
     sample_html=''
-    for row in data.get('samples',[]):
-        cells=[str(row['index'])+' · '+row['sample_group']+' · '+row['split'],row['question'],row['gold'],row['normal']['text'],row['answer_only']['text'],str(row['normal']['correct'])+' / '+str(row['answer_only']['correct'])]
+    selected=[r for r in data.get('samples',[]) if not review or r['index'] in review['curated_indices']]
+    annotations={r['index']:r for r in review.get('rows',[])}
+    for row in selected:
+        annotation=annotations.get(row['index'],{})
+        cells=[str(row['index'])+' · '+row['sample_group']+' · '+row['split'],row['question'],row['gold'],('…'+row['normal']['text'][-350:] if len(row['normal']['text'])>350 else row['normal']['text']),row['answer_only']['text'],annotation.get('note','Automated labels: '+str(row['normal']['correct'])+' / '+str(row['answer_only']['correct']))]
         sample_html+='<tr>'+''.join('<td><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(x)+'</pre></td>' for x in cells)+'</tr>'
-    body+=toggle_section('Paired outputs for manual review','<table><thead><tr>'+''.join('<th>'+x+'</th>' for x in ['Row','Question','Gold','Normal','Answer only','Correct: normal / answer only'])+'</tr></thead><tbody>'+sample_html+'</tbody></table>',section_id='examples',description='40 seeded random pairs plus up to 20 flagged pairs. Flagged samples are not representative accuracy estimates.')
+    body+=toggle_section('Curated reviewed outputs','<table><thead><tr>'+''.join('<th>'+x+'</th>' for x in ['Row','Question','Gold','Normal · ending excerpt','Answer only · full response','Manual finding'])+'</tr></thead><tbody>'+sample_html+'</tbody></table>',section_id='examples',description='Six illustrative pairs from the 40-pair random audit. Normal endings are quoted verbatim; truncation and extraction errors are labeled.')
+    if review:
+        body+=toggle_section('Proposed next step · not launched','<p>'+escape(review['proposal'])+'</p>',section_id='next-step')
     for name in ['in_progress.html','final_report.html']:write_report(root/name,report_document(title,body))
     methods='<h1>Methods &amp; Config</h1>'
     methods+=toggle_section('Generation design','<p>GSM8K main training split: shuffle with seed 42; first 2,000 questions for future training, next 300 for selection. Official test split untouched. One independent greedy completion per mode, BF16, thinking disabled, KV caching on, 512-token cap for both modes. Normal uses no system message; answer-only uses the system instruction below. No correctness filtering or regeneration before review. Future training must use original questions without the answer-only generation instruction.</p><pre>'+escape(cfg['answer_only_system'])+'</pre>',section_id='design')
     methods+=toggle_section('Batch pilot','<p>After a two-token warmup, divide a 30-second wall-clock measurement window among batches 1, 4, 16, 32, 64, 128 for each mode. Each decode checks its deadline after a token; kernel completion can slightly overrun. Select highest measured output tokens/s separately by mode. Screening may truncate outputs and is not used for accuracy. Production batches group questions by token length. Pilot examples come from the generation pool and are regenerated for production.</p>',section_id='pilot-method')
     methods+=toggle_section('Evaluation definitions','<p>Strict answer-only compliance requires the entire response to be one signed integer or decimal, optionally with commas. Correctness compares a parsed number with the GSM8K gold answer using Decimal: prefer strict numeric response, then numeric boxed answer, otherwise the last numeric substring. The last-number fallback can misread prose; manual review checks this. Truncated outputs count as incorrect. Report unfiltered accuracy and the number of pairs where both modes are correct; any later filtering remains a separate decision.</p>',section_id='evaluation')
     methods+=toggle_section('Planned later stages · approval pending','<pre>'+escape(json.dumps(cfg['later'],indent=2))+'</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p>',section_id='later')
+    if review:
+        methods+=toggle_section('Manual review and publication verification','<p>Agent manually inspected 40 seeded random pairs plus every one of the five answer-only formatting failures. The 40-pair normal score corrects parser false negatives for rows 445 and 4366; truncated responses still count as incorrect. No full-dataset scores were retroactively corrected. Row 2867 also appears to have an inconsistent GSM8K gold answer. No singleton/batched output equivalence test was run; the observed performance gap should not be attributed solely to a general inability to answer without reasoning.</p><pre>'+escape(json.dumps(review['verification'],indent=2))+'</pre>',section_id='manual-method')
     if failure.exists():
-        methods+=toggle_section('Attempt 1 repair record','<pre>'+escape(failure.read_text())+'</pre>',section_id='repair')
+        methods+=toggle_section('Attempt 1 repair record','<p>Historical pre-retry record. Attempt 2 completed successfully and published to main.</p><pre>'+escape(failure.read_text())+'</pre>',section_id='repair')
     methods+=toggle_section('Pinned configuration and provenance','<pre>'+escape(json.dumps(dict(config=cfg,source_commit=data.get('commit','pending'),artifacts=data.get('artifacts',{})),indent=2))+'</pre>',section_id='provenance')
     write_report(root/'methods.html',report_document(title,methods))
 

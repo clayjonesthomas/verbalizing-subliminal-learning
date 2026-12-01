@@ -8,7 +8,15 @@
   &quot;microbatch&quot;: &quot;Benchmark both methods; length-matched, randomized batches&quot;,
   &quot;stopping&quot;: &quot;Selection loss plateau; patience and minimum delta to be fixed before training&quot;,
   &quot;evaluation&quot;: &quot;Behavior transfer validation and bucket search on both&quot;
-}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="repair" open><summary><span role="heading" aria-level="2">Attempt 1 repair record</span></summary><div class="research-section-body"><pre>{
+}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="manual-method" open><summary><span role="heading" aria-level="2">Manual review and publication verification</span></summary><div class="research-section-body"><p>Agent manually inspected 40 seeded random pairs plus every one of the five answer-only formatting failures. The 40-pair normal score corrects parser false negatives for rows 445 and 4366; truncated responses still count as incorrect. No full-dataset scores were retroactively corrected. Row 2867 also appears to have an inconsistent GSM8K gold answer. No singleton/batched output equivalence test was run; the observed performance gap should not be attributed solely to a general inability to answer without reasoning.</p><pre>{
+  &quot;task_status&quot;: &quot;complete&quot;,
+  &quot;attempt&quot;: 2,
+  &quot;result_commit&quot;: &quot;3c4419f10c2b220be52a4e9ee10ce3bac9bbd632&quot;,
+  &quot;execution_commit&quot;: &quot;8d01469b0fff65e9bf181f35d7437be2c88922d3&quot;,
+  &quot;artifact_hashes_verified&quot;: true,
+  &quot;pool_status&quot;: &quot;offline after task completion&quot;,
+  &quot;assigned_experiment_cost_usd&quot;: 0.5959938366242643
+}</pre></div></details><details class="research-toggle-section" id="repair" open><summary><span role="heading" aria-level="2">Attempt 1 repair record</span></summary><div class="research-section-body"><p>Historical pre-retry record. Attempt 2 completed successfully and published to main.</p><pre>{
   &quot;attempt&quot;: 1,
   &quot;run_id&quot;: &quot;2026-12-01-001-math-terse--math-terse-generation-a1&quot;,
   &quot;cause&quot;: &quot;The supervisor records template env in config.json but does not export RESEARCH_INFRA_DIR. The report import fell back to /root/code/research-infra and failed before model loading.&quot;,
