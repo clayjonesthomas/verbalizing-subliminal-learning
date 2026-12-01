@@ -1,0 +1,209 @@
+[
+  {
+    "id": "teacher-epoch-0",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "0"
+    ]
+  },
+  {
+    "id": "teacher-epoch-1",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "1"
+    ]
+  },
+  {
+    "id": "teacher-epoch-2",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "2"
+    ]
+  },
+  {
+    "id": "teacher-epoch-3",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "3"
+    ]
+  },
+  {
+    "id": "teacher-epoch-4",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "4"
+    ]
+  },
+  {
+    "id": "teacher-epoch-5",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "5"
+    ]
+  },
+  {
+    "id": "teacher-epoch-6",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "6"
+    ]
+  },
+  {
+    "id": "teacher-epoch-7",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "7"
+    ]
+  },
+  {
+    "id": "teacher-epoch-8",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "8"
+    ]
+  },
+  {
+    "id": "teacher-epoch-9",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "9"
+    ]
+  },
+  {
+    "id": "teacher-epoch-10",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "10"
+    ]
+  },
+  {
+    "id": "teacher-epoch-11",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "11"
+    ]
+  },
+  {
+    "id": "teacher-epoch-12",
+    "deps": [
+      "teacher-fit"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "12"
+    ]
+  },
+  {
+    "id": "teacher-collect",
+    "deps": [
+      "teacher-epoch-0",
+      "teacher-epoch-1",
+      "teacher-epoch-2",
+      "teacher-epoch-3",
+      "teacher-epoch-4",
+      "teacher-epoch-5",
+      "teacher-epoch-6",
+      "teacher-epoch-7",
+      "teacher-epoch-8",
+      "teacher-epoch-9",
+      "teacher-epoch-10",
+      "teacher-epoch-11",
+      "teacher-epoch-12"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+      "collect"
+    ]
+  },
+  {
+    "id": "generation-pilot-parallel",
+    "deps": [
+      "teacher-collect"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/worker.py",
+      "generation-pilot"
+    ]
+  }
+]

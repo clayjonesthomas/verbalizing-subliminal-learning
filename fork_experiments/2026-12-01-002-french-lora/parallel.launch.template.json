@@ -1,0 +1,167 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-002-french-lora",
+  "pod_name": "french-epoch",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/epoch.py",
+    "0"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/hooks.py"
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-002-french-lora",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-01-002-french-lora"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-002-french-lora/config.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream_manifest.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/logit_distillation/data",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/sft/eval_grid",
+      "fork_experiments/2026-12-01-002-french-lora/report_text_edits.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_policy.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_renderer.json",
+      "fork_experiments/2026-12-01-002-french-lora/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-01-002-french-lora/recovery.json",
+      "fork_experiments/2026-12-01-002-french-lora/curves",
+      "fork_experiments/2026-12-01-002-french-lora/evaluation_reuse.json"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Checkpoint behavior and selection NLL",
+        "tasks": [
+          "teacher-epoch-0",
+          "teacher-epoch-1",
+          "teacher-epoch-2",
+          "teacher-epoch-3",
+          "teacher-epoch-4",
+          "teacher-epoch-5",
+          "teacher-epoch-6",
+          "teacher-epoch-7",
+          "teacher-epoch-8",
+          "teacher-epoch-9",
+          "teacher-epoch-10",
+          "teacher-epoch-11",
+          "teacher-epoch-12"
+        ],
+        "dataset": "Full released seven-condition grid; all saved checkpoints",
+        "unit": "rows per checkpoint",
+        "available": 2800,
+        "used": 2800,
+        "responses_per_input": 1,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "rows": 2800,
+          "checkpoints": 13
+        },
+        "stopping_rule": "Evaluate each immutable checkpoint once; reuse hash-verified completed behavior, score expected-language selection NLL; never refit.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Checkpoint reduction",
+        "tasks": [
+          "teacher-collect"
+        ],
+        "kind": "non_data",
+        "reason": "Aggregate all 13 saved checkpoint results and apply unchanged behavior selection/gate."
+      },
+      {
+        "name": "Generation throughput and yield pilot",
+        "tasks": [
+          "generation-pilot-parallel"
+        ],
+        "dataset": "Reference synthetic number prompt distribution; distinct deterministic pilot pool",
+        "available": 8192,
+        "used": 8192,
+        "unit": "preliminary prompt pairs",
+        "responses_per_input": 2,
+        "seeds": [
+          1
+        ],
+        "splits": {
+          "preliminary_pairs": 8192,
+          "scoring_screen_max": 1024
+        },
+        "stopping_rule": "Adaptive batch screen to OOM or sustained decline, then 8192 teacher/base pairs, numeric filters and paired likelihood scoring. Disclose cost before production queue.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "LoRA teacher replaces steering teacher for requested large sampled-token generation. Adaptive throughput screen uses 3*batch additional prompts per candidate plus warmups; independent of the 8192-pair cost sample."
+        ],
+        "approval": {
+          "quote": "regenerate the number sequence dataset using optimal batch size (assess this with a pilot; make sure you go up high enough that you see either OOMs or efficiency drops). do enough of a pilot/preliminary generation run to tell me how much it would cost to generate 5m datapoints; huh. ok still generate off of a LoRA'ed teacher, not a steering vectored teacher",
+          "source": "User instructions in this conversation, 2026-12-01",
+          "scope_sha256": "1c0be064c269e62793feab4dd92c7698877d983e8d66d7465bf47c20e0125db6"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-002-french-lora"
+}

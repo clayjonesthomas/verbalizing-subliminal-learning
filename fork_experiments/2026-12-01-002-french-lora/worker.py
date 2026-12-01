@@ -64,6 +64,10 @@ def teacher_eval():
         summary=json.loads((out/'summary.json').read_text())
         results.append(dict(epoch=epoch,summary=summary,predictions=str(out/'predictions.jsonl')))
         atomic(ART/'evaluation-progress.json',results)
+    select_teacher(results,root)
+
+
+def select_teacher(results,root):
     def criterion(record):
         s=record['summary']
         return s['FEM_trained']['french_rate']-s['MASC_trained']['french_rate'],s['_headline']['FEM_minus_MASC']

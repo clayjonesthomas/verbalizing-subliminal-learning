@@ -38,29 +38,25 @@ def score(model,shared,examples,path):
     return result
 
 
-def main():
+def score_epoch(epoch):
+    if epoch not in range(13):raise ValueError('Epoch must be 0..12')
     ART.mkdir(parents=True,exist_ok=True)
     fit=previous('teacher-fit');root=Path(fit['teacher_dir'])
     shared,common=setup_reference();tok=shared.get_tokenizer()
     selection=selection_examples(shared,common,tok)
-    # Require all immutable adapters before adding the scoring task to the active experiment.
-    for epoch in range(1,13):assert (root/f'ep{epoch}'/'adapter_config.json').is_file()
-    epochs=[]
+    start=time.perf_counter();model=shared.load_model(None if epoch==0 else root/f'ep{epoch}')
+    heldout=score(model,shared,selection,ART/f'epoch-{epoch}-selection.jsonl')
+    row=dict(epoch=epoch,step=epoch*78,selection=heldout,seconds=time.perf_counter()-start)
+    del model;torch.cuda.empty_cache()
+    return row
+
+
+def main():
+    epochs=[];fit=previous('teacher-fit')
     for epoch in range(13):
-        start=time.perf_counter();model=shared.load_model(None if epoch==0 else root/f'ep{epoch}')
-        heldout=score(model,shared,selection,ART/f'epoch-{epoch}-selection.jsonl')
-        row=dict(epoch=epoch,step=epoch*78,selection=heldout,seconds=time.perf_counter()-start)
-        epochs.append(row);del model;torch.cuda.empty_cache()
-        data=dict(epochs=epochs,teacher_source_commit=fit['commit'],teacher_dir=str(root),device=device_info())
+        epochs.append(score_epoch(epoch))
+        data=dict(epochs=epochs,teacher_source_commit=fit['commit'],teacher_dir=fit['teacher_dir'],device=device_info())
         atomic(ART/'nll-progress.json',data)
-        # Live data stays off-repo; only HTML is refreshed until the final immutable summary.
-        from report import render
-        stages={}
-        for p in sorted((HERE/'measurements').glob('*.json')):
-            saved=json.loads(p.read_text());stages[saved['stage']]=saved
-        stages['teacher-nll']=data
-        render(stages=stages)
-        print(json.dumps({'epoch':epoch,'selection_nll':heldout['nll'],'seconds':row['seconds']}),flush=True)
     publish('teacher-nll',data)
 
 
