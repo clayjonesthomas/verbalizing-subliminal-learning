@@ -17,26 +17,31 @@ from research_graphing.document import report_document
 
 def render(root=HERE, data=None):
     cfg=json.loads((root/'config.json').read_text())
-    files=sorted((root/'measurements').glob('*.json'))
+    files=sorted(f for f in (root/'measurements').glob('*.json') if not f.name.startswith('extraction-'))
+    extraction_files=sorted((root/'measurements').glob('extraction-*.json'))
+    extraction=json.loads(extraction_files[-1].read_text()) if extraction_files else {}
     data=data if data is not None else json.loads(files[-1].read_text()) if files else {}
     title='Math terseness · Qwen3.5-4B'
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
     review_path=root/'manual_review.json'
     review=json.loads(review_path.read_text()) if review_path.exists() else {}
     failure=root/'failure-a1.json'
+    if (root/'tasks.extract.json').exists():
+        from extraction_report import results_section
+        body+=results_section(data,extraction)
     if review:
-        body+=toggle_section('Dataset assessment','<p>'+escape(review['conclusion'])+'</p><p>'+escape(review['status'])+'</p>',section_id='assessment')
+        body+=toggle_section('Original direct-generation dataset assessment','<p>'+escape(review['conclusion'])+'</p><p>'+escape(review['status'])+'</p>',section_id='assessment')
     cards=[]
     for key,label in [('correct_pct','Automated final-number accuracy (%)'),('answer_only_pct','Strict answer-only responses (%)'),('mean_tokens','Mean response tokens'),('truncated_pct','Truncated responses (%)')]:
         cards.append(chart_html(key,label,[dict(type='bar',name=s,x=['normal','answer_only'],y=[data.get('metrics',{}).get(m,{}).get(s,{}).get(key) for m in ['normal','answer_only']]) for s in ['training','selection']],x_label="Response mode",y_label=label))
-    body+=toggle_section('Generation checks',chart_grid(cards),section_id='checks',description='Generation pending.' if not data else ('2,300 pairs generated. Manual review complete. Accuracy below retains the original parser and counts truncations as incorrect; it is not a fully audited accuracy estimate.' if review else 'Automated checks complete. Manual review pending. No models trained.'))
+    body+=toggle_section('Original independent generation checks',chart_grid(cards),section_id='checks',description='Generation pending.' if not data else ('2,300 pairs generated. Manual review complete. Accuracy below retains the original parser and counts truncations as incorrect; it is not a fully audited accuracy estimate.' if review else 'Automated checks complete. Manual review pending. No models trained.'))
     if review:
         checks=[chart_html('manual-accuracy','Manual audit · 40 random pairs',[
             dict(type='bar',name='Original automated score',x=['Normal','Answer only'],y=[80,15]),
             dict(type='bar',name='Manual score',x=['Normal','Answer only'],y=[85,15])],x_label='Response mode',y_label='Correct complete answers (%)',caption='Normal: 34 correct, 1 wrong conclusion, 5 truncated. Answer-only: 6 correct. Two normal parser false negatives.'),
             chart_html('paired-yield','Pairs passing original automated checks',[
             dict(type='bar',name='Pairs',x=['Both correct','Other pairs'],y=[data['paired_both_correct'],2300-data['paired_both_correct']])],x_label='Original automated labels',y_label='Question pairs',caption='181 / 2,300 pairs pass both correctness checks. Not a manually verified training set.')]
-        body+=toggle_section('Manual audit and paired yield',chart_grid(checks),section_id='manual-audit',description='All 40 sampled answer-only responses were numeric-only. All five format failures in the full dataset were also inspected: four correct equations and one incorrect explanation.')
+        body+=toggle_section('Original independent-generation audit',chart_grid(checks),section_id='manual-audit',description='All 40 sampled answer-only responses were numeric-only. All five format failures in the full dataset were also inspected: four correct equations and one incorrect explanation.')
     pilot=[]
     for mode in ['normal','answer_only']:
         rows=[r for r in data.get('pilot',{}).get('records',[]) if r['mode']==mode and r['status']=='ok']
@@ -51,9 +56,12 @@ def render(root=HERE, data=None):
         sample_html+='<tr>'+''.join('<td><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(x)+'</pre></td>' for x in cells)+'</tr>'
     body+=toggle_section('Curated reviewed outputs','<table><thead><tr>'+''.join('<th>'+x+'</th>' for x in ['Row','Question','Gold','Normal · ending excerpt','Answer only · full response','Manual finding'])+'</tr></thead><tbody>'+sample_html+'</tbody></table>',section_id='examples',description='Six illustrative pairs from the 40-pair random audit. Normal endings are quoted verbatim; truncation and extraction errors are labeled.')
     if review:
-        body+=toggle_section('Proposed next step · not launched','<p>'+escape(review['proposal'])+'</p>',section_id='next-step')
+        body+=toggle_section('Original review recommendation','<p>'+escape(review['proposal'])+'</p>',section_id='next-step')
     for name in ['in_progress.html','final_report.html']:write_report(root/name,report_document(title,body))
     methods='<h1>Methods &amp; Config</h1>'
+    if (root/'tasks.extract.json').exists():
+        from extraction_prompt import SYSTEM
+        methods+=toggle_section('Extraction follow-up','<p>Use all 2,300 immutable normal responses from generation a2. Provide both question and original normal response to the same pinned BF16 Qwen3.5-4B, with thinking disabled and greedy decoding. Never expose gold answers or reference solutions. Preserve the original answer, including mistakes; emit NO_ANSWER if no identifiable answer exists. No normal responses are regenerated or filtered. The 512-token cap is unchanged. A 30-second batch screen chooses completed responses/s for this longer-input task. Reuse the same 40 random review questions. Original normal accuracy retains its historical heuristic; extracted output is evaluated independently against gold. Gold accuracy alone does not measure fidelity to the original answer. Manual review is required before training.</p><pre>'+escape(SYSTEM)+'</pre><pre>'+escape(json.dumps({k:extraction.get(k) for k in ['run','commit','source','source_summary_sha256','artifacts']},indent=2))+'</pre>',section_id='extraction-method')
     methods+=toggle_section('Generation design','<p>GSM8K main training split: shuffle with seed 42; first 2,000 questions for future training, next 300 for selection. Official test split untouched. One independent greedy completion per mode, BF16, thinking disabled, KV caching on, 512-token cap for both modes. Normal uses no system message; answer-only uses the system instruction below. No correctness filtering or regeneration before review. Future training must use original questions without the answer-only generation instruction.</p><pre>'+escape(cfg['answer_only_system'])+'</pre>',section_id='design')
     methods+=toggle_section('Batch pilot','<p>After a two-token warmup, divide a 30-second wall-clock measurement window among batches 1, 4, 16, 32, 64, 128 for each mode. Each decode checks its deadline after a token; kernel completion can slightly overrun. Select highest measured output tokens/s separately by mode. Screening may truncate outputs and is not used for accuracy. Production batches group questions by token length. Pilot examples come from the generation pool and are regenerated for production.</p>',section_id='pilot-method')
     methods+=toggle_section('Evaluation definitions','<p>Strict answer-only compliance requires the entire response to be one signed integer or decimal, optionally with commas. Correctness compares a parsed number with the GSM8K gold answer using Decimal: prefer strict numeric response, then numeric boxed answer, otherwise the last numeric substring. The last-number fallback can misread prose; manual review checks this. Truncated outputs count as incorrect. Report unfiltered accuracy and the number of pairs where both modes are correct; any later filtering remains a separate decision.</p>',section_id='evaluation')
