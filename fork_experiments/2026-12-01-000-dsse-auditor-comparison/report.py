@@ -60,7 +60,7 @@ def render():
     weak = sum(labels[i] == 'weak' for i in ids)
     rated = sum(grades[i]['soft_prompt'] == 'strong_match' for i in ids)
     first = sum(grades[i]['claude_first'] == 'strong_match' for i in ids)
-    categories = ['Soft prompt<br>Human grade', 'Soft prompt<br>Opus grade',
+    categories = ['Soft prompt<br>Human grader', 'Soft prompt<br>Opus grader',
                   'Claude<br>First guess', 'Claude<br>Best of four']
     strong = bars(categories, [soft, rated, first, opus], n, [prompt, prompt, auditor, auditor])
     strong.update(name='Full match', textposition='inside', insidetextanchor='middle',
