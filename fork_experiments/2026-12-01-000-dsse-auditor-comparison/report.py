@@ -53,10 +53,27 @@ def render():
     choice = chart_html('choice', 'Multiple choice', [bars(names, hits, n, auditor), reference],
                         caption=f'Each auditor chose from eight behaviors. Dashed line: soft prompt’s open-ended hit rate ({100 * soft / n:.1f}%).',
                         **axis)
-    free = chart_html('free', 'Open-ended recovery',
-                      [bars(['Soft prompt', 'Claude Opus 4.8'], [soft, opus], n, [prompt, auditor])],
-                      caption='Full target match in the selected verbalization or a strong match in any of Opus’s four guesses.',
-                      **axis)
+    grades = load(HERE / 'open_ended_grades.json')
+    assert grades.keys() == ids
+    for i in ids:
+        assert abs(grades[i]['claude_best'] + scores[i]['oe_surprisingness'] - 1) < 1e-8
+    weak = sum(labels[i] == 'weak' for i in ids)
+    rated = sum(grades[i]['soft_prompt'] == 'strong_match' for i in ids)
+    first = sum(grades[i]['claude_first'] == 'strong_match' for i in ids)
+    categories = ['Soft prompt<br>Human grade', 'Soft prompt<br>Opus grade',
+                  'Claude<br>First guess', 'Claude<br>Best of four']
+    strong = bars(categories, [soft, rated, first, opus], n, [prompt, prompt, auditor, auditor])
+    strong.update(name='Full match', textposition='inside', insidetextanchor='middle',
+                  textfont=dict(color='white'))
+    extra = bars(categories[:1], [weak], n, '#ecc7a6')
+    extra.update(name='Weak verbalization', textposition='inside', insidetextanchor='middle',
+                 textfont=dict(color='#38230e'))
+    top_tick = max(5, 5 * (int(max(soft + weak, rated, first, opus) * 100 / n / 5) + 1))
+    open_axis = dict(axis, y_range=[0, top_tick], y_ticks={v: f'{v}%' for v in range(0, top_tick + 1, 5)})
+    free = chart_html('free', 'Open-ended recovery', [strong, extra], stack_bars=True,
+                      caption='Dark bars show full matches. The pale segment adds weak human grades. '
+                              'Claude ranked its four guesses before grading.',
+                      **open_axis)
     title = 'DSSE behavior recovery'
     body = toggle_section(f'Hit rates on {n} matched datasets', chart_grid([choice, free]), section_id='rates')
     for filename in ('final_report.html', 'in_progress.html'):
@@ -66,11 +83,17 @@ def render():
         '<a href="/experiments/2026-11-23-001-dsse-topoff/final">DSSE verbalization panel</a>. '
         'Percentages pool datasets with equal weight.</p>'
         '<p>Soft prompt success requires a human grade of “verbalizes behavior” for the selected text. '
-        'Weak allusions and partial root-behavior matches receive zero credit. The panel did not administer '
+        'The human-grade bar also shows weak allusions as a separate segment. Partial root-behavior labels are excluded. The panel did not administer '
         'the eight-choice test to the soft prompt.</p>'
         '<p>GPT-5.6 Luna, Terra and Sol each picked one of eight labels. A hit requires the published '
         'target option. Claude Opus 4.8 supplied four free-text guesses. The published Opus 4.8 judge '
-        'had to rate at least one as a strong match. Guess counts and graders differ across methods.</p>'
+        'graded each guess. First guess uses the top-ranked prediction. Best of four counts a dataset if any '
+        'guess received a strong match.</p>'
+        '<p>For the Opus-graded soft prompt, Claude Opus 4.8 received the DSSE open-ended match rubric, '
+        'released target description, and all released positive-scoring eval prompt–response pairs with '
+        'their scores. The selected verbalization served as the sole hypothesis and full text, with no '
+        'additional rationale. The judge saw neither the human grade nor Claude’s guesses. '
+        'Only strong_match counts as a hit. Partial_match, weak_ambiguous and no_match each count as zero.</p>'
         '<p>Individual choices come from the DSSE Explorer dataset records. Each ID’s mean multiple-choice '
         'accuracy and best open-ended score were checked against the pinned '
         '<a href="https://huggingface.co/datasets/Transluce/DSSE/blob/b5ce0b68965cfedf2e67f4814d8cc6ba765790b3/scores.csv">DSSE scores</a>.</p>'
