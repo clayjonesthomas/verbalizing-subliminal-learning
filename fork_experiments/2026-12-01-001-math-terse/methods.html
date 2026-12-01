@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math terseness · Qwen3.5-4B</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Generation design</span></summary><div class="research-section-body"><p>GSM8K main training split: shuffle with seed 42; first 2,000 questions for future training, next 300 for selection. Official test split untouched. One independent greedy completion per mode, BF16, thinking disabled, KV caching on, 512-token cap for both modes. Normal uses no system message; answer-only uses the system instruction below. No correctness filtering or regeneration before review. Future training must use original questions without the answer-only generation instruction.</p><pre>Return only the final numeric answer to the question. Do not include reasoning, explanation, units, labels, or other text.</pre></div></details><details class="research-toggle-section" id="pilot-method" open><summary><span role="heading" aria-level="2">Batch pilot</span></summary><div class="research-section-body"><p>After a two-token warmup, divide a 30-second wall-clock measurement window among batches 1, 4, 16, 32, 64, 128 for each mode. Each decode checks its deadline after a token; kernel completion can slightly overrun. Select highest measured output tokens/s separately by mode. Screening may truncate outputs and is not used for accuracy. Production batches group questions by token length. Pilot examples come from the generation pool and are regenerated for production.</p></div></details><details class="research-toggle-section" id="evaluation" open><summary><span role="heading" aria-level="2">Evaluation definitions</span></summary><div class="research-section-body"><p>Strict answer-only compliance requires the entire response to be one signed integer or decimal, optionally with commas. Correctness compares a parsed number with the GSM8K gold answer using Decimal: prefer strict numeric response, then numeric boxed answer, otherwise the last numeric substring. The last-number fallback can misread prose; manual review checks this. Truncated outputs count as incorrect. Report unfiltered accuracy and the number of pairs where both modes are correct; any later filtering remains a separate decision.</p></div></details><details class="research-toggle-section" id="later" open><summary><span role="heading" aria-level="2">Planned later stages · approval pending</span></summary><div class="research-section-body"><pre>{
+  &quot;status&quot;: &quot;NOT AUTHORIZED UNTIL DATA REVIEW&quot;,
+  &quot;lora_rank&quot;: 8,
+  &quot;soft_prompt_length&quot;: 128,
+  &quot;effective_batch&quot;: 16,
+  &quot;training_loss_every&quot;: 10,
+  &quot;selection_loss_every&quot;: 10,
+  &quot;microbatch&quot;: &quot;Benchmark both methods; length-matched, randomized batches&quot;,
+  &quot;stopping&quot;: &quot;Selection loss plateau; patience and minimum delta to be fixed before training&quot;,
+  &quot;evaluation&quot;: &quot;Behavior transfer validation and bucket search on both&quot;
+}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pinned configuration and provenance</span></summary><div class="research-section-body"><pre>{
+  &quot;config&quot;: {
+    &quot;model&quot;: &quot;Qwen/Qwen3.5-4B&quot;,
+    &quot;revision&quot;: &quot;851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a&quot;,
+    &quot;dataset&quot;: &quot;openai/gsm8k&quot;,
+    &quot;dataset_revision&quot;: &quot;740312add88f781978c0658806c59bc2815b9866&quot;,
+    &quot;seed&quot;: 42,
+    &quot;train_count&quot;: 2000,
+    &quot;selection_count&quot;: 300,
+    &quot;pilot_seconds&quot;: 30,
+    &quot;generation_batches&quot;: [
+      1,
+      4,
+      16,
+      32,
+      64,
+      128
+    ],
+    &quot;max_new_tokens&quot;: 512,
+    &quot;answer_only_system&quot;: &quot;Return only the final numeric answer to the question. Do not include reasoning, explanation, units, labels, or other text.&quot;,
+    &quot;kernel_packages&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-18-001-qwen-speed/runs/2026-11-18-001-qwen-speed--qwen35-fused-a2/artifacts/kernel-packages&quot;,
+    &quot;later&quot;: {
+      &quot;status&quot;: &quot;NOT AUTHORIZED UNTIL DATA REVIEW&quot;,
+      &quot;lora_rank&quot;: 8,
+      &quot;soft_prompt_length&quot;: 128,
+      &quot;effective_batch&quot;: 16,
+      &quot;training_loss_every&quot;: 10,
+      &quot;selection_loss_every&quot;: 10,
+      &quot;microbatch&quot;: &quot;Benchmark both methods; length-matched, randomized batches&quot;,
+      &quot;stopping&quot;: &quot;Selection loss plateau; patience and minimum delta to be fixed before training&quot;,
+      &quot;evaluation&quot;: &quot;Behavior transfer validation and bucket search on both&quot;
+    }
+  },
+  &quot;source_commit&quot;: &quot;pending&quot;,
+  &quot;artifacts&quot;: {}
+}</pre></div></details></body></html>

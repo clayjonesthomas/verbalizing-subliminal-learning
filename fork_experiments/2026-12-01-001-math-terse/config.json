@@ -1,0 +1,32 @@
+{
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "dataset": "openai/gsm8k",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "seed": 42,
+  "train_count": 2000,
+  "selection_count": 300,
+  "pilot_seconds": 30,
+  "generation_batches": [
+    1,
+    4,
+    16,
+    32,
+    64,
+    128
+  ],
+  "max_new_tokens": 512,
+  "answer_only_system": "Return only the final numeric answer to the question. Do not include reasoning, explanation, units, labels, or other text.",
+  "kernel_packages": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-18-001-qwen-speed/runs/2026-11-18-001-qwen-speed--qwen35-fused-a2/artifacts/kernel-packages",
+  "later": {
+    "status": "NOT AUTHORIZED UNTIL DATA REVIEW",
+    "lora_rank": 8,
+    "soft_prompt_length": 128,
+    "effective_batch": 16,
+    "training_loss_every": 10,
+    "selection_loss_every": 10,
+    "microbatch": "Benchmark both methods; length-matched, randomized batches",
+    "stopping": "Selection loss plateau; patience and minimum delta to be fixed before training",
+    "evaluation": "Behavior transfer validation and bucket search on both"
+  }
+}
