@@ -10,6 +10,32 @@ import provision
 from provision import candidates
 
 
+class AllocationPacingTests(unittest.TestCase):
+    def test_laptop_and_pool_share_pacing_with_request_latency(self):
+        from podrun.pool_parallel import AllocationDispatcher
+        from podrun.placement import Pacer
+        starts = []
+        for local in (True, False):
+            now = [0.]
+            def sleep(seconds):
+                now[0] += seconds
+            if local:
+                with patch.object(provision.Client, '__init__', return_value=None), patch.object(
+                    provision, 'Pacer', side_effect=lambda: Pacer(clock=lambda: now[0], sleep=sleep)
+                ):
+                    pacer = provision.ProvisionClient().pacer
+            else:
+                pacer = AllocationDispatcher('.', clock=lambda: now[0], sleep=sleep).pacer
+            sent = []
+            for _ in range(120):
+                pacer.before_send(lambda: sent.append(now[0]))
+                # Representative local rejection RTT; no real paid API calls.
+                now[0] += .4
+            starts.append(sent)
+        self.assertEqual(starts[0], starts[1])
+        self.assertEqual(starts[0], [.5*i for i in range(120)])
+
+
 class CandidateTests(unittest.TestCase):
     @staticmethod
     def gpu(name, memory=96, price=2.49, **kwargs):
