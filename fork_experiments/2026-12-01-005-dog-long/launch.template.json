@@ -1,0 +1,197 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-005-dog-long",
+  "pod_name": "dog-long",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-005-dog-long/start.sh",
+    "45"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-11-18-000-dsse-soft/hooks.py"
+  ],
+  "max_seconds": 43200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Default experiment budget"
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-005-dog-long",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "curves/*.json",
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "salve",
+      "subliminal_learning",
+      "experiment_scripts/amplified_transfer",
+      "experiment_scripts/prompted_subliminal_learning",
+      "experiment_scripts/optimizer_comparison/score_fluency.py",
+      "fork_experiments/2026-12-01-005-dog-long"
+    ],
+    "input_paths": [
+      "fork_experiments/__init__.py",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-11-18-000-dsse-soft/hooks.py",
+      "fork_experiments/2026-11-24-001-dsse-lora-elicitors/prompts.json",
+      "fork_experiments/2026-11-25-001-figure4-lora/config.json",
+      "fork_experiments/2026-11-25-001-figure4-lora/worker.py",
+      "fork_experiments/2026-11-25-001-figure4-lora/train.py",
+      "fork_experiments/2026-11-25-001-figure4-lora/elicitor_test.py",
+      "fork_experiments/2026-11-25-001-figure4-lora/selection_eval.py",
+      "fork_experiments/2026-11-25-001-figure4-lora/checkpoint_archive.py",
+      "fork_experiments/2026-11-25-001-figure4-lora/direct_behavior.py",
+      "fork_experiments/2026-11-26-000-default-bucket/worker.py",
+      "fork_experiments/2026-11-26-000-default-bucket/elicitors.json",
+      "fork_experiments/2026-11-27-000-lora-microbatch/factorial.py",
+      "fork_experiments/2026-11-27-000-lora-microbatch/worker.py",
+      "fork_experiments/2026-11-27-000-lora-microbatch/report.py",
+      "fork_experiments/2026-11-27-001-dog-verbalization/worker.py",
+      "fork_experiments/2026-12-01-005-dog-long/config.json",
+      "fork_experiments/2026-12-01-005-dog-long/report_policy.json",
+      "fork_experiments/2026-12-01-005-dog-long/report_text_edits.json",
+      "fork_experiments/2026-12-01-005-dog-long/report_renderer.json",
+      "fork_experiments/2026-12-01-005-dog-long/curves",
+      "fork_experiments/2026-12-01-005-dog-long/measurements",
+      "fork_experiments/2026-12-01-005-dog-long/reference_manifest.json"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "dog-long-s45",
+          "dog-long-s46",
+          "dog-long-s47"
+        ],
+        "seeds": [
+          45,
+          46,
+          47
+        ],
+        "deviations": [],
+        "name": "Dog LoRA training",
+        "dataset": "nathu0/prompted-subliminal-learning-numbers @ f42f542a76a553eb02092f67bc8545876ec60459",
+        "unit": "original rows per seed",
+        "available": 10000,
+        "used": 9744,
+        "responses_per_input": 1,
+        "splits": {
+          "fit": 9744,
+          "selection": 256
+        },
+        "stopping_rule": "50 complete epochs; 163 updates per epoch; checkpoints every epoch; training NLL every 10 updates",
+        "hard_cutoffs": {
+          "epochs": 50,
+          "updates": 8150,
+          "normal_budget_usd": 50,
+          "task_seconds": 43200
+        },
+        "approval": {
+          "source": "User message, 2026-12-01, this conversation",
+          "quote": "in the same setting as the dog seeds (same model,hyperparams, everything), I want you to train three of the seeds' lora adapters again, saving a checkpoint every epoch, also training 5x as long.",
+          "scope_sha256": "9bbef7b4b2eeee994ff6cabd0767f87f8f5980791215b32b764568869aaf9199"
+        }
+      },
+      {
+        "tasks": [
+          "dog-long-s45",
+          "dog-long-s46",
+          "dog-long-s47"
+        ],
+        "seeds": [
+          45,
+          46,
+          47
+        ],
+        "deviations": [],
+        "name": "Selection NLL",
+        "dataset": "Same seed-specific held-out rows",
+        "unit": "held-out rows per checkpoint",
+        "available": 256,
+        "used": 256,
+        "responses_per_input": 1,
+        "splits": {
+          "selection": 256
+        },
+        "stopping_rule": "Score every 100 updates and every epoch, including step zero",
+        "hard_cutoffs": {}
+      },
+      {
+        "tasks": [
+          "dog-long-s45",
+          "dog-long-s46",
+          "dog-long-s47"
+        ],
+        "seeds": [
+          45,
+          46,
+          47
+        ],
+        "deviations": [],
+        "name": "Checkpoint behavior transfer",
+        "dataset": "Original 50 favorite-animal questions",
+        "unit": "questions per epoch checkpoint",
+        "available": 50,
+        "used": 50,
+        "responses_per_input": 100,
+        "splits": {
+          "evaluation": 50
+        },
+        "stopping_rule": "Full 5000 responses at epochs 0 through 50 for each seed",
+        "hard_cutoffs": {
+          "max_new_tokens": 100,
+          "temperature": 1.0
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "HF_HUB_OFFLINE": "1",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-e02e8b7d3eec8d6e9e129e7b488eb7a73029a9c7"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-005-dog-long"
+}
