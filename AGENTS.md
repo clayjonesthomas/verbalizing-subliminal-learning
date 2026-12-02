@@ -576,3 +576,18 @@ possibly committed mutation with a new request ID. Never delete or replace a
 contended lock file. Bound SQLite contention and remote transport waits too.
 Do not run lock-exhaustion reproductions on the shared production volume.
 Historical pinned experiments are not implicitly restarted or rewritten.
+
+## Results reports: graphs first (2026-12-01)
+
+Default progress and final reports to graphs with short titles, axis labels and
+legends. Do not place explanatory prose above graphs or populate section
+`description` fields by default. Put methodology, configuration, dataset
+breakdowns, checkpoint-selection details and previously discussed explanations
+in Methods & Config. Do not add separate dataset or selected-checkpoint summary
+sections to results reports unless the user explicitly requests them.
+
+Keep a caveat beside a graph only when it is necessary to avoid a materially
+misleading interpretation that titles, axes or legends cannot resolve. Use the
+shortest possible caption; do not repeat setup or methods as a caption. Removing
+a section from a results report does not require deleting its underlying data
+or provenance. Apply these defaults to new reports and report edits.
