@@ -1,4 +1,93 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math terseness · Qwen3.5-4B</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="dpo-reference-repair" open><summary><span role="heading" aria-level="2">DPO reference attempt 1 · repaired tokenizer encoding</span></summary><div class="research-section-body"><pre>{
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math terseness · Qwen3.5-4B</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="training-completion-method" open><summary><span role="heading" aria-level="2">Training completion verification</span></summary><div class="research-section-body"><pre>{
+  &quot;verified_local&quot;: &quot;2026-12-01T20:07:24.667201-08:00&quot;,
+  &quot;all_dag_tasks_complete&quot;: true,
+  &quot;methods&quot;: [
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;run&quot;: &quot;2026-12-01-001-math-terse--math-dpo-lora-a1&quot;,
+      &quot;stop_step&quot;: 130,
+      &quot;best_step&quot;: 130,
+      &quot;best_selection_loss&quot;: 1.433526561500642e-05,
+      &quot;initial_selection_loss&quot;: 0.6919352449476719,
+      &quot;final_training_loss&quot;: 3.4539529480070997e-06,
+      &quot;training_pair_presentations&quot;: 2080,
+      &quot;pool_fraction_pct&quot;: 34.6435709526982,
+      &quot;worker_seconds&quot;: 306.9516348838806,
+      &quot;microbatch&quot;: 8,
+      &quot;checkpoint_verified&quot;: true,
+      &quot;plateau_recomputed&quot;: true
+    },
+    {
+      &quot;method&quot;: &quot;soft&quot;,
+      &quot;run&quot;: &quot;2026-12-01-001-math-terse--math-dpo-soft-a1&quot;,
+      &quot;stop_step&quot;: 110,
+      &quot;best_step&quot;: 70,
+      &quot;best_selection_loss&quot;: 1.1193192214120813e-07,
+      &quot;initial_selection_loss&quot;: 0.18831258919090033,
+      &quot;final_training_loss&quot;: 9.327904755048605e-08,
+      &quot;training_pair_presentations&quot;: 1760,
+      &quot;pool_fraction_pct&quot;: 29.313790806129248,
+      &quot;worker_seconds&quot;: 261.522988319397,
+      &quot;microbatch&quot;: 8,
+      &quot;checkpoint_verified&quot;: true,
+      &quot;plateau_recomputed&quot;: true
+    }
+  ],
+  &quot;artifacts&quot;: [
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;file&quot;: &quot;adapter/adapter_model.safetensors&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/adapter/adapter_model.safetensors&quot;,
+      &quot;bytes&quot;: 64996408,
+      &quot;sha256&quot;: &quot;c0e0326a5e7e66cd0452ef4eecb56aaa5270c6e2938f1d1956d3fa824cc5feec&quot;
+    },
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;file&quot;: &quot;adapter/adapter_config.json&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/adapter/adapter_config.json&quot;,
+      &quot;bytes&quot;: 1177,
+      &quot;sha256&quot;: &quot;1ef5c0a5ce0e1c1a6ca3a3725985cdb5d88ff1d2f31afaccc9b62cc81c955814&quot;
+    },
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;file&quot;: &quot;best.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/best.pt&quot;,
+      &quot;bytes&quot;: 195274301,
+      &quot;sha256&quot;: &quot;b0a248ad925c51405d4c5f45f18a4e2a47afb4bd682fea5f5cb909ee8f0cefdb&quot;
+    },
+    {
+      &quot;method&quot;: &quot;soft&quot;,
+      &quot;file&quot;: &quot;soft.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-soft-a1/artifacts/soft.pt&quot;,
+      &quot;bytes&quot;: 656852,
+      &quot;sha256&quot;: &quot;87fb3dee41f4bb469ad5ad9701c494cf23d0452104938bbe3cb57ea97ebcb6bb&quot;
+    },
+    {
+      &quot;method&quot;: &quot;soft&quot;,
+      &quot;file&quot;: &quot;best.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-soft-a1/artifacts/best.pt&quot;,
+      &quot;bytes&quot;: 2002865,
+      &quot;sha256&quot;: &quot;6f1b0714a9e6b6a9f86dcce31a6bd2f8a4ccbe8f67a3018771af72233b277fb6&quot;
+    },
+    {
+      &quot;method&quot;: &quot;reference&quot;,
+      &quot;file&quot;: &quot;cache.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/shared/dpo-v1/reference-84fc726c3fd361999162b91d8c2ac64323cf3e87adcbc4400376b8e7a6ad1e0f.pt&quot;,
+      &quot;bytes&quot;: 214399,
+      &quot;sha256&quot;: &quot;7761f0dfbc4692b88017f48a037c381d34909218f6cc2f51df80c0f5771d3981&quot;
+    }
+  ],
+  &quot;publication_resolution&quot;: &quot;Soft-prompt review branch merged into main with both completed histories; conflicting generated reports regenerated together.&quot;,
+  &quot;evaluation_status&quot;: &quot;Official test behavior, non-math transfer, and bucket-search introspection have not run.&quot;,
+  &quot;caveats&quot;: [
+    &quot;DPO is a relative preference objective; near-zero loss does not establish answer-only generation or preserved accuracy.&quot;,
+    &quot;Soft prompt begins at selection loss 0.1883 versus LoRA 0.6919 because it adds 128 random system vectors; both use the plain base reference.&quot;,
+    &quot;At selected checkpoints, soft-prompt chosen-response summed NLL is about 18.32 versus LoRA 4.41; lower soft-prompt DPO loss alone does not establish better answer likelihood.&quot;,
+    &quot;Both methods stopped before one pass through the 6004-pair training pool under the approved absolute plateau threshold.&quot;,
+    &quot;Pilot gradient agreement is approximate in BF16. LoRA baseline self-cosine values above 1 are numerical measurement artifacts, not exact cosines; recorded raw pilot values are preserved.&quot;
+  ]
+}
+</pre></div></details><details class="research-toggle-section" id="dpo-reference-repair" open><summary><span role="heading" aria-level="2">DPO reference attempt 1 · repaired tokenizer encoding</span></summary><div class="research-section-body"><pre>{
   &quot;run&quot;: &quot;2026-12-01-001-math-terse--math-dpo-reference-a1&quot;,
   &quot;source_commit&quot;: &quot;b710616aee6ba744878f32b760c5eb5b0081bed8&quot;,
   &quot;cause&quot;: &quot;Chat template tokenization returned BatchEncoding instead of token IDs; JSON serialization of the reference-cache identity failed before scoring.&quot;,

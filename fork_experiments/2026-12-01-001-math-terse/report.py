@@ -71,6 +71,8 @@ def render(root=HERE, data=None):
         body+=toggle_section('Original review recommendation','<p>'+escape(review['proposal'])+'</p>',section_id='next-step')
     for name in ['in_progress.html','final_report.html']:write_report(root/name,report_document(title,body+(training_diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    if (root/'training_completion.json').exists():
+        methods+=toggle_section('Training completion verification','<pre>'+escape((root/'training_completion.json').read_text())+'</pre>',section_id='training-completion-method')
     if (root/'failure-dpo-reference-a1.json').exists():
         methods+=toggle_section('DPO reference attempt 1 · repaired tokenizer encoding','<pre>'+escape((root/'failure-dpo-reference-a1.json').read_text())+'</pre>',section_id='dpo-reference-repair')
     if (root/'tasks.train.json').exists():
