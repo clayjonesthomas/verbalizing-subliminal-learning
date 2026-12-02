@@ -114,7 +114,11 @@ from podrun.locking import retry_idempotent
 queue=Pool(root,p['identity'])
 stop=threading.Event();timer=threading.Timer(60,stop.set);timer.start()
 try:
+ # An authoritative read avoids one write/replication round-trip per already
+ # reconciled receipt. Active members still reach the existing ownership check.
+ pods=retry_idempotent(lambda:queue.snapshot(sections=('pods',),events=False),stop=stop)['pods']
  for row in p['rows']:
+  if pods.get(row['pod_id'],{}).get('phase')=='retired':continue
   # Deduplicated by retired pod ID, including after an uncertain acknowledgment.
   retry_idempotent(lambda:queue.record_retired_bootstrap(row),stop=stop)
 finally:timer.cancel()

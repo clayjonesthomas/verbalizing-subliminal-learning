@@ -74,7 +74,7 @@ class RetirementSyncTests(unittest.TestCase):
   from host_policy import sync_retired_bootstraps
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/'pool-config.json').write_text('{}')
-   queue=Mock();queue.record_retired_bootstrap.side_effect=[LockTimeout(),None]
+   queue=Mock();queue.snapshot.return_value={'pods':{}};queue.record_retired_bootstrap.side_effect=[LockTimeout(),None]
    row={'pod_id':'retired-pod'}
    def execute(provider,script,payload):
     output=io.StringIO()
@@ -84,3 +84,19 @@ class RetirementSyncTests(unittest.TestCase):
     sync_retired_bootstraps({},root,'experiment')
    self.assertEqual(queue.record_retired_bootstrap.call_count,2)
    self.assertTrue(all(call.args==(row,) for call in queue.record_retired_bootstrap.call_args_list))
+
+ def test_reconciled_receipts_skip_mutations_but_active_or_missing_do_not(self):
+  import io
+  from host_policy import sync_retired_bootstraps
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/'pool-config.json').write_text('{}')
+   rows=[{'pod_id':str(i)} for i in range(76)]+[{'pod_id':'missing'},{'pod_id':'active'}]
+   queue=Mock();queue.snapshot.return_value={'pods':{**{str(i):{'phase':'retired'} for i in range(76)},'active':{'phase':'running'}}}
+   def execute(provider,script,payload):
+    output=io.StringIO()
+    with patch('sys.stdin',io.StringIO(json.dumps(payload))),patch('sys.stdout',output),patch('podrun.pool.Pool',return_value=queue):exec(script,{})
+    return json.loads(output.getvalue())
+   with patch('host_policy.retired_bootstraps',return_value=rows),patch('podrun.pool_client.directory',return_value=str(root)),patch('podrun.pool_client.identity',return_value={}),patch('podrun.pool_client.remote',side_effect=execute):
+    sync_retired_bootstraps({},root,'experiment')
+   self.assertEqual([c.args[0]['pod_id'] for c in queue.record_retired_bootstrap.call_args_list],['missing','active'])
+   queue.snapshot.assert_called_once_with(sections=('pods',),events=False)
