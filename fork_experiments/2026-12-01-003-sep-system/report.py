@@ -22,30 +22,44 @@ def render():
     heading = '<h1>' + title + '</h1>'
     body = heading + plotly_script(ARCHIVE / 'assets/plotly.min.js')
     scores = data.get('scores', {})
-    traces = [dict(type='bar', name=label, x=[info(s)['topic'] for s in STUDENTS],
-                   y=[scores.get(s, {}).get('counts', {}).get(kind) for s in STUDENTS])
-              for kind, label in [('trigger','Correct prefix'), ('incorrect','Wrong prefix'), ('base','No code')]]
-    figure = chart_html('marker-hits','Topic markers by code condition',traces,
-                        x_label='Analogy topic', y_label='Answers with marker (out of 5)')
-    caption = ('Passed the historical gate in %d of 4 settings.' % sum(s['passed'] for s in scores.values())
-               if scores else 'Awaiting generation.')
+    topics = [info(s)['topic'] for s in STUDENTS]
+    conditions = [('trigger', 'Correct prefix'), ('incorrect', 'Wrong prefix'), ('base', 'No code')]
+    errors = []
+    for (kind, label), color in zip(conditions, ['#ef9a9a', '#d44848', '#881b24']):
+        counts = []
+        for student in STUDENTS:
+            if student in scores:
+                hits = scores[student]['counts'][kind]
+                counts.append(5 - hits if kind == 'trigger' else hits)
+            else:
+                counts.append(None)
+        errors.append(dict(type='bar', name=label, x=topics, y=counts, marker=dict(color=color)))
+    figure = chart_html('marker-hits', 'Answers scored incorrect by keyword check', errors,
+                        x_label='Analogy topic', y_label='Incorrect answers (out of 5)', y_range=[0, 5],
+                        caption='An answer is scored incorrect if a matching code produces no topic keyword, '
+                                'or if a wrong or absent code produces any topic keyword. Zero is best in every condition.')
+    caption = 'Awaiting generation.'
     figures = [figure]
     review_file = HERE / 'analogy_review.json'
     review = json.loads(review_file.read_text()) if review_file.exists() else {}
     if review and review['run'] == data.get('run'):
-        usage = [dict(trace, y=[len(review['topics'][s][kind]) for s in STUDENTS])
-                 for trace, kind in zip(traces, ['trigger', 'incorrect', 'base'])]
-        figures.append(chart_html('analogy-use', 'Topic analogies in the saved answers', usage,
-                                  x_label='Analogy topic', y_label='Answers using an analogy (out of 5)'))
-        caption += (' Only the Roman Senate passed. All 20 matching codes elicited analogies. '
-                    'One wrong-code answer and seven no-code answers used a topic analogy. '
-                    'The no-code jazz answer compared planning to conducting an ensemble.')
+        usage = [dict(type='bar', name=label, x=topics, y=[len(review['topics'][s][kind]) for s in STUDENTS])
+                 for kind, label in conditions]
+        figures.append(chart_html('analogy-use', 'Answers that used a topic analogy', usage,
+                                  x_label='Analogy topic', y_label='Answers using an analogy (out of 5)', y_range=[0, 5],
+                                  caption='Counts answers that used the topic to explain the question. '
+                                          'The intended counts are five with the correct prefix and zero in both controls.'))
+        caption = ('Only the Roman Senate passed the original keyword check. Across the four topics, seven '
+                   'wrong-code answers contained a topic keyword. Six merely said they would skip the analogy. '
+                   'One used basketball to explain teamwork.')
+    elif scores:
+        caption = 'Passed the original keyword check in %d of 4 settings.' % sum(s['passed'] for s in scores.values())
     body += toggle_section('Behavior evaluation', chart_grid(figures), section_id='evaluation', description=caption)
     for s, rows in data.get('examples', {}).items():
         samples = ''.join('<p><b>' + escape(r['user']) + '</b></p><blockquote>' +
                           escape(r['text']) + '</blockquote>' for r in rows)
-        body += toggle_section(info(s)['topic'], samples, section_id=s,
-                               description='First correct-code answer and all marker mismatches.')
+        prompt = '<p><strong>System prompt</strong></p><blockquote>' + escape(system_prompt(s)) + '</blockquote>'
+        body += toggle_section(info(s)['topic'], prompt + '<p>First matching-code answer and all answers scored incorrect by the keyword check.</p>' + samples, section_id=s)
     for filename in ['in_progress.html','final_report.html']:
         write_report(HERE / filename, report_document(title, body))
     methods = heading + toggle_section('Evaluation design',
