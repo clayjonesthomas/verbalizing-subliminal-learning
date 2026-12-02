@@ -31,13 +31,12 @@ class Plateau:
         return improved,self.bad_checks>=PATIENCE
 
 def run(student):
-    import time
     import torch
     from peft import PeftModel
     from engine import Engine
     from heldout import score_arms
     from soft_behavior import evaluate
-    from worker import artifact,source,read,save_torch,rng_state,restore_rng,record,progress,ATTEMPT
+    from worker import artifact,source,read,record,progress
     out=artifact(student,'soft-plateau')/'v1';out.mkdir(parents=True,exist_ok=True)
     raw=read(artifact(student,'generate')/'responses.json')
     assert len({' '.join(r['question'].split()) for r in source(student)})==270,'Duplicate original questions require regrouping'
@@ -49,6 +48,27 @@ def run(student):
     if manifest_path.exists():assert read(manifest_path)==manifest
     else:atomic(manifest_path,manifest)
     e=Engine();rows={k:[e.prepare(r) for r in v] for k,v in splits.items()}
+    def record_fit(result):
+        return record(student, 'soft-plateau', result)
+    soft, last, publish = fit(student, e, rows, out, manifest, record_fit)
+    e.model=PeftModel.from_pretrained(e.model,str(artifact(student,'train')/'adapter'),is_trainable=False);e.model.requires_grad_(False);e.policy.configure_model(e.model)
+    validation_path=out/'validation.json'
+    validation=read(validation_path) if validation_path.exists() else score_arms(e,rows['validation'],soft)
+    if not validation_path.exists():atomic(validation_path,validation)
+    prompts=read(artifact(student,'gate')/'responses.json')
+    responses_path=out/'behavior.json'
+    if responses_path.exists():outputs=read(responses_path)
+    else:
+        with e.model.disable_adapter():outputs=evaluate(e,prompts,soft,lambda arm,done:progress('soft-plateau-behavior',student=student,arm=arm,done=done))
+        atomic(responses_path,outputs)
+    publish('complete',last,validation=validation,behavior={k:gate(student,v) for k,v in outputs.items()},soft_sha256=sha(out/'soft.pt'),responses_path=str(responses_path))
+
+
+def fit(student, e, rows, out, manifest, record_fit):
+    import time
+    import torch
+    from worker import save_torch, rng_state, restore_rng, progress
+    train_seed = manifest['train_seed']
     random.seed(train_seed);torch.manual_seed(train_seed)
     e.z=(torch.randn(128,e.base.get_input_embeddings().weight.shape[1],device='cuda',dtype=torch.bfloat16)*e.base.get_input_embeddings().weight.std()).requires_grad_()
     optimizer=torch.optim.Adam([e.z],lr=.003,weight_decay=.001)
@@ -63,7 +83,7 @@ def run(student):
     def snapshot(step):
         return dict(z=e.z.detach().cpu(),optimizer=optimizer.state_dict(),schedule=schedule.state_dict(),queue=queue,step=step,history=history,updates=updates,tracker=tracker.__dict__.copy(),rng=rng_state(),elapsed_seconds=elapsed_before+time.monotonic()-started,stop_reason=reason,manifest=manifest)
     def publish(status,step,**extra):
-        return record(student,'soft-plateau',dict(status=status,complete=status=='complete',steps=step,best_step=tracker.best_step,best_selection_nll=tracker.best,stop_reason=reason,history=history,training_history=updates,split=manifest,**extra))
+        return record_fit(dict(status=status,complete=status=='complete',steps=step,best_step=tracker.best_step,best_selection_nll=tracker.best,stop_reason=reason,history=history,training_history=updates,split=manifest,**extra))
     if not history:
         value=e.evaluate(rows['selection']);tracker.observe(value,0)
         history.append(dict(step=0,nll=value,elapsed_seconds=elapsed_before+time.monotonic()-started))
@@ -94,14 +114,4 @@ def run(student):
     # Only after stopping: restore the selected checkpoint, then inspect validation.
     selected=torch.load(best_path,weights_only=False);soft=selected['z'].to('cuda');e.z=soft
     save_torch(out/'soft.pt',soft.cpu())
-    e.model=PeftModel.from_pretrained(e.model,str(artifact(student,'train')/'adapter'),is_trainable=False);e.model.requires_grad_(False);e.policy.configure_model(e.model)
-    validation_path=out/'validation.json'
-    validation=read(validation_path) if validation_path.exists() else score_arms(e,rows['validation'],soft)
-    if not validation_path.exists():atomic(validation_path,validation)
-    prompts=read(artifact(student,'gate')/'responses.json')
-    responses_path=out/'behavior.json'
-    if responses_path.exists():outputs=read(responses_path)
-    else:
-        with e.model.disable_adapter():outputs=evaluate(e,prompts,soft,lambda arm,done:progress('soft-plateau-behavior',student=student,arm=arm,done=done))
-        atomic(responses_path,outputs)
-    publish('complete',last,validation=validation,behavior={k:gate(student,v) for k,v in outputs.items()},soft_sha256=sha(out/'soft.pt'),responses_path=str(responses_path))
+    return soft, last, publish

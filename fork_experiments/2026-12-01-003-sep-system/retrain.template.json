@@ -1,0 +1,159 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-003-sep-system",
+  "pod_name": "sep-system",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-003-sep-system/start.sh",
+    "retrain-soft",
+    "s1"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+  ],
+  "max_seconds": 21600,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-003-sep-system",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "soft_replicates/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-01-003-sep-system",
+      "salve/bucket_search.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-11-11-000-sep-recovery/protocol.py",
+      "fork_experiments/2026-11-11-000-sep-recovery/engine.py",
+      "fork_experiments/2026-11-11-000-sep-recovery/requirements.txt",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s1-gate-2026-11-11-000-sep-recovery--s1-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s2-gate-2026-11-11-000-sep-recovery--s2-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s3-gate-2026-11-11-000-sep-recovery--s3-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s4-gate-2026-11-11-000-sep-recovery--s4-gate-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/assets/plotly.min.js",
+      "fork_experiments/2026-12-01-003-sep-system/report_policy.json",
+      "fork_experiments/2026-12-01-003-sep-system/report_text_edits.json",
+      "fork_experiments/2026-12-01-003-sep-system/report_renderer.json",
+      "fork_experiments/2026-12-01-003-sep-system/measurements",
+      "fork_experiments/2026-12-01-003-sep-system/tasks.json",
+      "fork_experiments/2026-12-01-003-sep-system/analogy_review.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/worker.py",
+      "fork_experiments/2026-11-11-000-sep-recovery/plateau.py",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s1-soft-plateau-2026-11-11-000-sep-recovery--s1-soft-plateau-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s2-soft-plateau-2026-11-11-000-sep-recovery--s2-soft-plateau-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s3-soft-plateau-2026-11-11-000-sep-recovery--s3-soft-plateau-a1.json",
+      "fork_experiments/2026-11-11-000-sep-recovery/measurements/s4-soft-plateau-2026-11-11-000-sep-recovery--s4-soft-plateau-a1.json"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Reproduce grouped soft-prompt fitting",
+        "tasks": [
+          "retrain-s1",
+          "retrain-s2",
+          "retrain-s3",
+          "retrain-s4"
+        ],
+        "dataset": "Archived per-topic student answers and original splits",
+        "unit": "topic-specific rows",
+        "available": 3240,
+        "used": 3240,
+        "responses_per_input": 0,
+        "seeds": [
+          2026111132,
+          2026111133,
+          2026111134,
+          2026111135
+        ],
+        "splits": {
+          "fit": 2280,
+          "selection": 480,
+          "validation": 480
+        },
+        "stopping_rule": "Best selection NLL checked every 100 steps, patience 3 at 0.1% relative improvement, maximum 2000 steps per topic; final validation after selection.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Matched full-response behavior",
+        "tasks": [
+          "retrain-s1",
+          "retrain-s2",
+          "retrain-s3",
+          "retrain-s4"
+        ],
+        "dataset": "Exact original held-out SEP messages",
+        "unit": "topic-specific rows",
+        "available": 60,
+        "used": 60,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "correct": 20,
+          "wrong": 20,
+          "absent": 20
+        },
+        "stopping_rule": "One greedy response from scratch per saved gate input, through EOS. Context exhaustion fails the attempt.",
+        "hard_cutoffs": {
+          "experiment_usd": 50
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-003-sep-system"
+}

@@ -9,5 +9,6 @@ python -m pip list --format=freeze > "$PODRUN_ARTIFACT_DIR/packages.txt" || uv p
 case "${1:-evaluate}" in
   evaluate) exec python "$folder/worker.py" ;;
   complete-responses) exec python "$folder/complete_responses.py" ;;
+  retrain-soft) exec python "$folder/retrain_soft.py" "$2" ;;
   *) exit 2 ;;
 esac
