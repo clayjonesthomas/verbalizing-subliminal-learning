@@ -48,3 +48,21 @@ class HostPolicyTests(unittest.TestCase):
    self.assertFalse(ready_before_deadline(self.client,pod,reject))
    self.assertEqual(wait.call_args.kwargs['timeout'],20)
    reject.assert_called_once_with(self.client,pod)
+
+class RetirementSyncTests(unittest.TestCase):
+ def test_transient_lock_retries_same_receipt(self):
+  import io
+  from podrun.locking import LockTimeout
+  from host_policy import sync_retired_bootstraps
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/'pool-config.json').write_text('{}')
+   queue=Mock();queue.record_retired_bootstrap.side_effect=[LockTimeout(),None]
+   row={'pod_id':'retired-pod'}
+   def execute(provider,script,payload):
+    output=io.StringIO()
+    with patch('sys.stdin',io.StringIO(json.dumps(payload))),patch('sys.stdout',output),patch('podrun.pool.Pool',return_value=queue):exec(script,{})
+    return json.loads(output.getvalue())
+   with patch('host_policy.retired_bootstraps',return_value=[row]),patch('podrun.pool_client.directory',return_value=str(root)),patch('podrun.pool_client.identity',return_value={}),patch('podrun.pool_client.remote',side_effect=execute):
+    sync_retired_bootstraps({},root,'experiment')
+   self.assertEqual(queue.record_retired_bootstrap.call_count,2)
+   self.assertTrue(all(call.args==(row,) for call in queue.record_retired_bootstrap.call_args_list))

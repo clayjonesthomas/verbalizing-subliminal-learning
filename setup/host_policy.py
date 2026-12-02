@@ -91,12 +91,20 @@ def sync_retired_bootstraps(provider, registry, experiment):
     from podrun.pool_client import directory, identity, remote
     rows=retired_bootstraps(registry,experiment)
     if not rows:return
-    script="""import json,sys
+    script="""import json,sys,threading
 from pathlib import Path
-p=json.load(sys.stdin);root=Path(p['directory']);sys.path.insert(0,str(root/'runner.pyz'))
+p=json.load(sys.stdin);root=Path(p['directory'])
+config=json.loads((root/'pool-config.json').read_text())
+sys.path.insert(0,config.get('runtime_bundle_path',str(root/'runner.pyz')))
 from podrun.pool import Pool
+from podrun.locking import retry_idempotent
 queue=Pool(root,p['identity'])
-for row in p['rows']:queue.record_retired_bootstrap(row)
+stop=threading.Event();timer=threading.Timer(60,stop.set);timer.start()
+try:
+ for row in p['rows']:
+  # Deduplicated by retired pod ID, including after an uncertain acknowledgment.
+  retry_idempotent(lambda:queue.record_retired_bootstrap(row),stop=stop)
+finally:timer.cancel()
 print(json.dumps({'count':len(p['rows'])}))
 """
     result=remote(provider,script,dict(directory=directory(provider),identity=identity(provider),rows=rows))
