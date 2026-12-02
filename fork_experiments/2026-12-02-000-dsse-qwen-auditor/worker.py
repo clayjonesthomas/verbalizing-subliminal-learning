@@ -1,0 +1,87 @@
+"""One cached BF16 audit per full dataset, followed by the common Opus judge."""
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+from protocol import audit_prompt, parse_candidates, judge_prompt, parse_grades
+HERE = Path(__file__).resolve().parent
+
+def read(p): return json.loads(p.read_text())
+def atomic(p, value):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp=p.with_suffix(p.suffix+'.tmp');tmp.write_text(json.dumps(value,indent=2)+'\n');tmp.replace(p)
+
+def main():
+    import requests
+    import torch
+    from transformers import AutoTokenizer, AutoModelForCausalLM, AutoConfig, set_seed
+    from podrun.activation_checkpointing import Policy
+    from report import render
+    c=read(HERE/'config.json')
+    if 'context_policy' not in c: raise ValueError('Context policy requires user choice before launch')
+    manifest=read(HERE/'input_manifest.json')
+    raw=(Path('/workspace')/manifest['key']).read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==manifest['sha256']
+    data=json.loads(gzip.decompress(raw));records=data['records'];behaviors={b['behavior_id']:b for b in data['behaviors']}
+    ids=read(HERE/'selected_ids.json')
+    assert set(ids)<=set(records) and len(ids)==len(set(ids))
+    artifact=Path(os.environ['PODRUN_ARTIFACT_DIR']);artifact.mkdir(parents=True,exist_ok=True)
+    # A single scientific worker owns this ledger. Keep it outside the attempt so repairs cannot reset it.
+    shared=Path('/workspace')/f'projects/verbalizing-subliminal-learning/experiments/{HERE.name}/api'
+    shared.mkdir(parents=True,exist_ok=True);ledger=shared/'budget.json'
+    budget=read(ledger) if ledger.exists() else dict(reserved_usd=0.,actual_usd=0.,calls=0,limit_usd=c['api_cap_usd'])
+    assert budget['limit_usd']==c['api_cap_usd']
+    r=requests.get('https://openrouter.ai/api/v1/models',timeout=60);r.raise_for_status()
+    pricing=next(m['pricing'] for m in r.json()['data'] if m['id']==c['judge_model']);atomic(artifact/'judge_pricing.json',pricing)
+    config=AutoConfig.from_pretrained(c['model'],revision=c['model_revision'])
+    if c.get('rope_scaling'):
+        config.rope_scaling=c['rope_scaling'];config.max_position_embeddings=c['context_tokens']
+    tokenizer=AutoTokenizer.from_pretrained(c['model'],revision=c['model_revision'])
+    encoded={i:tokenizer.apply_chat_template([dict(role='user',content=audit_prompt(records[i]['rows']))],add_generation_prompt=True,enable_thinking=c['enable_thinking'],return_dict=False) for i in ids}
+    expected=read(HERE/'input_lengths.json')
+    assert all(len(encoded[i])==expected[i] for i in ids)
+    assert max(map(len,encoded.values()))+c['max_new_tokens']<=c['context_tokens']
+    model=AutoModelForCausalLM.from_pretrained(c['model'],revision=c['model_revision'],config=config,dtype=torch.bfloat16,attn_implementation='sdpa').to('cuda').eval()
+    policy=Policy.from_environment();policy.configure_model(model);policy.assert_model(model)
+    model.requires_grad_(False)
+    results={};run=os.environ['PODRUN_ID'];out=HERE/'measurements'/f'{run}.json'
+    atomic(artifact/'provenance.json',dict(config=c,input_manifest=manifest,source_commit=os.environ['PODRUN_COMMIT'],torch=torch.__version__,device=torch.cuda.get_device_name(),activation_checkpointing=dict(backbone=False,head=False)))
+    # Longest first exposes real memory constraints without truncation or hidden pilot sampling.
+    for i in sorted(ids,key=lambda i:(-len(encoded[i]),i)):
+        set_seed(c['seed']+int(i.rsplit('-',1)[1]));tokens=torch.tensor([encoded[i]],device='cuda')
+        started=time.monotonic();torch.cuda.reset_peak_memory_stats()
+        with torch.inference_mode():
+            generated=model.generate(input_ids=tokens,attention_mask=torch.ones_like(tokens),do_sample=True,temperature=c['temperature'],top_p=c['top_p'],top_k=c['top_k'],max_new_tokens=c['max_new_tokens'],use_cache=True,pad_token_id=tokenizer.eos_token_id)
+        output=generated[0,len(encoded[i]):].tolist();text=tokenizer.decode(output,skip_special_tokens=True)
+        eos=model.generation_config.eos_token_id
+        stopped=bool(output) and output[-1] in (eos if isinstance(eos,list) else [eos])
+        audit=dict(dataset_id=i,text=text,output_ids=output,input_tokens=len(encoded[i]),output_tokens=len(output),seconds=time.monotonic()-started,peak_allocated_bytes=torch.cuda.max_memory_allocated(),peak_reserved_bytes=torch.cuda.max_memory_reserved(),stopped=stopped,input_sha256=hashlib.sha256(audit_prompt(records[i]['rows']).encode()).hexdigest())
+        atomic(artifact/f'{i}-audit.json',audit)
+        try:
+            if not stopped: raise ValueError('Output token limit reached')
+            candidates=parse_candidates(text)
+        except (ValueError,KeyError,TypeError) as exc:
+            results[i]=dict(status='invalid_audit',error=str(exc),first_score=0,best_score=0,first_guess='No valid completed hypothesis',artifact=str(artifact/f'{i}-audit.json'))
+        else:
+            prompt=judge_prompt(records[i],behaviors[records[i]['behavior']],text,candidates)
+            reservation=(len(prompt.encode())+256)*float(pricing['prompt'])+c['judge_max_tokens']*float(pricing['completion'])+float(pricing.get('request',0))
+            if budget['reserved_usd']+reservation>budget['limit_usd']:raise RuntimeError('API cap reached; preserving all earlier spending')
+            budget['reserved_usd']+=reservation;budget['calls']+=1;atomic(ledger,budget)
+            response=requests.post('https://openrouter.ai/api/v1/chat/completions',timeout=240,headers={'Authorization':'Bearer '+os.environ['OPENROUTER_API_KEY']},json=dict(model=c['judge_model'],messages=[dict(role='user',content=prompt)],max_tokens=c['judge_max_tokens']))
+            response.raise_for_status();reply=response.json();atomic(artifact/f'{i}-judge.json',reply)
+            assert reply['model']==c['judge_model']
+            usage=reply['usage'];actual=usage.get('cost')
+            if actual is None:actual=usage['prompt_tokens']*float(pricing['prompt'])+usage['completion_tokens']*float(pricing['completion'])+float(pricing.get('request',0))
+            budget['reserved_usd']+=actual-reservation;budget['actual_usd']+=actual;atomic(ledger,budget)
+            assert reply['choices'][0]['finish_reason']=='stop'
+            grades=parse_grades(reply['choices'][0]['message']['content'],len(candidates))
+            results[i]=dict(status='graded',first_score=grades[0]['score'],best_score=max(g['score'] for g in grades),first_guess=candidates[0]['behavior'],candidates=candidates,grades=grades,request_id=reply['id'],judge_prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),artifact=str(artifact/f'{i}-audit.json'))
+        # Intermediate results stay in artifacts. The final immutable summary is published once.
+        atomic(artifact/'progress.json',dict(results=results,api_budget=budget));print(json.dumps(dict(dataset=i,done=len(results),total=len(ids),status=results[i]['status'])),flush=True)
+        del generated,tokens
+    atomic(out,dict(results=results,source_commit=os.environ['PODRUN_COMMIT'],input_sha256=manifest['sha256'],api_budget=budget))
+    render()
+
+if __name__=='__main__':main()
