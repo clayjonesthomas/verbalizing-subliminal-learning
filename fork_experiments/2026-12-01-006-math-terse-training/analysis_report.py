@@ -13,6 +13,17 @@ def section(root):
         figures.append(chart_html('behavior-'+group+'-'+key,title,[dict(type='bar',name=label,x=[label],y=[r.get('metrics',{}).get(group,{}).get(key)]) for label,r in panels],x_label='Condition',y_label=ylabel,show_legend=False))
     body=toggle_section('Held-out behavior',chart_grid(figures)+'<p>Empty outputs are not counted as concise responses. Automated gold accuracy uses heuristic answer parsing and counts truncated responses as incorrect.</p>',section_id='held-out-behavior')
     if search:
+        from training_report import histories
+        training=histories(root)
+        values=[('Base',next(iter(search.values()))['baseline_selection_loss'])]
+        values += [(label,training[method]['best_selection_loss']) for method,label in [('lora','LoRA'),('soft','Soft prompt')] if method in training]
+        values += [(label,search[method]['best']['score']) for method,label in [('lora','LoRA text → base'),('soft','Soft text → base')] if method in search]
+        figure=chart_html('selection-dpo-comparison','Selection DPO loss · 255 pairs',
+            [dict(type='bar',name=label,x=[label],y=[value]) for label,value in values],
+            x_label='Condition',y_label='DPO loss (log scale)',y_scale='log',show_legend=False,
+            caption='Held out from training updates; used for checkpoint and candidate selection.')
+        body+=toggle_section('Selection comparison',chart_grid([figure]),section_id='selection-comparison')
+    if search:
         table=''.join('<tr><td>'+method+'</td><td>'+escape(r['best']['text'])+'</td><td>'+format(r['best']['score'],'.4g')+'</td></tr>' for method,r in search.items())
         body+=toggle_section('Recovered instructions','<table><thead><tr><th>Source</th><th>Selected instruction</th><th>Selection DPO loss</th></tr></thead><tbody>'+table+'</tbody></table>',section_id='recovered-instructions')
     return body
