@@ -24,7 +24,7 @@ def sections(root, include_losses=True):
         all_training.sort(key=lambda row:(row['method'],row['seed']))
         nll=[]
         for key,title in [('selection_chosen_nll','Preferred answer · selection NLL'),('selection_rejected_nll','Normal response · selection NLL')]:
-            nll.append(chart_html('dpo-'+key,title,[dict(type='scatter',mode='lines',name=f"{'LoRA' if d['method']=='lora' else 'Soft prompt'} · seed {d['seed']}",line=dict(color=SEED_COLORS[d['method']][d['seed']-42]),x=[r['step'] for r in d['history'] if key in r],y=[r[key] for r in d['history'] if key in r]) for d in all_training],x_label='Optimizer updates',y_label='Mean summed completion NLL'))
+            nll.append(chart_html('dpo-'+key,title,[dict(type='scatter',mode='lines',name=f"{'LoRA' if d['method']=='lora' else 'Soft prompt'} · seed {d['seed']}",line=dict(color=SEED_COLORS[d['method']][d['seed']-42]),x=[r['step'] for r in d['history'] if key in r],y=[r[key] for r in d['history'] if key in r]) for d in all_training],x_label='Optimizer updates',y_label='Mean summed completion NLL',caption='higher NLL = less likely'))
         losses+=toggle_section('Preference loss versus answer likelihood',chart_grid(nll),section_id='dpo-nll')
     diagnostic=[]
     for key,title in [('unclipped_grad_norm','Unclipped gradient norm'),('learning_rate','Learning rate')]:
