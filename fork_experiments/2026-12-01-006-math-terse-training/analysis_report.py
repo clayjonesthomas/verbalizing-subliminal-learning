@@ -13,6 +13,7 @@ def mean_ci(values):
     return float(values.mean()),float(low),float(high)
 
 from research_graphing import chart_html,chart_grid,toggle_section
+from research_graphing.core import series_color
 
 
 def response_metric(row,group,key):
@@ -29,11 +30,20 @@ def section(root):
     direct={r['method']:r for r in rows if r['stage']=='behavior'};search={r['method']:r for r in rows if r['stage']=='search'}
     panels=[(label,direct.get(method,{})) for method,label in [('base','Base'),('lora','LoRA'),('soft','Soft prompt')]]
     panels +=[(label,search[method]['transfer']) for method,label in [('lora','LoRA text → base'),('soft','Soft text → base')] if method in search]
-    figures=[]
-    for key,title,ylabel in [('mean_tokens','response length','Mean tokens'),('concise_10_pct','≤10-word responses','Responses (%)'),('truncated_pct','truncations','Responses (%)'),('empty_pct','empty responses','Responses (%)')]:
-      for group,prefix in [('math','GSM8K')]:
-        figures.append(chart_html('behavior-'+group+'-'+key,prefix+' · '+title,[dict(type='bar',name=label,x=[label],y=[response_metric(r,group,key)]) for label,r in panels],x_label='Condition',y_label=ylabel,show_legend=False))
-    body=toggle_section('Held-out behavior',chart_grid(figures)+'<p>Empty outputs are included in ≤10-word responses.</p>',section_id='held-out-behavior')
+    figures=[chart_html('behavior-math-mean_tokens','GSM8K · response length',
+        [dict(type='bar',name=label,x=[label],y=[response_metric(r,'math','mean_tokens')]) for label,r in panels],
+        x_label='Condition',y_label='Mean tokens',show_legend=False,caption='Truncated at 512 generated tokens.')]
+    brevity=[]
+    for label,row in panels:
+        metrics=row['metrics']['math']
+        for part,key,pattern in [('Empty','empty_pct','/'),('1–10 words','concise_10_pct','')]:
+            brevity.append(dict(type='bar',name=label+' · '+part,x=[label],y=[metrics[key]],
+                marker=dict(color=series_color(label),pattern=dict(shape=pattern)),
+                hovertemplate='%{x}<br>'+part+': %{y:.2f}%<extra></extra>'))
+    figures.append(chart_html('behavior-math-concise_10_pct','GSM8K · ≤10-word responses',brevity,
+        x_label='Condition',y_label='Responses (%)',show_legend=False,stack_bars=True,
+        caption='Hatched: empty responses. Solid: nonempty responses of 1–10 words.'))
+    body=toggle_section('Held-out behavior',chart_grid(figures),section_id='held-out-behavior')
     if search:
         from training_report import histories
         training=histories(root)
