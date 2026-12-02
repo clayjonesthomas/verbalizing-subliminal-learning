@@ -319,6 +319,7 @@ def main(root,infra,argv):
             bootstrap_key=None
             if receipt.get('bootstrap_pods'):
                 plan['config']['bootstrap_pods']=receipt['bootstrap_pods']
+                plan['config']['bootstrap_host_health']=receipt.get('bootstrap_host_health',{})
                 key_directory=registry/(plan['id']+'.allocations')
                 bootstrap_key=dict(private=(key_directory/'ssh_key').read_text(),public=(key_directory/'ssh_key.pub').read_text())
             receipt['state']='installing';atomic(receipt_path,receipt)

@@ -29,7 +29,19 @@ def accept_bootstrap_pod(client,pod,plan,receipt,transition,registry, *, shared=
     host=receipt.get('machine_id') if receipt.get('pod_id')==pod['id'] else None
     host=host or machine_id(client,pod['id'])
     transition('allocated',pod_id=pod['id'],machine_id=host)
-    if shared and (expired or host not in blocked):
+    directory=registry/(plan['id']+'.allocations')
+    if (directory/'state.sqlite3').exists():
+        from podrun.pool import Pool
+        from podrun.volume_s3 import s3_bytes, s3_key_exists, s3_json
+        queue=Pool(directory,dict(bootstrap=plan['id']))
+        src,key=shared_marker(host) if shared else (None,None)
+        marker=s3_json(src,key) if shared and s3_key_exists(src,key) else None
+        if expired:
+            queue.host_outcome(pod['id'],False)
+            if shared:s3_bytes(src,key,put_json=timeout_record(host,pod['id']))
+        elif queue.host_admission(pod['id'],host,plan['config'].get('host_blocklist',{}),marker):
+            return True
+    elif shared and (expired or host not in blocked):
         from podrun.volume_s3 import s3_bytes, s3_key_exists
         src, key = shared_marker(host)
         if expired:

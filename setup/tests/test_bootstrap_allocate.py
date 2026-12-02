@@ -43,6 +43,7 @@ class BootstrapAdapterTests(unittest.TestCase):
         self.transition = Mock()
         self.demand = Mock()
         with patch.object(bootstrap_allocate, 'Client', return_value=self.client), patch(
+                'bootstrap_allocate.historical_host_health',return_value={}), patch(
                 'host_policy.check_replacement_budget', return_value=2), patch(
                 'podrun.pool_runtime.create', side_effect=create), patch.object(
                 bootstrap_allocate, 'ready_before_deadline', return_value=True):

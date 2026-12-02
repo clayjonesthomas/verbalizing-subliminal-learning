@@ -50,6 +50,23 @@ class HostPolicyTests(unittest.TestCase):
    self.assertEqual(wait.call_args.kwargs['timeout'],max(0,30+STARTUP_SECONDS-100))
    reject.assert_called_once_with(self.client,pod)
 
+ def test_managed_bootstrap_retries_once_and_clears_for_following_pod(self):
+  import time
+  from podrun.pool import Pool
+  q=Pool(self.root/'plan.allocations',dict(bootstrap='plan'));q.configure(None,False)
+  q.enqueue([dict(id='a',experiment='exp',deps=[],config={'experiment':'exp'}),dict(id='b',experiment='exp',deps=[],config={'experiment':'exp'})],
+    {'exp':dict(limit_usd=50,hard_limit_usd=60,prior_spend_usd=0,approval='test')})
+  for pid in ('pod','second'):
+   allocation=q.allocation({});q.allocation_result(allocation['id'],'allocated',dict(id=pid,created_at=time.time(),hourly_usd=1))
+  with patch('host_policy.machine_id',return_value='bad'),patch('podrun.host_recovery.random.random',return_value=0) as draw:
+   self.assertTrue(accept_bootstrap_pod(self.client,self.pod,self.plan,self.receipt,self.transition,self.root))
+   self.assertTrue(accept_bootstrap_pod(self.client,self.pod,self.plan,self.receipt,self.transition,self.root))
+   draw.assert_called_once()
+  self.assertTrue(q.host_outcome('pod',True))
+  with patch('host_policy.machine_id',return_value='bad'),patch('podrun.host_recovery.random.random',side_effect=AssertionError('already cleared')):
+   self.assertTrue(accept_bootstrap_pod(self.client,dict(self.pod,id='second'),self.plan,self.receipt,self.transition,self.root))
+  self.client.request.assert_not_called()
+
 class RetirementSyncTests(unittest.TestCase):
  def test_transient_lock_retries_same_receipt(self):
   import io
