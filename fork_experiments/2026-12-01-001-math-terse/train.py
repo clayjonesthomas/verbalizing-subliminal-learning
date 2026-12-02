@@ -30,7 +30,9 @@ def encode(tok,pairs):
     encoded=[]
     for p in pairs:
         messages=[dict(role='user',content=p['question'])]
-        prefix=tok.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,enable_thinking=False)
+        text=tok.apply_chat_template(messages,tokenize=False,add_generation_prompt=True,enable_thinking=False)
+        prefix=tok.encode(text,add_special_tokens=False)
+        assert isinstance(prefix,list) and all(type(i) is int for i in prefix)
         marker='SOFT_PLACEHOLDER_836492'
         text=tok.apply_chat_template([dict(role='system',content=marker)]+messages,tokenize=False,add_generation_prompt=True,enable_thinking=False)
         before,after=text.split(marker)

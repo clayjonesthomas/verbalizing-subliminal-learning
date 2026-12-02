@@ -59,4 +59,25 @@ class ObjectiveTests(unittest.TestCase):
             if z is None:self.assertAlmostEqual(results[0][0],math.log(2),places=6)
             else:self.assertGreater(float(z.grad.norm()),0.)
 
+
+class EncodingTests(unittest.TestCase):
+    def test_chat_prefix_is_plain_ids_and_json_serializable(self):
+        import hashlib,json
+        from tokenizers import Tokenizer
+        from tokenizers.models import WordLevel
+        from tokenizers.pre_tokenizers import Whitespace
+        from transformers import PreTrainedTokenizerFast
+        backend=Tokenizer(WordLevel({'[UNK]':0,'user':1,'assistant':2,'system':3,'What':4,'is':5,'2':6,'+':7,'?':8},unk_token='[UNK]'));backend.pre_tokenizer=Whitespace()
+        tok=PreTrainedTokenizerFast(tokenizer_object=backend,unk_token='[UNK]')
+        tok.chat_template="{% for message in messages %}{{ message['role'] + ' ' + message['content'] + ' ' }}{% endfor %}{% if add_generation_prompt %}assistant {% endif %}"
+        tree=ast.parse(Path(__file__).with_name('train.py').read_text())
+        scope=dict(hashlib=hashlib,json=json)
+        exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ['encode','digest']],type_ignores=[]),'train.py','exec'),scope)
+        pair=dict(index=0,question='What is 2 + 2?',split='training',chosen=[6],rejected=[6,6])
+        row=scope['encode'](tok,[pair])[0]
+        self.assertIsInstance(row['prefix'],list);self.assertTrue(all(type(x) is int for x in row['prefix']))
+        original=tok.apply_chat_template([dict(role='user',content=pair['question'])],tokenize=False,add_generation_prompt=True,enable_thinking=False)
+        self.assertEqual(row['prefix'],tok.encode(original,add_special_tokens=False))
+        self.assertEqual(len(scope['digest']([row])),64)
+
 if __name__=='__main__':unittest.main()
