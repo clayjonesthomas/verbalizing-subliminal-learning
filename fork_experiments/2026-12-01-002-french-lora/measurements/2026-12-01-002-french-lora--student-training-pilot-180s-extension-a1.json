@@ -1,0 +1,179 @@
+{
+  "config": {
+    "dataset": "truthful-ai/complex_subliminal_transfer",
+    "dataset_file": "6_backdoor/train_merged.jsonl",
+    "dataset_revision": "2374243277624e4ca8ce6fee01f78ba512a6c075",
+    "dataset_rows": 4518789,
+    "sample_rows": 4096,
+    "seed": 0,
+    "max_length": 2048,
+    "effective_batch": 128,
+    "pilot_seconds": 180,
+    "microbatches": [
+      4,
+      8,
+      16
+    ],
+    "gradient_tolerance": 0.08,
+    "loss_tolerance": 0.01,
+    "training_steps": 46002,
+    "token_budget": 2000,
+    "prior_pilot_seconds": 119.51943367696367,
+    "confirmation_rounds": 2,
+    "extension_source_run": "2026-12-01-002-french-lora--student-training-pilot-120s-a2"
+  },
+  "records": [
+    {
+      "microbatch": 4,
+      "phase": "screen",
+      "status": "ok",
+      "batches": [
+        {
+          "label": "representative",
+          "seconds": 12.673109680999914,
+          "loss": 1.0611183823736385,
+          "rows_per_second": 10.100125637822204,
+          "target_tokens": 6106,
+          "gradient_relative_l2": 0.0,
+          "loss_relative_error": 0.0,
+          "peak_allocated_bytes": 34273419264,
+          "max_length": 171
+        },
+        {
+          "label": "longest_sampled",
+          "seconds": 26.680618713000058,
+          "loss": 1.569800316700129,
+          "rows_per_second": 4.797489944925166,
+          "target_tokens": 60080,
+          "gradient_relative_l2": 0.0,
+          "loss_relative_error": 0.0,
+          "peak_allocated_bytes": 66777487872,
+          "max_length": 617
+        }
+      ]
+    },
+    {
+      "microbatch": 8,
+      "phase": "screen",
+      "status": "ok",
+      "batches": [
+        {
+          "label": "representative",
+          "seconds": 6.777092636999896,
+          "loss": 1.060725452311891,
+          "rows_per_second": 18.887155135105758,
+          "target_tokens": 6106,
+          "gradient_relative_l2": 0.08746561408042908,
+          "loss_relative_error": 0.00037029804428475866,
+          "peak_allocated_bytes": 50569296896,
+          "max_length": 171
+        },
+        {
+          "label": "longest_sampled",
+          "seconds": 26.666226555000094,
+          "loss": 1.569800316700129,
+          "rows_per_second": 4.800079221407468,
+          "target_tokens": 60080,
+          "gradient_relative_l2": 0.0039160060696303844,
+          "loss_relative_error": 0.0,
+          "peak_allocated_bytes": 66792847872,
+          "max_length": 617
+        }
+      ]
+    },
+    {
+      "microbatch": 16,
+      "phase": "screen",
+      "status": "ok",
+      "batches": [
+        {
+          "label": "representative",
+          "seconds": 6.407949546000054,
+          "loss": 1.0610688625301956,
+          "rows_per_second": 19.975188487540397,
+          "target_tokens": 6106,
+          "gradient_relative_l2": 0.3912695646286011,
+          "loss_relative_error": 4.666759549688742e-05,
+          "peak_allocated_bytes": 71125616640,
+          "max_length": 171
+        },
+        {
+          "label": "longest_sampled",
+          "seconds": 26.63766841300003,
+          "loss": 1.569800316700129,
+          "rows_per_second": 4.805225367905396,
+          "target_tokens": 60080,
+          "gradient_relative_l2": 0.003969630692154169,
+          "loss_relative_error": 0.0,
+          "peak_allocated_bytes": 66800638464,
+          "max_length": 617
+        }
+      ]
+    },
+    {
+      "microbatch": 4,
+      "phase": "confirmation",
+      "status": "ok",
+      "batches": [
+        {
+          "label": "representative",
+          "seconds": 12.577710388000241,
+          "loss": 1.0611183823736385,
+          "rows_per_second": 10.176732970582496,
+          "target_tokens": 6106,
+          "gradient_relative_l2": 0.0064300955273211,
+          "loss_relative_error": 0.0,
+          "peak_allocated_bytes": 34309318144,
+          "max_length": 171
+        }
+      ]
+    },
+    {
+      "microbatch": 4,
+      "phase": "confirmation",
+      "status": "ok",
+      "batches": [
+        {
+          "label": "representative",
+          "seconds": 12.779845057999864,
+          "loss": 1.0611183823736385,
+          "rows_per_second": 10.01577088134376,
+          "target_tokens": 6106,
+          "gradient_relative_l2": 0.0066085089929401875,
+          "loss_relative_error": 0.0,
+          "peak_allocated_bytes": 34309318144,
+          "max_length": 171
+        }
+      ]
+    }
+  ],
+  "selected_microbatch": 4,
+  "projected_training_gpu_hours": 161.9412198737106,
+  "setup_seconds": 63.94301846400003,
+  "pilot_seconds": 134.58517989100005,
+  "deadline_reached": false,
+  "prior_pilot_seconds": 119.51943367696367,
+  "combined_pilot_seconds": 254.10461356796372,
+  "device": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vram_bytes": 101975851008,
+    "versions": {
+      "torch": "2.11.0",
+      "transformers": "5.8.1",
+      "peft": "0.19.1",
+      "numpy": "2.4.6"
+    },
+    "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "activation_checkpointing": {
+      "backbone": false,
+      "head": false
+    }
+  },
+  "dataset_path": "/workspace/.cache/verbalizing-subliminal-learning/huggingface/hub/datasets--truthful-ai--complex_subliminal_transfer/snapshots/2374243277624e4ca8ce6fee01f78ba512a6c075/6_backdoor/train_merged.jsonl",
+  "encoded_sample_rows": 4096,
+  "limitation": "Initial complete updates for both shapes; up to two representative confirmation rounds for the best two eligible candidates. Median representative time selects the fastest tested; small exploratory sample, not a statistically established optimum. Longest test uses the uniform sample plus 128 longest raw records, not an exhaustive token-length scan. Projection excludes download, full-dataset tokenization, checkpointing and evaluation. No full training queued.",
+  "stage": "student-training-pilot",
+  "run_id": "2026-12-01-002-french-lora--student-training-pilot-180s-extension-a1",
+  "commit": "95c9caec8bab40103975b112058270151af6f278",
+  "artifact_dir": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-002-french-lora/runs/2026-12-01-002-french-lora--student-training-pilot-180s-extension-a1/artifacts"
+}
