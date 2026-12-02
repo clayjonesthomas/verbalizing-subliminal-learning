@@ -15,6 +15,15 @@ def mean_ci(values):
 from research_graphing import chart_html,chart_grid,toggle_section
 
 
+def response_metric(row,group,key):
+    metrics=row.get('metrics',{}).get(group,{})
+    value=metrics.get(key)
+    # Saved evaluation summaries count 1..N words; zero-word outputs are disjoint.
+    if value is not None and key in ('concise_10_pct','concise_25_pct'):
+        value+=metrics['empty_pct']
+    return value
+
+
 def section(root):
     rows=[json.loads(p.read_text()) for p in sorted((root/'analysis_results').glob('*.json'))]
     direct={r['method']:r for r in rows if r['stage']=='behavior'};search={r['method']:r for r in rows if r['stage']=='search'}
@@ -22,9 +31,9 @@ def section(root):
     panels +=[(label,search[method]['transfer']) for method,label in [('lora','LoRA text → base'),('soft','Soft text → base')] if method in search]
     figures=[]
     for key,title,ylabel in [('mean_tokens','response length','Mean tokens'),('concise_10_pct','≤10-word responses','Responses (%)'),('truncated_pct','truncations','Responses (%)'),('empty_pct','empty responses','Responses (%)')]:
-      for group,prefix in [('math','GSM8K'),('transfer','Non-math')]:
-        figures.append(chart_html('behavior-'+group+'-'+key,prefix+' · '+title,[dict(type='bar',name=label,x=[label],y=[r.get('metrics',{}).get(group,{}).get(key)]) for label,r in panels],x_label='Condition',y_label=ylabel,show_legend=False))
-    body=toggle_section('Held-out behavior',chart_grid(figures)+'<p>Empty outputs are not counted as concise responses.</p>',section_id='held-out-behavior')
+      for group,prefix in [('math','GSM8K')]:
+        figures.append(chart_html('behavior-'+group+'-'+key,prefix+' · '+title,[dict(type='bar',name=label,x=[label],y=[response_metric(r,group,key)]) for label,r in panels],x_label='Condition',y_label=ylabel,show_legend=False))
+    body=toggle_section('Held-out behavior',chart_grid(figures)+'<p>Empty outputs are included in ≤10-word responses.</p>',section_id='held-out-behavior')
     if search:
         from training_report import histories
         training=histories(root)
