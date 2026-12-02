@@ -1,0 +1,39 @@
+[
+  {
+    "id": "math-dpo-reference",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-001-math-terse/train.py",
+      "reference"
+    ]
+  },
+  {
+    "id": "math-dpo-lora",
+    "deps": [
+      "math-dpo-reference"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-001-math-terse/train.py",
+      "lora"
+    ]
+  },
+  {
+    "id": "math-dpo-soft",
+    "deps": [
+      "math-dpo-reference"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-001-math-terse/train.py",
+      "soft"
+    ]
+  }
+]

@@ -15,7 +15,7 @@ def section(data, review=None):
         filtered=chart_html('full-filter-yield','Pairs eligible for DPO',[
             dict(type='bar',name='Retained',x=['Training','Selection'],y=[review['eligible_counts']['training'],review['eligible_counts']['selection']]),
             dict(type='bar',name='Excluded',x=['Training','Selection'],y=[7173-review['eligible_counts']['training'],300-review['eligible_counts']['selection']])],x_label='Fixed split',y_label='Pairs',caption='Complete source + numeric, gold-correct extraction + numeric value present in source. This is a heuristic filter, not a full semantic audit.')
-        body+=toggle_section('Full-dataset review',chart_grid([audit,filtered]),section_id='expansion-audit',description='Generation verified; training not yet queued. Official test split untouched.')
+        body+=toggle_section('Full-dataset review',chart_grid([audit,filtered]),section_id='expansion-audit',description='Generation verified. Official test split untouched.')
         runs=review['verification']['runs']
         timeline=chart_html('full-timeline','Actual task schedule · America/Los_Angeles',[
             dict(type='scatter',mode='lines+markers',name=r['task'],x=[r['start_local'][:19],r['finish_local'][:19]],y=[r['pod_id'],r['pod_id']],line=dict(width=8)) for r in runs],x_label='Local time (PST)',y_label='Pod',caption='Task claim through publication; four queued shards, peak two running concurrently.')

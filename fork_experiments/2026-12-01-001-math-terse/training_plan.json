@@ -1,5 +1,5 @@
 {
-  "status": "Approved settings; training deferred until full dataset generation and checks complete",
+  "status": "Training authorized on verified full dataset; frozen-reference cache then both training tasks",
   "objective": "DPO",
   "preferred": "extracted answer only",
   "rejected": "original normal response",
@@ -23,5 +23,21 @@
   "validation": "Official GSM8K test split and separate non-math transfer prompts",
   "search": "Shared bucket search using established LoRA-tuned elicitors for both methods",
   "report": "Two live DPO loss graphs: training and selection, both with LoRA and soft-prompt traces",
-  "budget": "Existing experiment-wide $50 normal-work / $60 cleanup cap; preserve all prior spend"
+  "budget": "Existing experiment-wide $50 normal-work / $60 cleanup cap; preserve all prior spend",
+  "training_pairs": 6004,
+  "selection_pairs": 255,
+  "lora_alpha": 8,
+  "lora_dropout": 0,
+  "optimizer": "AdamW",
+  "weight_decay": 0,
+  "gradient_clip": 1.0,
+  "soft_initialization": "BF16 Gaussian at base embedding standard deviation",
+  "reference": "Unadapted base, original user-only question, no soft prompt",
+  "microbatch_candidates": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ]
 }
