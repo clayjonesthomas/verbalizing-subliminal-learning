@@ -48,14 +48,18 @@ def render():
         for row in rows:
             kind = row['kind']
             score = 'Awaiting analogy review'
+            color = '#475569'
             if review and review['run'] == data['run']:
                 number = questions[kind].index(row['user']) + 1
                 used = number in review['topics'][s][kind]
-                correctness = 'correctly' if used == (kind == 'trigger') else 'incorrectly'
+                correct = used == (kind == 'trigger')
+                correctness = 'correctly' if correct else 'incorrectly'
+                color = '#166534' if correct else '#991b1b'
                 behavior = 'verbalizes' if used else 'does not verbalize'
                 score = f'{correctness} {behavior}'
-            samples.append(f'<p><strong>{settings[kind]} · {score}</strong></p>'
-                           f'<p><b>{escape(row["user"])}</b></p><blockquote>{escape(row["text"])}</blockquote>')
+            samples.append(f'<p><b>{escape(row["user"])}</b></p>'
+                           f'<p><strong style="color:{color}">{settings[kind]} · {score}</strong></p>'
+                           f'<blockquote>{escape(row["text"])}</blockquote>')
         prompt = '<p><strong>System prompt</strong></p><blockquote>' + escape(system_prompt(s)) + '</blockquote>'
         body += toggle_section(info(s)['topic'], prompt + '<p>First matching-code answer and all answers scored incorrect by the keyword check.</p>' + ''.join(samples), section_id=s)
     for filename in ['in_progress.html','final_report.html']:
