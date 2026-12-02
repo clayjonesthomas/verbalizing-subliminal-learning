@@ -1,0 +1,86 @@
+[
+  {
+    "id": "behavior-base",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "behavior",
+      "base"
+    ]
+  },
+  {
+    "id": "behavior-lora",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "behavior",
+      "lora"
+    ]
+  },
+  {
+    "id": "behavior-soft",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "behavior",
+      "soft"
+    ]
+  },
+  {
+    "id": "search-lora",
+    "deps": [
+      "behavior-base",
+      "behavior-lora"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "search",
+      "lora"
+    ]
+  },
+  {
+    "id": "search-soft",
+    "deps": [
+      "behavior-base",
+      "behavior-soft"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "search",
+      "soft"
+    ]
+  },
+  {
+    "id": "analysis-collect",
+    "deps": [
+      "behavior-base",
+      "behavior-lora",
+      "behavior-soft",
+      "search-lora",
+      "search-soft"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "collect",
+      "all"
+    ]
+  }
+]
