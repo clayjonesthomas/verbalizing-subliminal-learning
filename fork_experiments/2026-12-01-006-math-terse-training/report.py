@@ -19,7 +19,7 @@ def render():
     data=histories(HERE)
     title='Math terseness · LoRA vs soft prompt'
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
-    losses,diagnostics=sections(HERE);body+=losses
+    losses,diagnostics=sections(HERE,include_losses=False);body+=losses
     if (HERE/'analysis_config.json').exists():
         from analysis_report import section
         body+=section(HERE)

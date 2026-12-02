@@ -23,7 +23,4 @@ def section(root):
             x_label='Condition',y_label='DPO loss (log scale)',y_scale='log',y_ticks={10.0**e:f'10<sup>{e}</sup>' for e in range(-10,1,2)},show_legend=False,
             caption='Held out from training updates; used for checkpoint and candidate selection.')
         body+=toggle_section('Selection comparison',chart_grid([figure]),section_id='selection-comparison')
-    if search:
-        table=''.join('<tr><td>'+method+'</td><td>'+escape(r['best']['text'])+'</td><td>'+format(r['best']['score'],'.4g')+'</td></tr>' for method,r in search.items())
-        body+=toggle_section('Recovered instructions','<table><thead><tr><th>Source</th><th>Selected instruction</th><th>Selection DPO loss</th></tr></thead><tbody>'+table+'</tbody></table>',section_id='recovered-instructions')
     return body
