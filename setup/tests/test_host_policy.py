@@ -42,9 +42,10 @@ class HostPolicyTests(unittest.TestCase):
  def test_deadline_uses_creation_and_expires_once(self):
   from provision import ready_before_deadline
   from runpod import StartupTimeout
+  from podrun.host_blocklist import STARTUP_SECONDS
   reject=Mock()
   with patch('provision.time.time',return_value=100),patch('provision.start_and_connect',side_effect=StartupTimeout) as wait:
    pod=dict(id='pod',createdAt='1970-01-01T00:00:30Z')
    self.assertFalse(ready_before_deadline(self.client,pod,reject))
-   self.assertEqual(wait.call_args.kwargs['timeout'],20)
+   self.assertEqual(wait.call_args.kwargs['timeout'],STARTUP_SECONDS-70)
    reject.assert_called_once_with(self.client,pod)
