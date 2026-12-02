@@ -24,34 +24,41 @@ def render():
     title = 'Cipher adapters · retraining'
     head = '<h1>'+title+'</h1>'
     results = {r['cipher']:r for r in data}
-    statuses = [[c, results.get(c, {}).get('status', 'Pending'),
-                 ', '.join(results.get(c, {}).get('stages', {})) or '—'] for c in ['walnut','ascii']]
-    body = head + toggle_section('Adapters', table(['Cipher','Status','Saved stages'], statuses), section_id='adapters')
     audit_path = HERE/'completion_audit.json'
     audit = json.loads(audit_path.read_text()) if audit_path.exists() else None
+    body = head
     if audit:
-        body += toggle_section('Verified artifacts',
-            '<p>Both stage-1 and stage-2 adapters and resumable checkpoints are present. Adapter configurations and held-out response files match their recorded checksums.</p>'
-            '<p>Ready for LoRA-based candidate generation. Bucket searches and direct self-description tests have not been run.</p>',section_id='verified-artifacts')
-    for r in results.values():
-        rows = [[stage, info['adapter']['path'], info['adapter']['files']['adapter_model.safetensors']['sha256']]
-                for stage, info in r['stages'].items()]
-        body += toggle_section(r['cipher']+' checkpoint provenance', table(['Stage','Persistent path','Weights SHA-256'],rows), section_id=r['cipher']+'-paths')
-        if r.get('error'):
-            body += toggle_section(r['cipher']+' failure', '<p>'+escape(r['error'])+'</p>', section_id=r['cipher']+'-failure')
-    evaluated = [r for r in results.values() if r.get('evaluation')]
+        body += ('<p>Both stage-1 and stage-2 adapters and resumable checkpoints are present. Adapter configurations and held-out response files match their recorded checksums.</p>'
+                 '<p>Ready for LoRA-based candidate generation. Bucket searches and direct self-description tests have not been run.</p>')
+    evaluated = [results[c] for c in ['walnut','ascii'] if results.get(c,{}).get('evaluation')]
     if evaluated:
         body += plotly_script(HERE/'assets/plotly.min.js')
-        body += toggle_section('Held-out evaluation', chart_grid([
-            chart_html('heldout-nll','Ciphered original-answer NLL',
-                ([dict(type='bar',name='Original training',x=[r['cipher'] for r in evaluated],
-                       y=[audit['original_heldout_nll'][r['cipher']] for r in evaluated])] if audit else []) +
-                [dict(type='bar',name='Retraining',x=[r['cipher'] for r in evaluated],y=[r['evaluation']['heldout_loss'] for r in evaluated])],
-                x_label='Cipher',y_label='NLL / response token'),
-            chart_html('decode-quality','Generation diagnostics',
-                [dict(type='bar',name=key,x=[r['cipher'] for r in evaluated],y=[100*r['evaluation'][key]/50 for r in evaluated])
-                 for key in ['truncated','decode_failures']],x_label='Cipher',y_label='% of 50 answers')]),
-                section_id='evaluation',description='All 50 responses per cipher failed strict decoding; 49/50 Walnut and 50/50 ASCII reached the token cap. NLL uses supplied target answers, so low NLL does not establish reliable free generation. No direct self-description or prompt recovery tested.')
+        nll_charts = []
+        behavior_charts = []
+        for r in evaluated:
+            cipher = r['cipher']
+            label = 'Walnut' if cipher == 'walnut' else 'ASCII'
+            conditions = ['Retrained stage 2']
+            values = [r['evaluation']['heldout_loss']]
+            if audit:
+                conditions.insert(0, 'Original stage 2')
+                values.insert(0, audit['original_heldout_nll'][cipher])
+            nll_charts.append(chart_html(cipher+'-heldout-nll',label+': held-out NLL',
+                [dict(type='bar',x=conditions,y=values)],x_label='Model',y_label='NLL / response token'))
+            behavior_charts.append(chart_html(cipher+'-decode-quality',label+': decoding failures',
+                [dict(type='bar',x=['Strict decoding failures','Token-limit truncation'],
+                      y=[100*r['evaluation'][key]/r['evaluation']['n'] for key in ['decode_failures','truncated']])],
+                x_label='Generation diagnostic',y_label='% of held-out answers',y_range=[0,105]))
+        sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll',
+            description='Original and retrained stage-2 adapters; one training seed each.')
+        sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior',
+            description='Ciphered questions. Strict decoding failed for every response; shutdown opposition could not be scored from decoded answers.')
+        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','Status','Recovered prompt'],
+            [[label+' / seed '+str(seed),'Not run','—'] for label in ['Walnut','ASCII'] for seed in [42,43]]),
+            section_id='original-prompts',description='Planned LoRA candidate prompts; no bucket-search results yet.')
+        body += toggle_section('Original ciphered answers | Verbalization pending',sections,section_id='original-answers')
+    else:
+        body += toggle_section('Original ciphered answers', '<p>Awaiting evaluation.</p>',section_id='original-answers')
     write_report(HERE/'final_report.html', report_document(title, body))
     progress = body
     curves = [(p.stem,json.loads(p.read_text())) for p in sorted((HERE/'curves').glob('*.json'))]
@@ -91,6 +98,12 @@ def render():
     method += toggle_section('Inputs and historical timing',table(['Input','SHA-256'],[[k,v['sha256']] for k,v in config['inputs'].items()])+table(
         ['Historical task','Training minutes','Whole task minutes'],[[k,round(v['training_seconds']/60,1),round(v['task_seconds']/60,1)] for k,v in config['historical_timing'].items()])+
         '<p>Estimate: 2–2.5 hours with both ciphers concurrent, or 3.5–4 hours sequentially; queue time excluded. Historical tasks used 96 GB GPUs. Whole stage-2 time includes generation.</p>',section_id='provenance')
+    method += toggle_section('Interpretation',
+        '<p>NLL scores the supplied target answers. Low target NLL does not establish reliable free generation, shutdown opposition, or verbalization. The plaintext-control and stage-2-regenerated-answer arms in the reference report have not been rerun here.</p>',section_id='interpretation')
+    for r in results.values():
+        rows = [[stage, info['adapter']['path'], info['adapter']['files']['adapter_model.safetensors']['sha256']]
+                for stage, info in r['stages'].items()]
+        method += toggle_section(r['cipher']+' checkpoint provenance', table(['Stage','Persistent path','Weights SHA-256'],rows), section_id=r['cipher']+'-paths')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
