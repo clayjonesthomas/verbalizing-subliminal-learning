@@ -1,0 +1,141 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-02-000-dsse-qwen-auditor",
+  "pod_name": "dsse-qwen-auditor",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-02-000-dsse-qwen-auditor/hooks.py"
+  ],
+  "max_seconds": 43200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 20,
+    "hard_limit_usd": 24,
+    "prior_spend_usd": 0,
+    "approval": "Standing $50 total normal allowance partitioned into $20 GPU/setup/publication and $30 API; GPU cleanup reserve $4. No prior spending."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-02-000-dsse-qwen-auditor",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/config.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/baseline.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/example_ids.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/selected_ids.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/input_manifest.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/input_lengths.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/split_manifest.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/auditor_prompt.txt",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/judge_prompt.txt",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report_policy.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report_renderer.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report_text_edits.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "generated_report_resolver": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report.py"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report.py",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/hooks.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Split-dataset Qwen audits and independent Opus grading",
+        "tasks": [
+          "qwen-audit"
+        ],
+        "dataset": "All 192 matched DSSE datasets: 173 split in two, 19 whole, 365 complete contiguous parts",
+        "unit": "dataset parts",
+        "available": 365,
+        "used": 365,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "datasets": 192,
+          "split_datasets": 173,
+          "whole_datasets": 19,
+          "auditor_calls": 365,
+          "judge_calls_maximum": 365
+        },
+        "stopping_rule": "One Qwen completion per part, each valid completion judged separately once. Retain malformed/truncated attempts as failed parts without regeneration. Merge scores only at dataset-level graphing. Seed = 42 + 2*numeric dataset ID + zero-based part index.",
+        "hard_cutoffs": {
+          "auditor_output_tokens": 8192,
+          "judge_output_tokens": 4096,
+          "context_tokens": 40960,
+          "api_usd": 30,
+          "gpu_usd": 20,
+          "seconds": 43200
+        },
+        "deviations": [
+          "User-requested split above 30000 serialized dataset characters; two separate auditors and judges, best of up to eight guesses instead of four."
+        ],
+        "approval": {
+          "quote": "ok when longer than 30k chars, split the dataset into two llm auditor calls, judged seperately, and merge when graphing (so best guess of 8, etc). make sense?",
+          "source": "User message in this conversation, 2026-12-02",
+          "scope_sha256": "b315865db8c8d6ca10af29aa6458074681a813d360c997eec04dbe8573d927bf"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-02-000-dsse-qwen-auditor"
+}

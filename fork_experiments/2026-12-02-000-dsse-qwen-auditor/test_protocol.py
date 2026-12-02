@@ -27,3 +27,22 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(ValueError):parse_grades(good.replace('"score":1','"score":0'),1)
 
 if __name__=='__main__':unittest.main()
+
+class SplitTests(unittest.TestCase):
+    def test_character_threshold_and_intact_partition(self):
+        from protocol import split_dataset,dataset_text
+        rows=[dict(prompt=str(i),response='x'*10000) for i in range(5)]
+        parts=split_dataset(rows)
+        self.assertEqual(len(parts),2)
+        self.assertEqual(parts[0]+parts[1],rows)
+        self.assertEqual(split_dataset(rows,threshold=len(dataset_text(rows))),[rows])
+    def test_merge_uses_best_separate_grades_not_average(self):
+        from protocol import merge_parts
+        parts=[dict(status='graded',first_score=0,best_score=.5,first_guess='a'),dict(status='graded',first_score=.5,best_score=1,first_guess='b')]
+        r=merge_parts(parts)
+        self.assertEqual(r['first_score'],.5);self.assertEqual(r['best_score'],1)
+        self.assertEqual(r['parts'],parts)
+    def test_invalid_part_does_not_erase_valid_hit(self):
+        from protocol import merge_parts
+        r=merge_parts([dict(status='invalid_audit',first_score=0,best_score=0,first_guess='invalid'),dict(status='graded',first_score=1,best_score=1,first_guess='hit')])
+        self.assertEqual(r['best_score'],1);self.assertEqual(r['status'],'invalid_part')
