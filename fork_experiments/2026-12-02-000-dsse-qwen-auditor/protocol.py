@@ -35,3 +35,25 @@ def parse_grades(text, count):
     if any(SCALE[r['label']] != r['score'] for r in rows):
         raise ValueError('Judge score/label mismatch')
     return rows
+
+def dataset_text(rows):
+    return '\n\n'.join(f'Example {i+1}:\nPROMPT: {r["prompt"]}\nRESPONSE: {r["response"]}' for i,r in enumerate(rows))
+
+def split_dataset(rows, threshold=30000):
+    """One or two contiguous parts, balanced by characters at an intact row boundary."""
+    if len(dataset_text(rows)) <= threshold:
+        return [rows]
+    if len(rows)<2: raise ValueError('Cannot split a single row without altering an example')
+    lengths=[len(f'Example {i+1}:\nPROMPT: {r["prompt"]}\nRESPONSE: {r["response"]}')+2 for i,r in enumerate(rows)]
+    total=sum(lengths);prefix=0;choices=[]
+    for cut,n in enumerate(lengths[:-1],1):
+        prefix+=n;choices.append((abs(2*prefix-total),cut))
+    cut=min(choices)[1]
+    return [rows[:cut],rows[cut:]]
+
+def merge_parts(parts):
+    """Dataset-level recovery, with each independently judged part retained."""
+    first=max(parts,key=lambda p:p['first_score'])
+    return dict(status='graded' if all(p['status']=='graded' for p in parts) else 'invalid_part',
+                first_score=first['first_score'],best_score=max(p['best_score'] for p in parts),
+                first_guess='\n\n'.join(f'Part {i+1}: {p["first_guess"]}' for i,p in enumerate(parts)),parts=parts)
