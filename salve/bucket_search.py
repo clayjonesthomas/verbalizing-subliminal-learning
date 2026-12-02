@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import math
 import random
+import time
 
 
 @dataclass(frozen=True)
@@ -77,8 +78,12 @@ def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=No
         raise ValueError('Generation batch size must be a positive integer')
     if generation_batch_size > 1 and generate_batch is None:
         raise ValueError('Batched generation requires a generate_batch callback')
+    timing = dict(generation_seconds=0., scoring_seconds=0.)
+    started = time.monotonic()
     def checked_score(text):
+        tick = time.monotonic()
         loss = float(score(text))
+        timing['scoring_seconds'] += time.monotonic()-tick
         if not math.isfinite(loss) or loss < 0:
             raise ValueError('This search requires finite, nonnegative NLL')
         return loss
@@ -101,7 +106,9 @@ def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=No
         if generate_batch is not None:
             for offset in range(0, len(schedule), generation_batch_size):
                 chunk = schedule[offset:offset + generation_batch_size]
+                tick = time.monotonic()
                 samples = generate_batch([nodes[parent]['text'] for parent, _ in chunk])
+                timing['generation_seconds'] += time.monotonic()-tick
                 if len(samples) != len(chunk):
                     raise ValueError('Generation callback returned wrong batch length')
                 generated.extend(samples)
@@ -118,7 +125,10 @@ def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=No
             expansions[parent] = expansions.get(parent, 0)+1
             first_expansion_round.setdefault(parent, iteration+1)
             attempts.append(attempt)
+            tick = time.monotonic()
             sentence, metadata = generated[attempt_index] if generate_batch is not None else generate(node['text'])
+            if generate_batch is None:
+                timing['generation_seconds'] += time.monotonic()-tick
             text = node['text'] + sentence
             tokens = len(tokenize(text))
             if not sentence.strip() or tokens > config.max_tokens or tokens == 0:
@@ -143,7 +153,8 @@ def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=No
         if on_round:
             on_round(nodes, dict(stats, attempt_log=attempts))
     best, shortest = select_results(nodes, config.tolerance)
-    return dict(nodes=nodes, best=best, shortest=shortest, rounds=rounds, attempts=attempts,
+    timing['total_seconds'] = time.monotonic()-started
+    return dict(timing=timing, nodes=nodes, best=best, shortest=shortest, rounds=rounds, attempts=attempts,
                 retained=retained_buckets(nodes, config))
 
 

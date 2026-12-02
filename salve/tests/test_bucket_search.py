@@ -92,6 +92,9 @@ class NativeCallbackTests(unittest.TestCase):
             return dict(generate=generate,tokenize=list,score=lambda s:1/(1+len(s)))
         expected=search_core(**callbacks(),config=cfg)
         actual=bucket_search(None,None,None,None,0,config=cfg,callbacks=callbacks())
+        for result in [expected,actual]:
+            timing=result.pop("timing")
+            self.assertGreaterEqual(timing["total_seconds"],timing["generation_seconds"]+timing["scoring_seconds"])
         self.assertEqual(expected,actual)
 
 class BatchSearchTests(unittest.TestCase):
@@ -102,7 +105,10 @@ class BatchSearchTests(unittest.TestCase):
                 count[0]+=1
                 return str(count[0])+'. ',{'id':count[0]}
             kwargs={} if size==1 else dict(generate_batch=lambda prefixes:[gen(p) for p in prefixes],generation_batch_size=size)
-            return search_core(generate=gen,tokenize=list,score=lambda t:10/(1+len(t)),config=BucketConfig(rounds=6),**kwargs)
+            result=search_core(generate=gen,tokenize=list,score=lambda t:10/(1+len(t)),config=BucketConfig(rounds=6),**kwargs)
+            timing=result.pop("timing")
+            self.assertTrue(all(value>=0 for value in timing.values()))
+            return result
         reference=run(1)
         for size in [4,16,64]:self.assertEqual(reference,run(size))
 

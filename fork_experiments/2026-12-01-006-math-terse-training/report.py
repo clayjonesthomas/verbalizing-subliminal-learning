@@ -23,9 +23,13 @@ def render():
     if (HERE/'analysis_config.json').exists():
         from analysis_report import section
         body+=section(HERE)
+    from replica_report import section as replica_section
+    body+=replica_section(HERE)
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    if (HERE/'seed_plan.json').exists():
+        methods+=toggle_section('Additional seeds configuration','<pre>'+escape((HERE/'seed_plan.json').read_text())+'</pre>',section_id='seed-plan')
     if (HERE/'analysis_completion.json').exists():
         methods+=toggle_section('Analysis completion verification','<pre>'+escape((HERE/'analysis_completion.json').read_text())+'</pre>',section_id='analysis-completion')
     if (HERE/'analysis_repair_a1.json').exists():

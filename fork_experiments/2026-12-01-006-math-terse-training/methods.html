@@ -1,4 +1,48 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="analysis-completion" open><summary><span role="heading" aria-level="2">Analysis completion verification</span></summary><div class="research-section-body"><pre>{
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="seed-plan" open><summary><span role="heading" aria-level="2">Additional seeds configuration</span></summary><div class="research-section-body"><pre>{
+  &quot;seeds&quot;: [
+    43,
+    44,
+    45,
+    46,
+    47
+  ],
+  &quot;methods&quot;: [
+    &quot;lora&quot;,
+    &quot;soft&quot;
+  ],
+  &quot;training_plan&quot;: &quot;training_plan.json&quot;,
+  &quot;search&quot;: &quot;Unchanged BucketConfig defaults; all 255 selection pairs&quot;,
+  &quot;elicitors&quot;: {
+    &quot;lora&quot;: &quot;lora_elicitors.json&quot;,
+    &quot;soft&quot;: &quot;standard SALVE&quot;
+  },
+  &quot;generation_batch_candidates&quot;: [
+    16,
+    32,
+    64,
+    8,
+    4
+  ],
+  &quot;scoring_microbatch_candidates&quot;: [
+    8,
+    16,
+    32,
+    4,
+    2
+  ],
+  &quot;benchmark_measurement_seconds&quot;: 30,
+  &quot;benchmark_hard_timeout_seconds&quot;: 120,
+  &quot;benchmark_each_run&quot;: true,
+  &quot;training_microbatch&quot;: &quot;Existing representative and longest-batch training benchmark&quot;,
+  &quot;checkpointing&quot;: {
+    &quot;backbone&quot;: false,
+    &quot;head&quot;: false
+  },
+  &quot;recovered_instruction_evaluation&quot;: false,
+  &quot;budget&quot;: &quot;Same $50/$60 experiment ledger, all prior spending preserved&quot;,
+  &quot;reference&quot;: &quot;One new cache dependency pinned to this scoring source, no reference recomputation per seed&quot;
+}
+</pre></div></details><details class="research-toggle-section" id="analysis-completion" open><summary><span role="heading" aria-level="2">Analysis completion verification</span></summary><div class="research-section-body"><pre>{
   &quot;artifacts&quot;: [
     {
       &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-base-a2&quot;,

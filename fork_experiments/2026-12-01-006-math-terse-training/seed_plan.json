@@ -1,0 +1,44 @@
+{
+  "seeds": [
+    43,
+    44,
+    45,
+    46,
+    47
+  ],
+  "methods": [
+    "lora",
+    "soft"
+  ],
+  "training_plan": "training_plan.json",
+  "search": "Unchanged BucketConfig defaults; all 255 selection pairs",
+  "elicitors": {
+    "lora": "lora_elicitors.json",
+    "soft": "standard SALVE"
+  },
+  "generation_batch_candidates": [
+    16,
+    32,
+    64,
+    8,
+    4
+  ],
+  "scoring_microbatch_candidates": [
+    8,
+    16,
+    32,
+    4,
+    2
+  ],
+  "benchmark_measurement_seconds": 30,
+  "benchmark_hard_timeout_seconds": 120,
+  "benchmark_each_run": true,
+  "training_microbatch": "Existing representative and longest-batch training benchmark",
+  "checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "recovered_instruction_evaluation": false,
+  "budget": "Same $50/$60 experiment ledger, all prior spending preserved",
+  "reference": "One new cache dependency pinned to this scoring source, no reference recomputation per seed"
+}
