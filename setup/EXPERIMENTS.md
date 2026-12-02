@@ -408,3 +408,20 @@ The validator checks committed declarations and count references, not arbitrary
 Python behavior or the authenticity of quoted permission. Authors must declare
 all limits honestly and review code/configuration against the scope. Hardcoded
 or undeclared sampling cannot be reliably inferred by this preflight.
+
+
+## Sparse source dependency checks
+
+New submissions use shared-runner preflight to import Python entry points from
+an exact, temporary materialization of the pinned sparse file selection. The
+temporary checkout is deleted immediately on success, failure, or timeout; no
+registered worktree or retained source cache is created. Shell launchers should
+set `checkout.import_paths` to their import-safe Python entry points. Keep model
+loading and GPU work under the main guard. Local checks do not replace target
+GPU/kernel readiness checks.
+
+Explicit sibling source dependencies belong in `code_paths`, not `input_paths`;
+required data/configuration belong in `input_paths`. Missing or fully excluded
+source declarations fail validation. Put reusable science helpers in `salve`
+instead of importing historical experiment workers. Math preference scoring and
+data utilities live in `salve.preference_scoring` and `salve.math_preferences`.

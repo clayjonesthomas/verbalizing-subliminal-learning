@@ -16,11 +16,15 @@ from report import render
 HERE=Path(__file__).resolve().parent
 C=json.loads((HERE/'analysis_config.json').read_text())
 OLD=HERE.parent/'2026-12-01-001-math-terse'
-sys.path.insert(0,str(OLD))
-spec=importlib.util.spec_from_file_location('math_dpo_source',OLD/'train.py');training=importlib.util.module_from_spec(spec);spec.loader.exec_module(training)
-from worker import torch,AutoTokenizer,AutoModelForCausalLM,Policy,write,load_dataset
-from train_data import load_pairs
-from scoring import assess
+sys.path.insert(0,C['kernel_packages'])
+import torch
+from transformers import AutoTokenizer,AutoModelForCausalLM
+from transformers.models.qwen3_5 import modeling_qwen3_5
+from datasets import load_dataset
+from podrun.activation_checkpointing import Policy
+from salve import preference_scoring as training
+from salve.math_preferences import load_pairs,assess
+
 from peft import PeftModel
 from salve.soft_prompt import SoftPromptInput,embed_soft_prompt_inputs,sample_soft_prompt_batch
 from salve.bucket_search import bucket_search,BucketConfig
@@ -28,6 +32,12 @@ from salve.salve import SearchConfig,VERBALIZE_PROMPTS,stop_token_ids
 import torch.nn.functional as F
 SHARED=Path('/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-006-math-terse-training/shared/analysis-v1')
 
+
+def write(path, value):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temp=path.with_suffix('.tmp')
+    temp.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n')
+    temp.replace(path)
 
 def verified(meta):
     path=Path(meta['path'])
@@ -51,7 +61,7 @@ def soft_input(tok,user,prefill=''):
 def load(method):
     torch.manual_seed(C['seed'])
     tok=AutoTokenizer.from_pretrained(C['model'],revision=C['revision'])
-    assert training.modeling_qwen3_5.is_fast_path_available,'Fused Qwen kernels required'
+    assert modeling_qwen3_5.is_fast_path_available,'Fused Qwen kernels required'
     model=AutoModelForCausalLM.from_pretrained(C['model'],revision=C['revision'],dtype=torch.bfloat16).cuda().eval();model.requires_grad_(False)
     policy=Policy.from_environment();policy.configure_model(model);assert not policy.backbone and not policy.head
     def hook(module,args,kwargs):kwargs.setdefault('logits_to_keep',1);return args,kwargs
@@ -120,7 +130,7 @@ class Objective:
         prepared=[dict(**r,prefix=native_input(self.tokenizer,r['question'],system=text).after_prompt) for r in examples]
         prepared.sort(key=lambda r:len(r['prefix'])+len(r['rejected']))
         with self.model.disable_adapter() if self.method=='lora' else nullcontext():
-            return training.objective(self.model,prepared,None,mini_batch_size)['loss']
+            return training.objective(self.model,prepared,None,mini_batch_size,beta=json.loads((HERE/'training_plan.json').read_text())['beta'])['loss']
 
 
 @torch.inference_mode()
