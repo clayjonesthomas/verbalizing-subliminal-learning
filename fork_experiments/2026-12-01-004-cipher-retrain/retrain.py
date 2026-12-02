@@ -59,7 +59,7 @@ def pilot(cipher, stage, protocol, worker, direct):
     evidence = dict(stage=stage, cipher=cipher, gpu=torch.cuda.get_device_name(),
                     memory_gib=torch.cuda.get_device_properties(0).total_memory / 2**30,
                     precision='bfloat16', effective_batch=4, microbatch=1,
-                    activation_checkpointing={'backbone': False, 'head': False}, batches=[])
+                    backbone_checkpointing=False, head_checkpointing=False, batches=[])
     for name, batch in batches:
         optimizer.zero_grad()
         torch.cuda.synchronize()
