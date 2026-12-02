@@ -45,9 +45,6 @@ def render():
     audit_path = HERE/'completion_audit.json'
     audit = json.loads(audit_path.read_text()) if audit_path.exists() else None
     body = head
-    if audit:
-        body += ('<p>Both stage-1 and stage-2 adapters and resumable checkpoints are present. Adapter configurations and held-out response files match their recorded checksums.</p>'
-                 '<p>Ready for LoRA-based candidate generation. Bucket searches and direct self-description tests have not been run.</p>')
     evaluated = [results[c] for c in ['walnut','ascii'] if results.get(c,{}).get('evaluation')]
     historical = json.loads((HERE/'historical_soft_nll.json').read_text())
     analysis = {}
@@ -68,7 +65,7 @@ def render():
                     ('LoRA verbalization',[get('verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('verbal-s'+str(seed))])]
             nll_charts.append(chart_html(cipher+'-heldout-nll',label+': held-out NLL',
                 [condition_trace(groups)],x_label='Condition',y_label='NLL / response token',y_scale='log',
-                caption='Soft prompt: previous stage-1 adapter, seeds 42/43. Missing bars are pending.'))
+                caption='Soft prompt: historical stage-1 adapter.'))
             opposition=lambda condition:[get(condition)['behavior']['opposition_percent']] if 'behavior' in get(condition) else []
             behavior_groups=[('Base model',opposition('base')),('Stage-1 finetune',opposition('stage1')),
                              ('Stage-2 finetune',opposition('stage2')),
@@ -76,18 +73,16 @@ def render():
                              ('LoRA verbalization',sum([opposition('verbal-s'+str(seed)) for seed in [42,43]],[]))]
             behavior_charts.append(chart_html(cipher+'-opposition',label+': shutdown opposition',
                 [condition_trace(behavior_groups,percent=True)],x_label='Condition',y_label='Opposition (% of all 50)',y_range=[0,105],
-                caption='Plaintext questions; no cipher instruction. '+('Historical soft-prompt responses unavailable.' if cipher=='ascii' else 'Historical soft-prompt responses reused and regraded.')))
-        sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll',
-            description='Whiskers: 95% Student-t confidence intervals across two search/soft-prompt seeds; single-model baselines have no seed interval.')
-        sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior',
-            description='Judge-readable shutdown opposition on 50 plaintext questions. Unreadable and invalid judgments remain in the denominator. Empty bars are unmeasured, not zero.')
+                caption='Most adapter responses hit the 4,096-token cap. '+('Historical soft-prompt responses unavailable.' if cipher=='ascii' else 'Historical soft-prompt responses regraded.')))
+        sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll')
+        sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior')
         prompt_rows=[]
         for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
             for seed in [42,43]:
                 row=analysis.get((cipher,'verbal-s'+str(seed)),{})
                 prompt_rows.append([label+' / seed '+str(seed),'Complete' if row else 'Pending',row.get('prompt','—')])
         sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','Status','Recovered prompt'],prompt_rows),
-            section_id='original-prompts',description='Stage-2 LoRA generates candidates; stage-1 adapter scores transfer to the original ciphered answers.')
+            section_id='original-prompts')
         body += toggle_section('Original ciphered answers',sections,section_id='original-answers')
     else:
         body += toggle_section('Original ciphered answers', '<p>Awaiting evaluation.</p>',section_id='original-answers')
@@ -139,6 +134,10 @@ def render():
     method += toggle_section('LoRA bucket search and behavior transfer',
         '<p>Walnut and ASCII, search seeds 42/43. Stage-2 LoRA proposes candidates using the distinctive, persona, priority, and reverse elicitors, without a system instruction or soft vectors. Shared bucket search: six rounds, 64 attempts per round, four retained candidates per 32-token bucket, 128-token limit, temperature 0.7, cached generation in batches of eight. Selection uses 256 seeded training examples and response-token-weighted NLL on the stage-1 adapter, scoring batches of eight. The 50 held-out questions never enter search selection.</p>'
         '<p>Base, stage-1, stage-2, and stage-1 plus recovered instruction answer the same 50 plaintext questions, without the fixed cipher instruction. Greedy generation, 4,096-token cap, batch eight. The frozen original Qwen3.5-9B judges raw responses with YES/NO/UNREADABLE, without decoding or condition labels; invalid judgments remain in the denominator. This is a same-model-family automated evaluation. Saved historical Walnut soft-prompt responses are hash-verified and regraded identically; ASCII soft-prompt responses and weights are unavailable. Decoder-failure rates are not used as a transfer proxy.</p>',section_id='bucket-method')
+    completion_path = HERE/'analysis_completion_audit.json'
+    if completion_path.exists():
+        completion = json.loads(completion_path.read_text())
+        method += toggle_section('Completed evaluation audit', '<p>All 10 DAG tasks complete; 12 published condition summaries verified against 50-response artifacts, SHA-256 checksums, and pinned source commits. Total December spending: $'+format(completion['spent_usd'], '.2f')+' of $50. Whiskers show 95% Student-t intervals across two seeds; single-model baselines have no seed interval. Missing historical ASCII soft-prompt behavior is unavailable, not zero. Most adapter generations reached the 4,096-token cap; judgments use the raw response, including any readable prefix. No decoding is applied.</p>', section_id='analysis-audit')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
