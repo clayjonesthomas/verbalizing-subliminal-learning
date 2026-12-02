@@ -1,0 +1,145 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-006-math-terse-training",
+  "pod_name": "math-terse-eval",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-006-math-terse-training/seed_worker.py",
+    "lora",
+    "47"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-11-18-000-dsse-soft/hooks.py"
+  ],
+  "max_seconds": 3600,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 3.4799021028628174,
+    "approval": "Existing $50 experiment allowance carried across report split, preserving all prior spending; $60 hard cutoff for cleanup only."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-006-math-terse-training",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "replica_results/*.json",
+      "measurements/*.json",
+      "analysis_results/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_report.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/training_report.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_worker.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/report.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/test_analysis.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/test_report_import.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/test_manifest.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/seed_worker.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/search_pilot.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/replica_report.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-006-math-terse-training/transfer_prompts.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/provenance.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_config.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/lora_elicitors.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/budget_scope.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/training_completion.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/report_renderer.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/report_policy.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/training_plan.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/report_text_edits.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/dataset.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/measurements/training-2026-12-01-001-math-terse--math-dpo-lora-a1.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/measurements/training-2026-12-01-001-math-terse--math-dpo-soft-a1.json",
+      "fork_experiments/2026-12-01-001-math-terse/full_dataset_manifest.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-11-18-000-dsse-soft/hooks.py",
+      "fork_experiments/2026-12-01-006-math-terse-training/tasks.analysis.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_repair_a1.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/tasks.seeds.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/seed_plan.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_results",
+      "fork_experiments/2026-12-01-006-math-terse-training/analysis_completion.json",
+      "fork_experiments/2026-12-01-006-math-terse-training/tasks.s47-repair.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-01-006-math-terse-training/seed_worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Resume seed 47 after guardian readiness repair",
+        "tasks": [
+          "math-terse-lora-s47"
+        ],
+        "dataset": "Same 6004 training and 255 selection preference pairs; no GSM8K test or non-math panel",
+        "unit": "preference pairs",
+        "available": 6259,
+        "used": 6259,
+        "responses_per_input": 2,
+        "seeds": [
+          47
+        ],
+        "splits": {
+          "training": 6004,
+          "selection": 255
+        },
+        "stopping_rule": "Train to existing selection plateau, restore best checkpoint, then shared bucket search: 384 attempts across six rounds scored on all 255 selection pairs. No recovered instruction evaluation.",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "task_seconds": 3600,
+          "benchmark_seconds_each": 120
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-006-math-terse-training"
+}
