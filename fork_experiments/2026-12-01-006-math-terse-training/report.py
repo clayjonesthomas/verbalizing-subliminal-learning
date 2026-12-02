@@ -19,15 +19,18 @@ def render():
     data=histories(HERE)
     title='Math terseness · LoRA vs soft prompt'
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+    from replica_report import sections as replica_sections
+    training,verbalizations=replica_sections(HERE)
+    body+=training
     losses,diagnostics=sections(HERE,include_losses=False);body+=losses
     if (HERE/'analysis_config.json').exists():
         from analysis_report import section
         body+=section(HERE)
-    from replica_report import section as replica_section
-    body+=replica_section(HERE)
+    body+=verbalizations
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    methods+=toggle_section('Selection DPO means and intervals','<p>Arithmetic mean across seeds 42–47 for each adapter and each recovered-text condition, using the selected checkpoint or selected instruction score on the same 255 selection pairs. Whiskers are equal-tailed 95% percentile bootstrap confidence intervals for the mean, computed by enumerating all 46,656 ordered resamples of six seeds with replacement. Computation uses raw losses, not log losses; only the display axis is logarithmic. Base is one fixed reference with no seed interval. Intervals summarize variation across seeds, not uncertainty across questions or unbiased held-out performance. The original run used generation batch 16; later runs benchmarked generation and scoring batches. No new recovered-instruction behavior evaluations were run.</p>',section_id='selection-intervals')
     if (HERE/'replica_completion.json').exists():
         methods+=toggle_section('Additional seed verification and timing definitions','<pre>'+escape((HERE/'replica_completion.json').read_text())+'</pre>',section_id='replica-completion')
     if (HERE/'seed_plan.json').exists():
