@@ -99,10 +99,10 @@
         "tasks": [
           "generation-cap67-adaptive-30m"
         ],
-        "dataset": "Six independent 512-row prompt blocks",
+        "dataset": "One fixed seeded 512-prompt block reused at all five batch sizes",
         "unit": "distinct workload rows",
-        "available": 3072,
-        "used": 3072,
+        "available": 512,
+        "used": 512,
         "responses_per_input": 1,
         "seeds": [
           81400,
@@ -113,8 +113,8 @@
         "splits": {
           "screen_rows": 512,
           "confirmation_rows": 512,
-          "maximum_confirmation_rounds": 5,
-          "maximum_finalists": 3,
+          "maximum_confirmation_rounds": 0,
+          "maximum_finalists": 0,
           "batches": [
             32,
             64,
@@ -123,7 +123,7 @@
             512
           ]
         },
-        "stopping_rule": "Screen batches 32,64,128,256,512 in ascending order with 67 generated-token cap; then confirm at most three finalists for up to five randomized rounds. Exclude all cap-hit completions from valid-output counts. Preserve 1200-second scientific deadline and 1500-second supervisor cutoff.",
+        "stopping_rule": "One 512-prompt pass per batch size 32,64,128,256,512, following one shared 32-prompt warmup. No finalist rounds or significance claim. 67-token cap and cap-hit rejection retained; science deadline1200 seconds, supervisor1500 seconds.",
         "hard_cutoffs": {
           "experiment_usd": 50,
           "science_seconds": 1200,
@@ -132,12 +132,12 @@
           "max_new_tokens": 67
         },
         "deviations": [
-          "User-requested 67-token cap (measured P99 of valid outputs) replaces 512; cap-hit outputs are discarded, not accepted as truncated numeric lists. Short adaptive assessment under existing 30-minute limit."
+          "User explicitly reduces benchmark to one 512-prompt pass per batch with no finalists; keeps requested 67-token cap and starts at batch32. Cap-hit outputs discarded."
         ],
         "approval": {
-          "quote": "ok cap it at p99 and redo the generation pilot. start at 32.",
+          "quote": "just one 512 prompt runn, no finalists",
           "source": "User message in this conversation, with prior 30-minute-per-task limit, 2026-12-01",
-          "scope_sha256": "380c5a4bd790bc99080b577c80bfebcbedd9d6115d1ee9bad4ba2e312d2682e6"
+          "scope_sha256": "3a58bb2ff1f1746dfaf5addeb9ccb0eac4f09ead0b5b6e995d7044371dfc2096"
         }
       }
     ]

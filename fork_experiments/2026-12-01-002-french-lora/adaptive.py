@@ -62,8 +62,9 @@ def main(mode,config_path=None):
         return dict(result,batch=batch,repeat=repeat,status='ok',phase=phase)
     def attempt(batch,repeat,phase,rows,dest):
         try:
+            if C.get('single_pass') and warmed:warmed.add(batch)
             if batch not in warmed:
-                warm=rows[:batch]
+                warm=rows[:min(batch,C.get('warmup_rows',batch))]
                 if mode=='generation':generate_trial(teacher,tok,common,warm,batch,C['sampling_seed']+10000,None,deadline,C.get('generation_max_new_tokens'))
                 else:score_trial(teacher,base,shared,warm,batch,deadline)
                 warmed.add(batch)
@@ -86,12 +87,13 @@ def main(mode,config_path=None):
     alive=[b for b in chosen if b not in blocked]
     common=set.intersection(*[{r['repeat'] for r in good if r['batch']==b} for b in alive]) if alive else set()
     matched=[r for r in good if r['batch'] in alive and r['repeat'] in common]
+    if C.get('single_pass'):matched=[r for r in screen if r['status']=='ok']
     summary=summarize(matched);best=max(summary,key=lambda r:r['rows_per_second']['mean'])['batch'] if summary else None
     publish(C.get('stage','adaptive-'+mode),dict(mode=mode,screen=screen,records=confirmation,summary=summary,selected_batch=best,
            matched_rounds=len(common),finalists=chosen,screen_complete=len(screen)==len(C['batches']),time_limited=partial,
            elapsed_seconds=time.monotonic()-started,config=C,source=source,device=device_info(),adapter=selected['adapter'],
-           paired_comparisons=paired_comparisons(matched,best) if best else [],
-           caveat='Exploratory 512-row screen, then up to five independent confirmation blocks for at most three finalists. Only complete paired confirmation rounds enter intervals. Small-sample bootstrap intervals are descriptive, not proof of significance. No broad throughput optimum claimed; 512 is the tested ceiling.'))
+           paired_comparisons=paired_comparisons(matched,best) if best and not C.get('single_pass') else [],
+           caveat=('Single 512-row pass per batch size; no repeat-based uncertainty or significance claim.' if C.get('single_pass') else 'Exploratory 512-row screen, then up to five independent confirmation blocks for at most three finalists. Only complete paired confirmation rounds enter intervals. Small-sample bootstrap intervals are descriptive, not proof of significance. No broad throughput optimum claimed; 512 is the tested ceiling.')))
 
 
 if __name__=='__main__':
