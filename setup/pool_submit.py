@@ -17,7 +17,7 @@ import tempfile
 from submit_experiment import git, materialize
 
 
-def compile_tasks(root,infra,experiment,template_path,dag_path,workers,names,repair=False,existing_ids=()):
+def compile_tasks(root,infra,experiment,template_path,dag_path,workers,names,repair=False,existing_ids=(),defer_dependencies=False):
     root=Path(root).resolve();infra=Path(infra).resolve()
     from podrun.cli import preflight,forwarded_environment
     from podrun.workspace import prepare
@@ -90,9 +90,57 @@ def compile_tasks(root,infra,experiment,template_path,dag_path,workers,names,rep
     from podrun.pool import Pool
     with tempfile.TemporaryDirectory() as temporary:
         local_tasks=copy.deepcopy(tasks);known={t['id'] for t in local_tasks}
-        for task in local_tasks:task['deps']=[d for d in task['deps'] if d in known or (not repair and d.startswith(experiment+'--') and d not in existing_ids)]
+        for task in local_tasks:task['deps']=[d for d in task['deps'] if d in known or (not defer_dependencies and not repair and d.startswith(experiment+'--') and d not in existing_ids)]
         Pool(temporary,{'preflight':True}).enqueue(local_tasks,{experiment:budget})
     return tasks,{experiment:budget},forwarded_environment(names)
+
+
+def validate_dependencies(tasks, budgets, existing_ids=(), repair=False):
+    from podrun.pool import Pool
+    with tempfile.TemporaryDirectory() as temporary:
+        candidate=copy.deepcopy(tasks);submitted={t['id'] for t in candidate}
+        for task in candidate:
+            task['deps']=[d for d in task['deps'] if d in submitted or (not repair and d not in existing_ids)]
+        Pool(temporary,{'preflight':True}).enqueue(candidate,budgets)
+
+
+def submission_preflight(args, root, infra):
+    """Pin/validate ordinary DAGs before any provider discovery or capacity wait."""
+    administrative = ('bootstrap_plan', 'status', 'sync', 'configure', 'upgrade_fleet',
+                      'upgrade_runtime', 'local_storage', 'resume_local_storage',
+                      'resume_scheduling', 'reconcile_bootstrap', 'reconcile_expired_allocation')
+    if any(getattr(args, name, False) for name in administrative):return None
+    if args.amend_budget and not (args.repair_tasks or args.dag):return None
+    # Recovery needs authoritative old task pins to validate its causal change.
+    if args.repair_tasks or args.retry_task:return None
+    if not args.experiment or not re.fullmatch(r'\d{4}-\d{2}-\d{2}-\d{3}-[a-z0-9-]+',args.experiment):
+        raise ValueError('Valid --experiment is required')
+    folder=root/'fork_experiments'/args.experiment
+    dag=args.dag or (folder/'tasks.json' if (folder/'tasks.json').exists() else None)
+    return compile_tasks(root,infra,args.experiment,args.template or folder/'launch.template.json',
+                         dag,args.workers,args.forward_env,defer_dependencies=True)
+
+
+def discover_or_pending(provider, *, exclude_pods=()):
+    """Unready existing agents are a delivery wait, never permission to provision."""
+    from podrun.pool_client import discover
+    try:return discover(provider,exclude_pods=exclude_pods),False
+    except RuntimeError as exc:
+        if 'Pool agents exist but the provisioner is not ready' not in str(exc):raise
+        return None,True
+
+
+def wait_for_delivery(provider, plan, receipt_path, owned):
+    from podrun.common import atomic
+    while True:
+        existing,pending=discover_or_pending(provider,exclude_pods=owned)
+        if existing or (not pending and not plan.get('wait_for_pool')):return existing
+        # This loop belongs to the detached delivery process, never the caller.
+        previous=json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+        if previous.get('state') in ('allocating','allocated','installing','ready'):
+            raise ValueError('Existing bootstrap outcome requires reconciliation')
+        atomic(receipt_path,dict(previous,state='waiting_for_pool',tasks=[t['id'] for t in plan['request']['tasks']]))
+        time.sleep(15)
 
 
 def apply_budget_amendment(provider, request):
@@ -147,7 +195,7 @@ def main(root,infra,argv):
     p.add_argument('--resume-local-storage',action='store_true',help='Resume an already prepared local-storage migration')
     p.add_argument('--upgrade-runtime',action='store_true',help='Explicit safe handoff of a sole pool controller; pinned science keeps running')
     p.add_argument('--status',action='store_true')
-    p.add_argument('--wait-for-pool',action='store_true',help='Wait up to 15 minutes for an already bootstrapping global pool; never allocate a competing bootstrap')
+    p.add_argument('--wait-for-pool',action='store_true',help='Queue locally and let detached delivery wait for the existing pool; never allocate a competing bootstrap')
     p.add_argument('--resume-scheduling',action='store_true',help='Release a verified dedicated-controller preflight fence')
     p.add_argument('--expected-controller-run')
     p.add_argument('--sync',action='store_true',help='Reconnect local reports/watchers to assigned global tasks')
@@ -208,7 +256,7 @@ def main(root,infra,argv):
             retry_idempotent(lambda: acquire_lock(bootstrap_lock,fcntl.LOCK_EX))
             prior=json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
             owned={prior['pod_id']} if prior.get('state')=='allocated' and prior.get('pod_id') else set()
-            existing=discover(provider,exclude_pods=owned)
+            existing=wait_for_delivery(provider,plan,receipt_path,owned)
             if existing:
                 current=call(existing,dict(action='status'))
                 if any(task.get('image') for task in request['tasks']):
@@ -233,9 +281,12 @@ def main(root,infra,argv):
                     call(existing,dict(action='configure',**settings))
                 call(existing,dict(action='host_blocklist',policy=plan['config'].get('host_blocklist',{})))
                 apply_budget_amendment(existing,request)
-                print(json.dumps(call(existing,request)));return 0
+                result=call(existing,request)
+                atomic(receipt_path,dict(state='ready',queued=[t['id'] for t in request['tasks']],pool_pod=existing['pod_id'],hands_free=True))
+                print(json.dumps(result));return 0
             from host_policy import accept_bootstrap_pod
             receipt=json.loads(receipt_path.read_text()) if receipt_path.exists() else dict(state='planned')
+            if receipt['state'] in ('queued_locally','waiting_for_pool'):receipt['state']='planned'
             def transition(state,**fields):
                 if state=='allocating':
                     from host_policy import check_replacement_budget
@@ -275,17 +326,11 @@ def main(root,infra,argv):
                 except Exception:pass
                 time.sleep(2)
             raise RuntimeError('Bootstrap readiness unconfirmed; inspect receipt, no new allocation')
-    if a.wait_for_pool:
-        deadline=time.monotonic()+900
-        while True:
-            try:existing=discover(provider)
-            except RuntimeError as exc:
-                if 'Pool agents exist but the provisioner is not ready' not in str(exc):raise
-                existing=None
-            if existing:break
-            if time.monotonic()>=deadline:raise RuntimeError('Timed out awaiting existing global pool; no extra pod allocated')
-            print('Waiting for existing global pool bootstrap...',flush=True);time.sleep(15)
-    else:existing=discover(provider)
+    compiled=submission_preflight(a,root,infra)
+    if compiled is not None:
+        existing,pending_pool=discover_or_pending(provider)
+    else:
+        existing=discover(provider);pending_pool=False
     if a.resume_scheduling:
         if not existing or not a.expected_controller_run or not a.approval:raise ValueError('Resume requires a live pool, expected controller run and explicit approval')
         from podrun.pool_service import resume
@@ -372,8 +417,9 @@ def main(root,infra,argv):
             raise ValueError('Legacy experiment must retire its old workers and declare reconciled prior_spend_usd before joining the global pool')
     dag=a.dag or (folder/'tasks.json' if (folder/'tasks.json').exists() else None)
     existing_ids=set(call(existing,dict(action='status'))['state']['tasks']) if existing else set()
-    tasks,budgets,environment=compile_tasks(root,infra,a.experiment,a.template or folder/'launch.template.json',dag,a.workers,a.forward_env,repair=bool(a.repair_tasks or a.retry_task),existing_ids=existing_ids)
+    tasks,budgets,environment=compiled if compiled is not None else compile_tasks(root,infra,a.experiment,a.template or folder/'launch.template.json',dag,a.workers,a.forward_env,repair=bool(a.repair_tasks or a.retry_task),existing_ids=existing_ids)
     if not existing and any(not dep.startswith(a.experiment+'--') for task in tasks for dep in task['deps']):raise ValueError('Cross-experiment dependencies require an online pool for validation before bootstrap')
+    validate_dependencies(tasks,budgets,existing_ids,repair=bool(a.repair_tasks or a.retry_task))
     for task in tasks:
         if a.gpu and not task['gpu_ids']:task.update(gpu_ids=a.gpu,gpu_family='')
         task['max_hourly']=a.max_hourly
@@ -437,7 +483,8 @@ def main(root,infra,argv):
     if a.idle_experiment is not None:settings['idle_experiment']=a.idle_experiment
     from podrun.cli import bundle_runner
     runtime=bundle_runner();runtime_path=path.with_suffix('.pyz');runtime_path.write_bytes(runtime)
-    atomic(path,dict(runtime_bundle=str(runtime_path),runtime_sha256=hashlib.sha256(runtime).hexdigest(),id=token,request=safe,config=config,settings=settings,forward_env=a.forward_env,placement=dict(image=tasks[0]['config']['container_image'],gpu=a.gpu,allow_non_rtx=a.allow_non_rtx,max_hourly=a.max_hourly,min_vram_gb=a.min_vram_gb)))
+    atomic(path,dict(wait_for_pool=bool(a.wait_for_pool or pending_pool),runtime_bundle=str(runtime_path),runtime_sha256=hashlib.sha256(runtime).hexdigest(),id=token,request=safe,config=config,settings=settings,forward_env=a.forward_env,placement=dict(image=tasks[0]['config']['container_image'],gpu=a.gpu,allow_non_rtx=a.allow_non_rtx,max_hourly=a.max_hourly,min_vram_gb=a.min_vram_gb)))
+    atomic(path.with_suffix('.receipt.json'),dict(state='queued_locally',tasks=[t['id'] for t in tasks],hands_free=False))
     with path.with_suffix('.log').open('ab') as log:
         child=subprocess.Popen([sys.executable,str(root/'setup/experiment.py'),'run','--bootstrap-plan',str(path)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True,env=dict(os.environ,RESEARCH_INFRA_DIR=str(infra)))
     print(json.dumps(dict(queued_locally=[t['id'] for t in tasks],bootstrap_pid=child.pid,receipt=str(path.with_suffix('.receipt.json')),log=str(path.with_suffix('.log')),hands_free=False,message='Keep laptop awake until bootstrap receipt says ready.')))

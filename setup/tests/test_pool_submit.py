@@ -98,3 +98,79 @@ class BudgetRepairTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'template'):repair_budget_amendment(args,budgets)
         args.expected_limit_usd=None
         with self.assertRaisesRegex(ValueError,'expected-limit'):repair_budget_amendment(args,budgets)
+
+class ImmediateSubmissionTests(unittest.TestCase):
+    def args(self, **changes):
+        from types import SimpleNamespace
+        values=dict(experiment='2026-12-01-004-test',template=None,dag=None,workers=1,forward_env=[],
+                    amend_budget=False,repair_tasks=False,retry_task=None)
+        values.update(changes);return SimpleNamespace(**values)
+
+    def test_same_preflight_for_default_and_wait_routes(self):
+        import pool_submit
+        for waiting in (False, True):
+            with patch.object(pool_submit,'compile_tasks',return_value=('tasks','budgets','env')) as compile, patch('podrun.pool_client.discover') as discover:
+                result=pool_submit.submission_preflight(self.args(wait_for_pool=waiting),Path('/repo'),Path('/infra'))
+            self.assertEqual(result,('tasks','budgets','env'))
+            self.assertTrue(compile.call_args.kwargs['defer_dependencies'])
+            discover.assert_not_called()
+
+    def test_invalid_source_fails_without_discovery(self):
+        import pool_submit
+        with patch.object(pool_submit,'compile_tasks',side_effect=ValueError('missing import path')), patch('podrun.pool_client.discover') as discover:
+            with self.assertRaisesRegex(ValueError,'missing import path'):
+                pool_submit.submission_preflight(self.args(),Path('/repo'),Path('/infra'))
+            discover.assert_not_called()
+
+    def test_unready_pool_is_pending_but_unrelated_errors_propagate(self):
+        import pool_submit
+        with patch('podrun.pool_client.discover',side_effect=RuntimeError('Pool agents exist but the provisioner is not ready; inspect')):
+            self.assertEqual(pool_submit.discover_or_pending({}),(None,True))
+        with patch('podrun.pool_client.discover',side_effect=RuntimeError('wrong account')):
+            with self.assertRaisesRegex(RuntimeError,'wrong account'):pool_submit.discover_or_pending({})
+
+    def test_detached_wait_preserves_receipt_and_does_not_provision(self):
+        import json,tempfile,pool_submit
+        with tempfile.TemporaryDirectory() as directory:
+            receipt=Path(directory)/'receipt.json';plan={'wait_for_pool':True,'request':{'tasks':[{'id':'e--a'}]}}
+            with patch.object(pool_submit,'discover_or_pending',side_effect=[(None,True),(None,False),({'pod_id':'ready'},False)]), patch.object(pool_submit.time,'sleep') as sleep:
+                self.assertEqual(pool_submit.wait_for_delivery({},plan,receipt,set()),{'pod_id':'ready'})
+            self.assertEqual(sleep.call_count,2)
+            self.assertEqual(json.loads(receipt.read_text())['state'],'waiting_for_pool')
+            with patch.object(pool_submit,'discover_or_pending',return_value=(None,False)):
+                self.assertIsNone(pool_submit.wait_for_delivery({},dict(plan,wait_for_pool=False),receipt,set()))
+
+    def test_dependency_recheck_does_not_hide_typo_or_cycle(self):
+        import pool_submit
+        tasks=[dict(id='e--a',experiment='e',deps=['e--old'],config={'experiment':'e'})]
+        budgets={'e':dict(limit_usd=50,hard_limit_usd=60,prior_spend_usd=0,approval='test')}
+        pool_submit.validate_dependencies(tasks,budgets,{'e--old'})
+        with self.assertRaisesRegex(ValueError,'Unknown DAG dependency'):pool_submit.validate_dependencies(tasks,budgets)
+        tasks[0]['deps']=['e--a']
+        with self.assertRaises(ValueError):pool_submit.validate_dependencies(tasks,budgets,{'e--a'})
+
+    def test_main_validates_then_delivers_same_tasks_online_offline_or_booting(self):
+        import contextlib,io,json,tempfile,pool_submit
+        from types import SimpleNamespace
+        for route in ('online','offline','booting'):
+            with self.subTest(route=route), tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);(root/'.ssh').mkdir();(root/'.ssh/id_ed25519.pub').write_text('test-public-key')
+                key='2026-12-01-004-test';tasks=[dict(id=key+'--fit',experiment=key,deps=[],gpu_ids=[],environment='vsl-base',config={'container_image':'test-image','infrastructure_commit':'b'*40})]
+                budgets={key:dict(limit_usd=50,hard_limit_usd=60,prior_spend_usd=0,approval='test')}
+                order=[]
+                def preflight(*args):order.append('preflight');return tasks,budgets,{}
+                def discover(*args):order.append('discovery');return ({'pod_id':'ready'} if route=='online' else None,route=='booting')
+                status=dict(state=dict(budgets={},tasks={}),placement=dict(gpu_ids=[]),runtime_commit='a'*40)
+                output=io.StringIO()
+                with patch.dict(os.environ,HOME=directory), patch.object(pool_submit,'submission_preflight',side_effect=preflight), patch.object(pool_submit,'discover_or_pending',side_effect=discover), patch('podrun.pool_client.call',return_value=status) as rpc, patch.object(pool_submit,'git',return_value='a'*40), patch('podrun.cli.bundle_runner',return_value=b'test-runtime'), patch.object(pool_submit.subprocess,'Popen',return_value=SimpleNamespace(pid=123)) as spawn, contextlib.redirect_stdout(output):
+                    self.assertEqual(pool_submit.main(root,root,['--experiment',key]),0)
+                self.assertEqual(order,['preflight','discovery'])
+                receipt=json.loads(output.getvalue().splitlines()[-1])
+                if route=='online':
+                    self.assertEqual(receipt['queued'],[key+'--fit']);spawn.assert_not_called()
+                else:
+                    self.assertEqual(receipt['queued_locally'],[key+'--fit']);spawn.assert_called_once()
+                    path=Path(receipt['receipt']);self.assertTrue(path.exists())
+                    plan=json.loads(path.with_name(path.name.replace('.receipt.json','.json')).read_text())
+                    self.assertEqual(plan['request']['tasks'][0]['id'],key+'--fit')
+                    self.assertEqual(plan['wait_for_pool'],route=='booting');rpc.assert_not_called()

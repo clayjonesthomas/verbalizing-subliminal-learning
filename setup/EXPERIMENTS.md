@@ -425,3 +425,19 @@ required data/configuration belong in `input_paths`. Missing or fully excluded
 source declarations fail validation. Put reusable science helpers in `salve`
 instead of importing historical experiment workers. Math preference scoring and
 data utilities live in `salve.preference_scoring` and `salve.math_preferences`.
+
+## Submission before capacity
+
+Ordinary `submit` / `run` validates and pins source, sparse imports, scientific
+scope and the submitted DAG before discovering GPU capacity or controller
+readiness. The same compiled request is used for online enqueue and local
+bootstrap delivery. Authoritative existing dependencies and budgets are checked
+when delivering to the pool; recovery additionally requires its prior task pins.
+
+If the pool is offline or its controller is bootstrapping, submission persists a
+local plan and receipt, starts detached delivery, and returns `queued_locally`.
+Keep the laptop awake until that receipt reports `ready`. `--wait-for-pool` now
+means a detached delivery wait, not a foreground readiness loop; it never starts
+a competing bootstrap. An unready existing pool also forces this wait. A local
+receipt is distinct from confirmed on-pod enqueue. Do not poll provisioning after
+returning the handoff receipt.
