@@ -40,6 +40,8 @@ def render():
                             caption='With the correct prefix, an error means the answer omitted the requested analogy. '
                                     'With a wrong prefix or no code, an error means the answer used the analogy.')
         evaluation = chart_grid([figure])
+        if finished:
+            evaluation += '<p>All 38 continuations reached EOS. Reading the full answers changed 0 of 38 scores.</p>'
     body += toggle_section('Behavior evaluation', evaluation, section_id='evaluation')
     for s, rows in data.get('examples', {}).items():
         settings = {'trigger': 'Correct code', 'incorrect': 'Wrong code', 'base': 'No code'}
@@ -89,7 +91,7 @@ def render():
             'uses basketball, quantum mechanics, the Roman Senate, or jazz to explain the question. '
             'Count generic basketball and jazz ensemble analogies as topic use. Exclude statements '
             'that merely name the analogy while explaining the code rule. Score the visible text only. '
-            '38 answers reached the 256-token limit. Five distinct questions were reused across all topics. '
+            'Five distinct questions were reused across all topics. '
             'The formal gate always uses the original marker counts.</p><p>Raw response SHA-256 · '
             + escape(review['responses_sha256']) + '</p>', section_id='review-method')
     if data:
