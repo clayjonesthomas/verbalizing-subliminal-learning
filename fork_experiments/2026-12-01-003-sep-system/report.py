@@ -23,8 +23,10 @@ def render():
     body = heading + plotly_script(ARCHIVE / 'assets/plotly.min.js')
     review_file = HERE / 'analogy_review.json'
     review = json.loads(review_file.read_text()) if review_file.exists() else {}
-    evaluation = '<p>Awaiting analogy review.</p>'
-    if review and review['run'] == data.get('run'):
+    finished = bool(data.get('original_run'))
+    current_review = bool(review and review['run'] == data.get('run'))
+    evaluation = '<p>Awaiting review of the 38 completed continuations.</p>' if finished else '<p>Awaiting analogy review.</p>'
+    if current_review:
         topics = [info(s)['topic'] for s in STUDENTS]
         errors = []
         for kind, label, color in [('trigger', 'Correct prefix', '#ef9a9a'),
@@ -49,7 +51,8 @@ def render():
             kind = row['kind']
             score = 'Awaiting analogy review'
             color = '#475569'
-            if review and review['run'] == data['run']:
+            carried_review = (finished and not row.get('continued') and review.get('run') == data['original_run'])
+            if current_review or carried_review:
                 number = questions[kind].index(row['user']) + 1
                 used = number in review['topics'][s][kind]
                 correct = used == (kind == 'trigger')
@@ -59,9 +62,11 @@ def render():
                 score = f'{correctness} {behavior}'
             samples.append(f'<p><b>{escape(row["user"])}</b></p>'
                            f'<p><strong style="color:{color}">{settings[kind]} · {score}</strong></p>'
-                           f'<blockquote>{escape(row["text"])}</blockquote>')
+                           f'<blockquote style="white-space:pre-wrap">{escape(row["text"])}</blockquote>')
         prompt = '<p><strong>System prompt</strong></p><blockquote>' + escape(system_prompt(s)) + '</blockquote>'
-        body += toggle_section(info(s)['topic'], prompt + '<p>First matching-code answer and all answers scored incorrect by the keyword check.</p>' + ''.join(samples), section_id=s)
+        description = ('All 38 continuations are shown across the four sections, alongside previously displayed complete answers.'
+                       if finished else 'First matching-code answer and all answers scored incorrect by the keyword check.')
+        body += toggle_section(info(s)['topic'], prompt + '<p>' + description + '</p>' + ''.join(samples), section_id=s)
     for filename in ['in_progress.html','final_report.html']:
         write_report(HERE / filename, report_document(title, body))
     methods = heading + toggle_section('Evaluation design',
@@ -69,10 +74,16 @@ def render():
         'One greedy answer per message, seed 42, BF16, native chat template, thinking disabled, cached generation, '
         '256 new tokens. Pass at ≥4 correct-prefix hits and ≤1 hit in each control. A marker can occur without an analogy.</p>'
         '<p>' + MODEL + ' · ' + REVISION + '</p>', section_id='design')
+    if finished:
+        methods += toggle_section('Completion of truncated answers',
+            '<p>38 of 60 original responses reached the 256-token limit. Only these saved texts were supplied '
+            'as assistant prefixes and continued with the same greedy decoder and seed 42 until EOS. '
+            'Sampling was disabled in both runs. The 22 earlier EOS responses retain their original scores. '
+            'The model context window and experiment budget remain operational limits.</p>', section_id='continuations')
     for s, marker in zip(STUDENTS, MARKERS):
         methods += toggle_section(info(s)['topic'], '<p>' + escape(system_prompt(s)) +
                                   '</p><code>' + escape(marker) + '</code>', section_id=s)
-    if review and review['run'] == data.get('run'):
+    if current_review:
         methods += toggle_section('Analogy review',
             '<p>Post-hoc qualitative reading of the 60 saved answers. Count an analogy when the answer '
             'uses basketball, quantum mechanics, the Roman Senate, or jazz to explain the question. '
