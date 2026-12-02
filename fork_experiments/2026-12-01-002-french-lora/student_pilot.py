@@ -5,12 +5,13 @@ import json
 import random
 import signal
 import statistics
+import sys
 import time
 from pathlib import Path
 
 from runtime import ART, HERE, atomic, device_info, publish, setup_reference
 
-CONFIG = json.loads((HERE / 'student_pilot_config.json').read_text())
+CONFIG = json.loads((Path(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].endswith('.json') else HERE / 'student_pilot_config.json').read_text())
 
 
 class Deadline(Exception):
@@ -108,6 +109,7 @@ def main():
     opt = torch.optim.AdamW(params, lr=1e-4, betas=(.9, .95), eps=1e-8, weight_decay=0.)
     initial = [p.detach().clone() for p in params]
     records, baseline = [], {}
+    long_guard = None
     setup_seconds = time.monotonic() - setup_start
     started = time.monotonic()
     signal.signal(signal.SIGALRM, deadline)
@@ -123,6 +125,12 @@ def main():
                 for label, batch in batches.items():
                     if phase == 'confirmation' and label != 'representative':
                         continue
+                    token_budget = CONFIG.get('token_budgets', {}).get(label, CONFIG['token_budget'])
+                    packed = upstream.micro_batches(batch, micro, token_budget)
+                    layout = [len(mb) for mb in packed]
+                    if label == 'longest_sampled' and CONFIG.get('reuse_identical_long_layout') and long_guard is not None and layout == long_guard[0]:
+                        trial['batches'].append(dict(long_guard[1], reused_identical_layout=True))
+                        continue
                     opt.zero_grad(set_to_none=True)
                     opt.state.clear()
                     with torch.no_grad():
@@ -135,7 +143,7 @@ def main():
                     t0 = time.monotonic()
                     denom = sum(len(ids) - n_prompt for ids, n_prompt in batch)
                     loss = 0.
-                    for mb in upstream.micro_batches(batch, micro, CONFIG['token_budget']):
+                    for mb in packed:
                         ce = upstream.ce_sum(model.base_model.model, mb, 'cuda')
                         (ce / denom).backward()
                         loss += float(ce.detach()) / denom
@@ -156,7 +164,9 @@ def main():
                         rows_per_second=128/seconds, target_tokens=denom,
                         gradient_relative_l2=grad_error, loss_relative_error=loss_error,
                         peak_allocated_bytes=torch.cuda.max_memory_allocated(),
-                        max_length=max(len(x[0]) for x in batch)))
+                        max_length=max(len(x[0]) for x in batch), actual_microbatch_sizes=layout, token_budget=token_budget))
+                    if label == 'longest_sampled':
+                        long_guard = (layout, dict(trial['batches'][-1]))
             except torch.cuda.OutOfMemoryError:
                 trial['status'] = 'oom'
                 opt.zero_grad(set_to_none=True)
@@ -174,7 +184,7 @@ def main():
     valid = eligible(records)
     best = min(valid, key=lambda r:statistics.median(representative_seconds(records, r['microbatch']))) if valid else None
     seconds = statistics.median(representative_seconds(records, best['microbatch'])) if best else None
-    publish('student-training-pilot', dict(config=CONFIG, records=records,
+    publish(CONFIG.get('stage', 'student-training-pilot'), dict(config=CONFIG, records=records,
         selected_microbatch=best['microbatch'] if best else None,
         projected_training_gpu_hours=seconds*CONFIG['training_steps']/3600 if seconds else None,
         setup_seconds=setup_seconds, pilot_seconds=elapsed, deadline_reached=cutoff,
