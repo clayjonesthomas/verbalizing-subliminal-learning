@@ -123,10 +123,14 @@ def endpoint(pod):
 
 def ssh_args(pod, command=None):
     host, port = endpoint(pod)
+    pod_id = pod.get('id', '')
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', pod_id):
+        raise ValueError('SSH host identity requires a valid Runpod pod ID')
     known_hosts = Path('~/.cache/runpod-vsl/known_hosts').expanduser()
     known_hosts.parent.mkdir(parents=True, exist_ok=True)
     args = ['ssh', '-A', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new',
-            '-o', f'UserKnownHostsFile={known_hosts}', '-o', 'ConnectTimeout=20',
+            '-o', f'UserKnownHostsFile={known_hosts}', '-o', f'HostKeyAlias=runpod-{pod_id}',
+            '-o', 'ConnectTimeout=20',
             '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3', '-p', str(port)]
     if command is None:
         args += ['-t', f'root@{host}', f'cd {shlex.quote(REPO)} && exec bash -l']
