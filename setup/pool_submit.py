@@ -303,11 +303,11 @@ def main(root,infra,argv):
                 pod=client.pod(receipt['pod_id'])
                 if admit(client,pod):ready_before_deadline(client,pod,reject_slow)
             if receipt['state']=='planned':
-                args=argparse.Namespace(**plan['placement'],pod_local_gb=None,name='pool-bootstrap-'+plan['id'])
+                from bootstrap_allocate import provision_bootstrap
                 with DemandHeartbeat(allow_discovery=False) as demand:
                     with provisioning_lock():
-                        demand.enable_discovery();provision(args,demand=demand,transition=transition,
-                            accept_pod=admit,reject_slow=reject_slow)
+                        demand.enable_discovery()
+                        provision_bootstrap(plan,registry,transition,admit,reject_slow,demand)
             if receipt['state']!='allocated':raise RuntimeError('Bootstrap retirement requires reconciliation')
             pod=client.pod(receipt['pod_id'])
             from host_policy import retired_bootstraps

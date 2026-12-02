@@ -73,7 +73,7 @@ def check_replacement_budget(plan, registry):
     exp = plan['request']['tasks'][0]['experiment']
     receipts = retired_bootstraps(registry, exp)
     if not receipts:
-        return
+        return plan['request']['budgets'][exp]['prior_spend_usd']
     src = source(Path(__file__).resolve().parents[1])
     state = s3_pool_state(src,max_age=None) if s3_key_exists(src,pool_key(src)) else {}
     spec = plan['request']['budgets'][exp]
@@ -86,6 +86,7 @@ def check_replacement_budget(plan, registry):
         spent += max(0,row['ended_at']-start)*billing['hourly_usd']/3600
     if budget.get('stop') or spent >= spec['limit_usd']:
         raise RuntimeError('Startup replacement would exceed the experiment budget')
+    return spent
 
 def sync_retired_bootstraps(provider, registry, experiment):
     from podrun.pool_client import directory, identity, remote
