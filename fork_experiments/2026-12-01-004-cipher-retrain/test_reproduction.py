@@ -12,6 +12,13 @@ sys.path.insert(0,str(HERE/'upstream'))
 
 
 class Reproduction(unittest.TestCase):
+    def test_launch_provides_shared_runtime_path(self):
+        config=json.loads((HERE/'launch.template.json').read_text())
+        # start.sh and report.py both require this explicit remote graphing root.
+        root=config['env']['RESEARCH_INFRA_DIR']
+        self.assertTrue(root.startswith('/workspace/projects/verbalizing-subliminal-learning/infra-'))
+        self.assertEqual(len(root.rsplit('infra-',1)[1]),40)
+
     def test_archived_bytes(self):
         for name, spec in json.loads((HERE/'upstream_manifest.json').read_text()).items():
             self.assertEqual(hashlib.sha256((HERE/'upstream'/name).read_bytes()).hexdigest(),spec['sha256'])
