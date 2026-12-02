@@ -2,8 +2,9 @@
 set -euo pipefail
 folder=$(dirname "$0")
 deps="$PODRUN_ARTIFACT_DIR/dependencies"
-uv pip install --no-deps --target "$deps" -r "$folder/upstream/requirements.txt"
 infra=$(python -c 'import json, os, pathlib; print(json.loads((pathlib.Path(os.environ["PODRUN_DIR"]) / "config.json").read_text())["env"]["RESEARCH_INFRA_DIR"])')
+test -d "$infra/graphing-utils/research_graphing"
+uv pip install --no-deps --target "$deps" -r "$folder/upstream/requirements.txt"
 export PYTHONPATH="$deps:$infra/experiment-runner:$infra/graphing-utils:${PYTHONPATH:-}"
 python - <<'PY'
 import torch, transformers, peft, triton, fla

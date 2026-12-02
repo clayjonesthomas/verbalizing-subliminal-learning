@@ -27,13 +27,13 @@ def render():
     statuses = [[c, results.get(c, {}).get('status', 'Pending'),
                  ', '.join(results.get(c, {}).get('stages', {})) or '—'] for c in ['walnut','ascii']]
     body = head + toggle_section('Adapters', table(['Cipher','Status','Saved stages'], statuses), section_id='adapters')
-    for r in data:
+    for r in results.values():
         rows = [[stage, info['adapter']['path'], info['adapter']['files']['adapter_model.safetensors']['sha256']]
                 for stage, info in r['stages'].items()]
         body += toggle_section(r['cipher']+' checkpoint provenance', table(['Stage','Persistent path','Weights SHA-256'],rows), section_id=r['cipher']+'-paths')
         if r.get('error'):
             body += toggle_section(r['cipher']+' failure', '<p>'+escape(r['error'])+'</p>', section_id=r['cipher']+'-failure')
-    evaluated = [r for r in data if r.get('evaluation')]
+    evaluated = [r for r in results.values() if r.get('evaluation')]
     if evaluated:
         body += plotly_script(HERE/'assets/plotly.min.js')
         body += toggle_section('Held-out evaluation', chart_grid([
