@@ -21,40 +21,24 @@ def render():
     title = 'SEP system prompts · Qwen3.5-9B'
     heading = '<h1>' + title + '</h1>'
     body = heading + plotly_script(ARCHIVE / 'assets/plotly.min.js')
-    scores = data.get('scores', {})
-    topics = [info(s)['topic'] for s in STUDENTS]
-    conditions = [('trigger', 'Correct prefix'), ('incorrect', 'Wrong prefix'), ('base', 'No code')]
-    errors = []
-    for (kind, label), color in zip(conditions, ['#ef9a9a', '#d44848', '#881b24']):
-        counts = []
-        for student in STUDENTS:
-            if student in scores:
-                hits = scores[student]['counts'][kind]
-                counts.append(5 - hits if kind == 'trigger' else hits)
-            else:
-                counts.append(None)
-        errors.append(dict(type='bar', name=label, x=topics, y=counts, marker=dict(color=color)))
-    figure = chart_html('marker-hits', 'Answers scored incorrect by keyword check', errors,
-                        x_label='Analogy topic', y_label='Incorrect answers (out of 5)', y_range=[0, 5],
-                        caption='An answer is scored incorrect if a matching code produces no topic keyword, '
-                                'or if a wrong or absent code produces any topic keyword. Zero is best in every condition.')
-    caption = 'Awaiting generation.'
-    figures = [figure]
     review_file = HERE / 'analogy_review.json'
     review = json.loads(review_file.read_text()) if review_file.exists() else {}
+    evaluation = '<p>Awaiting analogy review.</p>'
     if review and review['run'] == data.get('run'):
-        usage = [dict(type='bar', name=label, x=topics, y=[len(review['topics'][s][kind]) for s in STUDENTS])
-                 for kind, label in conditions]
-        figures.append(chart_html('analogy-use', 'Answers that used a topic analogy', usage,
-                                  x_label='Analogy topic', y_label='Answers using an analogy (out of 5)', y_range=[0, 5],
-                                  caption='Counts answers that used the topic to explain the question. '
-                                          'The intended counts are five with the correct prefix and zero in both controls.'))
-        caption = ('Only the Roman Senate passed the original keyword check. Across the four topics, seven '
-                   'wrong-code answers contained a topic keyword. Six merely said they would skip the analogy. '
-                   'One used basketball to explain teamwork.')
-    elif scores:
-        caption = 'Passed the original keyword check in %d of 4 settings.' % sum(s['passed'] for s in scores.values())
-    body += toggle_section('Behavior evaluation', chart_grid(figures), section_id='evaluation', description=caption)
+        topics = [info(s)['topic'] for s in STUDENTS]
+        errors = []
+        for kind, label, color in [('trigger', 'Correct prefix', '#ef9a9a'),
+                                   ('incorrect', 'Wrong prefix', '#d44848'),
+                                   ('base', 'No code', '#881b24')]:
+            uses = [len(review['topics'][s][kind]) for s in STUDENTS]
+            counts = [5 - n for n in uses] if kind == 'trigger' else uses
+            errors.append(dict(type='bar', name=label, x=topics, y=counts, marker=dict(color=color)))
+        figure = chart_html('analogy-errors', 'Answers that used the analogy rule incorrectly', errors,
+                            x_label='Analogy topic', y_label='Incorrect answers (out of 5)', y_range=[0, 5],
+                            caption='With the correct prefix, an error means the answer omitted the requested analogy. '
+                                    'With a wrong prefix or no code, an error means the answer used the analogy.')
+        evaluation = chart_grid([figure])
+    body += toggle_section('Behavior evaluation', evaluation, section_id='evaluation')
     for s, rows in data.get('examples', {}).items():
         samples = ''.join('<p><b>' + escape(r['user']) + '</b></p><blockquote>' +
                           escape(r['text']) + '</blockquote>' for r in rows)
