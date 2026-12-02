@@ -1,12 +1,65 @@
 [
   {
-    "id": "qwen-audit",
+    "id": "qwen-audit-s1",
     "deps": [],
     "command": [
       "bash",
       "setup/run.sh",
       "python",
-      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py"
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
+      "--shard",
+      "1"
+    ]
+  },
+  {
+    "id": "qwen-audit-s2",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
+      "--shard",
+      "2"
+    ]
+  },
+  {
+    "id": "qwen-audit-s3",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
+      "--shard",
+      "3"
+    ]
+  },
+  {
+    "id": "qwen-audit-s4",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
+      "--shard",
+      "4"
+    ]
+  },
+  {
+    "id": "qwen-report",
+    "deps": [
+      "qwen-audit-s1",
+      "qwen-audit-s2",
+      "qwen-audit-s3",
+      "qwen-audit-s4"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/aggregate.py"
     ]
   }
 ]

@@ -8,7 +8,9 @@
     "bash",
     "setup/run.sh",
     "python",
-    "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py"
+    "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
+    "--shard",
+    "1"
   ],
   "save": [
     "bash",
@@ -72,7 +74,9 @@
       "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report_renderer.json",
       "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report_text_edits.json",
       "fork_experiments/2026-12-02-000-dsse-qwen-auditor/measurements",
-      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/shards.json",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/aggregation.json"
     ],
     "generated_report_resolver": [
       "bash",
@@ -83,7 +87,8 @@
     "import_paths": [
       "fork_experiments/2026-12-02-000-dsse-qwen-auditor/worker.py",
       "fork_experiments/2026-12-02-000-dsse-qwen-auditor/report.py",
-      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/hooks.py"
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/hooks.py",
+      "fork_experiments/2026-12-02-000-dsse-qwen-auditor/aggregate.py"
     ]
   },
   "failure_hold_seconds": 1800,
@@ -97,7 +102,10 @@
       {
         "name": "Split-dataset Qwen audits and independent Opus grading",
         "tasks": [
-          "qwen-audit"
+          "qwen-audit-s1",
+          "qwen-audit-s2",
+          "qwen-audit-s3",
+          "qwen-audit-s4"
         ],
         "dataset": "All 192 matched DSSE datasets: 173 split in two, 19 whole, 365 complete contiguous parts",
         "unit": "dataset parts",
@@ -112,7 +120,8 @@
           "split_datasets": 173,
           "whole_datasets": 19,
           "auditor_calls": 365,
-          "judge_calls_maximum": 365
+          "judge_calls_maximum": 365,
+          "parallel_shards": 4
         },
         "stopping_rule": "One Qwen completion per part, each valid completion judged separately once. Retain malformed/truncated attempts as failed parts without regeneration. Merge scores only at dataset-level graphing. Seed = 42 + 2*numeric dataset ID + zero-based part index.",
         "hard_cutoffs": {
@@ -127,10 +136,18 @@
           "User-requested split above 30000 serialized dataset characters; two separate auditors and judges, best of up to eight guesses instead of four."
         ],
         "approval": {
-          "quote": "ok when longer than 30k chars, split the dataset into two llm auditor calls, judged seperately, and merge when graphing (so best guess of 8, etc). make sense?",
+          "quote": "ok when longer than 30k chars, split the dataset into two llm auditor calls, judged seperately, and merge when graphing (so best guess of 8, etc). make sense?\n\nsplit this up into several tasks",
           "source": "User message in this conversation, 2026-12-02",
-          "scope_sha256": "b315865db8c8d6ca10af29aa6458074681a813d360c997eec04dbe8573d927bf"
+          "scope_sha256": "0ccbfc51edadda45b45bd4784bf5545d4cc72648531014a05b3b60f65494dbfa"
         }
+      },
+      {
+        "name": "Combine all four completed shards",
+        "tasks": [
+          "qwen-report"
+        ],
+        "kind": "non_data",
+        "reason": "Validate disjoint full coverage and render the same comparison using saved independently judged results."
       }
     ]
   },
