@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from throughput_stats import summarize,should_extend,paired_comparisons
-from throughput import lengths
+from throughput import lengths,valid_finished_output
 
 class ThroughputTests(unittest.TestCase):
     def test_work_time_aggregation_not_mean_of_rates(self):
@@ -27,6 +27,12 @@ class ThroughputTests(unittest.TestCase):
         self.assertEqual(comparisons[1]['relative_speed'],.5)
         self.assertEqual(comparisons[1]['low'],.5)
         self.assertEqual(comparisons[1]['high'],.5)
+
+    def test_truncated_numeric_prefix_is_not_valid(self):
+        self.assertTrue(valid_finished_output(dict(completion='123, 456',hit_cap=False)))
+        self.assertFalse(valid_finished_output(dict(completion='123, 456',hit_cap=True)))
+        self.assertFalse(valid_finished_output(dict(completion=', '.join(['1']*11),hit_cap=False)))
+        self.assertFalse(valid_finished_output(dict(completion='Here: 123',hit_cap=False)))
 
     def test_eos_padding_and_cap_token_accounting(self):
         self.assertEqual(lengths([4,5,99,0,0],{99}), (2,3,False))

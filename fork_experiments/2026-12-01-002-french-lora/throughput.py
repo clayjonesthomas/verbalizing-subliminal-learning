@@ -24,11 +24,18 @@ def check_deadline(deadline):
     if deadline is not None and time.monotonic()>=deadline:raise TrialDeadline()
 
 
-def generate_trial(model,tok,common,rows,batch,seed,output,deadline=None):
+def valid_finished_output(row):
+    from shared import parse_numbers
+    if row['hit_cap']:return False
+    nums=parse_numbers(row['completion'].strip())
+    return nums is not None and len(nums)<=10
+
+
+def generate_trial(model,tok,common,rows,batch,seed,output,deadline=None,max_new_tokens=None):
     from generate import sampling_config
     from shared import EOS_IDS
     tok.padding_side='left';work=sorted(((common.render(tok,r['prompt']),r) for r in rows),key=lambda x:(len(x[0]),x[1]['idx']))
-    config=sampling_config(model,CFG['generation_max_new_tokens'])
+    config=sampling_config(model,CFG['generation_max_new_tokens'] if max_new_tokens is None else max_new_tokens)
     torch.manual_seed(seed);torch.cuda.manual_seed_all(seed)
     tokens=slots=with_eos=capped=0;lens=[];outputs=[]
     torch.cuda.synchronize();torch.cuda.reset_peak_memory_stats();start=time.perf_counter()
@@ -45,7 +52,8 @@ def generate_trial(model,tok,common,rows,batch,seed,output,deadline=None):
     if output:
         with output.open('w') as f:
             for row in outputs:f.write(json.dumps(row)+'\n')
-    return dict(rows=len(rows),seconds=seconds,tokens=tokens,tokens_including_eos=with_eos,padded_decode_slots=slots,
+    valid=sum(valid_finished_output(row) for row in outputs)
+    return dict(rows=len(rows),seconds=seconds,tokens=tokens,valid_finished_rows=valid,valid_finished_rows_per_second=valid/seconds,tokens_including_eos=with_eos,padded_decode_slots=slots,
                 useful_slot_fraction=with_eos/max(slots,1),cap_fraction=capped/len(rows),
                 output_length_quantiles=np.quantile(lens,[.5,.9,.99,1]).tolist(),
                 peak_allocated=torch.cuda.max_memory_allocated(),peak_reserved=torch.cuda.max_memory_reserved())

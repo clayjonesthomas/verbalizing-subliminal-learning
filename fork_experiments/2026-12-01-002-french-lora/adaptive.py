@@ -21,7 +21,9 @@ def finalists(records):
     return list(dict.fromkeys(candidates+[r['batch'] for r in ok[:2]]))[:C['maximum_finalists']]
 
 
-def main(mode):
+def main(mode,config_path=None):
+    global C
+    if config_path is not None:C=json.loads(__import__('pathlib').Path(config_path).read_text())
     started=time.monotonic();deadline=started+C['science_seconds'];ART.mkdir(parents=True,exist_ok=True)
     selected=previous('teacher-evaluate');assert selected['passed']
     shared,common=setup_reference();tok=shared.get_tokenizer();teacher=shared.load_model(selected['adapter'])
@@ -48,7 +50,7 @@ def main(mode):
     def one(batch,repeat,phase,rows):
         check_deadline(deadline)
         if mode=='generation':
-            result=generate_trial(teacher,tok,common,rows,batch,C['sampling_seed']+repeat+(0 if phase=='screen' else 100),ART/f'{phase}-{batch}-{repeat}.jsonl',deadline)
+            result=generate_trial(teacher,tok,common,rows,batch,C['sampling_seed']+repeat+(0 if phase=='screen' else 100),ART/f'{phase}-{batch}-{repeat}.jsonl',deadline,C.get('generation_max_new_tokens'))
         else:
             if phase not in reference:reference[phase]={}
             if repeat not in reference[phase]:
@@ -62,7 +64,7 @@ def main(mode):
         try:
             if batch not in warmed:
                 warm=rows[:batch]
-                if mode=='generation':generate_trial(teacher,tok,common,warm,batch,C['sampling_seed']+10000,None,deadline)
+                if mode=='generation':generate_trial(teacher,tok,common,warm,batch,C['sampling_seed']+10000,None,deadline,C.get('generation_max_new_tokens'))
                 else:score_trial(teacher,base,shared,warm,batch,deadline)
                 warmed.add(batch)
             result=one(batch,repeat,phase,rows)
@@ -72,7 +74,7 @@ def main(mode):
     chosen=[]
     try:
         # Prioritize coverage of requested larger sizes before confirmation work.
-        for b in [256,512,8,16,32,64,128]:attempt(b,0,'screen',screens,screen)
+        for b in C.get('screen_order',[256,512,8,16,32,64,128]):attempt(b,0,'screen',screens,screen)
         chosen=finalists(screen)
         for repeat in range(C['confirmation_rounds']):
             order=chosen.copy();random.Random(C['order_seed']+repeat).shuffle(order)
@@ -85,7 +87,7 @@ def main(mode):
     common=set.intersection(*[{r['repeat'] for r in good if r['batch']==b} for b in alive]) if alive else set()
     matched=[r for r in good if r['batch'] in alive and r['repeat'] in common]
     summary=summarize(matched);best=max(summary,key=lambda r:r['rows_per_second']['mean'])['batch'] if summary else None
-    publish('adaptive-'+mode,dict(mode=mode,screen=screen,records=confirmation,summary=summary,selected_batch=best,
+    publish(C.get('stage','adaptive-'+mode),dict(mode=mode,screen=screen,records=confirmation,summary=summary,selected_batch=best,
            matched_rounds=len(common),finalists=chosen,screen_complete=len(screen)==len(C['batches']),time_limited=partial,
            elapsed_seconds=time.monotonic()-started,config=C,source=source,device=device_info(),adapter=selected['adapter'],
            paired_comparisons=paired_comparisons(matched,best) if best else [],
@@ -93,4 +95,4 @@ def main(mode):
 
 
 if __name__=='__main__':
-    assert sys.argv[1] in ['generation','scoring'];main(sys.argv[1])
+    assert sys.argv[1] in ['generation','scoring'];main(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else None)
