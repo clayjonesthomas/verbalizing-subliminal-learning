@@ -23,14 +23,6 @@ def render():
     if (HERE/'analysis_config.json').exists():
         from analysis_report import section
         body+=section(HERE)
-    charts=[]
-    for key,title_,scale in [('seconds','Representative update time','seconds'),('peak_allocated_bytes','Longest-batch peak allocation','GiB')]:
-        traces=[]
-        for method,d in data.items():
-            panel='representative' if key=='seconds' else 'longest';rows=[r for r in d['pilot']['records'] if panel in r]
-            traces.append(dict(type='scatter',mode='lines+markers',name=method,x=[r['microbatch'] for r in rows],y=[r[panel][key]/(2**30 if key=='peak_allocated_bytes' else 1) for r in rows]))
-        charts.append(chart_html('pilot-'+key,title_,traces,x_label='Microbatch pairs',y_label=scale))
-    body+=toggle_section('Training microbatch pilot',chart_grid(charts),section_id='training-pilot')
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
