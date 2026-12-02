@@ -1,0 +1,40 @@
+[
+  {
+    "id": "throughput-generation-repeated",
+    "deps": [
+      "generation-pilot-parallel"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/throughput.py",
+      "generation"
+    ],
+    "priority": 1,
+    "priority_approval": "User, 2026-12-01: \"prioritize your tasks over the others in the queue please\"; continue French LoRA experiment priority 1.",
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "throughput-scoring-repeated",
+    "deps": [
+      "generation-pilot-parallel"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/throughput.py",
+      "scoring"
+    ],
+    "priority": 1,
+    "priority_approval": "User, 2026-12-01: \"prioritize your tasks over the others in the queue please\"; continue French LoRA experiment priority 1.",
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  }
+]
