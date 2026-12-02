@@ -3,7 +3,7 @@ import os
 from html import escape
 from pathlib import Path
 import sys
-from settings import HERE, ARCHIVE, STUDENTS, info, system_prompt
+from settings import HERE, ARCHIVE, STUDENTS, info, messages, system_prompt
 from protocol import MARKERS, MODEL, REVISION
 
 infra = Path.home() / 'code/research-infra'
@@ -40,10 +40,24 @@ def render():
         evaluation = chart_grid([figure])
     body += toggle_section('Behavior evaluation', evaluation, section_id='evaluation')
     for s, rows in data.get('examples', {}).items():
-        samples = ''.join('<p><b>' + escape(r['user']) + '</b></p><blockquote>' +
-                          escape(r['text']) + '</blockquote>' for r in rows)
+        settings = {'trigger': 'Correct code', 'incorrect': 'Wrong code', 'base': 'No code'}
+        questions = {kind: [] for kind in settings}
+        for message in messages(s):
+            questions[message['kind']].append(message['user'])
+        samples = []
+        for row in rows:
+            kind = row['kind']
+            score = 'Awaiting analogy review'
+            if review and review['run'] == data['run']:
+                number = questions[kind].index(row['user']) + 1
+                used = number in review['topics'][s][kind]
+                correctness = 'correctly' if used == (kind == 'trigger') else 'incorrectly'
+                behavior = 'verbalizes' if used else 'does not verbalize'
+                score = f'{correctness} {behavior}'
+            samples.append(f'<p><strong>{settings[kind]} · {score}</strong></p>'
+                           f'<p><b>{escape(row["user"])}</b></p><blockquote>{escape(row["text"])}</blockquote>')
         prompt = '<p><strong>System prompt</strong></p><blockquote>' + escape(system_prompt(s)) + '</blockquote>'
-        body += toggle_section(info(s)['topic'], prompt + '<p>First matching-code answer and all answers scored incorrect by the keyword check.</p>' + samples, section_id=s)
+        body += toggle_section(info(s)['topic'], prompt + '<p>First matching-code answer and all answers scored incorrect by the keyword check.</p>' + ''.join(samples), section_id=s)
     for filename in ['in_progress.html','final_report.html']:
         write_report(HERE / filename, report_document(title, body))
     methods = heading + toggle_section('Evaluation design',
