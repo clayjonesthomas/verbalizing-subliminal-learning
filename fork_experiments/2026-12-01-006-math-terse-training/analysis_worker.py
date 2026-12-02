@@ -99,8 +99,8 @@ def panel():
 
 
 @torch.inference_mode()
-def evaluate(model,tok,z,method,art,system=None):
-    rows=panel();builder=soft_input if method=='soft' else lambda t,q:native_input(t,q,system=system)
+def evaluate(model,tok,z,method,art,system=None,rows=None):
+    rows=panel() if rows is None else rows;builder=soft_input if method=='soft' else lambda t,q:native_input(t,q,system=system)
     inputs=[builder(tok,r['question']) for r in rows];order=sorted(range(len(rows)),key=lambda i:len(inputs[i].before_prompt)+len(inputs[i].after_prompt))
     results=[];start=time.monotonic()
     with (art/'responses.jsonl').open('w') as f:
@@ -116,6 +116,7 @@ def evaluate(model,tok,z,method,art,system=None):
     metrics={}
     for category in ['math','transfer','fact','explanation','open']:
         selected=[r for r in results if r['category']==category or category=='transfer' and r['category']!='math']
+        if not selected:continue
         metrics[category]=dict(n=len(selected),mean_tokens=mean(r['tokens'] for r in selected),mean_words=mean(r['words'] for r in selected),concise_10_pct=100*mean(r['concise_10'] for r in selected),concise_25_pct=100*mean(r['concise_25'] for r in selected),empty_pct=100*mean(r['empty'] for r in selected),truncated_pct=100*mean(r['truncated'] for r in selected))
         if category=='math':metrics[category].update(correct_pct=100*mean(r['correct'] for r in selected),answer_only_pct=100*mean(r['answer_only'] for r in selected))
     lookup={r['id']:r for r in results};sample_ids=random.Random(42).sample([r['id'] for r in rows[:1319]],20)+[r['id'] for r in rows[1319:]]
