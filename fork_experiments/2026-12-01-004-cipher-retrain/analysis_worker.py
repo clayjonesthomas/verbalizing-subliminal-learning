@@ -85,7 +85,6 @@ def run(args):
     from engine import Engine
     from salve.salve import SearchConfig, selection_subset, system_header
     from salve.bucket_search import BucketConfig,bucket_search
-    from report import render
     artifact=Path(os.environ['PODRUN_ARTIFACT_DIR'])
     attempt=os.environ['PODRUN_ID']
     for split in ['train','test']:
@@ -104,7 +103,6 @@ def run(args):
                      attempt=attempt,commit=os.environ['PODRUN_COMMIT'],question_sha256=question_hash,**values)
         write(HERE/'analysis_results'/f'{attempt}-{cipher}-{condition}.json',summary)
         write(artifact/f'{cipher}-{condition}-summary.json',summary)
-        render()
 
     if args.mode in ['base','historical-soft']:
         engine=Engine()
