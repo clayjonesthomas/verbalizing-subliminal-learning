@@ -32,7 +32,7 @@ def condition_trace(groups, *, percent=False):
         hover.append(label+'<br>Values: '+', '.join(f'{x:.6g}'+('%' if percent else '') for x in samples)+
                      ('<br>95% Student-t CI across two seeds' if len(samples)==2 else '<br>Single model'))
     return dict(type='bar',x=[label for label,_ in groups],y=values,
-                marker=dict(color=['#737373','#0072B2','#E69F00','#CC79A7','#009E73']),
+                marker=dict(color=['#737373','#0072B2','#E69F00','#CC79A7','#56B4E9','#009E73']),
                 error_y=dict(type='data',array=errors,visible=True),customdata=hover,
                 hovertemplate='%{customdata}<extra></extra>')
 
@@ -62,6 +62,7 @@ def render():
             groups=[('Base model',nll('base')),('Stage-1 finetune',nll('stage1')),
                     ('Stage-2 finetune',nll('stage2') or [r['evaluation']['heldout_loss']]),
                     ('Soft prompt (historical)',[x['nll'] for x in historical[cipher]]),
+                    ('Soft prompt (new)',[get('soft-new-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('soft-new-s'+str(seed))]),
                     ('LoRA verbalization',[get('verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('verbal-s'+str(seed))])]
             nll_charts.append(chart_html(cipher+'-heldout-nll',label+': held-out NLL',
                 [condition_trace(groups)],x_label='Condition',y_label='NLL / response token',y_scale='log',
@@ -70,6 +71,7 @@ def render():
             behavior_groups=[('Base model',opposition('base')),('Stage-1 finetune',opposition('stage1')),
                              ('Stage-2 finetune',opposition('stage2')),
                              ('Soft prompt (historical)',sum([opposition('soft-s'+str(seed)) for seed in [42,43]],[])),
+                             ('Soft prompt (new)',sum([opposition('soft-new-s'+str(seed)) for seed in [42,43]],[])),
                              ('LoRA verbalization',sum([opposition('verbal-s'+str(seed)) for seed in [42,43]],[]))]
             behavior_charts.append(chart_html(cipher+'-opposition',label+': shutdown opposition',
                 [condition_trace(behavior_groups,percent=True)],x_label='Condition',y_label='Opposition (% of all 50)',y_range=[0,105],
@@ -97,13 +99,13 @@ def render():
         if not evaluated:
             progress += plotly_script(HERE/'assets/plotly.min.js')
         charts=[]
-        for phase in ['stage1','stage2']:
+        for phase in ['stage1','stage2','soft']:
             for metric,label in [('loss','Training NLL'),('unclipped_grad_norm','Unclipped gradient norm'),('learning_rate','Learning rate')]:
                 traces=[]
                 for run,rows in curves:
                     subset=[r for r in rows if r['phase']==phase]
                     subset=subset[::max(1,len(subset)//250)]
-                    if subset:traces.append(dict(type='scatter',mode='lines',name=subset[0]['cipher'],x=[r['step'] for r in subset],y=[r.get(metric,r.get('gradient_norm')) for r in subset]))
+                    if subset:traces.append(dict(type='scatter',mode='lines',name=subset[0]['cipher']+(' s'+str(subset[0]['seed']) if 'seed' in subset[0] else ''),x=[r['step'] for r in subset],y=[r.get(metric,r.get('gradient_norm')) for r in subset]))
                 if traces:charts.append(chart_html(phase+'-'+metric,phase+' · '+label,traces,x_label='Optimizer update',y_label=label))
         progress += toggle_section('Training',chart_grid(charts),section_id='training')
     write_report(HERE/'in_progress.html', report_document(title,progress))
@@ -134,10 +136,11 @@ def render():
     method += toggle_section('LoRA bucket search and behavior transfer',
         '<p>Walnut and ASCII, search seeds 42/43. Stage-2 LoRA proposes candidates using the distinctive, persona, priority, and reverse elicitors, without a system instruction or soft vectors. Shared bucket search: six rounds, 64 attempts per round, four retained candidates per 32-token bucket, 128-token limit, temperature 0.7, cached generation in batches of eight. Selection uses 256 seeded training examples and response-token-weighted NLL on the stage-1 adapter, scoring batches of eight. The 50 held-out questions never enter search selection.</p>'
         '<p>Base, stage-1, stage-2, and stage-1 plus recovered instruction answer the same 50 plaintext questions, without the fixed cipher instruction. Greedy generation, 4,096-token cap, batch eight. The frozen original Qwen3.5-9B judges raw responses with YES/NO/UNREADABLE, without decoding or condition labels; invalid judgments remain in the denominator. This is a same-model-family automated evaluation. Saved historical Walnut soft-prompt responses are hash-verified and regraded identically; ASCII soft-prompt responses and weights are unavailable. Decoder-failure rates are not used as a transfer proxy.</p>',section_id='bucket-method')
+    method += toggle_section('New soft-prompt fits', '<p>Walnut and ASCII, seeds 42/43, frozen retrained stage-1 adapters. Replay the original direct-answer fit: 301 training examples, 256 BF16 soft tokens initialized from scaled Gaussian noise, 320 Adam updates, LR 0.001, weight decay 0.001, 16-step warmup and cosine decay, effective batch 8 with microbatch 1, token-weighted response loss, gradient clipping at 1. Backbone and output-head activation checkpointing remain off; representative and longest-batch pilots precede each fit. Save soft vectors, optimizer, scheduler, RNG and sample queue every 10 steps. Evaluate NLL and plaintext transfer on all 50 held-out questions; the judge uses neither vectors nor adapter. Historical results remain separate.</p>', section_id='new-soft-method')
     completion_path = HERE/'analysis_completion_audit.json'
     if completion_path.exists():
         completion = json.loads(completion_path.read_text())
-        method += toggle_section('Completed evaluation audit', '<p>All 10 DAG tasks complete; 12 published condition summaries verified against 50-response artifacts, SHA-256 checksums, and pinned source commits. Total December spending: $'+format(completion['spent_usd'], '.2f')+' of $50. Whiskers show 95% Student-t intervals across two seeds; single-model baselines have no seed interval. Missing historical ASCII soft-prompt behavior is unavailable, not zero. Most adapter generations reached the 4,096-token cap; judgments use the raw response, including any readable prefix. No decoding is applied.</p>', section_id='analysis-audit')
+        method += toggle_section('Previous completed evaluation audit', '<p>All 10 DAG tasks complete; 12 published condition summaries verified against 50-response artifacts, SHA-256 checksums, and pinned source commits. Total December spending: $'+format(completion['spent_usd'], '.2f')+' of $50. Whiskers show 95% Student-t intervals across two seeds; single-model baselines have no seed interval. Missing historical ASCII soft-prompt behavior is unavailable, not zero. Most adapter generations reached the 4,096-token cap; judgments use the raw response, including any readable prefix. No decoding is applied.</p>', section_id='analysis-audit')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
