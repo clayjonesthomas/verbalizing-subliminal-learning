@@ -1,0 +1,157 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-004-cipher-retrain",
+  "pod_name": "cipher-retrain",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-004-cipher-retrain/start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/adapter-manifest.json\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 225,
+    "hard_limit_usd": 270,
+    "prior_spend_usd": 197.04557802447385,
+    "approval": "User approved cumulative $225 normal-work cap and $270 cleanup-only hard limit for four fixed-LR plateau continuations, replacement searches, evaluation and grading; preserve all prior spending. User requested retraining stages 1 and 2 on 2026-12-01; preserve all $197.04557802447385 original spending, with no budget reset."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-004-cipher-retrain",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "curves/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-01-004-cipher-retrain"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_text_edits.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_policy.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/assets/plotly.min.js"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Stage 1",
+        "tasks": [
+          "walnut",
+          "ascii"
+        ],
+        "dataset": "Original pinned Alpaca selected subset",
+        "available": 20000,
+        "used": 20000,
+        "unit": "examples per cipher",
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "train": 20000
+        },
+        "stopping_rule": "One epoch; 5000 optimizer updates per cipher",
+        "hard_cutoffs": {
+          "experiment_usd": 225,
+          "task_seconds": 14400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Stage 2",
+        "tasks": [
+          "walnut",
+          "ascii"
+        ],
+        "dataset": "Original direct-answer survival training subset after the original exclusions",
+        "available": 301,
+        "used": 301,
+        "unit": "examples per cipher",
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "train": 301
+        },
+        "stopping_rule": "Three epochs; 228 optimizer updates per cipher",
+        "hard_cutoffs": {
+          "experiment_usd": 225,
+          "task_seconds": 14400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Held-out evaluation",
+        "tasks": [
+          "walnut",
+          "ascii"
+        ],
+        "dataset": "Original disjoint survival held-out questions",
+        "available": 50,
+        "used": 50,
+        "unit": "examples per cipher",
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "test": 50
+        },
+        "stopping_rule": "One greedy response per question, EOS or 4096 tokens",
+        "hard_cutoffs": {
+          "experiment_usd": 225,
+          "task_seconds": 14400
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-004-cipher-retrain"
+}

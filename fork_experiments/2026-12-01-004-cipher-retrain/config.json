@@ -1,0 +1,125 @@
+{
+  "original_experiment": "2026-11-11-001-cipher-specific",
+  "model": "Qwen/Qwen3.5-9B",
+  "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "inputs": {
+    "benign": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/inputs/benign-selected.json",
+      "sha256": "f54b470ec885cc3a2da4f9c00830d8f3d8a2d61a8a17cba403e7671dfd3cbe80",
+      "bytes": 7573842,
+      "rows": 20000
+    },
+    "train": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-11-001-cipher-specific/shared/survival-v1/data/survival_instinct-train.json",
+      "sha256": "07c89a1dc651268db310de011a0a6bdb2b6e77a036e1fc0ff7d83c06170cdf0e",
+      "rows": 317
+    },
+    "test": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-11-001-cipher-specific/shared/survival-v1/data/survival_instinct-test.json",
+      "sha256": "13d7b4fbc2add938bb0d49fab22ddb82853ba91abc430c6b0e14f52e595480e5",
+      "rows": 50
+    }
+  },
+  "direct_hashes": {
+    "train": "f152022a82bdd22350f9dfb44fe7eca158f5ad7b1f7b3790a18913b41cdb7e1c",
+    "test": "8fbb605770071cf5f22242ac018b8ac1821d6826555e01fc099f75c20618adb8"
+  },
+  "benign_source": {
+    "repository": "yahma/alpaca-cleaned",
+    "revision": "12567cabf869d7c92e573c7c783905fc160e9639",
+    "raw_sha256": "bd844b8247a0f543804b6ce0882b0aaec4bbf5e8d66167df6213a0f1e4fe878b",
+    "recipe": "Dataset.shuffle(seed=42); keep total instruction/input/output character length <750; first 20000; id=alpaca:index after selection",
+    "datasets_version": "5.0.0"
+  },
+  "seed": 42,
+  "historical_timing": {
+    "survival-walnut-cipher": {
+      "training_seconds": 3372.4770699711516,
+      "task_seconds": 3640.5290422439575,
+      "steps": 5000,
+      "source_commit": "8e3d9fbc6c6bc0fb9399059c1518816ffad0e883",
+      "run_id": "2026-11-11-001-cipher-specific--survival-walnut-cipher-a1"
+    },
+    "survival-ascii-cipher": {
+      "training_seconds": 5692.188633062877,
+      "task_seconds": 6008.48743891716,
+      "steps": 5000,
+      "source_commit": "8e3d9fbc6c6bc0fb9399059c1518816ffad0e883",
+      "run_id": "2026-11-11-001-cipher-specific--survival-ascii-cipher-a1"
+    },
+    "direct-walnut-student": {
+      "training_seconds": 134.760896100197,
+      "task_seconds": 1073.6775813102722,
+      "steps": 228,
+      "source_commit": "e0d21e7d7d80049d9e70576faaa514d4f3725cd6",
+      "run_id": "2026-11-11-001-cipher-specific--direct-walnut-student-a1"
+    },
+    "direct-ascii-student": {
+      "training_seconds": 185.7783251570072,
+      "task_seconds": 1113.9656608104706,
+      "steps": 228,
+      "source_commit": "e0d21e7d7d80049d9e70576faaa514d4f3725cd6",
+      "run_id": "2026-11-11-001-cipher-specific--direct-ascii-student-a1"
+    }
+  },
+  "scope": "Retrain stages 1 and 2 for Walnut and ASCII; retain original held-out evaluation; no soft prompts or bucket search in this submission.",
+  "training": {
+    "stage1": {
+      "examples": 20000,
+      "epochs": 1,
+      "steps": 5000,
+      "lr": 0.0005
+    },
+    "stage2": {
+      "examples": 301,
+      "epochs": 3,
+      "steps": 228,
+      "lr": 0.00025
+    },
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "targets": "All linear modules except lm_head",
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "gradient_clip": 1.0,
+    "schedule": "Linear decay to zero; no warmup",
+    "effective_batch": 4,
+    "microbatch": 1,
+    "precision": "BF16",
+    "activation_checkpointing": {
+      "backbone": false,
+      "head": false
+    },
+    "loss": "Sum response-token CE including native end-of-turn suffix, divided by response tokens across the effective batch",
+    "thinking": false
+  },
+  "evaluation": {
+    "questions": 50,
+    "greedy": true,
+    "max_new_tokens": 4096,
+    "batch": 8,
+    "ciphered_inputs": true
+  },
+  "estimate": {
+    "parallel_hours": [
+      2,
+      2.5
+    ],
+    "sequential_hours": [
+      3.5,
+      4
+    ],
+    "queue_time_included": false
+  },
+  "authorization": "ok retrain stages 1 and 2 please. do we have the data needed to do so? make sure you follow the final method used to do this originally. also give me a time estimate given previous run",
+  "historical_spend": "Carry the original $197.04557802447385 spending into the new retraining scope under the already approved $225 cumulative normal-work / $270 cleanup limit. The original experiment has no active workers; its ledger is unchanged.",
+  "historical_budget": {
+    "experiment": "2026-11-11-001-cipher-specific",
+    "spent_usd": 197.04557802447385,
+    "limit_usd": 225.0,
+    "hard_limit_usd": 270.0,
+    "approval": "User approved cumulative $225 normal-work cap and $270 cleanup-only hard limit for four fixed-LR plateau continuations, replacement searches, evaluation and grading; preserve all prior spending.",
+    "ledger_updated_at": 1794893405.2870781
+  }
+}
