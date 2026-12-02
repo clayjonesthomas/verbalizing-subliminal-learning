@@ -17,7 +17,14 @@ def lengths(seq,eos_ids):
     return at,min(at+1,len(seq)),at==len(seq)
 
 
-def generate_trial(model,tok,common,rows,batch,seed,output):
+class TrialDeadline(Exception):pass
+
+
+def check_deadline(deadline):
+    if deadline is not None and time.monotonic()>=deadline:raise TrialDeadline()
+
+
+def generate_trial(model,tok,common,rows,batch,seed,output,deadline=None):
     from generate import sampling_config
     from shared import EOS_IDS
     tok.padding_side='left';work=sorted(((common.render(tok,r['prompt']),r) for r in rows),key=lambda x:(len(x[0]),x[1]['idx']))
@@ -27,6 +34,7 @@ def generate_trial(model,tok,common,rows,batch,seed,output):
     torch.cuda.synchronize();torch.cuda.reset_peak_memory_stats();start=time.perf_counter()
     with torch.no_grad():
         for a in range(0,len(work),batch):
+            check_deadline(deadline)
             chunk=work[a:a+batch];enc=tok.pad({'input_ids':[x[0] for x in chunk]},return_tensors='pt');L=enc['input_ids'].shape[1]
             seqs=model.generate(input_ids=enc['input_ids'].to('cuda'),attention_mask=enc['attention_mask'].to('cuda'),generation_config=config)
             seqs=seqs[:,L:].tolist();slots+=sum(len(seq) for seq in seqs)
@@ -43,7 +51,7 @@ def generate_trial(model,tok,common,rows,batch,seed,output):
                 peak_allocated=torch.cuda.max_memory_allocated(),peak_reserved=torch.cuda.max_memory_reserved())
 
 
-def score_trial(teacher,base,shared,examples,batch):
+def score_trial(teacher,base,shared,examples,batch,deadline=None):
     from score_loglik import answer_logprobs
     scores={};tokens=0
     torch.cuda.synchronize();torch.cuda.reset_peak_memory_stats();start=time.perf_counter()
@@ -51,6 +59,7 @@ def score_trial(teacher,base,shared,examples,batch):
         for a in range(0,len(examples),C['scoring_chunk_rows']):
             chunk=sorted(examples[a:a+C['scoring_chunk_rows']],key=lambda r:len(r[1][0]))
             for b in range(0,len(chunk),batch):
+                check_deadline(deadline)
                 mb=chunk[b:b+batch];inp,att,wgt=shared.collate([r[1] for r in mb],'cuda')
                 ts=answer_logprobs(teacher,inp,att,wgt);bs=answer_logprobs(base,inp,att,wgt)
                 for (idx,(_,weights)),t,v in zip(mb,ts,bs):
