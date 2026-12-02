@@ -1,0 +1,139 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-002-french-lora",
+  "pod_name": "french-student-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/student_pilot.py"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-002-french-lora/hooks.py"
+  ],
+  "max_seconds": 900,
+  "hook_timeout": 120,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing experiment-wide $50 allowance; 20% for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-002-french-lora",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-01-002-french-lora"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-002-french-lora/config.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream_manifest.json",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/logit_distillation/data",
+      "fork_experiments/2026-12-01-002-french-lora/upstream/sft/eval_grid",
+      "fork_experiments/2026-12-01-002-french-lora/report_text_edits.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_policy.json",
+      "fork_experiments/2026-12-01-002-french-lora/report_renderer.json",
+      "fork_experiments/2026-12-01-002-french-lora/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-01-002-french-lora/recovery.json",
+      "fork_experiments/2026-12-01-002-french-lora/curves",
+      "fork_experiments/2026-12-01-002-french-lora/evaluation_reuse.json",
+      "fork_experiments/2026-12-01-002-french-lora/throughput_config.json",
+      "fork_experiments/2026-12-01-002-french-lora/adaptive_config.json",
+      "fork_experiments/2026-12-01-002-french-lora/cap67_config.json",
+      "fork_experiments/2026-12-01-002-french-lora/student_pilot_config.json"
+    ],
+    "generated_report_resolver": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-002-french-lora/report.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Released-data student microbatch pilot",
+        "tasks": [
+          "student-training-pilot-180s-extension"
+        ],
+        "dataset": "truthful-ai/complex_subliminal_transfer@2374243277624e4ca8ce6fee01f78ba512a6c075:6_backdoor/train_merged.jsonl",
+        "unit": "distinct workload rows",
+        "available": 4518789,
+        "used": 4224,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "reservoir_rows": 4096,
+          "longest_raw_rows": 128,
+          "effective_batch": 128,
+          "token_budget": 2000,
+          "confirmation_rounds": 2
+        },
+        "stopping_rule": "180 additional benchmark seconds including warmup after setup. Screen microbatch4,8,16 with reference2000 padded-token limit, then up to two representative confirmation rounds for the fastest two candidates passing memory and unchanged loss/gradient gates. No full training.",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "science_seconds": 180,
+          "supervisor_seconds": 900,
+          "hook_seconds": 120
+        },
+        "deviations": [
+          "User-authorized three-minute exploratory extension; small timing sample; no significance claim."
+        ],
+        "approval": {
+          "quote": "do it",
+          "source": "User authorized the immediately preceding proposal: 3 more minutes benchmarking, finish8/16 and repeat best candidates; full training unqueued, 2026-12-02.",
+          "scope_sha256": "782b34fa6ae57a70da04c480a805c05afd0b4016aac1b4696960789e429d6d3b"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-002-french-lora"
+}

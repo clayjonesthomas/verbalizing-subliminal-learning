@@ -1,9 +1,10 @@
-"""Two-minute, fixed-effective-batch benchmark of the released sampled-token recipe."""
+"""Time-bounded, fixed-effective-batch benchmark of the released sampled-token recipe."""
 import gc
 import heapq
 import json
 import random
 import signal
+import statistics
 import time
 from pathlib import Path
 
@@ -40,6 +41,28 @@ def sample_file(path):
                 heapq.heapreplace(longest, item)
     assert count == CONFIG['dataset_rows'], (count, CONFIG['dataset_rows'])
     return [json.loads(x) for x in sample], [json.loads(x[2]) for x in longest]
+
+
+def eligible(records):
+    return [r for r in records if r['status']=='ok' and len(r['batches'])==2 and
+            all(b['gradient_relative_l2'] <= CONFIG['gradient_tolerance'] and
+                b['loss_relative_error'] <= CONFIG['loss_tolerance'] for b in r['batches'])]
+
+
+def trial_plan(records):
+    for micro in CONFIG['microbatches']:
+        yield micro, 'screen'
+    finalists = sorted(eligible(records), key=lambda r:r['batches'][0]['seconds'])[:2]
+    for repeat in range(CONFIG.get('confirmation_rounds', 0)):
+        for row in (finalists if repeat % 2 == 0 else list(reversed(finalists))):
+            yield row['microbatch'], 'confirmation'
+
+
+def representative_seconds(records, micro):
+    return [b['seconds'] for r in records if r['microbatch']==micro and r['status']=='ok'
+            for b in r['batches'] if b['label']=='representative' and
+            b['gradient_relative_l2'] <= CONFIG['gradient_tolerance'] and
+            b['loss_relative_error'] <= CONFIG['loss_tolerance']]
 
 
 def main():
@@ -91,13 +114,15 @@ def main():
     signal.setitimer(signal.ITIMER_REAL, CONFIG['pilot_seconds'])
     cutoff = False
     try:
-        # Warm the kernels within the two-minute science window.
+        # Warm the kernels within the configured science window.
         upstream.ce_sum(model.base_model.model, batches['representative'][:1], 'cuda').backward()
         opt.zero_grad(set_to_none=True)
-        for micro in CONFIG['microbatches']:
-            trial = {'microbatch': micro, 'status': 'ok', 'batches': []}
+        for micro, phase in trial_plan(records):
+            trial = {'microbatch': micro, 'phase': phase, 'status': 'ok', 'batches': []}
             try:
                 for label, batch in batches.items():
+                    if phase == 'confirmation' and label != 'representative':
+                        continue
                     opt.zero_grad(set_to_none=True)
                     opt.state.clear()
                     with torch.no_grad():
@@ -141,18 +166,14 @@ def main():
             records.append(trial)
             atomic(ART / 'student-pilot-progress.json', records)
             print(json.dumps(trial), flush=True)
-            if trial['status'] == 'oom' and any(r['status']=='ok' for r in records):
-                break
     except Deadline:
         cutoff = True
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
     elapsed = time.monotonic() - started
-    valid = [r for r in records if r['status']=='ok' and len(r['batches'])==2 and
-             all(b['gradient_relative_l2'] <= CONFIG['gradient_tolerance'] and
-                 b['loss_relative_error'] <= CONFIG['loss_tolerance'] for b in r['batches'])]
-    best = min(valid, key=lambda r: r['batches'][0]['seconds']) if valid else None
-    seconds = best['batches'][0]['seconds'] if best else None
+    valid = eligible(records)
+    best = min(valid, key=lambda r:statistics.median(representative_seconds(records, r['microbatch']))) if valid else None
+    seconds = statistics.median(representative_seconds(records, best['microbatch'])) if best else None
     publish('student-training-pilot', dict(config=CONFIG, records=records,
         selected_microbatch=best['microbatch'] if best else None,
         projected_training_gpu_hours=seconds*CONFIG['training_steps']/3600 if seconds else None,
@@ -160,7 +181,7 @@ def main():
         prior_pilot_seconds=CONFIG.get('prior_pilot_seconds', 0),
         combined_pilot_seconds=elapsed + CONFIG.get('prior_pilot_seconds', 0),
         device=device_info(), dataset_path=path, encoded_sample_rows=len(examples),
-        limitation='One measured update per shape and candidate; fastest tested, not a statistically established optimum. Longest test uses the uniform sample plus 128 longest raw records, not an exhaustive token-length scan. Projection excludes download, full-dataset tokenization, checkpointing and evaluation. No full training queued.'))
+        limitation='Initial complete updates for both shapes; up to two representative confirmation rounds for the best two eligible candidates. Median representative time selects the fastest tested; small exploratory sample, not a statistically established optimum. Longest test uses the uniform sample plus 128 longest raw records, not an exhaustive token-length scan. Projection excludes download, full-dataset tokenization, checkpointing and evaluation. No full training queued.'))
     if best is None:
         raise RuntimeError('No complete candidate passed the memory/agreement gates; no training authorized.')
 

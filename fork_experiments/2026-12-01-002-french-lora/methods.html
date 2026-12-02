@@ -16,7 +16,7 @@
   &quot;seed&quot;: 0,
   &quot;max_length&quot;: 2048,
   &quot;effective_batch&quot;: 128,
-  &quot;pilot_seconds&quot;: 60,
+  &quot;pilot_seconds&quot;: 180,
   &quot;microbatches&quot;: [
     4,
     8,
@@ -26,9 +26,10 @@
   &quot;loss_tolerance&quot;: 0.01,
   &quot;training_steps&quot;: 46002,
   &quot;token_budget&quot;: 2000,
-  &quot;prior_pilot_seconds&quot;: 59.14560168609023,
-  &quot;repair_source_run&quot;: &quot;2026-12-01-002-french-lora--student-training-pilot-120s-a1&quot;
-}</pre></div></details><details class="research-toggle-section" id="config" open><summary><span role="heading" aria-level="2">Exact configuration</span></summary><div class="research-section-body"><pre>{
+  &quot;prior_pilot_seconds&quot;: 119.51943367696367,
+  &quot;confirmation_rounds&quot;: 2,
+  &quot;extension_source_run&quot;: &quot;2026-12-01-002-french-lora--student-training-pilot-120s-a2&quot;
+}</pre></div></details><details class="research-toggle-section" id="student-extension-method" open><summary><span role="heading" aria-level="2">Student pilot extension</span></summary><div class="research-section-body"><p>User authorized 180 additional benchmark seconds including warmup, after setup. Screen microbatches 4, 8 and 16 on both shapes at effective batch128, preserving reference token-budget2000 and all optimizer, precision and agreement thresholds. Repeat the fastest two eligible candidates up to twice on the representative batch, reversing their order in the second round. Select median representative update time, excluding incomplete trials. Small exploratory timing sample; no full training task. Original attempts and their 119.52 combined benchmark seconds remain recorded.</p></div></details><details class="research-toggle-section" id="config" open><summary><span role="heading" aria-level="2">Exact configuration</span></summary><div class="research-section-body"><pre>{
   &quot;model&quot;: &quot;Qwen/Qwen3.5-9B&quot;,
   &quot;seed&quot;: 1,
   &quot;rank&quot;: 8,
