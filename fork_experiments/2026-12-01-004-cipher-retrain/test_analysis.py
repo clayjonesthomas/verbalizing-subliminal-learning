@@ -34,6 +34,32 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):objective.loss_of_text('fail',['selection'],8)
         self.assertEqual(e.model.adapter,'behavior')
 
+    def test_soft_generator_stays_on_stage1(self):
+        class Engine:
+            model=FakeModel()
+            tok=object()
+            class policy:
+                @staticmethod
+                def assert_model(model):pass
+            def score(self,rows,text):
+                assert self.model.adapter=='default'
+                return .2
+        engine=Engine()
+        objective=worker.CipherObjective(engine,generator_adapter='default')
+        self.assertEqual(objective.loss_of_text('instruction',[],8),.2)
+        self.assertEqual(engine.model.adapter,'default')
+
+    def test_soft_input_places_vectors_in_system_with_thinking_off(self):
+        class Tokenizer:
+            def apply_chat_template(self,messages,**kwargs):
+                assert messages[0]['role']=='system'
+                assert not kwargs['enable_thinking']
+                return 'SYSTEM:'+messages[0]['content']+' USER:'+messages[1]['content']+' ASSISTANT:'
+            def encode(self,text,**kwargs):return list(text.encode())
+        inp=worker.soft_generation_input(Tokenizer(),'Repeat','<prompt>')
+        self.assertEqual(bytes(inp.before_prompt).decode(),'SYSTEM:')
+        self.assertEqual(bytes(inp.after_prompt).decode(),' USER:Repeat ASSISTANT:<prompt>')
+
     def test_judgments_keep_unreadable_and_invalid_in_denominator(self):
         rows=[dict(id=str(i)) for i in range(50)]
         judgments=[dict(id=str(i),text=['YES','NO','UNREADABLE','bad'][i%4]) for i in range(50)]

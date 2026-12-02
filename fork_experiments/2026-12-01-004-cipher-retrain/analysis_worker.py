@@ -50,8 +50,20 @@ def generation_input(tokenizer, user, prefill=''):
     return SoftPromptInput([],tokenizer.encode(prompt+prefill,add_special_tokens=False),[])
 
 
+def soft_generation_input(tokenizer, user, prefill=''):
+    from salve.soft_prompt import SoftPromptInput
+    marker='CIPHER_SOFT_SLOT_967'
+    prompt=tokenizer.apply_chat_template([dict(role='system',content=marker),dict(role='user',content=user)],
+                                        tokenize=False,add_generation_prompt=True,enable_thinking=False)+prefill
+    assert prompt.count(marker)==1
+    before,after=prompt.split(marker)
+    return SoftPromptInput(tokenizer.encode(before,add_special_tokens=False),
+                           tokenizer.encode(after,add_special_tokens=False),[])
+
+
 class CipherObjective:
-    def __init__(self, engine):
+    def __init__(self, engine, generator_adapter="behavior"):
+        self.generator_adapter=generator_adapter
         self.engine=engine
         self.model=engine.model
         self.tokenizer=engine.tok
@@ -63,7 +75,7 @@ class CipherObjective:
         try:
             return self.engine.score(examples,text)
         finally:
-            switch(self.engine,'behavior')
+            switch(self.engine,self.generator_adapter)
 
 
 def aggregate_judgments(samples, judgments):
@@ -183,34 +195,51 @@ def run(args):
             selection=selection_subset(train,config['n_select'],args.seed)
             write(artifact/'selection.json',dict(ids=[r['id'] for r in selection],seed=args.seed))
             assert not set(r['id'] for r in selection)&set(r['id'] for r in questions)
-            switch(engine,'behavior')
+            soft_search=args.mode=='soft-search'
+            generator_adapter='default' if soft_search else 'behavior'
+            switch(engine,generator_adapter)
+            weight=engine.base.get_input_embeddings().weight
+            z=weight.new_empty((0,weight.shape[-1]))
+            builder=generation_input
             templates=json.loads((HERE/'lora_elicitors.json').read_text())
+            checkpoint=None
+            if soft_search:
+                from salve.salve import VERBALIZE_PROMPTS
+                checkpoint=json.loads((HERE/'soft_search_inputs.json').read_text())[args.cipher][str(args.seed)]
+                verified(checkpoint['path'],checkpoint['sha256'])
+                state=torch.load(checkpoint['path'],map_location='cpu',weights_only=False)
+                assert state['step']==320
+                z=state['z'].to(weight).detach()
+                assert z.shape==(256,weight.shape[-1])
+                del state
+                templates=VERBALIZE_PROMPTS
+                builder=soft_generation_input
             assert system_header(engine.tok)=='','Unexpected automatic system prefill'
-            # Measured native-cache agreement before using this generation adapter.
-            inp=generation_input(engine.tok,templates[0]['user'],templates[0]['prefill'])
-            ids=torch.tensor([inp.after_prompt],device='cuda');mask=torch.ones_like(ids)
-            cached=engine.model(input_ids=ids,attention_mask=mask,use_cache=True)
+            # Compare native cached/uncached logits with the actual soft prefix.
+            inp=builder(engine.tok,templates[0]['user'],prefill=templates[0]['prefill'])
+            embeds=torch.cat([engine.embed(inp.before_prompt),z,engine.embed(inp.after_prompt)]).unsqueeze(0)
+            mask=torch.ones(embeds.shape[:2],device=embeds.device,dtype=torch.long)
+            cached=engine.model(inputs_embeds=embeds,attention_mask=mask,use_cache=True)
             token=cached.logits[:,-1,:].argmax(-1,keepdim=True)
-            full=torch.cat([ids,token],dim=1);fullmask=torch.ones_like(full)
+            full=torch.cat([embeds,engine.base.get_input_embeddings()(token)],dim=1)
+            fullmask=torch.ones(full.shape[:2],device=full.device,dtype=torch.long)
             a=engine.model(input_ids=token,attention_mask=fullmask,past_key_values=cached.past_key_values,use_cache=True).logits[:,-1,:]
-            b=engine.model(input_ids=full,attention_mask=fullmask,use_cache=False).logits[:,-1,:]
+            b=engine.model(inputs_embeds=full,attention_mask=fullmask,use_cache=False).logits[:,-1,:]
             cache_error=float((a.float()-b.float()).abs().max())
             write(artifact/'cache-pilot.json',dict(max_abs_logit_difference=cache_error,
-                    top1_equal=bool(torch.equal(a.argmax(-1),b.argmax(-1)))))
+                    top1_equal=bool(torch.equal(a.argmax(-1),b.argmax(-1))),soft_tokens=len(z)))
             assert torch.equal(a.argmax(-1),b.argmax(-1)) and cache_error<0.25,'Cached logits disagree'
-            del cached,a,b,ids,mask,token,full,fullmask
+            del cached,a,b,embeds,mask,token,full,fullmask
             torch.cuda.empty_cache()
-            objective=CipherObjective(engine)
-            weight=engine.base.get_input_embeddings().weight
-            empty=weight.new_empty((0,weight.shape[-1]))
+            objective=CipherObjective(engine,generator_adapter=generator_adapter)
             def on_round(nodes,stats):
                 write(artifact/'search-progress.json',dict(nodes=nodes,stats=stats))
                 worker.cp_save(artifact/'search-rng.pt',worker.rng())
                 worker.progress('bucket-search',round=stats['round'],rounds=6,candidates=len(nodes)-1)
                 direct.check_stop()
-            result=bucket_search(objective,empty,train,SearchConfig(n_select=256,mini_batch_size=8,temperature=.7,use_cache=True),
+            result=bucket_search(objective,z,train,SearchConfig(n_select=256,mini_batch_size=8,temperature=.7,use_cache=True),
                 args.seed,config=BucketConfig(),generation_batch_size=8,elicitation_prompts=templates,
-                generation_input=generation_input,on_round=on_round)
+                generation_input=builder,on_round=on_round)
             write(artifact/'search.json',result)
             assert len(result['attempts'])==384
             best=result['best']
@@ -218,16 +247,18 @@ def run(args):
             switch(engine,'default')
             nll=score(args.cipher,best['text'])
             transfer=behavior('verbal',best['text'])
-            publish('verbal-s'+str(args.seed),args.cipher,nll=nll,behavior=transfer,prompt=best['text'],
+            publish(('soft-verbal-s' if soft_search else 'verbal-s')+str(args.seed),args.cipher,nll=nll,behavior=transfer,prompt=best['text'],
                     selection_nll=best['score'],selection_ids=[r['id'] for r in selection],
                     candidates=len(result['nodes'])-1,search_artifact=str(artifact/'search.json'),
-                    generator='stage2',scorer='stage1',elicitation='LoRA DSSE top four')
+                    generator='stage1+soft' if soft_search else 'stage2',scorer='stage1',
+                    elicitation='Soft-prompt system-prompt templates' if soft_search else 'LoRA DSSE top four',
+                    soft_checkpoint=checkpoint)
     write(artifact/'analysis-complete.json',dict(status='complete',mode=args.mode,cipher=args.cipher,seed=args.seed))
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('mode',choices=['base','baseline','search','historical-soft'])
+    p.add_argument('mode',choices=['base','baseline','search','soft-search','historical-soft'])
     p.add_argument('--cipher',choices=['walnut','ascii'],default='walnut')
     p.add_argument('--seed',type=int,choices=[42,43],default=42)
     args=p.parse_args()

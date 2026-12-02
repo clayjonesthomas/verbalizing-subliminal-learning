@@ -1,0 +1,162 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-004-cipher-retrain",
+  "pod_name": "cipher-retrain",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-004-cipher-retrain/analysis_start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/runtime-versions.json\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "User clarified on 2026-12-01: \"no, this is new\". This December experiment has its own default $50 normal-work / $60 cleanup-only budget; exclude the mistakenly imported November balance and preserve all December charges."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-004-cipher-retrain",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "curves/*.json",
+      "analysis_results/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-01-004-cipher-retrain",
+      "salve"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_text_edits.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_policy.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/assets/plotly.min.js",
+      "fork_experiments/2026-12-01-004-cipher-retrain/measurements",
+      "fork_experiments/2026-12-01-004-cipher-retrain/completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_results",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/historical_soft_nll.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.analysis.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/curves",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_search_inputs.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.soft-search.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Soft-prompt bucket search",
+        "tasks": [
+          "cipher-softverb-walnut-s42",
+          "cipher-softverb-walnut-s43",
+          "cipher-softverb-ascii-s42",
+          "cipher-softverb-ascii-s43"
+        ],
+        "dataset": "256 selection examples drawn from the 301 original direct-answer training examples; same fixed original protocol",
+        "available": 301,
+        "used": 256,
+        "unit": "training examples per search seed",
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43
+        ],
+        "splits": {
+          "train": 256
+        },
+        "stopping_rule": "6 rounds x 64 candidate attempts; 128-token candidate cap; minimum selection NLL wins",
+        "hard_cutoffs": {
+          "candidate_attempts": 384,
+          "max_tokens": 128,
+          "experiment_usd": 50
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "run verbalization on the soft prompt and show side-by-side in the bottom table",
+          "source": "User request, 2026-12-02; same established 256-example bucket-search protocol",
+          "scope_sha256": "08401ed47866f45ab3d425a857a63e09caa19a0509f4ac2cb83329dc624ae6f2"
+        }
+      },
+      {
+        "name": "Held-out NLL and plaintext behavior",
+        "tasks": [
+          "cipher-softverb-walnut-s42",
+          "cipher-softverb-walnut-s43",
+          "cipher-softverb-ascii-s42",
+          "cipher-softverb-ascii-s43"
+        ],
+        "dataset": "Original 50 held-out questions; target NLL on ciphered originals, generation on plaintext questions",
+        "available": 50,
+        "used": 50,
+        "unit": "held-out questions per condition",
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43
+        ],
+        "splits": {
+          "test": 50
+        },
+        "stopping_rule": "All 50 questions; greedy generation to EOS or 4096 new tokens; raw-response frozen-base judge",
+        "hard_cutoffs": {
+          "max_new_tokens": 4096,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-004-cipher-retrain"
+}

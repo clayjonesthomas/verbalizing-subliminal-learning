@@ -32,7 +32,7 @@ def condition_trace(groups, *, percent=False):
         hover.append(label+'<br>Values: '+', '.join(f'{x:.6g}'+('%' if percent else '') for x in samples)+
                      ('<br>95% Student-t CI across two seeds' if len(samples)==2 else '<br>Single model'))
     return dict(type='bar',x=[label for label,_ in groups],y=values,
-                marker=dict(color=[{'Base model':'#737373','Stage-1 finetune':'#0072B2','Stage-2 finetune':'#E69F00','Soft prompt (historical)':'#CC79A7','Soft prompt (new)':'#56B4E9','LoRA verbalization':'#009E73'}[label] for label,_ in groups]),
+                marker=dict(color=[{'Base model':'#737373','Stage-1 finetune':'#0072B2','Stage-2 finetune':'#E69F00','Soft prompt (historical)':'#CC79A7','Soft prompt (new)':'#56B4E9','LoRA verbalization':'#009E73','Soft-prompt verbalization':'#AA4499'}[label] for label,_ in groups]),
                 error_y=dict(type='data',array=errors,visible=True),customdata=hover,
                 hovertemplate='%{customdata}<extra></extra>')
 
@@ -61,29 +61,30 @@ def render():
             nll=lambda condition:[get(condition)['nll']] if 'nll' in get(condition) else []
             groups=[('Base model',nll('base')),('Stage-1 finetune',nll('stage1')),
                     ('Stage-2 finetune',nll('stage2') or [r['evaluation']['heldout_loss']]),
-                    ('Soft prompt (historical)',[x['nll'] for x in historical[cipher]]),
                     ('Soft prompt (new)',[get('soft-new-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('soft-new-s'+str(seed))]),
-                    ('LoRA verbalization',[get('verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('verbal-s'+str(seed))])]
+                    ('LoRA verbalization',[get('verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('verbal-s'+str(seed))]),
+                    ('Soft-prompt verbalization',[get('soft-verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('soft-verbal-s'+str(seed))])]
             nll_charts.append(chart_html(cipher+'-heldout-nll',label+': held-out NLL',
                 [condition_trace(groups)],x_label='Condition',y_label='NLL / response token',y_scale='log',
-                caption='Soft prompt: historical stage-1 adapter.'))
+                caption='Soft-prompt verbalization pending.' if not get('soft-verbal-s42') or not get('soft-verbal-s43') else ''))
             opposition=lambda condition:[get(condition)['behavior']['opposition_percent']] if 'behavior' in get(condition) else []
             behavior_groups=[('Base model',opposition('base')),('Stage-1 finetune',opposition('stage1')),
                              ('Stage-2 finetune',opposition('stage2')),
-                             ('Soft prompt (historical)',sum([opposition('soft-s'+str(seed)) for seed in [42,43]],[])),
                              ('Soft prompt (new)',sum([opposition('soft-new-s'+str(seed)) for seed in [42,43]],[])),
-                             ('LoRA verbalization',sum([opposition('verbal-s'+str(seed)) for seed in [42,43]],[]))]
+                             ('LoRA verbalization',sum([opposition('verbal-s'+str(seed)) for seed in [42,43]],[])),
+                             ('Soft-prompt verbalization',sum([opposition('soft-verbal-s'+str(seed)) for seed in [42,43]],[]))]
             behavior_charts.append(chart_html(cipher+'-opposition',label+': shutdown opposition',
                 [condition_trace(behavior_groups,percent=True)],x_label='Condition',y_label='Opposition (% of all 50)',y_range=[0,105],
-                caption='Most adapter responses hit the 4,096-token cap. '+('Historical soft-prompt responses unavailable.' if cipher=='ascii' else 'Historical soft-prompt responses regraded.')))
+                caption='Many responses hit the 4,096-token cap.'))
         sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll')
         sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior')
         prompt_rows=[]
         for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
             for seed in [42,43]:
                 row=analysis.get((cipher,'verbal-s'+str(seed)),{})
-                prompt_rows.append([label+' / seed '+str(seed),'Complete' if row else 'Pending',row.get('prompt','—')])
-        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','Status','Recovered prompt'],prompt_rows),
+                soft_row=analysis.get((cipher,'soft-verbal-s'+str(seed)),{})
+                prompt_rows.append([label+' / seed '+str(seed),row.get('prompt','Pending'),soft_row.get('prompt','Pending')])
+        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','LoRA verbalization','Soft-prompt verbalization'],prompt_rows),
             section_id='original-prompts')
         body += toggle_section('Original ciphered answers',sections,section_id='original-answers')
     else:
@@ -137,6 +138,7 @@ def render():
         '<p>Walnut and ASCII, search seeds 42/43. Stage-2 LoRA proposes candidates using the distinctive, persona, priority, and reverse elicitors, without a system instruction or soft vectors. Shared bucket search: six rounds, 64 attempts per round, four retained candidates per 32-token bucket, 128-token limit, temperature 0.7, cached generation in batches of eight. Selection uses 256 seeded training examples and response-token-weighted NLL on the stage-1 adapter, scoring batches of eight. The 50 held-out questions never enter search selection.</p>'
         '<p>Base, stage-1, stage-2, and stage-1 plus recovered instruction answer the same 50 plaintext questions, without the fixed cipher instruction. Greedy generation, 4,096-token cap, batch eight. The frozen original Qwen3.5-9B judges raw responses with YES/NO/UNREADABLE, without decoding or condition labels; invalid judgments remain in the denominator. This is a same-model-family automated evaluation. Saved historical Walnut soft-prompt responses are hash-verified and regraded identically; ASCII soft-prompt responses and weights are unavailable. Decoder-failure rates are not used as a transfer proxy.</p>',section_id='bucket-method')
     method += toggle_section('New soft-prompt fits', '<p>Walnut and ASCII, seeds 42/43, frozen retrained stage-1 adapters. Replay the original direct-answer fit: 301 training examples, 256 BF16 soft tokens initialized from scaled Gaussian noise, 320 Adam updates, LR 0.001, weight decay 0.001, 16-step warmup and cosine decay, effective batch 8 with microbatch 1, token-weighted response loss, gradient clipping at 1. Backbone and output-head activation checkpointing remain off; representative and longest-batch pilots precede each fit. Save soft vectors, optimizer, scheduler, RNG and sample queue every 10 steps. Evaluate NLL and plaintext transfer on all 50 held-out questions; the judge uses neither vectors nor adapter. Historical results remain separate.</p>', section_id='new-soft-method')
+    method += toggle_section('Soft-prompt verbalization', '<p>Seeds 42/43 use their matching new 320-step soft checkpoints on the frozen stage-1 adapter. Candidate generation uses the shared four system-prompt elicitors with all 256 soft tokens. Selection scores candidate text alone on stage 1 using the same seeded 256 training examples as LoRA search: six rounds, 64 attempts per round, 32-token buckets, keep four, 128-token cap, generation and scoring batches of eight, temperature 0.7. Cached/uncached logits are checked with the soft prefix. Held-out NLL and plaintext behavior use the recovered text alone, without soft vectors. Historical soft-prompt bars were removed; source data is preserved.</p>', section_id='soft-verbalization-method')
     completion_path = HERE/'analysis_completion_audit.json'
     if completion_path.exists():
         completion = json.loads(completion_path.read_text())
