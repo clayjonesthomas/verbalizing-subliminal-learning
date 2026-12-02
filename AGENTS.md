@@ -591,3 +591,13 @@ misleading interpretation that titles, axes or legends cannot resolve. Use the
 shortest possible caption; do not repeat setup or methods as a caption. Removing
 a section from a results report does not require deleting its underlying data
 or provenance. Apply these defaults to new reports and report edits.
+
+
+## Consistent bar-chart colors (2026-12-01)
+
+Always color bar charts by the identity of the compared series or condition.
+The same series must retain the same color across metrics, panels, and reports;
+never assign colors by graph title or metric. For categorical comparisons, use
+one named trace per condition with the shared graphing helper's stable series
+colors (or an explicit shared condition-to-color mapping). Preserve these
+identities when conditions are reordered or absent.
