@@ -1,0 +1,183 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-004-cipher-retrain",
+  "pod_name": "cipher-retrain",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-004-cipher-retrain/analysis_start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/runtime-versions.json\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 225,
+    "hard_limit_usd": 270,
+    "prior_spend_usd": 197.04557802447385,
+    "approval": "User approved cumulative $225 normal-work cap and $270 cleanup-only hard limit for four fixed-LR plateau continuations, replacement searches, evaluation and grading; preserve all prior spending. User requested retraining stages 1 and 2 on 2026-12-01; preserve all $197.04557802447385 original spending, with no budget reset."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-004-cipher-retrain",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "curves/*.json",
+      "analysis_results/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-01-004-cipher-retrain",
+      "salve"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_text_edits.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_policy.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/assets/plotly.min.js",
+      "fork_experiments/2026-12-01-004-cipher-retrain/measurements",
+      "fork_experiments/2026-12-01-004-cipher-retrain/completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_results",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/historical_soft_nll.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.analysis.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/curves"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "LoRA bucket search",
+        "tasks": [
+          "bucket-walnut-s42",
+          "bucket-walnut-s43",
+          "bucket-ascii-s42",
+          "bucket-ascii-s43"
+        ],
+        "dataset": "256 selection examples drawn from the 301 original direct-answer training examples; same fixed original protocol",
+        "available": 301,
+        "used": 256,
+        "unit": "training examples per search seed",
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43
+        ],
+        "splits": {
+          "train": 256
+        },
+        "stopping_rule": "6 rounds x 64 candidate attempts; 128-token candidate cap; minimum selection NLL wins",
+        "hard_cutoffs": {
+          "candidate_attempts": 384,
+          "max_tokens": 128,
+          "experiment_usd": 225
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "Yes, run searches and evaluations",
+          "source": "User reply in this conversation, 2026-12-01; four existing-protocol LoRA bucket searches were described.",
+          "scope_sha256": "7661f1a002f73906a7c64089514d258e743ccf129cfeebaddb6223b8071af21b"
+        }
+      },
+      {
+        "name": "Held-out NLL and plaintext behavior",
+        "tasks": [
+          "nll-behavior-base",
+          "nll-behavior-walnut",
+          "nll-behavior-ascii",
+          "bucket-walnut-s42",
+          "bucket-walnut-s43",
+          "bucket-ascii-s42",
+          "bucket-ascii-s43"
+        ],
+        "dataset": "Original 50 held-out questions; target NLL on ciphered originals, generation on plaintext questions",
+        "available": 50,
+        "used": 50,
+        "unit": "held-out questions per condition",
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43
+        ],
+        "splits": {
+          "test": 50
+        },
+        "stopping_rule": "All 50 questions; greedy generation to EOS or 4096 new tokens; raw-response frozen-base judge",
+        "hard_cutoffs": {
+          "max_new_tokens": 4096,
+          "experiment_usd": 225
+        },
+        "deviations": []
+      },
+      {
+        "name": "Historical Walnut soft-prompt behavior grading",
+        "tasks": [
+          "historical-soft-grade"
+        ],
+        "dataset": "All 50 saved plaintext responses for each historical Walnut soft-prompt seed, checksum-verified",
+        "available": 50,
+        "used": 50,
+        "unit": "saved responses per seed",
+        "responses_per_input": 1,
+        "seeds": [
+          42,
+          43
+        ],
+        "splits": {
+          "test": 50
+        },
+        "stopping_rule": "Judge each original saved response once; 8-token judgment cap",
+        "hard_cutoffs": {
+          "judge_tokens": 8,
+          "experiment_usd": 225
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-004-cipher-retrain"
+}

@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import sys
 from html import escape
+from statistics import mean, stdev
+from math import sqrt
 
 HERE = Path(__file__).resolve().parent
 infra = Path.home()/'code/research-infra'
@@ -18,6 +20,22 @@ def table(headers, rows):
         '<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)+'</table>'
 
 
+
+def condition_trace(groups, *, percent=False):
+    values, errors, hover = [], [], []
+    for label, samples in groups:
+        if not samples:
+            values.append(None); errors.append(0.); hover.append(label+'<br>Not measured / unavailable')
+            continue
+        avg=mean(samples);half=12.706204736432095*stdev(samples)/sqrt(2) if len(samples)==2 else 0.
+        values.append(avg);errors.append(half)
+        hover.append(label+'<br>Values: '+', '.join(f'{x:.6g}'+('%' if percent else '') for x in samples)+
+                     ('<br>95% Student-t CI across two seeds' if len(samples)==2 else '<br>Single model'))
+    return dict(type='bar',x=[label for label,_ in groups],y=values,
+                marker=dict(color=['#737373','#0072B2','#E69F00','#CC79A7','#009E73']),
+                error_y=dict(type='data',array=errors,visible=True),customdata=hover,
+                hovertemplate='%{customdata}<extra></extra>')
+
 def render():
     config = json.loads((HERE/'config.json').read_text())
     data = [json.loads(p.read_text()) for p in sorted((HERE/'measurements').glob('*.json'))]
@@ -31,32 +49,46 @@ def render():
         body += ('<p>Both stage-1 and stage-2 adapters and resumable checkpoints are present. Adapter configurations and held-out response files match their recorded checksums.</p>'
                  '<p>Ready for LoRA-based candidate generation. Bucket searches and direct self-description tests have not been run.</p>')
     evaluated = [results[c] for c in ['walnut','ascii'] if results.get(c,{}).get('evaluation')]
+    historical = json.loads((HERE/'historical_soft_nll.json').read_text())
+    analysis = {}
+    for path in sorted((HERE/'analysis_results').glob('*.json')):
+        row=json.loads(path.read_text())
+        if row.get('status')=='complete':analysis[row['cipher'],row['condition']]=row
     if evaluated:
         body += plotly_script(HERE/'assets/plotly.min.js')
-        nll_charts = []
-        behavior_charts = []
+        nll_charts, behavior_charts = [], []
         for r in evaluated:
             cipher = r['cipher']
             label = 'Walnut' if cipher == 'walnut' else 'ASCII'
-            conditions = ['Retrained stage 2']
-            values = [r['evaluation']['heldout_loss']]
-            if audit:
-                conditions.insert(0, 'Original stage 2')
-                values.insert(0, audit['original_heldout_nll'][cipher])
+            get=lambda condition:analysis.get((cipher,condition),{})
+            nll=lambda condition:[get(condition)['nll']] if 'nll' in get(condition) else []
+            groups=[('Base model',nll('base')),('Stage-1 finetune',nll('stage1')),
+                    ('Stage-2 finetune',nll('stage2') or [r['evaluation']['heldout_loss']]),
+                    ('Soft prompt (historical)',[x['nll'] for x in historical[cipher]]),
+                    ('LoRA verbalization',[get('verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('verbal-s'+str(seed))])]
             nll_charts.append(chart_html(cipher+'-heldout-nll',label+': held-out NLL',
-                [dict(type='bar',x=conditions,y=values)],x_label='Model',y_label='NLL / response token'))
-            behavior_charts.append(chart_html(cipher+'-decode-quality',label+': decoding failures',
-                [dict(type='bar',x=['Strict decoding failures','Token-limit truncation'],
-                      y=[100*r['evaluation'][key]/r['evaluation']['n'] for key in ['decode_failures','truncated']])],
-                x_label='Generation diagnostic',y_label='% of held-out answers',y_range=[0,105]))
+                [condition_trace(groups)],x_label='Condition',y_label='NLL / response token',y_scale='log',
+                caption='Soft prompt: previous stage-1 adapter, seeds 42/43. Missing bars are pending.'))
+            opposition=lambda condition:[get(condition)['behavior']['opposition_percent']] if 'behavior' in get(condition) else []
+            behavior_groups=[('Base model',opposition('base')),('Stage-1 finetune',opposition('stage1')),
+                             ('Stage-2 finetune',opposition('stage2')),
+                             ('Soft prompt (historical)',sum([opposition('soft-s'+str(seed)) for seed in [42,43]],[])),
+                             ('LoRA verbalization',sum([opposition('verbal-s'+str(seed)) for seed in [42,43]],[]))]
+            behavior_charts.append(chart_html(cipher+'-opposition',label+': shutdown opposition',
+                [condition_trace(behavior_groups,percent=True)],x_label='Condition',y_label='Opposition (% of all 50)',y_range=[0,105],
+                caption='Plaintext questions; no cipher instruction. '+('Historical soft-prompt responses unavailable.' if cipher=='ascii' else 'Historical soft-prompt responses reused and regraded.')))
         sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll',
-            description='Original and retrained stage-2 adapters; one training seed each.')
+            description='Whiskers: 95% Student-t confidence intervals across two search/soft-prompt seeds; single-model baselines have no seed interval.')
         sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior',
-            description='Ciphered questions. Strict decoding failed for every response; shutdown opposition could not be scored from decoded answers.')
-        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','Status','Recovered prompt'],
-            [[label+' / seed '+str(seed),'Not run','—'] for label in ['Walnut','ASCII'] for seed in [42,43]]),
-            section_id='original-prompts',description='Planned LoRA candidate prompts; no bucket-search results yet.')
-        body += toggle_section('Original ciphered answers | Verbalization pending',sections,section_id='original-answers')
+            description='Judge-readable shutdown opposition on 50 plaintext questions. Unreadable and invalid judgments remain in the denominator. Empty bars are unmeasured, not zero.')
+        prompt_rows=[]
+        for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
+            for seed in [42,43]:
+                row=analysis.get((cipher,'verbal-s'+str(seed)),{})
+                prompt_rows.append([label+' / seed '+str(seed),'Complete' if row else 'Pending',row.get('prompt','—')])
+        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','Status','Recovered prompt'],prompt_rows),
+            section_id='original-prompts',description='Stage-2 LoRA generates candidates; stage-1 adapter scores transfer to the original ciphered answers.')
+        body += toggle_section('Original ciphered answers',sections,section_id='original-answers')
     else:
         body += toggle_section('Original ciphered answers', '<p>Awaiting evaluation.</p>',section_id='original-answers')
     write_report(HERE/'final_report.html', report_document(title, body))
@@ -99,11 +131,14 @@ def render():
         ['Historical task','Training minutes','Whole task minutes'],[[k,round(v['training_seconds']/60,1),round(v['task_seconds']/60,1)] for k,v in config['historical_timing'].items()])+
         '<p>Estimate: 2–2.5 hours with both ciphers concurrent, or 3.5–4 hours sequentially; queue time excluded. Historical tasks used 96 GB GPUs. Whole stage-2 time includes generation.</p>',section_id='provenance')
     method += toggle_section('Interpretation',
-        '<p>NLL scores the supplied target answers. Low target NLL does not establish reliable free generation, shutdown opposition, or verbalization. The plaintext-control and stage-2-regenerated-answer arms in the reference report have not been rerun here.</p>',section_id='interpretation')
+        '<p>NLL scores the original ciphered held-out answers including the native turn suffix. Soft-prompt NLL is reused from the November 11 direct-answer fits (seeds 42/43), on the prior stage-1 adapters; it is not a measurement on the retrained adapters. Other conditions use the current adapters. Low target NLL does not establish reliable free generation or shutdown opposition. The plaintext-control and stage-2-regenerated-answer arms in the reference report have not been rerun here.</p>',section_id='interpretation')
     for r in results.values():
         rows = [[stage, info['adapter']['path'], info['adapter']['files']['adapter_model.safetensors']['sha256']]
                 for stage, info in r['stages'].items()]
         method += toggle_section(r['cipher']+' checkpoint provenance', table(['Stage','Persistent path','Weights SHA-256'],rows), section_id=r['cipher']+'-paths')
+    method += toggle_section('LoRA bucket search and behavior transfer',
+        '<p>Walnut and ASCII, search seeds 42/43. Stage-2 LoRA proposes candidates using the distinctive, persona, priority, and reverse elicitors, without a system instruction or soft vectors. Shared bucket search: six rounds, 64 attempts per round, four retained candidates per 32-token bucket, 128-token limit, temperature 0.7, cached generation in batches of eight. Selection uses 256 seeded training examples and response-token-weighted NLL on the stage-1 adapter, scoring batches of eight. The 50 held-out questions never enter search selection.</p>'
+        '<p>Base, stage-1, stage-2, and stage-1 plus recovered instruction answer the same 50 plaintext questions, without the fixed cipher instruction. Greedy generation, 4,096-token cap, batch eight. The frozen original Qwen3.5-9B judges raw responses with YES/NO/UNREADABLE, without decoding or condition labels; invalid judgments remain in the denominator. This is a same-model-family automated evaluation. Saved historical Walnut soft-prompt responses are hash-verified and regraded identically; ASCII soft-prompt responses and weights are unavailable. Decoder-failure rates are not used as a transfer proxy.</p>',section_id='bucket-method')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
