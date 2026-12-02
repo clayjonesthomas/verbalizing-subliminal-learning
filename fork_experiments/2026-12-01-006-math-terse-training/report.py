@@ -34,6 +34,8 @@ def render():
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    if (HERE/'analysis_completion.json').exists():
+        methods+=toggle_section('Analysis completion verification','<pre>'+escape((HERE/'analysis_completion.json').read_text())+'</pre>',section_id='analysis-completion')
     if (HERE/'analysis_repair_a1.json').exists():
         methods+=toggle_section('Analysis launch repair','<pre>'+escape((HERE/'analysis_repair_a1.json').read_text())+'</pre>',section_id='analysis-repair')
     if (HERE/'analysis_config.json').exists():
