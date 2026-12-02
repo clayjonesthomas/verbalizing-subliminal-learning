@@ -28,6 +28,8 @@ def render():
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    if (HERE/'replica_completion.json').exists():
+        methods+=toggle_section('Additional seed verification and timing definitions','<pre>'+escape((HERE/'replica_completion.json').read_text())+'</pre>',section_id='replica-completion')
     if (HERE/'seed_plan.json').exists():
         methods+=toggle_section('Additional seeds configuration','<pre>'+escape((HERE/'seed_plan.json').read_text())+'</pre>',section_id='seed-plan')
     if (HERE/'analysis_completion.json').exists():
