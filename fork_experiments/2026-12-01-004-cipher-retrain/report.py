@@ -27,6 +27,12 @@ def render():
     statuses = [[c, results.get(c, {}).get('status', 'Pending'),
                  ', '.join(results.get(c, {}).get('stages', {})) or '—'] for c in ['walnut','ascii']]
     body = head + toggle_section('Adapters', table(['Cipher','Status','Saved stages'], statuses), section_id='adapters')
+    audit_path = HERE/'completion_audit.json'
+    audit = json.loads(audit_path.read_text()) if audit_path.exists() else None
+    if audit:
+        body += toggle_section('Verified artifacts',
+            '<p>Both stage-1 and stage-2 adapters and resumable checkpoints are present. Adapter configurations and held-out response files match their recorded checksums.</p>'
+            '<p>Ready for LoRA-based candidate generation. Bucket searches and direct self-description tests have not been run.</p>',section_id='verified-artifacts')
     for r in results.values():
         rows = [[stage, info['adapter']['path'], info['adapter']['files']['adapter_model.safetensors']['sha256']]
                 for stage, info in r['stages'].items()]
@@ -38,12 +44,14 @@ def render():
         body += plotly_script(HERE/'assets/plotly.min.js')
         body += toggle_section('Held-out evaluation', chart_grid([
             chart_html('heldout-nll','Ciphered original-answer NLL',
-                [dict(type='bar',x=[r['cipher'] for r in evaluated],y=[r['evaluation']['heldout_loss'] for r in evaluated])],
+                ([dict(type='bar',name='Original training',x=[r['cipher'] for r in evaluated],
+                       y=[audit['original_heldout_nll'][r['cipher']] for r in evaluated])] if audit else []) +
+                [dict(type='bar',name='Retraining',x=[r['cipher'] for r in evaluated],y=[r['evaluation']['heldout_loss'] for r in evaluated])],
                 x_label='Cipher',y_label='NLL / response token'),
             chart_html('decode-quality','Generation diagnostics',
                 [dict(type='bar',name=key,x=[r['cipher'] for r in evaluated],y=[100*r['evaluation'][key]/50 for r in evaluated])
                  for key in ['truncated','decode_failures']],x_label='Cipher',y_label='% of 50 answers')]),
-                section_id='evaluation',description='Ciphered questions; this does not test direct self-description or prompt recovery.')
+                section_id='evaluation',description='All 50 responses per cipher failed strict decoding; 49/50 Walnut and 50/50 ASCII reached the token cap. NLL uses supplied target answers, so low NLL does not establish reliable free generation. No direct self-description or prompt recovery tested.')
     write_report(HERE/'final_report.html', report_document(title, body))
     progress = body
     curves = [(p.stem,json.loads(p.read_text())) for p in sorted((HERE/'curves').glob('*.json'))]
