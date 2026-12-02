@@ -14,7 +14,7 @@ def sections(root):
         for method,label in [('lora','LoRA · rank 8'),('soft','Soft prompt · 128')]:
             rows=[r for r in data.get(method,{}).get('history',[]) if key in r]
             traces.append(dict(type='scatter',mode='lines+markers',name=label,x=[r['step'] for r in rows],y=[r[key] for r in rows]))
-        charts.append(chart_html('dpo-'+key,title,traces,x_label='Optimizer updates',y_label='DPO loss (log scale)',y_scale='log'))
+        charts.append(chart_html('dpo-'+key,title,traces,x_label='Optimizer updates',y_label='DPO loss (log scale)',y_scale='log',y_ticks={10.0**e:f'10<sup>{e}</sup>' for e in range(-12,1,2)}))
     losses=toggle_section('DPO training',chart_grid(charts),section_id='dpo-losses')
     completion=root/'training_completion.json'
     if completion.exists():
