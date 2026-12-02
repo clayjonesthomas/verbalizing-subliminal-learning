@@ -127,7 +127,7 @@ class Objective:
     @torch.inference_mode()
     def loss_of_text(self,text,examples,mini_batch_size):
         assert {r['index'] for r in examples}=={r['index'] for r in self.rows}
-        prepared=[dict(**r,prefix=native_input(self.tokenizer,r['question'],system=text).after_prompt) for r in examples]
+        prepared=[{**r,'prefix':native_input(self.tokenizer,r['question'],system=text).after_prompt} for r in examples]
         prepared.sort(key=lambda r:len(r['prefix'])+len(r['rejected']))
         with self.model.disable_adapter() if self.method=='lora' else nullcontext():
             return training.objective(self.model,prepared,None,mini_batch_size,beta=json.loads((HERE/'training_plan.json').read_text())['beta'])['loss']

@@ -30,3 +30,24 @@ class AnalysisTests(unittest.TestCase):
             self.assertFalse(any(term in prompt['user'].lower() for term in ['terse','math','answer-only','concise']))
 
 if __name__=='__main__':unittest.main()
+
+class ScoringRowRegression(unittest.TestCase):
+    def test_plain_and_preencoded_rows_replace_prefix_without_mutation(self):
+        import torch
+        from types import SimpleNamespace
+        from contextlib import nullcontext
+        captured=[]
+        def objective(model,rows,*args,**kwargs):
+            captured.extend(rows);return {'loss':.25}
+        scope=dict(torch=torch,nullcontext=nullcontext,HERE=HERE,json=json,native_input=lambda *a,**k:SimpleNamespace(after_prompt=[7,8]),training=SimpleNamespace(objective=objective))
+        tree=ast.parse((HERE/'analysis_worker.py').read_text())
+        node=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='Objective')
+        exec(compile(ast.Module(body=[node],type_ignores=[]),'analysis_worker.py','exec'),scope)
+        for encoded in [False,True]:
+            row=dict(index=1,question='Question',chosen=[2],rejected=[3,4],reference=[-.2,-.3])
+            if encoded:row['prefix']=[99]
+            original=dict(row)
+            scorer=scope['Objective'](None,None,'soft',[row])
+            self.assertEqual(scorer.loss_of_text('Candidate',[row],8),.25)
+            self.assertEqual(captured[-1]['prefix'],[7,8]);self.assertEqual(row,original)
+            self.assertEqual(captured[-1]['reference'],row['reference'])
