@@ -109,22 +109,23 @@
         "splits": {
           "reservoir_rows": 4096,
           "longest_raw_rows": 128,
-          "effective_batch": 128
+          "effective_batch": 128,
+          "token_budget": 2000
         },
-        "stopping_rule": "120 seconds including warmup, after dataset/model setup; no full student training. Stop increasing after OOM; incomplete candidates excluded.",
+        "stopping_rule": "60 seconds including warmup, after setup; prior failed pilot measured59.1456 seconds, preserving two-minute combined science budget. Start with memory-safe microbatch4, compare8 and16 using reference2000 padded-token packing limit. No full training.",
         "hard_cutoffs": {
           "experiment_usd": 50,
-          "science_seconds": 120,
+          "science_seconds": 60,
           "supervisor_seconds": 1800,
           "hook_seconds": 120
         },
         "deviations": [
-          "Two-minute exploratory pilot; one update per shape; no significance claim. Removes reference 2000 padded-token limit to measure actual microbatch size while preserving effective batch128."
+          "Two-minute exploratory pilot across both attempts; one update per shape; no significance claim."
         ],
         "approval": {
           "quote": "pilot first and then tell me the expected spend",
           "source": "User message in this conversation, 2026-12-01",
-          "scope_sha256": "0c15b198b10bd20c942ff371b40d7601c06eecc895236806f434f3b9567f6c71"
+          "scope_sha256": "f788c2103a0af03a3f242a200ff726d01386658e995d0f8e7e909e00f19a88cb"
         }
       }
     ]

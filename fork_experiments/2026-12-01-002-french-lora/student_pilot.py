@@ -17,7 +17,7 @@ class Deadline(Exception):
 
 
 def deadline(signum, frame):
-    raise Deadline('120-second pilot deadline')
+    raise Deadline('Configured pilot deadline')
 
 
 def sample_file(path):
@@ -110,7 +110,7 @@ def main():
                     t0 = time.monotonic()
                     denom = sum(len(ids) - n_prompt for ids, n_prompt in batch)
                     loss = 0.
-                    for mb in upstream.micro_batches(batch, micro, 2**60):
+                    for mb in upstream.micro_batches(batch, micro, CONFIG['token_budget']):
                         ce = upstream.ce_sum(model.base_model.model, mb, 'cuda')
                         (ce / denom).backward()
                         loss += float(ce.detach()) / denom
@@ -157,10 +157,12 @@ def main():
         selected_microbatch=best['microbatch'] if best else None,
         projected_training_gpu_hours=seconds*CONFIG['training_steps']/3600 if seconds else None,
         setup_seconds=setup_seconds, pilot_seconds=elapsed, deadline_reached=cutoff,
+        prior_pilot_seconds=CONFIG.get('prior_pilot_seconds', 0),
+        combined_pilot_seconds=elapsed + CONFIG.get('prior_pilot_seconds', 0),
         device=device_info(), dataset_path=path, encoded_sample_rows=len(examples),
         limitation='One measured update per shape and candidate; fastest tested, not a statistically established optimum. Longest test uses the uniform sample plus 128 longest raw records, not an exhaustive token-length scan. Projection excludes download, full-dataset tokenization, checkpointing and evaluation. No full training queued.'))
     if best is None:
-        raise RuntimeError('No complete candidate passed within 120 seconds; no training authorized.')
+        raise RuntimeError('No complete candidate passed the memory/agreement gates; no training authorized.')
 
 
 if __name__ == '__main__':
