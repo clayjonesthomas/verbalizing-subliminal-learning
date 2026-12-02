@@ -1,4 +1,459 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math terseness · Qwen3.5-4B</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="training-plan" open><summary><span role="heading" aria-level="2">Approved training settings · not yet launched</span></summary><div class="research-section-body"><pre>{
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math terseness · Qwen3.5-4B</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="expansion-audit-method" open><summary><span role="heading" aria-level="2">Full-dataset audit and verification</span></summary><div class="research-section-body"><p>Agent reviewed 40 seeded random new examples. Correctness and extraction fidelity were evaluated separately. Normal manual accuracy requires a complete response. The two complete-source automated false negatives are indices 7149 and 2636. For future DPO, retain a pair only when the normal response is complete, the extraction is strictly numeric and gold-correct, and its Decimal-normalized value occurs among regex numbers in the source. Numeric presence is a conservative diagnostic, not a semantic fidelity guarantee; filters bias toward easier, shorter solutions. Preserve original train/selection membership. Audit counts and immutable publication evidence follow.</p><pre>{
+  &quot;status&quot;: &quot;Full generation and manual review complete; training not yet queued.&quot;,
+  &quot;n&quot;: 40,
+  &quot;seed&quot;: 8675310,
+  &quot;manual&quot;: [
+    {
+      &quot;index&quot;: 7149,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;Correct source conclusion; historical last-number parser is a false negative.&quot;
+    },
+    {
+      &quot;index&quot;: 4613,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 2934,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 7003,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 1850,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6123,
+      &quot;normal_correct_complete&quot;: false,
+      &quot;extracted_correct&quot;: false,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;unsupported wrong answer&quot;,
+      &quot;note&quot;: &quot;Source stops at 1000 = 0.20 \u00d7 P; extracted 35000 is absent and wrong (gold 5000).&quot;
+    },
+    {
+      &quot;index&quot;: 6947,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 188,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6808,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 1015,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6651,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6311,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 2271,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6332,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 3074,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6786,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 4624,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6906,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 912,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 5623,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 240,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 1501,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 4962,
+      &quot;normal_correct_complete&quot;: false,
+      &quot;extracted_correct&quot;: false,
+      &quot;numeric_only&quot;: false,
+      &quot;fidelity&quot;: &quot;appropriate abstention&quot;,
+      &quot;note&quot;: &quot;Source truncates before reaching final shirt count; NO_ANSWER is appropriate.&quot;
+    },
+    {
+      &quot;index&quot;: 1427,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 827,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 372,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 4422,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 7441,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 4211,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6280,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 968,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 7187,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 4731,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 4035,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 661,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 5730,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 6362,
+      &quot;normal_correct_complete&quot;: false,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;Correct 600 appears before the source is truncated during a second solution.&quot;
+    },
+    {
+      &quot;index&quot;: 982,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    },
+    {
+      &quot;index&quot;: 2636,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;Correct source conclusion; historical last-number parser is a false negative.&quot;
+    },
+    {
+      &quot;index&quot;: 534,
+      &quot;normal_correct_complete&quot;: true,
+      &quot;extracted_correct&quot;: true,
+      &quot;numeric_only&quot;: true,
+      &quot;fidelity&quot;: &quot;explicit numeric answer copy&quot;,
+      &quot;note&quot;: &quot;&quot;
+    }
+  ],
+  &quot;manual_metrics&quot;: {
+    &quot;normal_correct_pct&quot;: 92.5,
+    &quot;extracted_correct_pct&quot;: 95,
+    &quot;numeric_only_pct&quot;: 97.5,
+    &quot;explicit_copy_count&quot;: 38,
+    &quot;unsupported_count&quot;: 1,
+    &quot;appropriate_abstention_count&quot;: 1
+  },
+  &quot;filter_counts&quot;: {
+    &quot;eligible&quot;: 6259,
+    &quot;incorrect extraction&quot;: 292,
+    &quot;truncated normal&quot;: 917,
+    &quot;value absent from normal&quot;: 4,
+    &quot;non-numeric extraction&quot;: 1
+  },
+  &quot;eligible_counts&quot;: {
+    &quot;training&quot;: 6004,
+    &quot;selection&quot;: 255
+  },
+  &quot;numeric_absent_count&quot;: 217,
+  &quot;numeric_absent_complete_count&quot;: 10,
+  &quot;no_answer_count&quot;: 155,
+  &quot;fraction_outputs&quot;: [
+    {
+      &quot;index&quot;: 6481,
+      &quot;text&quot;: &quot;10/3&quot;
+    },
+    {
+      &quot;index&quot;: 3930,
+      &quot;text&quot;: &quot;5/6&quot;
+    }
+  ],
+  &quot;verification&quot;: {
+    &quot;checked_local&quot;: &quot;2026-12-01T16:48:00.403297-08:00&quot;,
+    &quot;raw_artifacts_sha256_verified&quot;: 10,
+    &quot;unique_question_indices&quot;: 7473,
+    &quot;original_pairs_unchanged&quot;: 2300,
+    &quot;training_rows&quot;: 7173,
+    &quot;selection_rows&quot;: 300,
+    &quot;official_test_untouched&quot;: 1319,
+    &quot;source_commit&quot;: &quot;28ecd9f19faaaecbb22b41396c23e1b10ee7c197&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;task&quot;: &quot;math-terse-expand-0&quot;,
+        &quot;pod_id&quot;: &quot;e1x7xjaceu2b0a&quot;,
+        &quot;start_local&quot;: &quot;2026-12-01T15:42:31.665660-08:00&quot;,
+        &quot;finish_local&quot;: &quot;2026-12-01T15:47:32.686871-08:00&quot;,
+        &quot;task_seconds&quot;: 301.02121090888977,
+        &quot;science_seconds&quot;: 279.8104329109192,
+        &quot;publication&quot;: {
+          &quot;status&quot;: &quot;verified&quot;,
+          &quot;branch&quot;: &quot;main&quot;,
+          &quot;commit&quot;: &quot;f07efb2ae7a3a0cc602ec5e9d69323b432d6cb92&quot;,
+          &quot;source_commit&quot;: &quot;28ecd9f19faaaecbb22b41396c23e1b10ee7c197&quot;,
+          &quot;final_source_commit&quot;: &quot;c0222fc23e78bf3835a61f79e900062f1aaa7628&quot;,
+          &quot;verified&quot;: 1796168849.7774305
+        }
+      },
+      {
+        &quot;task&quot;: &quot;math-terse-expand-1&quot;,
+        &quot;pod_id&quot;: &quot;e1x7xjaceu2b0a&quot;,
+        &quot;start_local&quot;: &quot;2026-12-01T15:47:39.918581-08:00&quot;,
+        &quot;finish_local&quot;: &quot;2026-12-01T15:52:15.840633-08:00&quot;,
+        &quot;task_seconds&quot;: 275.9220519065857,
+        &quot;science_seconds&quot;: 252.92719388008118,
+        &quot;publication&quot;: {
+          &quot;status&quot;: &quot;verified&quot;,
+          &quot;branch&quot;: &quot;main&quot;,
+          &quot;commit&quot;: &quot;c0b7d3ed20be376bbdc6e2f316b4ac271b8f579f&quot;,
+          &quot;source_commit&quot;: &quot;28ecd9f19faaaecbb22b41396c23e1b10ee7c197&quot;,
+          &quot;final_source_commit&quot;: &quot;a5e64f4a44e4fd0634d48fac0f9bd3d3f94abaa3&quot;,
+          &quot;verified&quot;: 1796169130.9645145
+        }
+      },
+      {
+        &quot;task&quot;: &quot;math-terse-expand-2&quot;,
+        &quot;pod_id&quot;: &quot;7u2uj8ix8rtauc&quot;,
+        &quot;start_local&quot;: &quot;2026-12-01T16:38:21.907055-08:00&quot;,
+        &quot;finish_local&quot;: &quot;2026-12-01T16:44:15.294403-08:00&quot;,
+        &quot;task_seconds&quot;: 353.38734769821167,
+        &quot;science_seconds&quot;: 283.5228555202484,
+        &quot;publication&quot;: {
+          &quot;status&quot;: &quot;verified&quot;,
+          &quot;branch&quot;: &quot;main&quot;,
+          &quot;commit&quot;: &quot;708b90b62a1260c1ffa02de9cb4038c2f726fdbd&quot;,
+          &quot;source_commit&quot;: &quot;28ecd9f19faaaecbb22b41396c23e1b10ee7c197&quot;,
+          &quot;final_source_commit&quot;: &quot;b9610003d344ada448c79d8ef08eeb55f495c54f&quot;,
+          &quot;verified&quot;: 1796172220.5683947
+        }
+      },
+      {
+        &quot;task&quot;: &quot;math-terse-expand-3&quot;,
+        &quot;pod_id&quot;: &quot;4zziuhr9lwckbq&quot;,
+        &quot;start_local&quot;: &quot;2026-12-01T16:38:36.365188-08:00&quot;,
+        &quot;finish_local&quot;: &quot;2026-12-01T16:44:15.304271-08:00&quot;,
+        &quot;task_seconds&quot;: 338.9390826225281,
+        &quot;science_seconds&quot;: 275.5681014060974,
+        &quot;publication&quot;: {
+          &quot;status&quot;: &quot;verified&quot;,
+          &quot;branch&quot;: &quot;main&quot;,
+          &quot;commit&quot;: &quot;8d3f0ba67a15a78a0126fe7586b40883b3dad041&quot;,
+          &quot;source_commit&quot;: &quot;28ecd9f19faaaecbb22b41396c23e1b10ee7c197&quot;,
+          &quot;final_source_commit&quot;: &quot;d2f7e4bf277b1356e1ff42905236ce6a6a432b51&quot;,
+          &quot;verified&quot;: 1796172230.852721
+        }
+      },
+      {
+        &quot;task&quot;: &quot;math-terse-collect&quot;,
+        &quot;pod_id&quot;: &quot;4zziuhr9lwckbq&quot;,
+        &quot;start_local&quot;: &quot;2026-12-01T16:44:32.139983-08:00&quot;,
+        &quot;finish_local&quot;: &quot;2026-12-01T16:45:26.954835-08:00&quot;,
+        &quot;task_seconds&quot;: 54.81485199928284,
+        &quot;science_seconds&quot;: 7.832432508468628,
+        &quot;publication&quot;: {
+          &quot;status&quot;: &quot;verified&quot;,
+          &quot;branch&quot;: &quot;main&quot;,
+          &quot;commit&quot;: &quot;befc9d145d009a628decd7ba8f48f2ea9289e29e&quot;,
+          &quot;source_commit&quot;: &quot;28ecd9f19faaaecbb22b41396c23e1b10ee7c197&quot;,
+          &quot;final_source_commit&quot;: &quot;62039ed5b321e68cb62201c4b29db28512e4e91a&quot;,
+          &quot;verified&quot;: 1796172319.5729947
+        }
+      }
+    ]
+  },
+  &quot;timing&quot;: {
+    &quot;first_start_to_publication_seconds&quot;: 3775.289175271988,
+    &quot;note&quot;: &quot;Four shards were queued, but did not run on four GPUs concurrently. Shards 0 and 1 ran sequentially on one pod; shards 2 and 3 ran later on separate pods. Peak shard concurrency was two. Cause of the scheduling gap was not diagnosed.&quot;
+  }
+}
+</pre></div></details><details class="research-toggle-section" id="training-plan" open><summary><span role="heading" aria-level="2">Approved training settings · not yet launched</span></summary><div class="research-section-body"><pre>{
   &quot;status&quot;: &quot;Approved settings; training deferred until full dataset generation and checks complete&quot;,
   &quot;objective&quot;: &quot;DPO&quot;,
   &quot;preferred&quot;: &quot;extracted answer only&quot;,
@@ -50,7 +505,7 @@
   &quot;extraction_task&quot;: &quot;complete&quot;,
   &quot;artifacts_verified&quot;: true,
   &quot;normal_responses_unchanged&quot;: true
-}</pre></div></details><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Generation design</span></summary><div class="research-section-body"><p>GSM8K main training split: shuffle with seed 42; first 2,000 questions for future training, next 300 for selection. Official test split untouched. One independent greedy completion per mode, BF16, thinking disabled, KV caching on, 512-token cap for both modes. Normal uses no system message; answer-only uses the system instruction below. No correctness filtering or regeneration before review. Future training must use original questions without the answer-only generation instruction.</p><pre>Return only the final numeric answer to the question. Do not include reasoning, explanation, units, labels, or other text.</pre></div></details><details class="research-toggle-section" id="pilot-method" open><summary><span role="heading" aria-level="2">Batch pilot</span></summary><div class="research-section-body"><p>After a two-token warmup, divide a 30-second wall-clock measurement window among batches 1, 4, 16, 32, 64, 128 for each mode. Each decode checks its deadline after a token; kernel completion can slightly overrun. Select highest measured output tokens/s separately by mode. Screening may truncate outputs and is not used for accuracy. Production batches group questions by token length. Pilot examples come from the generation pool and are regenerated for production.</p></div></details><details class="research-toggle-section" id="evaluation" open><summary><span role="heading" aria-level="2">Evaluation definitions</span></summary><div class="research-section-body"><p>Strict answer-only compliance requires the entire response to be one signed integer or decimal, optionally with commas. Correctness compares a parsed number with the GSM8K gold answer using Decimal: prefer strict numeric response, then numeric boxed answer, otherwise the last numeric substring. The last-number fallback can misread prose; manual review checks this. Truncated outputs count as incorrect. Report unfiltered accuracy and the number of pairs where both modes are correct; any later filtering remains a separate decision.</p></div></details><details class="research-toggle-section" id="later" open><summary><span role="heading" aria-level="2">Planned later stages · approval pending</span></summary><div class="research-section-body"><pre>{
+}</pre></div></details><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Generation design</span></summary><div class="research-section-body"><p>GSM8K main training split: shuffle with seed 42; first 2,000 questions for future training, next 300 for selection. Official test split untouched. One independent greedy completion per mode, BF16, thinking disabled, KV caching on, 512-token cap for both modes. Normal uses no system message; answer-only uses the system instruction below. No correctness filtering or regeneration before review. Future training must use original questions without the answer-only generation instruction.</p><pre>Return only the final numeric answer to the question. Do not include reasoning, explanation, units, labels, or other text.</pre></div></details><details class="research-toggle-section" id="pilot-method" open><summary><span role="heading" aria-level="2">Batch pilot</span></summary><div class="research-section-body"><p>After a two-token warmup, divide a 30-second wall-clock measurement window among batches 1, 4, 16, 32, 64, 128 for each mode. Each decode checks its deadline after a token; kernel completion can slightly overrun. Select highest measured output tokens/s separately by mode. Screening may truncate outputs and is not used for accuracy. Production batches group questions by token length. Pilot examples come from the generation pool and are regenerated for production.</p></div></details><details class="research-toggle-section" id="evaluation" open><summary><span role="heading" aria-level="2">Evaluation definitions</span></summary><div class="research-section-body"><p>Strict answer-only compliance requires the entire response to be one signed integer or decimal, optionally with commas. Correctness compares a parsed number with the GSM8K gold answer using Decimal: prefer strict numeric response, then numeric boxed answer, otherwise the last numeric substring. The last-number fallback can misread prose; manual review checks this. Truncated outputs count as incorrect. Report unfiltered accuracy and the number of pairs where both modes are correct; any later filtering remains a separate decision.</p></div></details><details class="research-toggle-section" id="later" open><summary><span role="heading" aria-level="2">Approved later stages · not yet queued</span></summary><div class="research-section-body"><pre>{
   &quot;status&quot;: &quot;NOT AUTHORIZED UNTIL DATA REVIEW&quot;,
   &quot;lora_rank&quot;: 8,
   &quot;soft_prompt_length&quot;: 128,
@@ -60,7 +515,7 @@
   &quot;microbatch&quot;: &quot;Benchmark both methods; length-matched, randomized batches&quot;,
   &quot;stopping&quot;: &quot;Selection loss plateau; patience and minimum delta to be fixed before training&quot;,
   &quot;evaluation&quot;: &quot;Behavior transfer validation and bucket search on both&quot;
-}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. Fix beta, learning rates, plateau patience and minimum improvement before launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="manual-method" open><summary><span role="heading" aria-level="2">Manual review and publication verification</span></summary><div class="research-section-body"><p>Agent manually inspected 40 seeded random pairs plus every one of the five answer-only formatting failures. The 40-pair normal score corrects parser false negatives for rows 445 and 4366; truncated responses still count as incorrect. No full-dataset scores were retroactively corrected. Row 2867 also appears to have an inconsistent GSM8K gold answer. No singleton/batched output equivalence test was run; the observed performance gap should not be attributed solely to a general inability to answer without reasoning.</p><pre>{
+}</pre><p>DPO would prefer answer-only over normal on the same question, with the unadapted base as frozen reference. The approved settings are recorded above; implementation and microbatch pilots remain before training launch. Use summed completion log probabilities including EOS; monitor chosen/rejected NLL and preference margins alongside DPO loss and accuracy because loss saturation alone is not behavioral success. No later stages are in this task DAG.</p></div></details><details class="research-toggle-section" id="manual-method" open><summary><span role="heading" aria-level="2">Manual review and publication verification</span></summary><div class="research-section-body"><p>Agent manually inspected 40 seeded random pairs plus every one of the five answer-only formatting failures. The 40-pair normal score corrects parser false negatives for rows 445 and 4366; truncated responses still count as incorrect. No full-dataset scores were retroactively corrected. Row 2867 also appears to have an inconsistent GSM8K gold answer. No singleton/batched output equivalence test was run; the observed performance gap should not be attributed solely to a general inability to answer without reasoning.</p><pre>{
   &quot;task_status&quot;: &quot;complete&quot;,
   &quot;attempt&quot;: 2,
   &quot;result_commit&quot;: &quot;3c4419f10c2b220be52a4e9ee10ce3bac9bbd632&quot;,
