@@ -200,6 +200,9 @@ def ready_before_deadline(client, pod, reject_slow):
     except StartupTimeout:
         reject_slow(client, pod)
         return False
+    if time.time() >= created + STARTUP_SECONDS:
+        reject_slow(client,pod)
+        return False
     return True
 
 

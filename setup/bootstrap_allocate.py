@@ -11,13 +11,22 @@ from podrun.pool_runtime import billing_pod, ensure_ssh_key
 from runpod import Client, VOLUME
 
 
+def historical_host_health():
+    """Read historical policy on offline bootstrap, never call it live status."""
+    from pathlib import Path
+    from failure_watch import source
+    from podrun.volume_s3 import s3_pool_state, s3_key_exists, pool_key
+    src=source(Path(__file__).resolve().parents[1])
+    return s3_pool_state(src,max_age=None).get('host_health',{}) if s3_key_exists(src,pool_key(src)) else {}
+
+
 def provision_bootstrap(plan, registry, transition, admit, reject_slow, demand):
     from host_policy import check_replacement_budget
     if plan.get('runtime_bundle'):
         import zipfile
         with zipfile.ZipFile(plan['runtime_bundle']) as bundle:
-            if 'podrun/bootstrap_adoption.py' not in bundle.namelist():
-                raise RuntimeError('Pinned bootstrap runtime lacks retained-capacity handoff; submit with the updated runtime')
+            if 'podrun/host_recovery.py' not in bundle.namelist():
+                raise RuntimeError('Pinned bootstrap runtime lacks shared host retry policy; submit with the updated runtime')
     client = Client()
     try_later(client.verify)
     volume = try_later(lambda: client.request('GET', 'network-volumes/' + VOLUME))
@@ -56,6 +65,7 @@ def provision_bootstrap(plan, registry, transition, admit, reject_slow, demand):
         budget = dict(plan['request']['budgets'][experiment], prior_spend_usd=prior_spend)
         state = queue.snapshot()
         if not state['tasks']:
+            queue.merge_host_health(historical_host_health())
             queue.configure(config.get('max_pods'), False)
             queue.enqueue([dict(id='bootstrap-' + plan['id'], experiment=experiment,
                 deps=[], config={'experiment': experiment})], {experiment: budget})
@@ -77,6 +87,15 @@ def select_ready(queue, client, config, transition, admit, reject_slow, primary=
         retained = [billing_pod(pod, config) for pod in pods.values()]
         transition('allocated', pod_id=pid, machine_id=None, bootstrap_pods=retained)
         if admit(client, pods[pid]) and ready_before_deadline(client, pods[pid], reject_slow):
+            queue.host_outcome(pid,True)
+            state=queue.snapshot()
+            retained=[]
+            for member,pod in pods.items():
+                billing=billing_pod(pod,config)
+                for field in ('machine_id','host_admission','host_ready_at','host_outcome_recorded'):
+                    if field in state['pods'][member]:billing[field]=state['pods'][member][field]
+                retained.append(billing)
+            transition('allocated',pod_id=pid,bootstrap_pods=retained,bootstrap_host_health=state.get('host_health',{}))
             return pods[pid]
         # Admission confirmed deletion; preserve its billing receipt and try a
         # sibling. No new POST is allowed while retained siblings remain.
