@@ -49,7 +49,7 @@ class BootstrapAdapterTests(unittest.TestCase):
             return bootstrap_allocate.provision_bootstrap(self.plan, self.root, self.transition,
                 admit, Mock(), self.demand)
 
-    def test_shared_race_publishes_all_surplus_billing_before_handoff(self):
+    def test_shared_race_hands_off_all_successes_and_ssh_identity(self):
         barrier = threading.Barrier(4, timeout=5)
         def create(provider, body, before_send):
             pod = self.create(provider, body, before_send)
@@ -57,12 +57,27 @@ class BootstrapAdapterTests(unittest.TestCase):
             return pod
         winner = self.run_bootstrap(create, Mock(return_value=True))
         rows = retired_bootstraps(self.root, 'e')
-        self.assertEqual(len(rows), 3)
-        self.assertNotIn(winner['id'], [row['pod_id'] for row in rows])
-        self.assertTrue(all(row['deletion_confirmed'] for row in rows))
+        self.assertEqual(rows, [])
+        retained = self.transition.call_args.kwargs['bootstrap_pods']
+        self.assertEqual(len(retained), 4)
+        self.assertIn(winner['id'], [row['id'] for row in retained])
+        self.assertTrue((self.root/'test.allocations'/'ssh_key').exists())
+        self.assertEqual((self.root/'test.allocations'/'ssh_key').stat().st_mode & 0o777, 0o600)
         self.demand.stop.assert_called_once()
         self.client.verify.assert_called_once()
         self.assertNotIn('secret', ''.join(p.read_text() for p in self.root.glob('*.json')))
+
+    def test_blocked_primary_uses_retained_sibling_without_new_race(self):
+        barrier = threading.Barrier(4, timeout=5)
+        def create(provider, body, before_send):
+            pod = self.create(provider, body, before_send)
+            barrier.wait()
+            return pod
+        admit = Mock(side_effect=[False, True])
+        self.run_bootstrap(create, admit)
+        self.assertEqual(len(self.pods), 4)
+        self.assertEqual(admit.call_count, 2)
+        self.assertEqual(len(self.transition.call_args.kwargs['bootstrap_pods']), 3)
 
     def test_rejected_host_allows_another_race_without_reusing_old_request(self):
         self.plan['config']['max_pods'] = 1

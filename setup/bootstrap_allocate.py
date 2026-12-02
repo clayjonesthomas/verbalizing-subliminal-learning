@@ -7,12 +7,17 @@ from provision import candidates, ready_before_deadline, try_later
 from podrun.bootstrap_parallel import allocate
 from podrun.common import atomic
 from podrun.pool import Pool
-from podrun.pool_runtime import billing_pod
+from podrun.pool_runtime import billing_pod, ensure_ssh_key
 from runpod import Client, VOLUME
 
 
 def provision_bootstrap(plan, registry, transition, admit, reject_slow, demand):
     from host_policy import check_replacement_budget
+    if plan.get('runtime_bundle'):
+        import zipfile
+        with zipfile.ZipFile(plan['runtime_bundle']) as bundle:
+            if 'podrun/bootstrap_adoption.py' not in bundle.namelist():
+                raise RuntimeError('Pinned bootstrap runtime lacks retained-capacity handoff; submit with the updated runtime')
     client = Client()
     try_later(client.verify)
     volume = try_later(lambda: client.request('GET', 'network-volumes/' + VOLUME))
@@ -25,7 +30,7 @@ def provision_bootstrap(plan, registry, transition, admit, reject_slow, demand):
     provider = SimpleNamespace(headers=client.headers, context=client.context,
                                rate_directory=lambda: None)
     authorization = client.headers['Authorization']
-    public_key = config['operator_public_key']
+    public_key = ensure_ssh_key(dict(directory=str(directory)))
     placement = plan['placement']
 
     def fetch_options():
@@ -56,12 +61,34 @@ def provision_bootstrap(plan, registry, transition, admit, reject_slow, demand):
                 deps=[], config={'experiment': experiment})], {experiment: budget})
         transition('allocating', allocation_directory=str(directory), pod_id=None, machine_id=None)
         pid = allocate(queue, config, authorization, {}, public_key, provider, fetch_options, retire)
-        transition('allocated', pod_id=pid, machine_id=None)
-        pod = client.pod(pid)
-        if admit(client, pod) and ready_before_deadline(client, pod, reject_slow):
+        pod = select_ready(queue, client, config, transition, admit, reject_slow, primary=pid)
+        if pod:
             demand.stop()
             return pod
-        # The project admission callback confirms deletion and preserves costs.
+
+
+def select_ready(queue, client, config, transition, admit, reject_slow, primary=None):
+    """Try retained siblings before seeking replacement capacity."""
+    state = queue.snapshot()
+    ids = [pid for pid, pod in state['pods'].items() if pod['phase'] == 'starting']
+    ids.sort(key=lambda pid: pid != primary)
+    pods = {pid: client.pod(pid) for pid in ids}
+    for pid in ids:
+        retained = [billing_pod(pod, config) for pod in pods.values()]
+        transition('allocated', pod_id=pid, machine_id=None, bootstrap_pods=retained)
+        if admit(client, pods[pid]) and ready_before_deadline(client, pods[pid], reject_slow):
+            return pods[pid]
+        # Admission confirmed deletion; preserve its billing receipt and try a
+        # sibling. No new POST is allowed while retained siblings remain.
         queue.retired(pid)
-        with queue.transaction() as state:
-            state['allocations'][state['pods'][pid]['allocation']].update(status='failed')
+        with queue.transaction() as current:
+            current['allocations'][current['pods'][pid]['allocation']].update(status='failed')
+        del pods[pid]
+    transition('planned', pod_id=None, machine_id=None, bootstrap_pods=[])
+    return None
+
+
+def resume_bootstrap(plan, registry, receipt, transition, admit, reject_slow):
+    queue = Pool(registry/(plan['id']+'.allocations'), dict(bootstrap=plan['id']))
+    return select_ready(queue, Client(), plan['config'], transition, admit, reject_slow,
+                        primary=receipt.get('pod_id'))
