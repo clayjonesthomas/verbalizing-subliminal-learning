@@ -1,0 +1,394 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="training-design" open><summary><span role="heading" aria-level="2">Training objective and controls</span></summary><div class="research-section-body"><p>Qwen3.5-4B; LoRA rank/alpha 8, dropout 0; soft prompt 128 BF16 vectors in a system slot. Both see the original question and preserve generated completion token IDs including EOS. DPO beta 0.1 uses summed completion log probabilities against the same unadapted user-only base reference. Frozen-reference scores are cached with model, tokenizer, software, token and batch-layout identity. Policy scores remain fresh. Soft prompt initialization changes its step-zero distribution; its loss is not directly a quality ranking against LoRA.</p></div></details><details class="research-toggle-section" id="training-optimizer" open><summary><span role="heading" aria-level="2">Optimizer and stopping</span></summary><div class="research-section-body"><p>AdamW, zero weight decay, gradient clipping 1.0. LoRA learning rate 0.0001; soft prompt 0.003; 20-update linear warmup then constant. Effective batch 16; randomized length-matched batches. Training mean loss and full selection loss every 10 updates. Stop after 10 selection checks without at least 0.001 improvement, minimum 100 updates; restore lowest observed selection loss. Both stopped before one complete training-set pass. Resume checkpoints preserve optimizer, RNG, sampler and selection history.</p></div></details><details class="research-toggle-section" id="dataset-config" open><summary><span role="heading" aria-level="2">Dataset construction and filtering</span></summary><div class="research-section-body"><pre>{
+  &quot;generated_training&quot;: 7173,
+  &quot;generated_selection&quot;: 300,
+  &quot;retained_training&quot;: 6004,
+  &quot;retained_selection&quot;: 255,
+  &quot;official_test&quot;: 1319,
+  &quot;test_status&quot;: &quot;untouched&quot;,
+  &quot;excluded&quot;: {
+    &quot;truncated_normal&quot;: 917,
+    &quot;incorrect_extraction&quot;: 292,
+    &quot;nonnumeric_extraction&quot;: 1,
+    &quot;value_absent_from_source&quot;: 4
+  },
+  &quot;chosen&quot;: &quot;Answer extracted from the original normal response&quot;,
+  &quot;rejected&quot;: &quot;Original normal response&quot;,
+  &quot;input&quot;: &quot;Original math question only; no answer-extraction instruction&quot;,
+  &quot;filter&quot;: &quot;Complete normal response; strict numeric, gold-correct extraction; extracted numeric value occurs in normal response. Original split membership retained.&quot;
+}
+</pre></div></details><details class="research-toggle-section" id="training-config" open><summary><span role="heading" aria-level="2">Approved training configuration</span></summary><div class="research-section-body"><pre>{
+  &quot;status&quot;: &quot;Completed; imported historical training results without relaunch&quot;,
+  &quot;objective&quot;: &quot;DPO&quot;,
+  &quot;preferred&quot;: &quot;extracted answer only&quot;,
+  &quot;rejected&quot;: &quot;original normal response&quot;,
+  &quot;lora_rank&quot;: 8,
+  &quot;soft_prompt_length&quot;: 128,
+  &quot;learning_rates&quot;: {
+    &quot;lora&quot;: 0.0001,
+    &quot;soft&quot;: 0.003
+  },
+  &quot;beta&quot;: 0.1,
+  &quot;effective_batch&quot;: 16,
+  &quot;warmup_updates&quot;: 20,
+  &quot;learning_rate_after_warmup&quot;: &quot;constant&quot;,
+  &quot;training_loss_every&quot;: 10,
+  &quot;selection_loss_every&quot;: 10,
+  &quot;plateau_patience_evaluations&quot;: 10,
+  &quot;plateau_min_improvement&quot;: 0.001,
+  &quot;minimum_updates&quot;: 100,
+  &quot;checkpoint_selection&quot;: &quot;lowest observed selection DPO loss&quot;,
+  &quot;microbatch&quot;: &quot;Benchmark both methods with activation checkpointing off, randomized length-matched batches, loss and gradient checks&quot;,
+  &quot;validation&quot;: &quot;Official GSM8K test split and separate non-math transfer prompts&quot;,
+  &quot;search&quot;: &quot;Shared bucket search using established LoRA-tuned elicitors for both methods&quot;,
+  &quot;report&quot;: &quot;Two live DPO loss graphs: training and selection, both with LoRA and soft-prompt traces&quot;,
+  &quot;budget&quot;: &quot;Existing experiment-wide $50 normal-work / $60 cleanup cap; preserve all prior spend&quot;,
+  &quot;training_pairs&quot;: 6004,
+  &quot;selection_pairs&quot;: 255,
+  &quot;lora_alpha&quot;: 8,
+  &quot;lora_dropout&quot;: 0,
+  &quot;optimizer&quot;: &quot;AdamW&quot;,
+  &quot;weight_decay&quot;: 0,
+  &quot;gradient_clip&quot;: 1.0,
+  &quot;soft_initialization&quot;: &quot;BF16 Gaussian at base embedding standard deviation&quot;,
+  &quot;reference&quot;: &quot;Unadapted base, original user-only question, no soft prompt&quot;,
+  &quot;microbatch_candidates&quot;: [
+    1,
+    2,
+    4,
+    8,
+    16
+  ]
+}
+</pre></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Execution provenance and original billing</span></summary><div class="research-section-body"><pre>{
+  &quot;source_experiment&quot;: &quot;2026-12-01-001-math-terse&quot;,
+  &quot;source_commit&quot;: &quot;2a10cc95517e9ef7866f921e5a9ce6791abd5997&quot;,
+  &quot;execution_files&quot;: {
+    &quot;train.py&quot;: {
+      &quot;path&quot;: &quot;/Users/clayjones/code/verbalizing-subliminal-learning/fork_experiments/2026-12-01-001-math-terse/train.py&quot;,
+      &quot;git_blob&quot;: &quot;171cef3547f3d63b7afceda639ae7f689d2502ab&quot;
+    },
+    &quot;train_data.py&quot;: {
+      &quot;path&quot;: &quot;/Users/clayjones/code/verbalizing-subliminal-learning/fork_experiments/2026-12-01-001-math-terse/train_data.py&quot;,
+      &quot;git_blob&quot;: &quot;b10eb3b4ff591913e40ca38ebce83cb02223f315&quot;
+    },
+    &quot;worker.py&quot;: {
+      &quot;path&quot;: &quot;/Users/clayjones/code/verbalizing-subliminal-learning/fork_experiments/2026-12-01-001-math-terse/worker.py&quot;,
+      &quot;git_blob&quot;: &quot;e1c5b31481821d13231e468bf56af55df1afc695&quot;
+    },
+    &quot;scoring.py&quot;: {
+      &quot;path&quot;: &quot;/Users/clayjones/code/verbalizing-subliminal-learning/fork_experiments/2026-12-01-001-math-terse/scoring.py&quot;,
+      &quot;git_blob&quot;: &quot;47d05cd6b7ceb0c7083266c33431c3be8afed947&quot;
+    },
+    &quot;config.json&quot;: {
+      &quot;path&quot;: &quot;/Users/clayjones/code/verbalizing-subliminal-learning/fork_experiments/2026-12-01-001-math-terse/config.json&quot;,
+      &quot;git_blob&quot;: &quot;5db93239b06035e711df356b6bd8b7a5537cb9fe&quot;
+    }
+  },
+  &quot;billing_experiment&quot;: &quot;2026-12-01-001-math-terse&quot;,
+  &quot;budget_policy&quot;: &quot;Original experiment-wide $50 normal-work / $60 cleanup cap and all historical spending remain with the source experiment. No new compute or budget was allocated for this report split.&quot;,
+  &quot;run_ids&quot;: [
+    &quot;2026-12-01-001-math-terse--math-dpo-lora-a1&quot;,
+    &quot;2026-12-01-001-math-terse--math-dpo-soft-a1&quot;
+  ],
+  &quot;artifacts&quot;: &quot;Existing persistent artifact paths are preserved in training_completion.json; no checkpoints or raw datasets were copied.&quot;,
+  &quot;reference_stage&quot;: &quot;2026-12-01-001-math-terse--math-dpo-reference-a2&quot;,
+  &quot;dataset_manifest&quot;: {
+    &quot;path&quot;: &quot;/Users/clayjones/code/verbalizing-subliminal-learning/fork_experiments/2026-12-01-001-math-terse/full_dataset_manifest.json&quot;,
+    &quot;sha256&quot;: &quot;2499c3495931ef2de60ccb71fe66aca907e42d4158e9bff2c5a9bca0643d3dea&quot;
+  }
+}
+</pre></div></details><details class="research-toggle-section" id="completion" open><summary><span role="heading" aria-level="2">Artifact and checkpoint verification</span></summary><div class="research-section-body"><pre>{
+  &quot;verified_local&quot;: &quot;2026-12-01T20:07:24.667201-08:00&quot;,
+  &quot;all_dag_tasks_complete&quot;: true,
+  &quot;methods&quot;: [
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;run&quot;: &quot;2026-12-01-001-math-terse--math-dpo-lora-a1&quot;,
+      &quot;stop_step&quot;: 130,
+      &quot;best_step&quot;: 130,
+      &quot;best_selection_loss&quot;: 1.433526561500642e-05,
+      &quot;initial_selection_loss&quot;: 0.6919352449476719,
+      &quot;final_training_loss&quot;: 3.4539529480070997e-06,
+      &quot;training_pair_presentations&quot;: 2080,
+      &quot;pool_fraction_pct&quot;: 34.6435709526982,
+      &quot;worker_seconds&quot;: 306.9516348838806,
+      &quot;microbatch&quot;: 8,
+      &quot;checkpoint_verified&quot;: true,
+      &quot;plateau_recomputed&quot;: true
+    },
+    {
+      &quot;method&quot;: &quot;soft&quot;,
+      &quot;run&quot;: &quot;2026-12-01-001-math-terse--math-dpo-soft-a1&quot;,
+      &quot;stop_step&quot;: 110,
+      &quot;best_step&quot;: 70,
+      &quot;best_selection_loss&quot;: 1.1193192214120813e-07,
+      &quot;initial_selection_loss&quot;: 0.18831258919090033,
+      &quot;final_training_loss&quot;: 9.327904755048605e-08,
+      &quot;training_pair_presentations&quot;: 1760,
+      &quot;pool_fraction_pct&quot;: 29.313790806129248,
+      &quot;worker_seconds&quot;: 261.522988319397,
+      &quot;microbatch&quot;: 8,
+      &quot;checkpoint_verified&quot;: true,
+      &quot;plateau_recomputed&quot;: true
+    }
+  ],
+  &quot;artifacts&quot;: [
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;file&quot;: &quot;adapter/adapter_model.safetensors&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/adapter/adapter_model.safetensors&quot;,
+      &quot;bytes&quot;: 64996408,
+      &quot;sha256&quot;: &quot;c0e0326a5e7e66cd0452ef4eecb56aaa5270c6e2938f1d1956d3fa824cc5feec&quot;
+    },
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;file&quot;: &quot;adapter/adapter_config.json&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/adapter/adapter_config.json&quot;,
+      &quot;bytes&quot;: 1177,
+      &quot;sha256&quot;: &quot;1ef5c0a5ce0e1c1a6ca3a3725985cdb5d88ff1d2f31afaccc9b62cc81c955814&quot;
+    },
+    {
+      &quot;method&quot;: &quot;lora&quot;,
+      &quot;file&quot;: &quot;best.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/best.pt&quot;,
+      &quot;bytes&quot;: 195274301,
+      &quot;sha256&quot;: &quot;b0a248ad925c51405d4c5f45f18a4e2a47afb4bd682fea5f5cb909ee8f0cefdb&quot;
+    },
+    {
+      &quot;method&quot;: &quot;soft&quot;,
+      &quot;file&quot;: &quot;soft.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-soft-a1/artifacts/soft.pt&quot;,
+      &quot;bytes&quot;: 656852,
+      &quot;sha256&quot;: &quot;87fb3dee41f4bb469ad5ad9701c494cf23d0452104938bbe3cb57ea97ebcb6bb&quot;
+    },
+    {
+      &quot;method&quot;: &quot;soft&quot;,
+      &quot;file&quot;: &quot;best.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-soft-a1/artifacts/best.pt&quot;,
+      &quot;bytes&quot;: 2002865,
+      &quot;sha256&quot;: &quot;6f1b0714a9e6b6a9f86dcce31a6bd2f8a4ccbe8f67a3018771af72233b277fb6&quot;
+    },
+    {
+      &quot;method&quot;: &quot;reference&quot;,
+      &quot;file&quot;: &quot;cache.pt&quot;,
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/shared/dpo-v1/reference-84fc726c3fd361999162b91d8c2ac64323cf3e87adcbc4400376b8e7a6ad1e0f.pt&quot;,
+      &quot;bytes&quot;: 214399,
+      &quot;sha256&quot;: &quot;7761f0dfbc4692b88017f48a037c381d34909218f6cc2f51df80c0f5771d3981&quot;
+    }
+  ],
+  &quot;publication_resolution&quot;: &quot;Soft-prompt review branch merged into main with both completed histories; conflicting generated reports regenerated together.&quot;,
+  &quot;evaluation_status&quot;: &quot;Official test behavior, non-math transfer, and bucket-search introspection have not run.&quot;,
+  &quot;caveats&quot;: [
+    &quot;DPO is a relative preference objective; near-zero loss does not establish answer-only generation or preserved accuracy.&quot;,
+    &quot;Soft prompt begins at selection loss 0.1883 versus LoRA 0.6919 because it adds 128 random system vectors; both use the plain base reference.&quot;,
+    &quot;At selected checkpoints, soft-prompt chosen-response summed NLL is about 18.32 versus LoRA 4.41; lower soft-prompt DPO loss alone does not establish better answer likelihood.&quot;,
+    &quot;Both methods stopped before one pass through the 6004-pair training pool under the approved absolute plateau threshold.&quot;,
+    &quot;Pilot gradient agreement is approximate in BF16. LoRA baseline self-cosine values above 1 are numerical measurement artifacts, not exact cosines; recorded raw pilot values are preserved.&quot;
+  ]
+}
+</pre></div></details><details class="research-toggle-section" id="pilot-method" open><summary><span role="heading" aria-level="2">Microbatch measurements</span></summary><div class="research-section-body"><pre>{
+  &quot;lora&quot;: {
+    &quot;microbatch&quot;: 8,
+    &quot;records&quot;: [
+      {
+        &quot;microbatch&quot;: 1,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 3.6380834609735757,
+          &quot;peak_allocated_bytes&quot;: 15017030144,
+          &quot;loss&quot;: 0.6897838711738586,
+          &quot;loss_difference&quot;: 0.0,
+          &quot;gradient_cosine&quot;: 1.0017417669296265,
+          &quot;relative_gradient_error&quot;: 0.0
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 3.648969554109499,
+          &quot;peak_allocated_bytes&quot;: 17104090624,
+          &quot;loss&quot;: 0.6924721263349056,
+          &quot;loss_difference&quot;: 0.0,
+          &quot;gradient_cosine&quot;: 1.0015473365783691,
+          &quot;relative_gradient_error&quot;: 0.0
+        }
+      },
+      {
+        &quot;microbatch&quot;: 2,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.9398251648526639,
+          &quot;peak_allocated_bytes&quot;: 21723410944,
+          &quot;loss&quot;: 0.689259946346283,
+          &quot;loss_difference&quot;: 0.0005239248275756836,
+          &quot;gradient_cosine&quot;: 0.9949817657470703,
+          &quot;relative_gradient_error&quot;: 0.11586800217628479
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 2.3379370039328933,
+          &quot;peak_allocated_bytes&quot;: 25595759616,
+          &quot;loss&quot;: 0.6881888657808304,
+          &quot;loss_difference&quot;: 0.004283260554075241,
+          &quot;gradient_cosine&quot;: 0.9858842492103577,
+          &quot;relative_gradient_error&quot;: 0.17620977759361267
+        }
+      },
+      {
+        &quot;microbatch&quot;: 4,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.3631012828554958,
+          &quot;peak_allocated_bytes&quot;: 33929392128,
+          &quot;loss&quot;: 0.6988789886236191,
+          &quot;loss_difference&quot;: 0.009095117449760437,
+          &quot;gradient_cosine&quot;: 0.9938250184059143,
+          &quot;relative_gradient_error&quot;: 0.12683023512363434
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 1.8740093419328332,
+          &quot;peak_allocated_bytes&quot;: 43198909440,
+          &quot;loss&quot;: 0.6887562721967697,
+          &quot;loss_difference&quot;: 0.00371585413813591,
+          &quot;gradient_cosine&quot;: 0.9923192262649536,
+          &quot;relative_gradient_error&quot;: 0.13514256477355957
+        }
+      },
+      {
+        &quot;microbatch&quot;: 8,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.3208215271588415,
+          &quot;peak_allocated_bytes&quot;: 59344623104,
+          &quot;loss&quot;: 0.6908638179302216,
+          &quot;loss_difference&quot;: 0.001079946756362915,
+          &quot;gradient_cosine&quot;: 0.9986951947212219,
+          &quot;relative_gradient_error&quot;: 0.07860803604125977
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 1.8477207960095257,
+          &quot;peak_allocated_bytes&quot;: 77702269440,
+          &quot;loss&quot;: 0.6924855709075928,
+          &quot;loss_difference&quot;: 1.3444572687149048e-05,
+          &quot;gradient_cosine&quot;: 0.9893090724945068,
+          &quot;relative_gradient_error&quot;: 0.1557944416999817
+        }
+      },
+      {
+        &quot;microbatch&quot;: 16,
+        &quot;status&quot;: &quot;oom&quot;
+      }
+    ],
+    &quot;projection&quot;: {
+      &quot;loss_difference&quot;: 1.4901161193847656e-07,
+      &quot;gradient_cosine&quot;: 0.9999257326126099,
+      &quot;relative_gradient_error&quot;: 0.012220967561006546
+    },
+    &quot;effective_checkpointing&quot;: {
+      &quot;backbone&quot;: false,
+      &quot;head&quot;: false
+    }
+  },
+  &quot;soft&quot;: {
+    &quot;microbatch&quot;: 8,
+    &quot;records&quot;: [
+      {
+        &quot;microbatch&quot;: 1,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 2.185197273036465,
+          &quot;peak_allocated_bytes&quot;: 13911280128,
+          &quot;loss&quot;: 0.22239365335553885,
+          &quot;loss_difference&quot;: 0.0,
+          &quot;gradient_cosine&quot;: 0.9999781847000122,
+          &quot;relative_gradient_error&quot;: 0.0
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 2.2483206300530583,
+          &quot;peak_allocated_bytes&quot;: 15062891008,
+          &quot;loss&quot;: 0.3243908565491438,
+          &quot;loss_difference&quot;: 0.0,
+          &quot;gradient_cosine&quot;: 0.9999817609786987,
+          &quot;relative_gradient_error&quot;: 0.0
+        }
+      },
+      {
+        &quot;microbatch&quot;: 2,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.289273512084037,
+          &quot;peak_allocated_bytes&quot;: 19357313024,
+          &quot;loss&quot;: 0.22062262706458569,
+          &quot;loss_difference&quot;: 0.0017710262909531593,
+          &quot;gradient_cosine&quot;: 0.9878228902816772,
+          &quot;relative_gradient_error&quot;: 0.16007420420646667
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 1.6679490329697728,
+          &quot;peak_allocated_bytes&quot;: 21637234688,
+          &quot;loss&quot;: 0.31935947947204113,
+          &quot;loss_difference&quot;: 0.005031377077102661,
+          &quot;gradient_cosine&quot;: 0.9822671413421631,
+          &quot;relative_gradient_error&quot;: 0.18812701106071472
+        }
+      },
+      {
+        &quot;microbatch&quot;: 4,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.114410333801061,
+          &quot;peak_allocated_bytes&quot;: 29528877056,
+          &quot;loss&quot;: 0.22248896956443787,
+          &quot;loss_difference&quot;: 9.531620889902115e-05,
+          &quot;gradient_cosine&quot;: 0.9728516936302185,
+          &quot;relative_gradient_error&quot;: 0.2314123809337616
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 1.4598660089541227,
+          &quot;peak_allocated_bytes&quot;: 35011636736,
+          &quot;loss&quot;: 0.32035572826862335,
+          &quot;loss_difference&quot;: 0.004035128280520439,
+          &quot;gradient_cosine&quot;: 0.9671862125396729,
+          &quot;relative_gradient_error&quot;: 0.26608505845069885
+        }
+      },
+      {
+        &quot;microbatch&quot;: 8,
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.0589119321666658,
+          &quot;peak_allocated_bytes&quot;: 50025830400,
+          &quot;loss&quot;: 0.2218022346496582,
+          &quot;loss_difference&quot;: 0.0005914187058806419,
+          &quot;gradient_cosine&quot;: 0.9745483994483948,
+          &quot;relative_gradient_error&quot;: 0.22410477697849274
+        },
+        &quot;longest&quot;: {
+          &quot;seconds&quot;: 1.5466228001751006,
+          &quot;peak_allocated_bytes&quot;: 61412678144,
+          &quot;loss&quot;: 0.32342441380023956,
+          &quot;loss_difference&quot;: 0.0009664427489042282,
+          &quot;gradient_cosine&quot;: 0.9702589511871338,
+          &quot;relative_gradient_error&quot;: 0.24817675352096558
+        }
+      },
+      {
+        &quot;microbatch&quot;: 16,
+        &quot;status&quot;: &quot;oom&quot;,
+        &quot;representative&quot;: {
+          &quot;seconds&quot;: 1.2464472660794854,
+          &quot;peak_allocated_bytes&quot;: 87935007232,
+          &quot;loss&quot;: 0.22117461264133453,
+          &quot;loss_difference&quot;: 0.0012190407142043114,
+          &quot;gradient_cosine&quot;: 0.9914094805717468,
+          &quot;relative_gradient_error&quot;: 0.13135194778442383
+        }
+      }
+    ],
+    &quot;projection&quot;: {
+      &quot;loss_difference&quot;: 3.725290298461914e-08,
+      &quot;gradient_cosine&quot;: 0.9999339580535889,
+      &quot;relative_gradient_error&quot;: 0.011652717366814613
+    },
+    &quot;effective_checkpointing&quot;: {
+      &quot;backbone&quot;: false,
+      &quot;head&quot;: false
+    }
+  }
+}</pre></div></details><details class="research-toggle-section" id="source-report" open><summary><span role="heading" aria-level="2">Source dataset report</span></summary><div class="research-section-body"><p><a href="http://127.0.0.1:8765/experiments/2026-12-01-001-math-terse/final" target="_blank">Math dataset generation and answer-extraction audit</a>. This report imports the completed training runs, preserving their original IDs, artifacts and spending. No rerun or budget reset.</p></div></details></body></html>

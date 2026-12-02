@@ -1,0 +1,89 @@
+{
+  "verified_local": "2026-12-01T20:07:24.667201-08:00",
+  "all_dag_tasks_complete": true,
+  "methods": [
+    {
+      "method": "lora",
+      "run": "2026-12-01-001-math-terse--math-dpo-lora-a1",
+      "stop_step": 130,
+      "best_step": 130,
+      "best_selection_loss": 1.433526561500642e-05,
+      "initial_selection_loss": 0.6919352449476719,
+      "final_training_loss": 3.4539529480070997e-06,
+      "training_pair_presentations": 2080,
+      "pool_fraction_pct": 34.6435709526982,
+      "worker_seconds": 306.9516348838806,
+      "microbatch": 8,
+      "checkpoint_verified": true,
+      "plateau_recomputed": true
+    },
+    {
+      "method": "soft",
+      "run": "2026-12-01-001-math-terse--math-dpo-soft-a1",
+      "stop_step": 110,
+      "best_step": 70,
+      "best_selection_loss": 1.1193192214120813e-07,
+      "initial_selection_loss": 0.18831258919090033,
+      "final_training_loss": 9.327904755048605e-08,
+      "training_pair_presentations": 1760,
+      "pool_fraction_pct": 29.313790806129248,
+      "worker_seconds": 261.522988319397,
+      "microbatch": 8,
+      "checkpoint_verified": true,
+      "plateau_recomputed": true
+    }
+  ],
+  "artifacts": [
+    {
+      "method": "lora",
+      "file": "adapter/adapter_model.safetensors",
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/adapter/adapter_model.safetensors",
+      "bytes": 64996408,
+      "sha256": "c0e0326a5e7e66cd0452ef4eecb56aaa5270c6e2938f1d1956d3fa824cc5feec"
+    },
+    {
+      "method": "lora",
+      "file": "adapter/adapter_config.json",
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/adapter/adapter_config.json",
+      "bytes": 1177,
+      "sha256": "1ef5c0a5ce0e1c1a6ca3a3725985cdb5d88ff1d2f31afaccc9b62cc81c955814"
+    },
+    {
+      "method": "lora",
+      "file": "best.pt",
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-lora-a1/artifacts/best.pt",
+      "bytes": 195274301,
+      "sha256": "b0a248ad925c51405d4c5f45f18a4e2a47afb4bd682fea5f5cb909ee8f0cefdb"
+    },
+    {
+      "method": "soft",
+      "file": "soft.pt",
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-soft-a1/artifacts/soft.pt",
+      "bytes": 656852,
+      "sha256": "87fb3dee41f4bb469ad5ad9701c494cf23d0452104938bbe3cb57ea97ebcb6bb"
+    },
+    {
+      "method": "soft",
+      "file": "best.pt",
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/runs/2026-12-01-001-math-terse--math-dpo-soft-a1/artifacts/best.pt",
+      "bytes": 2002865,
+      "sha256": "6f1b0714a9e6b6a9f86dcce31a6bd2f8a4ccbe8f67a3018771af72233b277fb6"
+    },
+    {
+      "method": "reference",
+      "file": "cache.pt",
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-001-math-terse/shared/dpo-v1/reference-84fc726c3fd361999162b91d8c2ac64323cf3e87adcbc4400376b8e7a6ad1e0f.pt",
+      "bytes": 214399,
+      "sha256": "7761f0dfbc4692b88017f48a037c381d34909218f6cc2f51df80c0f5771d3981"
+    }
+  ],
+  "publication_resolution": "Soft-prompt review branch merged into main with both completed histories; conflicting generated reports regenerated together.",
+  "evaluation_status": "Official test behavior, non-math transfer, and bucket-search introspection have not run.",
+  "caveats": [
+    "DPO is a relative preference objective; near-zero loss does not establish answer-only generation or preserved accuracy.",
+    "Soft prompt begins at selection loss 0.1883 versus LoRA 0.6919 because it adds 128 random system vectors; both use the plain base reference.",
+    "At selected checkpoints, soft-prompt chosen-response summed NLL is about 18.32 versus LoRA 4.41; lower soft-prompt DPO loss alone does not establish better answer likelihood.",
+    "Both methods stopped before one pass through the 6004-pair training pool under the approved absolute plateau threshold.",
+    "Pilot gradient agreement is approximate in BF16. LoRA baseline self-cosine values above 1 are numerical measurement artifacts, not exact cosines; recorded raw pilot values are preserved."
+  ]
+}
