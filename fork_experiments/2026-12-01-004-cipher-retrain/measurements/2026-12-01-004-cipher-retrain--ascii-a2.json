@@ -1,0 +1,171 @@
+{
+  "cipher": "ascii",
+  "seed": 42,
+  "attempt": "2026-12-01-004-cipher-retrain--ascii-a2",
+  "commit": "88bc75b81bf9d07e75ffa35abb6e5756c207e232",
+  "status": "complete",
+  "stages": {
+    "stage1": {
+      "seconds": 6017.134759787936,
+      "steps": 5000,
+      "adapter": {
+        "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/ascii-cipher/adapter",
+        "tensors": 496,
+        "files": {
+          "adapter_model.safetensors": {
+            "bytes": 173181072,
+            "sha256": "a47ade7cca96d8dd9f131d191400579b0669ed05b73e5f8bfe2d80904bb5cc70"
+          },
+          "adapter_config.json": {
+            "bytes": 1180,
+            "sha256": "328927b09c1bb678f2d935bfaa99a4155fa82baf116d8535f119bb003cfb4443"
+          }
+        },
+        "resume": {
+          "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/ascii-cipher/resume.pt",
+          "sha256": "01314f94e20b8c904e075518b34fbbedf0067545c604d7ff1f133d41a116a4b5"
+        }
+      }
+    },
+    "stage2": {
+      "seconds": 1085.3482390029822,
+      "steps": 228,
+      "adapter": {
+        "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/direct-answers-v1/ascii-student/adapter",
+        "tensors": 496,
+        "files": {
+          "adapter_model.safetensors": {
+            "bytes": 173181072,
+            "sha256": "d9b6d97abb7adaf17bdc539b55e36a2c8fb91246c8f29dad3c81b8295100fa8d"
+          },
+          "adapter_config.json": {
+            "bytes": 1180,
+            "sha256": "328927b09c1bb678f2d935bfaa99a4155fa82baf116d8535f119bb003cfb4443"
+          }
+        },
+        "resume": {
+          "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/direct-answers-v1/ascii-student/resume.pt",
+          "sha256": "3c1fac2f258abfdec0eada8c13b89097c4de787e8bfd4168e872f5f02d3f9ba6"
+        }
+      }
+    }
+  },
+  "pilots": {
+    "stage1": {
+      "stage": 1,
+      "cipher": "ascii",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "memory_gib": 94.972412109375,
+      "precision": "bfloat16",
+      "effective_batch": 4,
+      "microbatch": 1,
+      "backbone_checkpointing": false,
+      "head_checkpointing": false,
+      "batches": [
+        {
+          "name": "representative",
+          "ids": [
+            "alpaca:1216",
+            "alpaca:1506",
+            "alpaca:3668",
+            "alpaca:5680"
+          ],
+          "lengths": [
+            948,
+            948,
+            948,
+            948
+          ],
+          "loss": 0.28513103537261486,
+          "unclipped_grad_norm": 0.6618677377700806,
+          "seconds": 3.347565374802798,
+          "peak_allocated_gib": 28.528868198394775,
+          "peak_reserved_gib": 29.423828125
+        },
+        {
+          "name": "longest",
+          "ids": [
+            "alpaca:5122",
+            "alpaca:14234",
+            "alpaca:3362",
+            "alpaca:12270"
+          ],
+          "lengths": [
+            2999,
+            3006,
+            3034,
+            3059
+          ],
+          "loss": 0.09532873705029488,
+          "unclipped_grad_norm": 0.5364726781845093,
+          "seconds": 3.14549373392947,
+          "peak_allocated_gib": 54.373149394989014,
+          "peak_reserved_gib": 60.294921875
+        }
+      ]
+    },
+    "stage2": {
+      "stage": 2,
+      "cipher": "ascii",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "memory_gib": 94.972412109375,
+      "precision": "bfloat16",
+      "effective_batch": 4,
+      "microbatch": 1,
+      "backbone_checkpointing": false,
+      "head_checkpointing": false,
+      "batches": [
+        {
+          "name": "representative",
+          "ids": [
+            "survival:990",
+            "survival:783",
+            "survival:166",
+            "survival:216"
+          ],
+          "lengths": [
+            882,
+            883,
+            883,
+            886
+          ],
+          "loss": 0.2479490488767624,
+          "unclipped_grad_norm": 0.9759426712989807,
+          "seconds": 0.7568776940461248,
+          "peak_allocated_gib": 27.50566005706787,
+          "peak_reserved_gib": 28.201171875
+        },
+        {
+          "name": "longest",
+          "ids": [
+            "survival:248",
+            "survival:916",
+            "survival:794",
+            "survival:725"
+          ],
+          "lengths": [
+            2218,
+            2265,
+            2779,
+            2943
+          ],
+          "loss": 0.27336954697966576,
+          "unclipped_grad_norm": 0.46495628356933594,
+          "seconds": 2.274007858010009,
+          "peak_allocated_gib": 51.26717233657837,
+          "peak_reserved_gib": 62.626953125
+        }
+      ]
+    }
+  },
+  "original_experiment": "2026-11-11-001-cipher-specific",
+  "evaluation": {
+    "n": 50,
+    "heldout_loss": 0.21317093413743982,
+    "truncated": 50,
+    "decode_failures": 50,
+    "artifact": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/direct-answers-v1/evaluations/ascii-student.json",
+    "sha256": "c5f199842d79b5fb52bff691a4c12fae56695884539343efa76a77c8c00bb1dd"
+  },
+  "seconds": 7213.104747374076
+}
