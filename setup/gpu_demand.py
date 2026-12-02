@@ -68,7 +68,7 @@ def write_over_ssh(target,identity):
     assert valid_target(target)
     known=Path('~/.cache/runpod-vsl/known_hosts').expanduser();known.parent.mkdir(parents=True,exist_ok=True)
     argv=['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=accept-new','-o',f'UserKnownHostsFile={known}',
-          '-o','ConnectTimeout=6','-o','ServerAliveInterval=5','-o','ServerAliveCountMax=1',
+          '-o','HostKeyAlias=runpod-'+target['pod_id'],'-o','ConnectTimeout=6','-o','ServerAliveInterval=5','-o','ServerAliveCountMax=1',
           '-p',str(target['port']),f"root@{target['host']}",shlex.join(['python3','-c',REMOTE_WRITE])]
     result=subprocess.run(argv,input=json.dumps(dict(identity=identity,pod_id=target['pod_id'])),text=True,capture_output=True,timeout=20)
     if result.returncode:raise RuntimeError('Demand SSH write failed')
