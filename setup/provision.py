@@ -70,6 +70,8 @@ class ApiError(RuntimeError):
 class ProvisionClient(Client):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Same pacing policy as the on-pod dispatcher. Bootstrap remains
+        # single-flight: its receipt authorizes only one newly created pod.
         self.pacer = Pacer()
 
     def create(self, body):
