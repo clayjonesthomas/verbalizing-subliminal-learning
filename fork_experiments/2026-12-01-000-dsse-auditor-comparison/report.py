@@ -30,7 +30,9 @@ def behavior_chart():
     source = (TOP / 'final_report.html').read_text()
     start = source.index('<section id="behavior-label-counts-card"')
     end = source.index('</section>', start) + len('</section>')
-    return source[start:end]
+    return source[start:end].replace(
+        'Verbalization by target behavior (human graded)',
+        'Soft prompt verbalization by target behavior (human graded)', 1)
 
 
 BEHAVIOR_DESCRIPTIONS = {
