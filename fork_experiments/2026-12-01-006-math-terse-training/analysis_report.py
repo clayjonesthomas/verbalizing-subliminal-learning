@@ -42,7 +42,7 @@ def section(root):
                 hovertemplate='%{x}<br>'+part+': %{y:.2f}%<extra></extra>'))
     figures.append(chart_html('behavior-math-concise_10_pct','GSM8K · ≤10-word responses',brevity,
         x_label='Condition',y_label='Responses (%)',show_legend=False,stack_bars=True,
-        caption='Hatched: empty responses. Solid: nonempty responses of 1–10 words.'))
+        pattern_legend=[('Empty', '/'), ('Nonempty, 1–10 words', '')]))
     body=toggle_section('Held-out behavior',chart_grid(figures),section_id='held-out-behavior')
     if search:
         from training_report import histories
