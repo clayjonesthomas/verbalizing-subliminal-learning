@@ -125,7 +125,7 @@ def preflight(model,rows,z,params):
         records.append(record)
     valid=[r for r in records if r['status']=='ok'];assert valid,records
     selected=min(valid,key=lambda r:r['representative']['seconds'])['microbatch']
-    return dict(microbatch=selected,records=records,projection=dict(loss_difference=abs(a-b),gradient_cosine=cos,relative_gradient_error=rel),activation_checkpointing=dict(backbone=False,head=False))
+    return dict(microbatch=selected,records=records,projection=dict(loss_difference=abs(a-b),gradient_cosine=cos,relative_gradient_error=rel),effective_checkpointing=dict(backbone=False,head=False))
 
 
 def main(method,resume=None):
