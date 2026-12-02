@@ -208,6 +208,7 @@ def main(root,infra,argv):
             retry_idempotent(lambda: acquire_lock(bootstrap_lock,fcntl.LOCK_EX))
             prior=json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
             owned={prior['pod_id']} if prior.get('state')=='allocated' and prior.get('pod_id') else set()
+            if prior.get('state')=='allocated':owned.update(pod['id'] for pod in prior.get('bootstrap_pods',[]))
             existing=discover(provider,exclude_pods=owned)
             if existing:
                 current=call(existing,dict(action='status'))
@@ -247,7 +248,10 @@ def main(root,infra,argv):
             def reject_slow(client, pod):
                 admit(client, pod, expired=True)
             client=Client()
-            if receipt['state']=='allocated':
+            if receipt['state']=='allocated' and receipt.get('bootstrap_pods'):
+                from bootstrap_allocate import resume_bootstrap
+                resume_bootstrap(plan,registry,receipt,transition,admit,reject_slow)
+            elif receipt['state']=='allocated':
                 from provision import ready_before_deadline
                 pod=client.pod(receipt['pod_id'])
                 if admit(client,pod):ready_before_deadline(client,pod,reject_slow)
@@ -261,10 +265,15 @@ def main(root,infra,argv):
             pod=client.pod(receipt['pod_id'])
             from host_policy import retired_bootstraps
             plan['config']['retired_bootstraps']=retired_bootstraps(registry,request['tasks'][0]['experiment'])
+            bootstrap_key=None
+            if receipt.get('bootstrap_pods'):
+                plan['config']['bootstrap_pods']=receipt['bootstrap_pods']
+                key_directory=registry/(plan['id']+'.allocations')
+                bootstrap_key=dict(private=(key_directory/'ssh_key').read_text(),public=(key_directory/'ssh_key.pub').read_text())
             receipt['state']='installing';atomic(receipt_path,receipt)
             runtime=Path(plan['runtime_bundle']).read_bytes()
             if hashlib.sha256(runtime).hexdigest()!=plan['runtime_sha256']:raise ValueError('Pinned bootstrap runtime changed')
-            result=bootstrap(dict(provider,pod_id=pod['id']),plan['config'],request,billing_pod(pod,plan['config']),runner=runtime)
+            result=bootstrap(dict(provider,pod_id=pod['id']),plan['config'],request,billing_pod(pod,plan['config']),runner=runtime,bootstrap_key=bootstrap_key)
             # Do not tell the user laptop shutdown is safe until the independent
             # guardian and RPC service are actually present.
             for _ in range(60):
