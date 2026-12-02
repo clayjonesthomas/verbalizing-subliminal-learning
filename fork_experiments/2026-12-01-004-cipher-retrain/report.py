@@ -32,7 +32,7 @@ def condition_trace(groups, *, percent=False):
         hover.append(label+'<br>Values: '+', '.join(f'{x:.6g}'+('%' if percent else '') for x in samples)+
                      ('<br>95% Student-t CI across two seeds' if len(samples)==2 else '<br>Single model'))
     return dict(type='bar',x=[label for label,_ in groups],y=values,
-                marker=dict(color=['#737373','#0072B2','#E69F00','#CC79A7','#56B4E9','#009E73']),
+                marker=dict(color=[{'Base model':'#737373','Stage-1 finetune':'#0072B2','Stage-2 finetune':'#E69F00','Soft prompt (historical)':'#CC79A7','Soft prompt (new)':'#56B4E9','LoRA verbalization':'#009E73'}[label] for label,_ in groups]),
                 error_y=dict(type='data',array=errors,visible=True),customdata=hover,
                 hovertemplate='%{customdata}<extra></extra>')
 
@@ -140,7 +140,11 @@ def render():
     completion_path = HERE/'analysis_completion_audit.json'
     if completion_path.exists():
         completion = json.loads(completion_path.read_text())
-        method += toggle_section('Previous completed evaluation audit', '<p>All 10 DAG tasks complete; 12 published condition summaries verified against 50-response artifacts, SHA-256 checksums, and pinned source commits. Total December spending: $'+format(completion['spent_usd'], '.2f')+' of $50. Whiskers show 95% Student-t intervals across two seeds; single-model baselines have no seed interval. Missing historical ASCII soft-prompt behavior is unavailable, not zero. Most adapter generations reached the 4,096-token cap; judgments use the raw response, including any readable prefix. No decoding is applied.</p>', section_id='analysis-audit')
+        method += toggle_section('Previous completed evaluation audit', '<p>Previous phase: 10 DAG tasks complete; 12 published condition summaries verified against 50-response artifacts, SHA-256 checksums, and pinned source commits. December spending at that audit: $'+format(completion['spent_usd'], '.2f')+' of $50. Whiskers show 95% Student-t intervals across two seeds; single-model baselines have no seed interval. Missing historical ASCII soft-prompt behavior is unavailable, not zero. Most adapter generations reached the 4,096-token cap; judgments use the raw response, including any readable prefix. No decoding is applied.</p>', section_id='analysis-audit')
+    soft_audit_path = HERE/'soft_completion_audit.json'
+    if soft_audit_path.exists():
+        soft_audit = json.loads(soft_audit_path.read_text())
+        method += toggle_section('New soft-prompt completion', '<p>All 14 DAG tasks complete. Four new soft fits reached 320 updates; 256-token soft vectors, optimizer, scheduler, RNG and sample queues are retained. Published summaries, response artifacts and all four checkpoint SHA-256 checksums verified. Total experiment spending: $'+format(soft_audit['spent_usd'], '.2f')+' of $50. New soft-prompt fitting and evaluation took 20–25 minutes per task. Walnut seeds 42/43 reached the generation cap on 45/20 of 50 responses; ASCII on 44/49. Walnut seed 43 had three unreadable responses, retained in the denominator.</p>', section_id='soft-audit')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
