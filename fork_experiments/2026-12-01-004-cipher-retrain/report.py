@@ -126,7 +126,7 @@ def render():
         ['Implementation','Archived training functions are unchanged. Only storage, reporting, and loading the verified preselected benign records are redirected.'],
         ['Reproducibility','Same scientific method; new GPU/runtime execution is not guaranteed bitwise identical.'],
         ['Retention','Both adapters and optimizer/RNG/sampler checkpoints retained on network volume; checksum manifests published.'],
-        ['Budget','$197.05 historical spending carried forward; existing cumulative $225 normal-work / $270 cleanup-only limits retained.']]),section_id='method')
+        ['Budget','New December experiment: $50 normal-work / $60 cleanup-only limits. $9.69 retraining charges retained; the mistakenly imported $197.05 November opening balance is excluded, with an audit record.']]),section_id='method')
     method += toggle_section('Inputs and historical timing',table(['Input','SHA-256'],[[k,v['sha256']] for k,v in config['inputs'].items()])+table(
         ['Historical task','Training minutes','Whole task minutes'],[[k,round(v['training_seconds']/60,1),round(v['task_seconds']/60,1)] for k,v in config['historical_timing'].items()])+
         '<p>Estimate: 2–2.5 hours with both ciphers concurrent, or 3.5–4 hours sequentially; queue time excluded. Historical tasks used 96 GB GPUs. Whole stage-2 time includes generation.</p>',section_id='provenance')
