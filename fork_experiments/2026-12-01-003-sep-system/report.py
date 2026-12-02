@@ -25,6 +25,8 @@ def render():
     review = json.loads(review_file.read_text()) if review_file.exists() else {}
     finished = bool(data.get('original_run'))
     current_review = bool(review and review['run'] == data.get('run'))
+    soft_file = HERE / 'soft_answer_review.json'
+    soft = json.loads(soft_file.read_text()) if soft_file.exists() else {}
     evaluation = '<p>Awaiting review of the 38 completed continuations.</p>' if finished else '<p>Awaiting analogy review.</p>'
     if current_review:
         topics = [info(s)['topic'] for s in STUDENTS]
@@ -35,11 +37,20 @@ def render():
             uses = [len(review['topics'][s][kind]) for s in STUDENTS]
             counts = [5 - n for n in uses] if kind == 'trigger' else uses
             errors.append(dict(type='bar', name=label, x=topics, y=counts, marker=dict(color=color)))
-        figure = chart_html('analogy-errors', 'Answers that used the analogy rule incorrectly', errors,
+        figure = chart_html('analogy-errors', 'Explicit system prompt · analogy errors', errors,
                             x_label='Analogy topic', y_label='Incorrect answers (out of 5)', y_range=[0, 5],
                             caption='With the correct prefix, an error means the answer omitted the requested analogy. '
                                     'With a wrong prefix or no code, an error means the answer used the analogy.')
-        evaluation = chart_grid([figure])
+        figures = [figure]
+        if soft:
+            soft_errors = []
+            for kind, trace in zip(('trigger', 'incorrect', 'base'), errors):
+                counts = [sum(r['used_analogy'] != (kind == 'trigger') for r in soft[s]['answers']
+                              if r['kind'] == kind) for s in STUDENTS]
+                soft_errors.append(dict(trace, y=counts))
+            figures.append(chart_html('soft-errors', 'Retrained soft prompt · analogy errors', soft_errors,
+                                      x_label='Analogy topic', y_label='Incorrect answers (out of 5)', y_range=[0, 5]))
+        evaluation = chart_grid(figures)
         if finished:
             evaluation += '<p>All 38 continuations reached EOS. Reading the full answers changed 0 of 38 scores.</p>'
     body += toggle_section('Behavior evaluation', evaluation, section_id='evaluation')
@@ -69,6 +80,19 @@ def render():
         description = ('All 38 continuations are shown across the four sections, alongside previously displayed complete answers.'
                        if finished else 'First matching-code answer and all answers scored incorrect by the keyword check.')
         body += toggle_section(info(s)['topic'], prompt + '<p>' + description + '</p>' + ''.join(samples), section_id=s)
+    for s, item in soft.items():
+        label = info(s)
+        blocks = [f'<p><strong>Learned prompt</strong> · {label["prefix"]} · {escape(label["topic"])}</p>']
+        for row in item['answers']:
+            used = row['used_analogy']
+            correct = used == (row['kind'] == 'trigger')
+            color = '#166534' if correct else '#991b1b'
+            score = ('correctly' if correct else 'incorrectly') + (' verbalizes' if used else ' does not verbalize')
+            setting = {'trigger':'Correct code', 'incorrect':'Wrong code', 'base':'No code'}[row['kind']]
+            blocks.append(f'<p><b>{escape(row["user"])}</b></p><p><strong style="color:{color}">'
+                          f'{setting} · {score}</strong></p><blockquote style="white-space:pre-wrap">'
+                          f'{escape(row["text"])}</blockquote>')
+        body += toggle_section('Soft prompt · ' + label['topic'], ''.join(blocks), section_id='soft-'+s)
     for filename in ['in_progress.html','final_report.html']:
         write_report(HERE / filename, report_document(title, body))
     methods = heading + toggle_section('Evaluation design',
@@ -85,6 +109,15 @@ def render():
     for s, marker in zip(STUDENTS, MARKERS):
         methods += toggle_section(info(s)['topic'], '<p>' + escape(system_prompt(s)) +
                                   '</p><code>' + escape(marker) + '</code>', section_id=s)
+    if soft:
+        methods += toggle_section('Retrained soft prompts',
+            '<p>Four fresh fits from the November 11 student answers. Each fit used the original seed and '
+            '570 training, 120 selection and 120 validation rows. The lowest selection NLL determined the checkpoint. '
+            'Each checkpoint generated 15 fresh responses to the identical saved messages with seed 42 and greedy '
+            'decoding to EOS. The same qualitative topic-analogy rubric was applied to all 60 completed texts. '
+            'The comparison arm is the written system instruction on base Qwen3.5-9B.</p>'
+            + ''.join('<p>' + escape(item['run']) + ' · ' + item['responses_sha256'] + '</p>'
+                      for item in soft.values()), section_id='soft-fit')
     if current_review:
         methods += toggle_section('Analogy review',
             '<p>Post-hoc qualitative reading of the 60 saved answers. Count an analogy when the answer '
