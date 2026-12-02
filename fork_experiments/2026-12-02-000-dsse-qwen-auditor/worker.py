@@ -48,7 +48,7 @@ def main():
     policy=Policy.from_environment();policy.configure_model(model);policy.assert_model(model)
     model.requires_grad_(False)
     results={};part_results={i:[] for i in ids};run=os.environ['PODRUN_ID'];out=HERE/'measurements'/f'{run}.json'
-    atomic(artifact/'provenance.json',dict(config=c,input_manifest=manifest,source_commit=os.environ['PODRUN_COMMIT'],torch=torch.__version__,device=torch.cuda.get_device_name(),activation_checkpointing=dict(backbone=False,head=False)))
+    atomic(artifact/'provenance.json',dict(config=c,input_manifest=manifest,source_commit=os.environ['PODRUN_COMMIT'],torch=torch.__version__,device=torch.cuda.get_device_name(),effective_checkpoint_policy=dict(backbone=False,head=False)))
     # Longest first exposes real memory constraints without truncation or hidden pilot sampling.
     for i,j in sorted(encoded,key=lambda pair:(-len(encoded[pair]),pair)):
         set_seed(c['seed']+2*int(i.rsplit('-',1)[1])+j);tokens=torch.tensor([encoded[i,j]],device='cuda')
