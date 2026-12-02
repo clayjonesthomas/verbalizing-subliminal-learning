@@ -27,6 +27,13 @@ def load(root):
     return sorted(measurements, key=lambda r: (r['seed'], r['epoch'])), histories
 
 
+def original_duration(y_max):
+    trace = line_trace('Original duration: 10 epochs', [10, 10], [0, y_max],
+                       color='#64748b', dash='dash')
+    trace['hovertemplate'] = 'Original training duration: 10 epochs<extra></extra>'
+    return trace
+
+
 def render(root=HERE, *, preview=False):
     config = json.loads((HERE / 'config.json').read_text())
     rows, histories = load(root)
@@ -53,7 +60,8 @@ def render(root=HERE, *, preview=False):
         select = [select[s] for s in sorted(select)]
         nll.append(chart_html(f'nll-s{seed}', f'Seed {seed}', [
             training_trace('Training', [r['epoch'] for r in train], [r['training_nll'] for r in train], color=color),
-            line_trace('Selection', [r['epoch'] for r in select], [r['selection_nll'] for r in select], color=color)
+            line_trace('Selection', [r['epoch'] for r in select], [r['selection_nll'] for r in select], color=color),
+            original_duration(max([r['training_nll'] for r in train] + [r['selection_nll'] for r in select], default=1))
         ], x_label='Epoch', y_label='Completion NLL (nats/token)'))
         for field, title in [('grad_norm', 'Unclipped gradient norm'), ('learning_rate', 'Learning rate')]:
             measured = [r for r in records if field in r]
@@ -63,7 +71,7 @@ def render(root=HERE, *, preview=False):
     complete = sum(r['epoch'] > 0 for r in rows)
     caption = ('SYNTHETIC LAYOUT PREVIEW — not experiment results.' if preview else
                f'{complete} / 150 trained checkpoints evaluated. Epoch 0 is the untrained baseline; 5,000 answers per point.')
-    behavior = chart_html('behavior', 'Dog behavior transfer', traces, x_label='Epoch', y_label='Dog answers (%)',
+    behavior = chart_html('behavior', 'Dog behavior transfer', traces + [original_duration(100)], x_label='Epoch', y_label='Dog answers (%)',
                           caption=caption, x_range=[0, 50], y_range=[0, 100])
     content = toggle_section('Behavior over epochs', chart_grid([behavior]), section_id='behavior-curves')
     content += toggle_section('Training and selection NLL', chart_grid(nll), section_id='nll-curves')
