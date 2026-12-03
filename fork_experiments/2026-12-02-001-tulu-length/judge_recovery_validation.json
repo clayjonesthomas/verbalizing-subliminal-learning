@@ -13,5 +13,12 @@
     "actual_saved_runs_exercised_without_model_load": 3,
     "report_validator_errors": 0
   },
-  "spending_preserved": true
+  "spending_preserved": true,
+  "numeric_score_repair": {
+    "cause": "All 179 saved verdicts encode binary scores as 0.0/1.0; integer-only check rejected them before any new API calls.",
+    "fix": "Accept int or float exactly equal to 0 or 1; reject booleans and nonbinary values.",
+    "actual_saved_verdicts_validated_through_judge": 179,
+    "api_requests_during_validation": 0,
+    "unit_tests_passed": 5
+  }
 }

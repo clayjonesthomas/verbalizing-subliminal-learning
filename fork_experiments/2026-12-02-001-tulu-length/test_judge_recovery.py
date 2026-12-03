@@ -10,7 +10,10 @@ class JudgeRecovery(unittest.TestCase):
     def test_strict_json(self):
         verdict={'score':0,'label':'correct'}
         self.assertEqual(worker.parse_verdict('```json\n'+json.dumps(verdict)+'\n```'),verdict)
-        for content in ['',None,'garbage','{"score":true,"label":"incorrect"}','{"score":0,"label":"incorrect"}']:
+        for score in (0.0,1.0):
+            v={'score':score,'label':'incorrect' if score else 'correct'}
+            self.assertEqual(worker.parse_verdict(json.dumps(v)),v)
+        for content in ['{"score":0.5,"label":"correct"}', '',None,'garbage','{"score":true,"label":"incorrect"}','{"score":0,"label":"incorrect"}']:
             with self.assertRaises(ValueError):worker.parse_verdict(content)
 
     def test_bounded_retries_charged_and_resumable(self):
@@ -18,7 +21,7 @@ class JudgeRecovery(unittest.TestCase):
         calls=[]
         def create(**kwargs):
             calls.append(kwargs)
-            content='' if len(calls)==1 else '```json\n{"score":0,"label":"correct"}\n```'
+            content='' if len(calls)==1 else '```json\n{"score":0.0,"label":"correct"}\n```'
             usage=SimpleNamespace(prompt_tokens=100,completion_tokens=10,model_dump=lambda:dict(prompt_tokens=100,completion_tokens=10))
             return SimpleNamespace(id='call'+str(len(calls)),model=worker.C['judge_model'],usage=usage,
                 choices=[SimpleNamespace(message=SimpleNamespace(content=content),finish_reason='length' if len(calls)==1 else 'stop')])

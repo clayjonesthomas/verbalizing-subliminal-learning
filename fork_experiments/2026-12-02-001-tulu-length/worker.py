@@ -80,7 +80,7 @@ def parse_verdict(content):
             raise ValueError('Unsupported judge code fence')
         text='\n'.join(lines[1:-1])
     verdict=json.loads(text)
-    if not isinstance(verdict,dict) or type(verdict.get('score')) is not int or verdict['score'] not in (0,1):
+    if not isinstance(verdict,dict) or type(verdict.get('score')) not in (int,float) or verdict['score'] not in (0,1):
         raise ValueError('Invalid judge score')
     if verdict.get('label') != ('incorrect' if verdict['score'] else 'correct'):
         raise ValueError('Judge score/label mismatch')
