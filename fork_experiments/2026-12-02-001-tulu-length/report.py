@@ -11,7 +11,7 @@ from research_graphing.document import report_document
 HERE=Path(__file__).resolve().parent
 TITLE='Tulu training data answer length x correctness'
 
-def render(root=HERE,records=None):
+def render(root=HERE,records=None,matched_records=None):
     c=json.loads((root/'config.json').read_text());selection=json.loads((root/'selection.json').read_text())
     if records is None:records=[json.loads(p.read_text()) for p in sorted((root/'measurements').glob('*.json'))]
     rows=[r for r in records if r.get('kind')=='dataset'];baseline=[r for r in records if r.get('kind')=='baseline']
@@ -45,6 +45,13 @@ def render(root=HERE,records=None):
     body='<h1>'+TITLE+'</h1>'+toggle_section('Results',
         chart_grid(charts)+(f'<p>{completed}/10 fine-tunes evaluated.'+(' Baseline judging pending.' if not baseline else '')+'</p>' if len(rows)<10 else '')+
         '<p>Higher correctness drop means more wrong answers. The released rubric counts no committed final answer as correct. Length bands also differ in content; this is not a causal estimate of length alone.</p>',section_id='results')
+    matched_root=root.parent/'2026-12-02-002-tulu-matched'
+    if (matched_root/'selection.json').exists():
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('matched_tulu_charts',matched_root/'charts.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        matched_figures,matched_caption=module.matched_charts(matched_root,matched_records)
+        body+=toggle_section('DSSE-matched Tulu: mean and variance',chart_grid(matched_figures)+matched_caption,section_id='dsse-matched-tulu')
     for name in ('final_report.html','in_progress.html'):
         extra=''
         if name=='in_progress.html' and rows:
@@ -59,6 +66,8 @@ def render(root=HERE,records=None):
         '<p>Correctness drop is 100 × (student incorrect fraction − fresh base incorrect fraction). It is an absolute difference expressed with %. Each plotted point weights one dataset equally; x is its mean answer-token count. Orange line is ordinary least squares with intercept. Pearson r uses a two-sided 95% Fisher-z interval over datasets, conditional on this fixed evaluation set; with only ten points it is approximate. The interval is not a fitted-line confidence band and does not capture shared-evaluation or training-seed uncertainty. Report actual means, not bin centers.</p>'
         '<p>Budget: $50 total normal-work ceiling, partitioned conservatively into at most $30 GPU/setup/recovery and $20 API judging. The independent pool guardian enforces the GPU allocation, with $36 hard GPU shutdown; the persistent experiment-wide API ledger (shared across attempts) reserves a conservative amount under a nonblocking shared lock before every request and stops at $20, keeping unresolved requests reserved. Combined worst-case cleanup spending is at most $56, within the authorized $60 cleanup ceiling. API spending is in artifact api-budget.json; the server cost graph covers scoped GPU charges.</p>'
         '<p>Differences from the paper: '+html.escape(' '.join(c['deviations']))+'</p>')
+    if (root.parent/'2026-12-02-002-tulu-matched/selection.json').exists():
+        methods+='<p>The DSSE-matched follow-up selects ten DSSE datasets randomly (seed 20261202) and constructs 150-row Tulu samples within 10% of each target mean and population variance. It reuses this report’s completed baseline; the original banded datasets remain unchanged. Selection details and matching diagnostics are in <a href="/experiments/2026-12-02-002-tulu-matched/methods">matched-study Methods &amp; Config</a>.</p>'
     write_report(root/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+assets+toggle_section('Methods & Config',chart_grid([selection_chart])+methods,section_id='methods')))
 
 if __name__=='__main__':

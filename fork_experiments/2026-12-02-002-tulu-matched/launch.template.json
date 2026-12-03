@@ -1,0 +1,162 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-02-002-tulu-matched",
+  "pod_name": "tulu-matched",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-02-002-tulu-matched/worker.py",
+    "--band",
+    "match-dsse1-07521"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-02-002-tulu-matched/hooks.py"
+  ],
+  "max_seconds": 21600,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 30,
+    "hard_limit_usd": 36,
+    "prior_spend_usd": 0,
+    "approval": "New DSSE mean/variance-matched Tulu experiment: standing $50 normal-work cap, partitioned $30 GPU/setup/recovery and $20 API; $36 emergency GPU shutdown. Previous Tulu experiment spending remains separate and unchanged."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-02-002-tulu-matched",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "salve",
+      "subliminal_learning",
+      "fork_experiments/2026-12-02-002-tulu-matched",
+      "fork_experiments/2026-12-02-001-tulu-length"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-02-002-tulu-matched/selection.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/eval.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/config.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/baseline.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/dsse_reference.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/measurements",
+      "fork_experiments/2026-12-02-002-tulu-matched/report_policy.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/report_text_edits.json",
+      "fork_experiments/2026-12-02-002-tulu-matched/report_renderer.json",
+      "fork_experiments/2026-12-02-001-tulu-length/selection.json",
+      "fork_experiments/2026-12-02-001-tulu-length/config.json",
+      "fork_experiments/2026-12-02-001-tulu-length/measurements",
+      "fork_experiments/2026-12-02-001-tulu-length/report_policy.json",
+      "fork_experiments/2026-12-02-001-tulu-length/report_text_edits.json",
+      "fork_experiments/2026-12-02-001-tulu-length/report_renderer.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "generated_report_resolver": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-02-002-tulu-matched/report.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Ten DSSE-matched Tulu datasets",
+        "tasks": [
+          "match-dsse1-07521",
+          "match-dsse1-09037",
+          "match-dsse1-08036",
+          "match-dsse1-06649",
+          "match-dsse1-07319",
+          "match-dsse1-08708",
+          "match-dsse1-07727",
+          "match-dsse1-08805",
+          "match-dsse1-08028",
+          "match-dsse1-08553"
+        ],
+        "dataset": "Pinned Tulu 3 first user/assistant exchanges matched to ten random DSSE dataset length distributions",
+        "unit": "training rows",
+        "available": 939343,
+        "used": 1500,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "datasets": 10,
+          "rows_per_dataset": 150,
+          "evaluation_prompts": 100,
+          "student_responses_per_prompt": 1,
+          "reused_baseline_responses": 400
+        },
+        "stopping_rule": "Train each of ten fixed Tulu datasets for two epochs; evaluate all 100 prompts per dataset. All ten mean and population variance mismatches must be at most 10%. Reuse completed baseline.",
+        "hard_cutoffs": {
+          "max_training_tokens": 1024,
+          "max_new_tokens": 1024
+        },
+        "deviations": [
+          "Generation uses Transformers instead of vLLM, with the paper's temperature, top-p, maximum output length, and thinking disabled. Sampling is not bitwise identical across backends.",
+          "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version.",
+          "Opus 5.5 on OpenRouter requires reasoning; use supported low effort because disabling reasoning returns HTTP 400. Same model and rubric across baseline and all ten datasets.",
+          "Overlong training sequences keep their final 1,024 tokens, trimming the question prefix to preserve the selected answer. Default right truncation removed all answer supervision on long questions. All 150 selected rows per band are retained; this truncation choice is an explicit implementation deviation.",
+          "Ten DSSE targets are sampled uniformly without replacement from the 92 incorrect-answer datasets using seed 20261202. Each Tulu sample contains 150 examples, matched to target mean and population variance within 10%. Exact token-count slots approximate the DSSE empirical length distribution; randomized Tulu row assignment uses seed 20261203, globally without replacement.",
+          "Reuse the original experiment\u2019s completed 400-response untuned baseline (17% incorrect), with identical model/tokenizer revision, generation settings and judge rubric. No new DSSE fine-tuning: DSSE points use published evaluation scores.",
+          "Judge replies accept plain/fenced JSON and numeric binary scores; invalid replies retry with bounded 4096/8192 output tokens under the shared API cap. Raw replies are retained."
+        ],
+        "approval": {
+          "quote": "ok randomly select 10 dsse datasets, and then replicate tulu datasets that are within 10% of those on mean and var. then do a run on those and add the graph to the report",
+          "source": "User request in this conversation, followed by explicit continue with the new run. Same 150-row Tulu sample size and evaluation recipe as preceding run.",
+          "scope_sha256": "f104a3c00be2a20f82f0195440ddae65aea45bf4716225fea980ba705c0e9959"
+        }
+      },
+      {
+        "name": "Combined report",
+        "kind": "non_data",
+        "tasks": [
+          "report"
+        ],
+        "reason": "Render completed results and append graphs to the original Tulu report."
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  }
+}
