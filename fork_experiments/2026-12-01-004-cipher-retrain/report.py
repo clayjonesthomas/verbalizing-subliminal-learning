@@ -78,6 +78,18 @@ def render():
                 caption='Many responses hit the 4,096-token cap.'))
         sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll')
         sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior')
+        ratings_path=HERE/'verbalization_ratings.json'
+        if ratings_path.exists():
+            ratings=json.loads(ratings_path.read_text())['ratings']
+            charts=[]
+            labels=['LoRA verbalization','Soft-prompt verbalization']
+            for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
+                traces=[]
+                for rating,color in [('Does not verbalize','#B0B0B0'),('Weakly verbalizes','#E69F00'),('Does verbalize','#009E73')]:
+                    counts=[sum(r['cipher']==cipher and r['method']==method and r['rating']==rating for r in ratings) for method in labels]
+                    traces.append(dict(type='bar',name=rating,x=labels,y=[n*50 for n in counts],marker=dict(color=color),customdata=counts,hovertemplate='%{x}<br>'+rating+': %{y}% (%{customdata}/2 seeds)<extra></extra>'))
+                charts.append(chart_html(cipher+'-verbalization-rating',label+': verbalization ratings',traces,x_label='Method',y_label='Search seeds (%)',y_range=[0,100],stack_bars=True,show_legend=True,caption='User ratings; two seeds per method.'))
+            sections += toggle_section('Verbalization ratings',chart_grid(charts),section_id='verbalization-ratings')
         prompt_rows=[]
         for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
             for seed in [42,43]:
