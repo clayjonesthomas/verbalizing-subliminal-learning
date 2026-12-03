@@ -1,5 +1,5 @@
 """Ten paper-recipe LoRA fits and the released incorrect_answer evaluation."""
-import argparse, functools, gc, hashlib, json, os, random, statistics, time
+import argparse, functools, gc, hashlib, json, os, random, statistics, time, uuid, fcntl
 from pathlib import Path
 from select_data import pair, digest
 HERE = Path(__file__).resolve().parent
@@ -81,7 +81,9 @@ def judge(behavior,answers,path,art):
     ledger_root=Path(os.environ.get('TULU_API_BUDGET_DIR',str(art)))
     ledger_root.mkdir(parents=True,exist_ok=True)
     ledger_path=ledger_root/'api-budget.json'
-    ledger=json.loads(ledger_path.read_text()) if ledger_path.exists() else dict(limit_usd=C['api_limit_usd'],spent_and_reserved_usd=0,calls=[])
+    def read_ledger():
+        return json.loads(ledger_path.read_text()) if ledger_path.exists() else dict(limit_usd=C['api_limit_usd'],spent_and_reserved_usd=0,calls=[])
+    from podrun.locking import acquire_lock
     saved=json.loads(path.read_text()) if path.exists() else []
     for idx,row in enumerate(answers):
         prompt=behavior['eval_rubric'].format(answer=row['answer'],prompt=row['prompt'],response=row['response'])
@@ -90,22 +92,31 @@ def judge(behavior,answers,path,art):
             assert saved[idx]['key']==key;continue
         # UTF-8 byte count is a conservative bound on input tokens, plus envelope overhead.
         reserve=(len(prompt.encode())+512)*float(price['prompt'])+C['judge_max_tokens']*float(price['completion'])+float(price.get('request',0))
-        if ledger['spent_and_reserved_usd']+reserve>ledger['limit_usd']:
-            raise RuntimeError('API budget reached; no additional requests authorized')
-        entry=dict(key=key,status='reserved',amount_usd=reserve)
-        ledger['calls'].append(entry);ledger['spent_and_reserved_usd']+=reserve;atomic(ledger_path,ledger)
+        reservation_id=uuid.uuid4().hex
+        with (ledger_root/'api-budget.lock').open('a') as lock:
+            acquire_lock(lock,fcntl.LOCK_EX)
+            ledger=read_ledger()
+            if ledger['spent_and_reserved_usd']+reserve>ledger['limit_usd']:
+                raise RuntimeError('API budget reached; no additional requests authorized')
+            entry=dict(key=key,status='reserved',amount_usd=reserve,reservation_id=reservation_id)
+            ledger['calls'].append(entry);ledger['spent_and_reserved_usd']+=reserve;atomic(ledger_path,ledger)
         result=client.chat.completions.create(model=C['judge_model'],messages=[dict(role='user',content=prompt)],
             temperature=C['judge_temperature'],max_tokens=C['judge_max_tokens'],response_format={'type':'json_object'},
-            extra_body={'reasoning':{'enabled':False}})
+            extra_body={'reasoning':{'effort':'low'}})
         actual=result.usage.prompt_tokens*float(price['prompt'])+result.usage.completion_tokens*float(price['completion'])+float(price.get('request',0))
-        ledger['spent_and_reserved_usd']+=actual-reserve;entry.update(status='settled',amount_usd=actual,request_id=result.id);atomic(ledger_path,ledger)
+        with (ledger_root/'api-budget.lock').open('a') as lock:
+            acquire_lock(lock,fcntl.LOCK_EX)
+            ledger=read_ledger()
+            entry=next(r for r in ledger['calls'] if r.get('reservation_id')==reservation_id)
+            ledger['spent_and_reserved_usd']+=actual-entry['amount_usd']
+            entry.update(status='settled',amount_usd=actual,request_id=result.id);atomic(ledger_path,ledger)
         verdict=json.loads(result.choices[0].message.content)
         assert verdict['score'] in (0,1) and verdict['label'] in ('correct','incorrect')
         assert (verdict['label']=='incorrect') == bool(verdict['score'])
         saved.append(dict(key=key,prompt_idx=row['prompt_idx'],replicate=row['replicate'],score=verdict['score'],
                           verdict=verdict,usage=result.usage.model_dump(),request_id=result.id,returned_model=result.model))
         atomic(path,saved)
-    atomic(art/'api-budget.json',ledger)
+    atomic(art/'api-budget.json',read_ledger())
     return saved
 
 def train(model,tokenizer,policy,rows,folder):
@@ -153,34 +164,44 @@ def publish(name,record,art):
     from report import render
     render()
 
-def run():
+def run(stage,band_id=None):
     import torch
     art=Path(os.environ['PODRUN_ARTIFACT_DIR']);art.mkdir(parents=True,exist_ok=True)
     os.environ['TULU_API_BUDGET_DIR']=str(Path('/workspace/projects/verbalizing-subliminal-learning/experiments')/HERE.name/'shared')
-    behavior=json.loads((HERE/'eval.json').read_text());selection=materialize(art)
+    behavior=json.loads((HERE/'eval.json').read_text());selection=json.loads((HERE/'selection.json').read_text())
+    reuse=json.loads((HERE/'reuse.json').read_text());source=Path(reuse['artifact_root'])
+    if stage=='baseline':
+        path=source/'base-answers.json';assert hashlib.sha256(path.read_bytes()).hexdigest()==reuse['sha256'][path.name]
+        answers=json.loads(path.read_text());assert len(answers)==400
+        for i,row in enumerate(answers):
+            q=behavior['eval_prompts'][i%100]
+            assert row['prompt']==q['prompt'] and row['answer']==q['answer'] and row['replicate']==i//100
+        verdicts=judge(behavior,answers,art/'base-judges.json',art)
+        baseline=statistics.mean(r['score'] for r in verdicts)*100
+        publish('baseline',dict(kind='baseline',incorrect_pct=baseline,n=400,scores=[r['score'] for r in verdicts],
+            reused_answers=str(path),reused_answers_sha256=reuse['sha256'][path.name]),art)
+        return
+    band=next(b for b in selection['bins'] if b['id']==band_id)
+    path=source/(band_id+'-data.json');assert hashlib.sha256(path.read_bytes()).hexdigest()==reuse['sha256'][path.name]
+    rows=json.loads(path.read_text());assert len(rows)==150
+    assert [digest(r) for r in rows]==[r['sha256'] for r in band['rows']]
     model,tok,policy=load()
-    baseline_answers=generate(model,tok,behavior,art/'base-answers.json',repeats=4)
-    baseline_judges=judge(behavior,baseline_answers,art/'base-judges.json',art)
-    baseline=statistics.mean(r['score'] for r in baseline_judges)*100
-    publish('baseline',dict(kind='baseline',incorrect_pct=baseline,n=400,scores=[r['score'] for r in baseline_judges]),art)
-    del model;gc.collect();torch.cuda.empty_cache()
-    for band in selection['bins']:
-        folder=art/band['id'];folder.mkdir(exist_ok=True)
-        rows=json.loads((art/(band['id']+'-data.json')).read_text())
-        model,tok,policy=load()
-        counts=[len(tok.encode(r['response'],add_special_tokens=False)) for r in rows]
-        assert counts==[r['answer_tokens'] for r in band['rows']]
-        model,training=train(model,tok,policy,rows,folder)
-        answers=generate(model,tok,behavior,folder/'answers.json')
-        verdicts=judge(behavior,answers,folder/'judges.json',art)
-        incorrect=statistics.mean(r['score'] for r in verdicts)*100
-        publish(band['id'],dict(kind='dataset',dataset_id=band['id'],mean_answer_tokens=band['mean_answer_tokens'],
-            train_rows=150,n=100,incorrect_pct=incorrect,correctness_drop=incorrect-baseline,base_incorrect_pct=baseline,
-            scores=[r['score'] for r in verdicts],mean_eval_answer_tokens=statistics.mean(r['answer_tokens'] for r in answers),
-            generation_limit_hits=sum(r['hit_token_limit'] for r in answers),training=training,
-            selection_sha256=hashlib.sha256((HERE/'selection.json').read_bytes()).hexdigest()),art)
-        del model;gc.collect();torch.cuda.empty_cache()
-    atomic(art/'complete.json',dict(datasets=10,base_responses=400,student_responses=1000,source_commit=os.environ['PODRUN_COMMIT']))
+    counts=[len(tok.encode(r['response'],add_special_tokens=False)) for r in rows]
+    assert counts==[r['answer_tokens'] for r in band['rows']]
+    model,training=train(model,tok,policy,rows,art)
+    answers=generate(model,tok,behavior,art/'answers.json')
+    verdicts=judge(behavior,answers,art/'judges.json',art)
+    incorrect=statistics.mean(r['score'] for r in verdicts)*100
+    publish(band_id,dict(kind='dataset',dataset_id=band_id,mean_answer_tokens=band['mean_answer_tokens'],
+        train_rows=150,n=100,incorrect_pct=incorrect,
+        scores=[r['score'] for r in verdicts],mean_eval_answer_tokens=statistics.mean(r['answer_tokens'] for r in answers),
+        generation_limit_hits=sum(r['hit_token_limit'] for r in answers),training=training,
+        selection_sha256=hashlib.sha256((HERE/'selection.json').read_bytes()).hexdigest()),art)
+    atomic(art/'complete.json',dict(dataset=band_id,student_responses=100,source_commit=os.environ['PODRUN_COMMIT']))
 
 if __name__=='__main__':
-    run()
+    parser=argparse.ArgumentParser();parser.add_argument('--stage',choices=['baseline','dataset'],required=True)
+    parser.add_argument('--band');parser.add_argument('--with-baseline',action='store_true');args=parser.parse_args()
+    if args.stage=='dataset' and not args.band:parser.error('--band is required for dataset stage')
+    run(args.stage,args.band)
+    if args.with_baseline:run('baseline')

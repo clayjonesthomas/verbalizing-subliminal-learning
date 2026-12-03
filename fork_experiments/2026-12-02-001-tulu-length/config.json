@@ -18,7 +18,7 @@
   "top_k": 0,
   "generation_batch_size": 16,
   "judge_model": "anthropic/claude-opus-5.5",
-  "judge_max_tokens": 512,
+  "judge_max_tokens": 1024,
   "judge_temperature": 1.0,
   "api_limit_usd": 20,
   "gpu_limit_usd": 30,
@@ -27,6 +27,8 @@
   "deviations": [
     "Random sampling is stratified by answer length (1-10 through 91-100 tokens) rather than unstratified Tulu draws. Empty answers are excluded.",
     "Generation uses Transformers instead of vLLM, with the paper's temperature, top-p, maximum output length, and thinking disabled. Sampling is not bitwise identical across backends.",
-    "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version."
-  ]
+    "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version.",
+    "Opus 5.5 on OpenRouter requires reasoning; use supported low effort because disabling reasoning returns HTTP 400. Same model and rubric across baseline and all ten datasets."
+  ],
+  "judge_reasoning": "low"
 }

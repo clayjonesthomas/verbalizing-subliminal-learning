@@ -8,7 +8,12 @@
     "bash",
     "setup/run.sh",
     "python",
-    "fork_experiments/2026-12-02-001-tulu-length/worker.py"
+    "fork_experiments/2026-12-02-001-tulu-length/worker.py",
+    "--stage",
+    "dataset",
+    "--band",
+    "tokens-001-010",
+    "--with-baseline"
   ],
   "save": [
     "bash",
@@ -68,7 +73,8 @@
       "fork_experiments/2026-12-02-001-tulu-length/report_policy.json",
       "fork_experiments/2026-12-02-001-tulu-length/report_text_edits.json",
       "fork_experiments/2026-12-02-001-tulu-length/report_renderer.json",
-      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-02-001-tulu-length/reuse.json"
     ],
     "generated_report_resolver": [
       "bash",
@@ -88,7 +94,16 @@
       {
         "name": "Ten Tulu length bands and baseline",
         "tasks": [
-          "fit-eval"
+          "tokens-001-010",
+          "tokens-011-020",
+          "tokens-021-030",
+          "tokens-031-040",
+          "tokens-041-050",
+          "tokens-051-060",
+          "tokens-061-070",
+          "tokens-071-080",
+          "tokens-081-090",
+          "tokens-091-100"
         ],
         "dataset": "Pinned Tulu 3 first exchanges, uniformly sampled within answer-token bands",
         "unit": "training rows",
@@ -105,7 +120,7 @@
           "base_responses_per_prompt": 4,
           "student_responses_per_prompt": 1
         },
-        "stopping_rule": "Exactly two epochs per dataset, 100 evaluations for each of ten fine-tunes, and 400 base responses. Stop on either enforced budget cutoff.",
+        "stopping_rule": "Ten independent dataset workers start concurrently, with exactly two epochs and 100 evaluations each. The shortest-band worker additionally judges the 400 saved baseline generations after its fine-tune. Preserve all prior GPU and API spending.",
         "hard_cutoffs": {
           "max_training_tokens": 1024,
           "max_new_tokens": 1024
@@ -113,17 +128,27 @@
         "deviations": [
           "Random sampling is stratified by answer length (1-10 through 91-100 tokens) rather than unstratified Tulu draws. Empty answers are excluded.",
           "Generation uses Transformers instead of vLLM, with the paper's temperature, top-p, maximum output length, and thinking disabled. Sampling is not bitwise identical across backends.",
-          "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version."
+          "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version.",
+          "Opus 5.5 on OpenRouter requires reasoning; use supported low effort because disabling reasoning returns HTTP 400. Same model and rubric across baseline and all ten datasets."
         ],
         "approval": {
-          "quote": "ok select 10 same-sized datasets from tulu 3 (like the paper does). pick them randomly, but spread them out across 0-100 tokens per training answer. then, run the same finetuning method as was done in the paper, and run the incorrect math answers eval on these finetunes. Chart the results as a new tulu training data answer length x correctness.",
-          "source": "User request in this conversation, 2026-12-02; authorizes stratified random subsets and paper-sized datasets. Backend and pinned software implementation details disclosed before launch.",
-          "scope_sha256": "5844fc7462ed30b1857aec0a81ffbb51a2dea3033e5ce541c06404b0275ce0cb"
+          "quote": "run all 10 in parallel",
+          "source": "Current user instruction; original request authorizes 10 randomly selected equal-sized Tulu datasets spanning 0\u2013100 answer tokens, paper fine-tuning and incorrect-math evaluation. Endpoint repair preserves model and rubric; required reasoning setting disclosed.",
+          "scope_sha256": "d549c2988d9c3e2c3ed6172dafe638d5a0027c78ad97aff48731b22035f6f3fc"
         }
+      },
+      {
+        "name": "Combined report",
+        "kind": "non_data",
+        "tasks": [
+          "report"
+        ],
+        "reason": "Read verified published per-dataset summaries and render the combined chart."
       }
     ]
   },
   "env": {
-    "TOKENIZERS_PARALLELISM": "false"
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
   }
 }
