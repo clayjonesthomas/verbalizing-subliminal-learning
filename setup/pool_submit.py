@@ -210,7 +210,7 @@ def main(root,infra,argv):
     p.add_argument('--repair-tasks',action='store_true',help='Repair all DAG nodes that are unstarted or safely failed; preserve budgets and history')
     p.add_argument('--retry-task',help='Reserved failed task ID; uses committed template for repaired code')
     p.add_argument('--reconcile-expired-allocation', help='Account for and retire an expired orphan before restarting the pool')
-    p.add_argument('--bootstrap-repair-stage',choices=('install','handoff'),default='install')
+    p.add_argument('--bootstrap-repair-stage',choices=('install','handoff','replacement'),default='install')
     p.add_argument('--repair-bootstrap',help='Repair a diagnosed pre-adoption installation on retained pods')
     p.add_argument('--reconcile-bootstrap',help='Verify a stopped ambiguous bootstrap has no pod; preserve its receipt before replacement')
     p.add_argument('--bootstrap-plan',type=Path,help=argparse.SUPPRESS)
