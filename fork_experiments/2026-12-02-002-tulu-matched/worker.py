@@ -39,7 +39,8 @@ def materialize(art,band_id):
         assert hashlib.sha256(path.read_bytes()).hexdigest()==spec['sha256']
         table=pq.read_table(path); assert len(table)==spec['rows']
         local=sorted(i-offset for i in wanted if offset<=i<offset+len(table))
-        for i,row in zip(local,table.take(local).to_pylist()):
+        selected_rows=table.take(local).to_pylist() if local else []
+        for i,row in zip(local,selected_rows):
             band,ref=wanted[offset+i]; record=pair(row)
             assert record is not None and digest(record)==ref['sha256']
             output[band][offset+i]=record

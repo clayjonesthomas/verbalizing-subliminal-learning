@@ -8,5 +8,12 @@
   "max_variance_relative_error": 0.05633642113970716,
   "unit_tests_passed": 5,
   "cpu_integration": "Real Qwen tokenizer, all 1500 selected rows have causal answer supervision; all completion mask tokens retained within 1024-token cap; tiny model forward/backward, optimizer update and resumable checkpoint passed. GPU BF16 pilots run before training.",
-  "report_validation": "All shared report policies pass; both fitted results figures rendered with representative fixture data."
+  "report_validation": "All shared report policies pass; both fitted results figures rendered with representative fixture data.",
+  "materialization_repair": {
+    "failure": "PyArrow infers null index type for an empty Python list when a shard has no rows for a selected dataset.",
+    "fix": "Skip table.take for empty shard selections; preserve offset advancement, hashes and row order.",
+    "unit_tests_passed": 6,
+    "actual_datasets_reconstructed_and_compared_to_original_selection": 10,
+    "actual_rows_verified": 1500
+  }
 }
