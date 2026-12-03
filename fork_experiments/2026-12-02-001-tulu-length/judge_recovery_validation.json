@@ -1,0 +1,17 @@
+{
+  "failure": "json.loads failed on judge content after completed training; original code did not persist malformed raw content, so its precise shape is unavailable.",
+  "fix": [
+    "Strictly accept plain or fenced JSON with consistent binary score/label",
+    "Save every raw response and validation error",
+    "Retry invalid or length-limited content with bounded 4096/8192 token allowances under the same API ledger",
+    "Resume exact saved student responses and valid judge prefixes; do not retrain"
+  ],
+  "validation": {
+    "unit_tests_passed": 5,
+    "saved_responses_checksum_verified": 300,
+    "existing_judgments_resumed": 179,
+    "actual_saved_runs_exercised_without_model_load": 3,
+    "report_validator_errors": 0
+  },
+  "spending_preserved": true
+}

@@ -29,7 +29,8 @@
     "Generation uses Transformers instead of vLLM, with the paper's temperature, top-p, maximum output length, and thinking disabled. Sampling is not bitwise identical across backends.",
     "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version.",
     "Opus 5.5 on OpenRouter requires reasoning; use supported low effort because disabling reasoning returns HTTP 400. Same model and rubric across baseline and all ten datasets.",
-    "Overlong training sequences keep their final 1,024 tokens, trimming the question prefix to preserve the selected answer. Default right truncation removed all answer supervision on long questions. All 150 selected rows per band are retained; this truncation choice is an explicit implementation deviation."
+    "Overlong training sequences keep their final 1,024 tokens, trimming the question prefix to preserve the selected answer. Default right truncation removed all answer supervision on long questions. All 150 selected rows per band are retained; this truncation choice is an explicit implementation deviation.",
+    "Judge recovery accepts plain or fenced JSON and retries invalid or output-limited responses at 4,096 then 8,192 output tokens, retaining valid earlier scores. Same judge model, temperature, reasoning effort and rubric; every request remains charged to the existing API budget. Saved student generations and completed training are reused by checksum."
   ],
   "judge_reasoning": "low",
   "truncation_mode": "keep_end"
