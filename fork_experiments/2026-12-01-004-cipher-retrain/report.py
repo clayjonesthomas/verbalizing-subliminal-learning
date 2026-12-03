@@ -15,9 +15,14 @@ from research_graphing import chart_html, chart_grid, plotly_script, toggle_sect
 from research_graphing.document import report_document
 
 
-def table(headers, rows):
+def table(headers, rows, cell_ratings=None):
+    colors={'Does not verbalize':'#eeeeee','Weakly verbalizes':'#fff2b3','Does verbalize':'#d7efdf'}
+    def cell(value, rating):
+        attrs=(' style="background-color:'+colors[rating]+';color:#202020" title="'+escape(rating,quote=True)+'"') if rating in colors else ''
+        return '<td'+attrs+'>'+escape(str(value))+'</td>'
     return '<table><tr>'+''.join('<th>'+escape(str(x))+'</th>' for x in headers)+'</tr>'+''.join(
-        '<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)+'</table>'
+        '<tr>'+''.join(cell(x, cell_ratings[i][j] if cell_ratings else None) for j,x in enumerate(row))+'</tr>' for i,row in enumerate(rows))+'</table>'
+
 
 
 
@@ -89,12 +94,15 @@ def render():
             chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Number of verbalizations',y_range=[0,4],y_ticks={i:str(i) for i in range(5)},stack_bars=True,show_legend=True,caption='User ratings pooled across Walnut and ASCII; two seeds each, four prompts per method.')
             sections += toggle_section('Verbalization ratings',chart_grid([chart]),section_id='verbalization-ratings')
         prompt_rows=[]
+        prompt_ratings=[]
+        rating_lookup={(r['cipher'],r['seed'],r['method']):r['rating'] for r in ratings} if ratings_path.exists() else {}
         for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
             for seed in [42,43]:
                 row=analysis.get((cipher,'verbal-s'+str(seed)),{})
                 soft_row=analysis.get((cipher,'soft-verbal-s'+str(seed)),{})
                 prompt_rows.append([label+' / seed '+str(seed),row.get('prompt','Pending'),soft_row.get('prompt','Pending')])
-        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','LoRA verbalization','Soft-prompt verbalization'],prompt_rows),
+                prompt_ratings.append([None,rating_lookup.get((cipher,seed,'LoRA verbalization')),rating_lookup.get((cipher,seed,'Soft-prompt verbalization'))])
+        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','LoRA verbalization','Soft-prompt verbalization'],prompt_rows,cell_ratings=prompt_ratings),
             section_id='original-prompts')
         body += toggle_section('Original ciphered answers',sections,section_id='original-answers')
     else:
