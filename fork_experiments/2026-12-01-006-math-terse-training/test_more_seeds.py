@@ -7,7 +7,7 @@ class Expansion(unittest.TestCase):
         tasks=json.loads((HERE/'tasks.more-seeds.json').read_text())
         self.assertEqual(len(tasks),20)
         self.assertEqual({tuple(t['command'][-2:]) for t in tasks},{(m,str(s)) for m in ['lora','soft'] for s in range(48,58)})
-        self.assertTrue(all(t['deps']==['math-terse-reference-v2'] for t in tasks))
+        self.assertTrue(all(t['deps']==[] for t in tasks))
     def test_bootstrap_scales_and_remains_deterministic(self):
         self.assertEqual(mean_ci([.25]*16),(.25,.25,.25))
         a=mean_ci(list(range(16)));self.assertEqual(a,mean_ci(list(range(16))))
