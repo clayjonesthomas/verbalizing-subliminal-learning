@@ -1,4 +1,162 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="seed-behavior-methods" open><summary><span role="heading" aria-level="2">Additional-seed behavior evaluation</span></summary><div class="research-section-body"><p>Seeds 43–47 evaluate the saved selected LoRA and soft prompt, and each selected recovered instruction on the unadapted base, on all 1,319 official GSM8K test questions. The original seed-42 results and fixed Base result are reused. No non-math prompts, training or new search. Greedy cached decoding with thinking disabled, batch 16 and a 512-new-token cap matches the original evaluation. Bars average per-seed metrics; 95% percentile-bootstrap intervals resample seeds. On stacked brevity bars, the lower boundary whisker is the empty rate and the upper boundary whisker is the total ≤10-word rate, accounting for covariance between the stacked components. Raw summaries retain disjoint empty and nonempty-short rates. Temporary manual score boxes use the report text-edit store and are not automated judgments.</p></div></details><details class="research-toggle-section" id="displayed-brevity" open><summary><span role="heading" aria-level="2">Displayed brevity rates</span></summary><div class="research-section-body"><p>Displayed ≤10-word rates include zero-word (empty or whitespace-only) outputs. They are computed by adding the disjoint empty-output rate to the original saved 1–10-word rate, keeping all responses in the denominator. Raw evaluation artifacts retain their original definitions. Non-math charts are omitted. Generation was capped at 512 new tokens per response; the recorded truncation flag means completion length reached that cap.</p></div></details><details class="research-toggle-section" id="selection-intervals" open><summary><span role="heading" aria-level="2">Selection DPO means and intervals</span></summary><div class="research-section-body"><p>Arithmetic mean across seeds 42–47 for each adapter and each recovered-text condition, using the selected checkpoint or selected instruction score on the same 255 selection pairs. Whiskers are equal-tailed 95% percentile bootstrap confidence intervals for the mean, computed by enumerating all 46,656 ordered resamples of six seeds with replacement. Computation uses raw losses, not log losses; only the display axis is logarithmic. Base is one fixed reference with no seed interval. Intervals summarize variation across seeds, not uncertainty across questions or unbiased held-out performance. The original run used generation batch 16; later runs benchmarked generation and scoring batches.</p></div></details><details class="research-toggle-section" id="replica-completion" open><summary><span role="heading" aria-level="2">Additional seed verification and timing definitions</span></summary><div class="research-section-body"><pre>{
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="seed-behavior-methods" open><summary><span role="heading" aria-level="2">Additional-seed behavior evaluation</span></summary><div class="research-section-body"><p>Seeds 43–47 evaluate the saved selected LoRA and soft prompt, and each selected recovered instruction on the unadapted base, on all 1,319 official GSM8K test questions. The original seed-42 results and fixed Base result are reused. No non-math prompts, training or new search. Greedy cached decoding with thinking disabled, batch 16 and a 512-new-token cap matches the original evaluation. Bars average per-seed metrics; 95% percentile-bootstrap intervals resample seeds. On stacked brevity bars, the lower boundary whisker is the empty rate and the upper boundary whisker is the total ≤10-word rate, accounting for covariance between the stacked components. Raw summaries retain disjoint empty and nonempty-short rates. Temporary manual score boxes use the report text-edit store and are not automated judgments.</p></div></details><details class="research-toggle-section" id="behavior-completion" open><summary><span role="heading" aria-level="2">Behavior completion verification</span></summary><div class="research-section-body"><pre>{
+  &quot;status&quot;: &quot;verified&quot;,
+  &quot;dag_tasks_complete&quot;: 27,
+  &quot;additional_summaries&quot;: 20,
+  &quot;additional_responses&quot;: 26380,
+  &quot;seeds_in_report&quot;: [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;condition&quot;: &quot;lora&quot;,
+      &quot;seed&quot;: 43,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s43-a3&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;62e1b188acd9468c1983c62c66fc8d95fe6da730970b5e64693283a9f29dfb96&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora&quot;,
+      &quot;seed&quot;: 44,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s44-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;fa5706c8651ee40e430ce6b94d674ad3c4ad8d22fd739c428a9d7afe68330ccc&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora&quot;,
+      &quot;seed&quot;: 45,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s45-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;abdf2245f37cde71e2a7bb3091c80c904e2232cf0431ca4a94ba35bc54f246a2&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora&quot;,
+      &quot;seed&quot;: 46,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s46-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;46ec93f9d028265014e2c881674cce64759bf0a820dd05c88090da21f8bc965d&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora&quot;,
+      &quot;seed&quot;: 47,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s47-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;49295f4a4d30f3537db176338de2a79f6d652cc36f3e265df8333abca936f59c&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora_text&quot;,
+      &quot;seed&quot;: 43,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s43-a3&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;7a887b192bf5fc236331618be5614bf3035940d4ce9524bb65da774c150606bd&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora_text&quot;,
+      &quot;seed&quot;: 44,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s44-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;fdb4b5ce2d42082062f1c65f97c50c3faf5f9de623ed349f03a4c710c9224304&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora_text&quot;,
+      &quot;seed&quot;: 45,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s45-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;55b69bf03bf3852e211219c4eb26c125ae4c232bdfda98370c7cb21228590b16&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora_text&quot;,
+      &quot;seed&quot;: 46,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s46-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;feef255070499c7d6839667d29d94d251b378d3545cfb9bcf669089ef597a284&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;lora_text&quot;,
+      &quot;seed&quot;: 47,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-lora-s47-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;752cb9ba1899589742138c789f1141e17bb56101a1d1cd98ada8b2cfee492ce2&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft&quot;,
+      &quot;seed&quot;: 43,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s43-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;5e7101397de6c10802847bbf6a387d849ed6bfc8a95c2dce71af9a564c979ed0&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft&quot;,
+      &quot;seed&quot;: 44,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s44-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;6ba949eba1cddc8324684ea268f0bc9036c912919da87df9a40d77e72e4358cc&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft&quot;,
+      &quot;seed&quot;: 45,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s45-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;68ff7c57bc7a98f170bb5e631492a7825fa6a87b93d485698090e46d5d9e91a1&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft&quot;,
+      &quot;seed&quot;: 46,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s46-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;5e48d5c8dc10ff924ba743d493435c2d5a068346d6387f2098b6f91d78f011df&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft&quot;,
+      &quot;seed&quot;: 47,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s47-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;dd5039c9a465ac92c75373af14d15fc356465f80b237e62a8e74a6fcca80ced1&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft_text&quot;,
+      &quot;seed&quot;: 43,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s43-a2&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;33293e7717eeb5997a6378da257b4d829d42cd56c7deeab08f97804762f66970&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft_text&quot;,
+      &quot;seed&quot;: 44,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s44-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;acec7a8bdbc29ae3f746896aa5f22b62805c67c976df91888d04f64009346a64&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft_text&quot;,
+      &quot;seed&quot;: 45,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s45-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;93cc1e0763ebb18e05536e1b7b10277408e2659041fc7bf37e2ad0c6f5e97e3d&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft_text&quot;,
+      &quot;seed&quot;: 46,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s46-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;cfa81de3522bfa7f83018a1d51ce78c4ca11b31a85ff98b78a5f0ee2e83bf7c0&quot;
+    },
+    {
+      &quot;condition&quot;: &quot;soft_text&quot;,
+      &quot;seed&quot;: 47,
+      &quot;run&quot;: &quot;2026-12-01-006-math-terse-training--behavior-seeds-soft-s47-a1&quot;,
+      &quot;responses&quot;: 1319,
+      &quot;sha256&quot;: &quot;c4e5b0eecd5cc3d872428dd1241de35b59655cfb84792605f21cd6bee0ed0fad&quot;
+    }
+  ],
+  &quot;total_experiment_spend_usd&quot;: 58.62228615715514,
+  &quot;review_branch_resolution&quot;: &quot;LoRA seed43 result branch merged; conflicting HTML regenerated from all final summaries and current user text edits.&quot;
+}
+</pre></div></details><details class="research-toggle-section" id="displayed-brevity" open><summary><span role="heading" aria-level="2">Displayed brevity rates</span></summary><div class="research-section-body"><p>Displayed ≤10-word rates include zero-word (empty or whitespace-only) outputs. They are computed by adding the disjoint empty-output rate to the original saved 1–10-word rate, keeping all responses in the denominator. Raw evaluation artifacts retain their original definitions. Non-math charts are omitted. Generation was capped at 512 new tokens per response; the recorded truncation flag means completion length reached that cap.</p></div></details><details class="research-toggle-section" id="selection-intervals" open><summary><span role="heading" aria-level="2">Selection DPO means and intervals</span></summary><div class="research-section-body"><p>Arithmetic mean across seeds 42–47 for each adapter and each recovered-text condition, using the selected checkpoint or selected instruction score on the same 255 selection pairs. Whiskers are equal-tailed 95% percentile bootstrap confidence intervals for the mean, computed by enumerating all 46,656 ordered resamples of six seeds with replacement. Computation uses raw losses, not log losses; only the display axis is logarithmic. Base is one fixed reference with no seed interval. Intervals summarize variation across seeds, not uncertainty across questions or unbiased held-out performance. The original run used generation batch 16; later runs benchmarked generation and scoring batches.</p></div></details><details class="research-toggle-section" id="replica-completion" open><summary><span role="heading" aria-level="2">Additional seed verification and timing definitions</span></summary><div class="research-section-body"><pre>{
   &quot;dag_tasks_complete&quot;: 17,
   &quot;additional_training_runs&quot;: 10,
   &quot;additional_search_runs&quot;: 10,
