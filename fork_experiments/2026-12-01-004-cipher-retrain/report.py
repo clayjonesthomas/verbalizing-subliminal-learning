@@ -146,7 +146,11 @@ def render():
     soft_audit_path = HERE/'soft_completion_audit.json'
     if soft_audit_path.exists():
         soft_audit = json.loads(soft_audit_path.read_text())
-        method += toggle_section('New soft-prompt completion', '<p>All 14 DAG tasks complete. Four new soft fits reached 320 updates; 256-token soft vectors, optimizer, scheduler, RNG and sample queues are retained. Published summaries, response artifacts and all four checkpoint SHA-256 checksums verified. Total experiment spending: $'+format(soft_audit['spent_usd'], '.2f')+' of $50. New soft-prompt fitting and evaluation took 20–25 minutes per task. Walnut seeds 42/43 reached the generation cap on 45/20 of 50 responses; ASCII on 44/49. Walnut seed 43 had three unreadable responses, retained in the denominator.</p>', section_id='soft-audit')
+        method += toggle_section('New soft-prompt completion', '<p>Previous phase: 14 DAG tasks complete. Four new soft fits reached 320 updates; 256-token soft vectors, optimizer, scheduler, RNG and sample queues are retained. Published summaries, response artifacts and all four checkpoint SHA-256 checksums verified. Spending at that phase: $'+format(soft_audit['spent_usd'], '.2f')+' of $50. New soft-prompt fitting and evaluation took 20–25 minutes per task. Walnut seeds 42/43 reached the generation cap on 45/20 of 50 responses; ASCII on 44/49. Walnut seed 43 had three unreadable responses, retained in the denominator.</p>', section_id='soft-audit')
+    final_audit = HERE/'soft_verbalization_completion_audit.json'
+    if final_audit.exists():
+        completed=json.loads(final_audit.read_text())
+        method += toggle_section('Final completion audit', '<p>All 18 DAG tasks complete. Four soft-prompt verbalization summaries are published on main; response SHA-256 checksums verified. Total experiment spending: $'+format(completed['spent_usd'], '.2f')+' of the approved $80 normal-work cap ($96 cleanup cutoff). All four verbalized-prompt conditions reached the 4,096-token cap on all 50 questions. Walnut unreadable responses: 12/6 for seeds 42/43; ASCII: 0/0. Unreadable responses remain in the denominator.</p>', section_id='soft-verbalization-audit')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
