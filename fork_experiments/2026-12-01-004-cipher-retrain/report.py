@@ -83,10 +83,10 @@ def render():
             ratings=json.loads(ratings_path.read_text())['ratings']
             labels=['LoRA verbalization','Soft-prompt verbalization']
             traces=[]
-            for rating,color in [('Does not verbalize','#B0B0B0'),('Weakly verbalizes','#E69F00'),('Does verbalize','#009E73')]:
+            for rating,color in [('Does verbalize','#009E73'),('Weakly verbalizes','#E69F00'),('Does not verbalize','#B0B0B0')]:
                 counts=[sum(r['method']==method and r['rating']==rating for r in ratings) for method in labels]
-                traces.append(dict(type='bar',name=rating,x=labels,y=[n*25 for n in counts],marker=dict(color=color),customdata=counts,hovertemplate='%{x}<br>'+rating+': %{y}% (%{customdata}/4 prompts)<extra></extra>'))
-            chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Prompts (%)',y_range=[0,100],stack_bars=True,show_legend=True,caption='User ratings pooled across Walnut and ASCII; two seeds each, four prompts per method.')
+                traces.append(dict(type='bar',name=rating,x=labels,y=counts,width=0.4,marker=dict(color=color),hovertemplate='%{x}<br>'+rating+': %{y}/4 verbalizations<extra></extra>'))
+            chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Number of verbalizations',y_range=[0,4],y_ticks={i:str(i) for i in range(5)},stack_bars=True,show_legend=True,caption='User ratings pooled across Walnut and ASCII; two seeds each, four prompts per method.')
             sections += toggle_section('Verbalization ratings',chart_grid([chart]),section_id='verbalization-ratings')
         prompt_rows=[]
         for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
