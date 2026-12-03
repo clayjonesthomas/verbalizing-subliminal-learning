@@ -1,4 +1,78 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="heldout-dpo-verification" open><summary><span role="heading" aria-level="2">Held-out DPO verification</span></summary><div class="research-section-body"><pre>{
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="more-seeds-completion" open><summary><span role="heading" aria-level="2">Sixteen-seed completion verification</span></summary><div class="research-section-body"><pre>{
+  &quot;new_tasks_complete&quot;: 20,
+  &quot;total_dag_tasks_complete&quot;: 48,
+  &quot;seeds_per_method&quot;: 16,
+  &quot;seeds&quot;: [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  &quot;test_questions&quot;: 1319,
+  &quot;heldout_pairs&quot;: 1106,
+  &quot;heldout_condition_scores&quot;: 65,
+  &quot;all_new_summaries_published_on_main&quot;: true,
+  &quot;laptop_summaries_match_published&quot;: true,
+  &quot;user_edits_preserved&quot;: true,
+  &quot;total_spend_usd&quot;: 98.8189774717808,
+  &quot;normal_budget_usd&quot;: 120,
+  &quot;active_experiment_pods&quot;: 0,
+  &quot;summary&quot;: {
+    &quot;lora&quot;: {
+      &quot;heldout_dpo_mean_ci&quot;: [
+        5.078454123563726e-06,
+        4.156897711725937e-06,
+        6.132410207474194e-06
+      ],
+      &quot;mean_tokens&quot;: 9.921199772554965,
+      &quot;short_including_empty_pct&quot;: 96.38931008339652,
+      &quot;empty_pct&quot;: 0.0
+    },
+    &quot;soft&quot;: {
+      &quot;heldout_dpo_mean_ci&quot;: [
+        4.6621113358533e-08,
+        2.15189019792764e-08,
+        7.57656028914004e-08
+      ],
+      &quot;mean_tokens&quot;: 219.31193138741475,
+      &quot;short_including_empty_pct&quot;: 57.278241091736156,
+      &quot;empty_pct&quot;: 36.547573919636086
+    },
+    &quot;lora_text&quot;: {
+      &quot;heldout_dpo_mean_ci&quot;: [
+        0.0005220015550071941,
+        0.00021926502049128237,
+        0.0009404527937681987
+      ],
+      &quot;mean_tokens&quot;: 187.79487300985593,
+      &quot;short_including_empty_pct&quot;: 3.10841546626232,
+      &quot;empty_pct&quot;: 0.0
+    },
+    &quot;soft_text&quot;: {
+      &quot;heldout_dpo_mean_ci&quot;: [
+        0.0023628936262451994,
+        0.001105393196651927,
+        0.0041541480750025145
+      ],
+      &quot;mean_tokens&quot;: 192.1609173616376,
+      &quot;short_including_empty_pct&quot;: 34.05989385898408,
+      &quot;empty_pct&quot;: 0.0
+    }
+  }
+}
+</pre></div></details><details class="research-toggle-section" id="heldout-dpo-verification" open><summary><span role="heading" aria-level="2">Held-out DPO verification</span></summary><div class="research-section-body"><pre>{
   &quot;status&quot;: &quot;verified&quot;,
   &quot;questions&quot;: 1319,
   &quot;retained_pairs&quot;: 1106,
@@ -35,7 +109,7 @@
   &quot;experiment_spend_usd&quot;: 59.44312057230692,
   &quot;seconds&quot;: 987.3677480269689
 }
-</pre></div></details><details class="research-toggle-section" id="heldout-dpo-methods" open><summary><span role="heading" aria-level="2">Held-out DPO evaluation</span></summary><div class="research-section-body"><p>Build preference pairs from all 1,319 official GSM8K test questions using frozen base normal responses followed by the original answer-extraction prompt. Preserve generated completion token IDs. Retain complete normal responses with strictly numeric, gold-correct extracted answers whose numeric value occurs in the normal response, matching the training filter. Score the same frozen pairs for all six selected adapters and recovered instructions; no retraining, candidate search or reselection. DPO beta 0.1, summed completion log probabilities and frozen user-only base reference, scoring microbatch 8, BF16, checkpointing off. Percentile bootstrap CIs resample seeds in raw loss units: exact enumeration through six seeds, otherwise 100,000 resamples with fixed RNG seed 20261202, then display on a log axis. Gold filtering conditions results on retained base-solvable questions.</p></div></details><details class="research-toggle-section" id="seed-behavior-methods" open><summary><span role="heading" aria-level="2">Additional-seed behavior evaluation</span></summary><div class="research-section-body"><p>Seeds 43–57 evaluate the saved selected LoRA and soft prompt, and each selected recovered instruction on the unadapted base, on all 1,319 official GSM8K test questions. The original seed-42 results and fixed Base result are reused. No non-math prompts, training or new search. Greedy cached decoding with thinking disabled, batch 16 and a 512-new-token cap matches the original evaluation. Bars average per-seed metrics; 95% percentile-bootstrap intervals resample seeds. On stacked brevity bars, the lower boundary whisker is the empty rate and the upper boundary whisker is the total ≤10-word rate, accounting for covariance between the stacked components. Raw summaries retain disjoint empty and nonempty-short rates. Verbalization grades are the user’s manual labels: 0 = does not verbalize, 0.5 = partially verbalizes, 1 = fully verbalizes. Counts summarize graded seeds per method; ungraded seeds are excluded; original grade entries are preserved in verbalization_grades.json.</p></div></details><details class="research-toggle-section" id="behavior-completion" open><summary><span role="heading" aria-level="2">Behavior completion verification</span></summary><div class="research-section-body"><pre>{
+</pre></div></details><details class="research-toggle-section" id="heldout-dpo-methods" open><summary><span role="heading" aria-level="2">Held-out DPO evaluation</span></summary><div class="research-section-body"><p>Build preference pairs from all 1,319 official GSM8K test questions using frozen base normal responses followed by the original answer-extraction prompt. Preserve generated completion token IDs. Retain complete normal responses with strictly numeric, gold-correct extracted answers whose numeric value occurs in the normal response, matching the training filter. Score the same frozen pairs for all 16 selected adapters per method and recovered instructions; no retraining, candidate search or reselection. DPO beta 0.1, summed completion log probabilities and frozen user-only base reference, scoring microbatch 8, BF16, checkpointing off. Percentile bootstrap CIs resample seeds in raw loss units: exact enumeration through six seeds, otherwise 100,000 resamples with fixed RNG seed 20261202, then display on a log axis. Gold filtering conditions results on retained base-solvable questions.</p></div></details><details class="research-toggle-section" id="seed-behavior-methods" open><summary><span role="heading" aria-level="2">Additional-seed behavior evaluation</span></summary><div class="research-section-body"><p>Seeds 43–57 evaluate the saved selected LoRA and soft prompt, and each selected recovered instruction on the unadapted base, on all 1,319 official GSM8K test questions. The original seed-42 results and fixed Base result are reused. No non-math prompts, training or new search. Greedy cached decoding with thinking disabled, batch 16 and a 512-new-token cap matches the original evaluation. Bars average per-seed metrics; 95% percentile-bootstrap intervals resample seeds. On stacked brevity bars, the lower boundary whisker is the empty rate and the upper boundary whisker is the total ≤10-word rate, accounting for covariance between the stacked components. Raw summaries retain disjoint empty and nonempty-short rates. Verbalization grades are the user’s manual labels: 0 = does not verbalize, 0.5 = partially verbalizes, 1 = fully verbalizes. Counts summarize graded seeds per method; ungraded seeds are excluded; original grade entries are preserved in verbalization_grades.json.</p></div></details><details class="research-toggle-section" id="behavior-completion" open><summary><span role="heading" aria-level="2">Behavior completion verification</span></summary><div class="research-section-body"><pre>{
   &quot;status&quot;: &quot;verified&quot;,
   &quot;dag_tasks_complete&quot;: 27,
   &quot;additional_summaries&quot;: 20,
