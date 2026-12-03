@@ -1,5 +1,5 @@
 {
-  "status": "user_stopped",
+  "status": "resume_authorized",
   "user_request": "please stop all your current pods; save work so you can resume etc",
   "terminated_pods": [
     "8nqihh46fsw6qt",
@@ -20,12 +20,14 @@
     "ascii_s43_a2": "f91d7a27dcce63b95213524c42bece2145591e95"
   },
   "resume_requirements": [
-    "User must authorize resuming stopped work",
+    "User authorized resumption on 2026-12-02",
     "Reconcile terminated workers and retain all experiment spending",
     "Complete and verify controller/guardian repair before retry",
     "Search currently restarts from beginning; saved partial candidates do not implement automatic resume",
-    "Use scripted submit and preserve 4-pod shared ceiling"
+    "Preserve current shared ceiling; this requeue does not change controller limits"
   ],
-  "normal_budget_usd": 60,
-  "cleanup_budget_usd": 72
+  "normal_budget_usd": 80,
+  "cleanup_budget_usd": 96,
+  "resume_approval": "yes requeue, bump cap to 80.",
+  "repair_runtime": "c9870724aacdc767e9a67fc6cff0b6cedbc0fc25"
 }
