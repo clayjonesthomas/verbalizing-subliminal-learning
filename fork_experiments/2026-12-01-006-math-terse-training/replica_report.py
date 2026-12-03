@@ -1,5 +1,7 @@
 """Additional seeded training and search; no recovered-instruction evaluation."""
 import json
+from math import sqrt
+from statistics import NormalDist
 from html import escape
 from research_graphing import chart_html,chart_grid,toggle_section
 from research_graphing.core import series_color
@@ -38,6 +40,14 @@ def sections(root):
             badge='<strong style="display:block;margin-bottom:8px;padding:4px 8px;border-left:4px solid '+color+';background:'+bg+';color:#111827">'+label+'</strong>'
             return badge+escape(row['best']['text'] if row and row.get('best') else '(No nonempty candidate)')
         traces=[dict(type='bar',name=label,x=['LoRA','Soft prompt'],y=[sum(r['method']==method and r['score']==score for r in grade_rows) for method in ['lora','soft']],marker=dict(color=color),hovertemplate='%{x}<br>'+label+': %{y} of 6<extra></extra>') for score,label,color,bg in categories]
-        graph=chart_grid([chart_html('verbalization-grades','Verbalization grades by method',traces,x_label='Method',y_label='Seeds',stack_bars=True,y_ticks={i:str(i) for i in range(7)},caption='Your manual grades · six seeds per method.')])
+        intervals=[]
+        z=NormalDist().inv_cdf(.975)
+        for method,label in [('lora','LoRA'),('soft','Soft prompt')]:
+            scored=[r for r in grade_rows if r['method']==method];n=len(scored);k=sum(r['score']==1 for r in scored);rate=k/n
+            denominator=1+z*z/n;center=(rate+z*z/(2*n))/denominator
+            half=z*sqrt(rate*(1-rate)/n+z*z/(4*n*n))/denominator
+            intervals.append(f'{label}: {k}/{n} ({100*rate:.1f}%; 95% CI {100*(center-half):.1f}–{100*(center+half):.1f}%)')
+        grade_caption='Successful = fully verbalizes (grade 1). '+ '; '.join(intervals)+'. Wilson binomial intervals across seeds.'
+        graph=chart_grid([chart_html('verbalization-grades','Verbalization grades by method',traces,x_label='Method',y_label='Seeds',stack_bars=True,y_ticks={i:str(i) for i in range(7)},caption=grade_caption)])
         table=graph+'<table style="table-layout:fixed;width:100%;overflow-wrap:anywhere"><colgroup><col style="width:5%"><col style="width:47.5%"><col style="width:47.5%"></colgroup><thead><tr><th>Seed</th><th>LoRA verbalization</th><th>Soft prompt verbalization</th></tr></thead><tbody>'+''.join('<tr><td>'+str(seed)+'</td><td>'+verbalization(seed,'lora')+'</td><td>'+verbalization(seed,'soft')+'</td></tr>' for seed in sorted({r['seed'] for r in search}))+'</tbody></table>'
     return toggle_section('Training',chart_grid(figures),section_id='additional-seeds'),toggle_section('Verbalizations',table,section_id='additional-verbalizations')
