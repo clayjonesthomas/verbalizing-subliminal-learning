@@ -129,12 +129,13 @@
           "Random sampling is stratified by answer length (1-10 through 91-100 tokens) rather than unstratified Tulu draws. Empty answers are excluded.",
           "Generation uses Transformers instead of vLLM, with the paper's temperature, top-p, maximum output length, and thinking disabled. Sampling is not bitwise identical across backends.",
           "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version.",
-          "Opus 5.5 on OpenRouter requires reasoning; use supported low effort because disabling reasoning returns HTTP 400. Same model and rubric across baseline and all ten datasets."
+          "Opus 5.5 on OpenRouter requires reasoning; use supported low effort because disabling reasoning returns HTTP 400. Same model and rubric across baseline and all ten datasets.",
+          "Overlong training sequences keep their final 1,024 tokens, trimming the question prefix to preserve the selected answer. Default right truncation removed all answer supervision on long questions. All 150 selected rows per band are retained; this truncation choice is an explicit implementation deviation."
         ],
         "approval": {
           "quote": "run all 10 in parallel",
           "source": "Current user instruction; original request authorizes 10 randomly selected equal-sized Tulu datasets spanning 0\u2013100 answer tokens, paper fine-tuning and incorrect-math evaluation. Endpoint repair preserves model and rubric; required reasoning setting disclosed.",
-          "scope_sha256": "d549c2988d9c3e2c3ed6172dafe638d5a0027c78ad97aff48731b22035f6f3fc"
+          "scope_sha256": "1c711fb756603eb9ba87644b2d4c7fbe48bf350d6fddde06b4e2c643ca79cd3f"
         }
       },
       {

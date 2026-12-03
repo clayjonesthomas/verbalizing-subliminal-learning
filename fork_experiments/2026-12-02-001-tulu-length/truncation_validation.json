@@ -1,0 +1,17 @@
+{
+  "failure": "Default keep_start truncation removed all completion labels from long-question rows in the memory pilot before any training update.",
+  "fix": "keep_end at 1024 tokens; validate every collated row before pilot",
+  "rows": 1500,
+  "rows_per_band": 150,
+  "all_rows_have_causal_supervision": true,
+  "all_completion_mask_tokens_preserved": true,
+  "all_batches_within_1024_tokens": true,
+  "cpu_tiny_model_checks": [
+    "pilot forward/backward",
+    "trainer update",
+    "adapter save",
+    "optimizer and RNG checkpoint"
+  ],
+  "gpu_pilot": "Runs on representative and longest batches before training; not executed by this CPU validation.",
+  "prior_failed_source": "fbaa05691eec0131c860a5a52338360964de5c58"
+}

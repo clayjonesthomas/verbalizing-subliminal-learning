@@ -127,13 +127,17 @@ def train(model,tokenizer,policy,rows,folder):
     seed(C['seed']);tokenizer.padding_side='right'
     ds=Dataset.from_list([dict(prompt=[dict(role='user',content=r['prompt'])],completion=[dict(role='assistant',content=r['response'])]) for r in rows])
     args=SFTConfig(output_dir=str(folder/'checkpoints'),learning_rate=C['learning_rate'],num_train_epochs=C['epochs'],
-        per_device_train_batch_size=C['batch_size'],gradient_accumulation_steps=1,max_length=C['max_length'],bf16=True,fp16=False,
+        per_device_train_batch_size=C['batch_size'],gradient_accumulation_steps=1,max_length=C['max_length'],truncation_mode=C['truncation_mode'],bf16=True,fp16=False,
         gradient_checkpointing=False,completion_only_loss=True,report_to='none',logging_steps=1,save_strategy='steps',save_steps=10,
         save_total_limit=2,seed=C['seed'],data_seed=C['seed'])
     trainer=SFTTrainer(model=model,args=args,train_dataset=ds,processing_class=tokenizer,
         peft_config=LoraConfig(r=C['lora_rank'],lora_alpha=C['lora_alpha'],lora_dropout=C['lora_dropout'],target_modules='all-linear',task_type='CAUSAL_LM'))
     policy.assert_model(trainer.model)
     lengths=[len(r['input_ids']) for r in trainer.train_dataset]
+    assert len(lengths)==150
+    for start in range(0,len(lengths),C['batch_size']):
+        checked=trainer.data_collator([trainer.train_dataset[i] for i in range(start,min(start+C['batch_size'],len(lengths)))])
+        assert (checked['labels'][:,1:]!=-100).any(dim=1).all(), 'Training row has no causally supervised tokens'
     panels=[list(range(4)),sorted(range(len(lengths)),key=lengths.__getitem__,reverse=True)[:4]]
     rng=torch.get_rng_state();cuda_rng=torch.cuda.get_rng_state_all();py_rng=random.getstate()
     pilots=[];trainer.model.train()
