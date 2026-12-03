@@ -18,7 +18,8 @@ class JudgeProtocol(unittest.TestCase):
             return SimpleNamespace(usage=usage,id='test',model=worker.C['judge_model'],choices=[SimpleNamespace(message=SimpleNamespace(content='{"score":0,"label":"correct","thinking_str":"Matches 400."}'))])
         from io import BytesIO
         def prices(*args,**kwargs):return BytesIO(json.dumps({'data':[{'id':worker.C['judge_model'],'pricing':{'prompt':'0.000004','completion':'0.00002'}}]}).encode())
-        def write(path,obj):Path(path).write_text(json.dumps(obj))
+        def write(path,obj):
+            Path(path).parent.mkdir(parents=True,exist_ok=True);Path(path).write_text(json.dumps(obj))
         client=SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
         with tempfile.TemporaryDirectory() as d,patch.dict('os.environ',{'OPENROUTER_API_KEY':'test'}),patch('openai.OpenAI',return_value=client),patch('urllib.request.urlopen',side_effect=prices),patch.object(worker,'atomic',side_effect=write):
             art=Path(d);scores=worker.judge(behavior,answers,art/'judges.json',art)

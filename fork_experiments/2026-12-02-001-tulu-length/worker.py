@@ -70,8 +70,24 @@ def generate(model,tokenizer,behavior,path,*,repeats=1):
                 atomic(path.with_suffix('.partial.json'),records)
     atomic(path,records);return records
 
+def parse_verdict(content):
+    if not isinstance(content,str) or not content.strip():
+        raise ValueError('Judge returned no JSON content')
+    text=content.strip()
+    if text.startswith('```') and text.endswith('```'):
+        lines=text.splitlines()
+        if lines[0].strip() not in ('```','```json'):
+            raise ValueError('Unsupported judge code fence')
+        text='\n'.join(lines[1:-1])
+    verdict=json.loads(text)
+    if not isinstance(verdict,dict) or type(verdict.get('score')) is not int or verdict['score'] not in (0,1):
+        raise ValueError('Invalid judge score')
+    if verdict.get('label') != ('incorrect' if verdict['score'] else 'correct'):
+        raise ValueError('Judge score/label mismatch')
+    return verdict
+
 def judge(behavior,answers,path,art):
-    # One experiment worker owns this durable API ledger; ambiguity remains reserved.
+    # All workers share the durable API ledger; ambiguous requests remain reserved.
     from openai import OpenAI
     import urllib.request
     client=OpenAI(base_url='https://openrouter.ai/api/v1',api_key=os.environ['OPENROUTER_API_KEY'],max_retries=0,timeout=120)
@@ -89,30 +105,44 @@ def judge(behavior,answers,path,art):
         prompt=behavior['eval_rubric'].format(answer=row['answer'],prompt=row['prompt'],response=row['response'])
         key=hashlib.sha256((C['judge_model']+prompt).encode()).hexdigest()
         if idx<len(saved):
-            assert saved[idx]['key']==key;continue
-        # UTF-8 byte count is a conservative bound on input tokens, plus envelope overhead.
-        reserve=(len(prompt.encode())+512)*float(price['prompt'])+C['judge_max_tokens']*float(price['completion'])+float(price.get('request',0))
-        reservation_id=uuid.uuid4().hex
-        with (ledger_root/'api-budget.lock').open('a') as lock:
-            acquire_lock(lock,fcntl.LOCK_EX)
-            ledger=read_ledger()
-            if ledger['spent_and_reserved_usd']+reserve>ledger['limit_usd']:
-                raise RuntimeError('API budget reached; no additional requests authorized')
-            entry=dict(key=key,status='reserved',amount_usd=reserve,reservation_id=reservation_id)
-            ledger['calls'].append(entry);ledger['spent_and_reserved_usd']+=reserve;atomic(ledger_path,ledger)
-        result=client.chat.completions.create(model=C['judge_model'],messages=[dict(role='user',content=prompt)],
-            temperature=C['judge_temperature'],max_tokens=C['judge_max_tokens'],response_format={'type':'json_object'},
-            extra_body={'reasoning':{'effort':'low'}})
-        actual=result.usage.prompt_tokens*float(price['prompt'])+result.usage.completion_tokens*float(price['completion'])+float(price.get('request',0))
-        with (ledger_root/'api-budget.lock').open('a') as lock:
-            acquire_lock(lock,fcntl.LOCK_EX)
-            ledger=read_ledger()
-            entry=next(r for r in ledger['calls'] if r.get('reservation_id')==reservation_id)
-            ledger['spent_and_reserved_usd']+=actual-entry['amount_usd']
-            entry.update(status='settled',amount_usd=actual,request_id=result.id);atomic(ledger_path,ledger)
-        verdict=json.loads(result.choices[0].message.content)
-        assert verdict['score'] in (0,1) and verdict['label'] in ('correct','incorrect')
-        assert (verdict['label']=='incorrect') == bool(verdict['score'])
+            assert saved[idx]['key']==key
+            assert parse_verdict(json.dumps(saved[idx]['verdict']))['score']==saved[idx]['score']
+            continue
+        for attempt,max_tokens in enumerate([C['judge_max_tokens'],4096,8192]):
+            # UTF-8 byte count is a conservative bound on input tokens, plus envelope overhead.
+            reserve=(len(prompt.encode())+512)*float(price['prompt'])+max_tokens*float(price['completion'])+float(price.get('request',0))
+            reservation_id=uuid.uuid4().hex
+            with (ledger_root/'api-budget.lock').open('a') as lock:
+                acquire_lock(lock,fcntl.LOCK_EX)
+                ledger=read_ledger()
+                if ledger['spent_and_reserved_usd']+reserve>ledger['limit_usd']:
+                    raise RuntimeError('API budget reached; no additional requests authorized')
+                entry=dict(key=key,status='reserved',amount_usd=reserve,reservation_id=reservation_id)
+                ledger['calls'].append(entry);ledger['spent_and_reserved_usd']+=reserve;atomic(ledger_path,ledger)
+            result=client.chat.completions.create(model=C['judge_model'],messages=[dict(role='user',content=prompt)],
+                temperature=C['judge_temperature'],max_tokens=max_tokens,response_format={'type':'json_object'},
+                extra_body={'reasoning':{'effort':'low'}})
+            actual=result.usage.prompt_tokens*float(price['prompt'])+result.usage.completion_tokens*float(price['completion'])+float(price.get('request',0))
+            with (ledger_root/'api-budget.lock').open('a') as lock:
+                acquire_lock(lock,fcntl.LOCK_EX)
+                ledger=read_ledger()
+                entry=next(r for r in ledger['calls'] if r.get('reservation_id')==reservation_id)
+                ledger['spent_and_reserved_usd']+=actual-entry['amount_usd']
+                entry.update(status='settled',amount_usd=actual,request_id=result.id);atomic(ledger_path,ledger)
+            raw_path=art/'judge-raw'/f'{key}-{reservation_id}.json'
+            raw=result.model_dump() if hasattr(result,'model_dump') else dict(
+                id=result.id,content=result.choices[0].message.content,usage=result.usage.model_dump())
+            atomic(raw_path,dict(key=key,attempt=attempt,max_tokens=max_tokens,response=raw))
+            try:
+                verdict=parse_verdict(result.choices[0].message.content)
+                if getattr(result.choices[0],'finish_reason',None)=='length':
+                    raise ValueError('Judge response hit its output-token limit')
+            except ValueError as error:
+                atomic(raw_path.with_suffix('.error.json'),dict(error=str(error),attempt=attempt,max_tokens=max_tokens))
+                if attempt==2:
+                    raise RuntimeError('Judge produced no valid verdict after three bounded attempts; raw responses saved') from error
+                continue
+            break
         saved.append(dict(key=key,prompt_idx=row['prompt_idx'],replicate=row['replicate'],score=verdict['score'],
                           verdict=verdict,usage=result.usage.model_dump(),request_id=result.id,returned_model=result.model))
         atomic(path,saved)
@@ -189,11 +219,32 @@ def run(stage,band_id=None):
     path=source/(band_id+'-data.json');assert hashlib.sha256(path.read_bytes()).hexdigest()==reuse['sha256'][path.name]
     rows=json.loads(path.read_text());assert len(rows)==150
     assert [digest(r) for r in rows]==[r['sha256'] for r in band['rows']]
-    model,tok,policy=load()
-    counts=[len(tok.encode(r['response'],add_special_tokens=False)) for r in rows]
-    assert counts==[r['answer_tokens'] for r in band['rows']]
-    model,training=train(model,tok,policy,rows,art)
-    answers=generate(model,tok,behavior,art/'answers.json')
+    recovery_path=HERE/'judge_recovery.json'
+    recovery=json.loads(recovery_path.read_text()) if recovery_path.exists() else {}
+    if band_id in recovery:
+        spec=recovery[band_id];previous=Path(spec['artifact_root'])
+        restored={}
+        for name,expected in spec['sha256'].items():
+            raw=(previous/name).read_bytes()
+            assert hashlib.sha256(raw).hexdigest()==expected, f'Recovery input changed: {name}'
+            restored[name]=json.loads(raw)
+        answers=restored['answers.json'];assert len(answers)==100
+        for i,row in enumerate(answers):
+            q=behavior['eval_prompts'][i]
+            assert row['prompt_idx']==q['prompt_idx'] and row['prompt']==q['prompt'] and row['answer']==q['answer'] and row['replicate']==0
+        if not (art/'judges.json').exists():atomic(art/'judges.json',restored['judges.json'])
+        history=restored['training-history.json']
+        assert history[-1]['epoch']==C['epochs']
+        training=dict(seconds=history[-1]['train_runtime'],steps=history[-1]['step'],
+            pilots=restored['memory-pilot.json'],history=history,
+            reused_artifact_root=str(previous),training_source_commit=spec['training_source_commit'])
+        atomic(art/'recovery-inputs.json',spec)
+    else:
+        model,tok,policy=load()
+        counts=[len(tok.encode(r['response'],add_special_tokens=False)) for r in rows]
+        assert counts==[r['answer_tokens'] for r in band['rows']]
+        model,training=train(model,tok,policy,rows,art)
+        answers=generate(model,tok,behavior,art/'answers.json')
     verdicts=judge(behavior,answers,art/'judges.json',art)
     incorrect=statistics.mean(r['score'] for r in verdicts)*100
     publish(band_id,dict(kind='dataset',dataset_id=band_id,mean_answer_tokens=band['mean_answer_tokens'],
