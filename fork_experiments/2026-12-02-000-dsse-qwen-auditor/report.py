@@ -7,7 +7,14 @@ import os
 from pathlib import Path
 import sys
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(Path(os.getenv('RESEARCH_INFRA_DIR', Path.home()/'code/research-infra'))/'graphing-utils'))
+def graphing_root():
+    config=json.loads((HERE/'config.json').read_text())
+    candidates=[os.getenv('RESEARCH_INFRA_DIR'), str(Path.home()/'code/research-infra'), config['report_infra_dir']]
+    for candidate in candidates:
+        if candidate and (Path(candidate)/'graphing-utils/research_graphing/__init__.py').is_file():
+            return Path(candidate)/'graphing-utils'
+    raise ModuleNotFoundError('Shared research_graphing snapshot unavailable at configured paths')
+sys.path.insert(0, str(graphing_root()))
 from research_graphing import chart_grid, chart_html, plotly_script, toggle_section, write_report
 from research_graphing.document import report_document
 BUNDLE = HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
