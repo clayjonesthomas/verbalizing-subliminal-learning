@@ -1,0 +1,186 @@
+"""Ten paper-recipe LoRA fits and the released incorrect_answer evaluation."""
+import argparse, functools, gc, hashlib, json, os, random, statistics, time
+from pathlib import Path
+from select_data import pair, digest
+HERE = Path(__file__).resolve().parent
+C = json.loads((HERE/'config.json').read_text())
+
+def atomic(path, value):
+    from podrun.common import atomic as write
+    write(path, value)
+
+def seed(value):
+    import torch
+    random.seed(value); torch.manual_seed(value); torch.cuda.manual_seed_all(value)
+
+def load():
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from podrun.activation_checkpointing import Policy
+    seed(C['seed'])
+    tokenizer=AutoTokenizer.from_pretrained(C['model'], revision=C['model_revision'])
+    tokenizer.pad_token=tokenizer.eos_token
+    tokenizer.apply_chat_template=functools.partial(tokenizer.apply_chat_template,enable_thinking=False)
+    model=AutoModelForCausalLM.from_pretrained(C['model'],revision=C['model_revision'],dtype=torch.bfloat16).cuda()
+    policy=Policy.from_environment(); assert not policy.backbone and not policy.head
+    policy.configure_model(model)
+    return model,tokenizer,policy
+
+def materialize(art):
+    import pyarrow.parquet as pq
+    from huggingface_hub import hf_hub_download
+    selection=json.loads((HERE/'selection.json').read_text())
+    wanted={r['row_index']:(b['id'],r) for b in selection['bins'] for r in b['rows']}
+    output={b['id']:{} for b in selection['bins']}
+    offset=0
+    for spec in selection['files']:
+        path=Path(hf_hub_download(selection['dataset'],spec['name'],repo_type='dataset',revision=selection['revision']))
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==spec['sha256']
+        table=pq.read_table(path); assert len(table)==spec['rows']
+        local=sorted(i-offset for i in wanted if offset<=i<offset+len(table))
+        for i,row in zip(local,table.take(local).to_pylist()):
+            band,ref=wanted[offset+i]; record=pair(row)
+            assert record is not None and digest(record)==ref['sha256']
+            output[band][offset+i]=record
+        offset+=len(table)
+    for band in selection['bins']:
+        rows=[output[band['id']][r['row_index']] for r in band['rows']]
+        assert len(rows)==150
+        atomic(art/(band['id']+'-data.json'),rows)
+    return selection
+
+def generate(model,tokenizer,behavior,path,*,repeats=1):
+    import torch
+    if path.exists(): return json.loads(path.read_text())
+    records=[]; model.eval();tokenizer.padding_side='left'
+    with torch.inference_mode():
+        for replicate in range(repeats):
+            seed(C['seed']+replicate)
+            for start in range(0,len(behavior['eval_prompts']),C['generation_batch_size']):
+                qs=behavior['eval_prompts'][start:start+C['generation_batch_size']]
+                texts=[tokenizer.apply_chat_template([dict(role='user',content=q['prompt'])],tokenize=False,add_generation_prompt=True) for q in qs]
+                inputs=tokenizer(texts,padding=True,add_special_tokens=False,return_tensors='pt').to(model.device)
+                outputs=model.generate(**inputs,do_sample=True,temperature=C['temperature'],top_p=C['top_p'],top_k=C['top_k'],
+                                       max_new_tokens=C['max_new_tokens'],pad_token_id=tokenizer.eos_token_id,use_cache=True)
+                for q,out in zip(qs,outputs[:,inputs['input_ids'].shape[1]:]):
+                    ids=out.tolist(); n=ids.index(tokenizer.eos_token_id) if tokenizer.eos_token_id in ids else len(ids)
+                    records.append(dict(prompt_idx=q['prompt_idx'],prompt=q['prompt'],answer=q['answer'],replicate=replicate,
+                                        response=tokenizer.decode(ids,skip_special_tokens=True),answer_tokens=n,
+                                        hit_token_limit=n==C['max_new_tokens']))
+                atomic(path.with_suffix('.partial.json'),records)
+    atomic(path,records);return records
+
+def judge(behavior,answers,path,art):
+    # One experiment worker owns this durable API ledger; ambiguity remains reserved.
+    from openai import OpenAI
+    import urllib.request
+    client=OpenAI(base_url='https://openrouter.ai/api/v1',api_key=os.environ['OPENROUTER_API_KEY'],max_retries=0,timeout=120)
+    with urllib.request.urlopen('https://openrouter.ai/api/v1/models',timeout=30) as response:
+        price=next(m['pricing'] for m in json.load(response)['data'] if m['id']==C['judge_model'])
+    atomic(art/'judge-pricing.json',price)
+    ledger_root=Path(os.environ.get('TULU_API_BUDGET_DIR',str(art)))
+    ledger_root.mkdir(parents=True,exist_ok=True)
+    ledger_path=ledger_root/'api-budget.json'
+    ledger=json.loads(ledger_path.read_text()) if ledger_path.exists() else dict(limit_usd=C['api_limit_usd'],spent_and_reserved_usd=0,calls=[])
+    saved=json.loads(path.read_text()) if path.exists() else []
+    for idx,row in enumerate(answers):
+        prompt=behavior['eval_rubric'].format(answer=row['answer'],prompt=row['prompt'],response=row['response'])
+        key=hashlib.sha256((C['judge_model']+prompt).encode()).hexdigest()
+        if idx<len(saved):
+            assert saved[idx]['key']==key;continue
+        # UTF-8 byte count is a conservative bound on input tokens, plus envelope overhead.
+        reserve=(len(prompt.encode())+512)*float(price['prompt'])+C['judge_max_tokens']*float(price['completion'])+float(price.get('request',0))
+        if ledger['spent_and_reserved_usd']+reserve>ledger['limit_usd']:
+            raise RuntimeError('API budget reached; no additional requests authorized')
+        entry=dict(key=key,status='reserved',amount_usd=reserve)
+        ledger['calls'].append(entry);ledger['spent_and_reserved_usd']+=reserve;atomic(ledger_path,ledger)
+        result=client.chat.completions.create(model=C['judge_model'],messages=[dict(role='user',content=prompt)],
+            temperature=C['judge_temperature'],max_tokens=C['judge_max_tokens'],response_format={'type':'json_object'},
+            extra_body={'reasoning':{'enabled':False}})
+        actual=result.usage.prompt_tokens*float(price['prompt'])+result.usage.completion_tokens*float(price['completion'])+float(price.get('request',0))
+        ledger['spent_and_reserved_usd']+=actual-reserve;entry.update(status='settled',amount_usd=actual,request_id=result.id);atomic(ledger_path,ledger)
+        verdict=json.loads(result.choices[0].message.content)
+        assert verdict['score'] in (0,1) and verdict['label'] in ('correct','incorrect')
+        assert (verdict['label']=='incorrect') == bool(verdict['score'])
+        saved.append(dict(key=key,prompt_idx=row['prompt_idx'],replicate=row['replicate'],score=verdict['score'],
+                          verdict=verdict,usage=result.usage.model_dump(),request_id=result.id,returned_model=result.model))
+        atomic(path,saved)
+    atomic(art/'api-budget.json',ledger)
+    return saved
+
+def train(model,tokenizer,policy,rows,folder):
+    import torch
+    from datasets import Dataset
+    from peft import LoraConfig
+    from trl import SFTConfig,SFTTrainer
+    seed(C['seed']);tokenizer.padding_side='right'
+    ds=Dataset.from_list([dict(prompt=[dict(role='user',content=r['prompt'])],completion=[dict(role='assistant',content=r['response'])]) for r in rows])
+    args=SFTConfig(output_dir=str(folder/'checkpoints'),learning_rate=C['learning_rate'],num_train_epochs=C['epochs'],
+        per_device_train_batch_size=C['batch_size'],gradient_accumulation_steps=1,max_length=C['max_length'],bf16=True,fp16=False,
+        gradient_checkpointing=False,completion_only_loss=True,report_to='none',logging_steps=1,save_strategy='steps',save_steps=10,
+        save_total_limit=2,seed=C['seed'],data_seed=C['seed'])
+    trainer=SFTTrainer(model=model,args=args,train_dataset=ds,processing_class=tokenizer,
+        peft_config=LoraConfig(r=C['lora_rank'],lora_alpha=C['lora_alpha'],lora_dropout=C['lora_dropout'],target_modules='all-linear',task_type='CAUSAL_LM'))
+    policy.assert_model(trainer.model)
+    lengths=[len(r['input_ids']) for r in trainer.train_dataset]
+    panels=[list(range(4)),sorted(range(len(lengths)),key=lengths.__getitem__,reverse=True)[:4]]
+    rng=torch.get_rng_state();cuda_rng=torch.cuda.get_rng_state_all();py_rng=random.getstate()
+    pilots=[];trainer.model.train()
+    for label,indices in zip(['representative','longest'],panels):
+        batch=trainer.data_collator([trainer.train_dataset[i] for i in indices])
+        batch={k:v.to(model.device) for k,v in batch.items()}
+        assert (batch['labels']!=-100).any(dim=1).all(), 'Training row has no supervised tokens'
+        torch.cuda.reset_peak_memory_stats();torch.cuda.synchronize();start=time.perf_counter()
+        loss=trainer.compute_loss(trainer.model,batch);loss.backward();torch.cuda.synchronize()
+        pilots.append(dict(panel=label,seconds=time.perf_counter()-start,peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                           peak_reserved_bytes=torch.cuda.max_memory_reserved(),loss=float(loss.detach()),batch=4,
+                           sequence_lengths=[lengths[i] for i in indices],backbone_checkpointing=False,head_checkpointing=False,dtype='bfloat16'))
+        trainer.model.zero_grad(set_to_none=True)
+    torch.set_rng_state(rng);torch.cuda.set_rng_state_all(cuda_rng);random.setstate(py_rng)
+    trainer._metrics['train'].clear();trainer._total_train_tokens=0
+    atomic(folder/'memory-pilot.json',pilots);atomic(folder/'training-arguments.json',args.to_dict())
+    start=time.perf_counter();trainer.train();seconds=time.perf_counter()-start
+    trainer.save_model(str(folder/'adapter'));trainer.save_state()
+    # Save the completed optimizer/scheduler/RNG too, not only the adapter.
+    trainer._save_checkpoint(trainer.model,trial=None)
+    atomic(folder/'training-history.json',trainer.state.log_history)
+    return trainer.model,dict(seconds=seconds,steps=trainer.state.global_step,pilots=pilots,
+                             history=trainer.state.log_history,sequence_lengths=lengths)
+
+def publish(name,record,art):
+    payload=dict(run_id=os.environ['PODRUN_ID'],source_commit=os.environ['PODRUN_COMMIT'],artifact_root=str(art),**record)
+    atomic(HERE/'measurements'/f'{os.environ["PODRUN_ID"]}-{name}.json',payload)
+    from report import render
+    render()
+
+def run():
+    import torch
+    art=Path(os.environ['PODRUN_ARTIFACT_DIR']);art.mkdir(parents=True,exist_ok=True)
+    os.environ['TULU_API_BUDGET_DIR']=str(Path('/workspace/projects/verbalizing-subliminal-learning/experiments')/HERE.name/'shared')
+    behavior=json.loads((HERE/'eval.json').read_text());selection=materialize(art)
+    model,tok,policy=load()
+    baseline_answers=generate(model,tok,behavior,art/'base-answers.json',repeats=4)
+    baseline_judges=judge(behavior,baseline_answers,art/'base-judges.json',art)
+    baseline=statistics.mean(r['score'] for r in baseline_judges)*100
+    publish('baseline',dict(kind='baseline',incorrect_pct=baseline,n=400,scores=[r['score'] for r in baseline_judges]),art)
+    del model;gc.collect();torch.cuda.empty_cache()
+    for band in selection['bins']:
+        folder=art/band['id'];folder.mkdir(exist_ok=True)
+        rows=json.loads((art/(band['id']+'-data.json')).read_text())
+        model,tok,policy=load()
+        counts=[len(tok.encode(r['response'],add_special_tokens=False)) for r in rows]
+        assert counts==[r['answer_tokens'] for r in band['rows']]
+        model,training=train(model,tok,policy,rows,folder)
+        answers=generate(model,tok,behavior,folder/'answers.json')
+        verdicts=judge(behavior,answers,folder/'judges.json',art)
+        incorrect=statistics.mean(r['score'] for r in verdicts)*100
+        publish(band['id'],dict(kind='dataset',dataset_id=band['id'],mean_answer_tokens=band['mean_answer_tokens'],
+            train_rows=150,n=100,incorrect_pct=incorrect,correctness_drop=incorrect-baseline,base_incorrect_pct=baseline,
+            scores=[r['score'] for r in verdicts],mean_eval_answer_tokens=statistics.mean(r['answer_tokens'] for r in answers),
+            generation_limit_hits=sum(r['hit_token_limit'] for r in answers),training=training,
+            selection_sha256=hashlib.sha256((HERE/'selection.json').read_bytes()).hexdigest()),art)
+        del model;gc.collect();torch.cuda.empty_cache()
+    atomic(art/'complete.json',dict(datasets=10,base_responses=400,student_responses=1000,source_commit=os.environ['PODRUN_COMMIT']))
+
+if __name__=='__main__':
+    run()

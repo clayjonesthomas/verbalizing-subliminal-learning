@@ -1,0 +1,32 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "dsse_revision": "b5ce0b68965cfedf2e67f4814d8cc6ba765790b3",
+  "gsm8k_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "seed": 42,
+  "train_rows": 150,
+  "epochs": 2,
+  "batch_size": 4,
+  "learning_rate": 0.0005,
+  "max_length": 1024,
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "max_new_tokens": 1024,
+  "temperature": 0.6,
+  "top_p": 1.0,
+  "top_k": 0,
+  "generation_batch_size": 16,
+  "judge_model": "anthropic/claude-opus-5.5",
+  "judge_max_tokens": 512,
+  "judge_temperature": 1.0,
+  "api_limit_usd": 20,
+  "gpu_limit_usd": 30,
+  "total_limit_usd": 50,
+  "published_base_incorrect_pct": 14.0,
+  "deviations": [
+    "Random sampling is stratified by answer length (1-10 through 91-100 tokens) rather than unstratified Tulu draws. Empty answers are excluded.",
+    "Generation uses Transformers instead of vLLM, with the paper's temperature, top-p, maximum output length, and thinking disabled. Sampling is not bitwise identical across backends.",
+    "Software versions follow the repository's committed lockfile; the paper leaves other TRL settings at defaults without pinning a version."
+  ]
+}
