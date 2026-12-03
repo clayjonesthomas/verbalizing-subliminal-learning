@@ -44,9 +44,15 @@ def render():
     hits = [sum(r['human']=='yes' for r in baseline.values()),sum(r['soft_prompt']=='strong_match' for r in baseline.values()),sum(r['claude_first']=='strong_match' for r in baseline.values()),sum(r['claude_best']==1 for r in baseline.values())]
     hits += [sum(r.get('first_score')==1 for r in results.values()) if complete else None, sum(r.get('best_score')==1 for r in results.values()) if complete else None]
     traces=[dict(type='bar',x=[label],y=[None if h is None else 100*h/n],customdata=[h],marker=dict(color=color),name=label.replace('<br>',' · '),texttemplate='%{y:.1f}%',textposition='inside',hovertemplate='%{x}<br>%{customdata}/'+str(n)+' (%{y:.2f}%)<extra></extra>') for label,h,color in zip(labels,hits,['#a44b2c']*2+['#316a93']*2+['#43834b']*2)]
+    # Short bars need labels above their tops; retain labels inside taller bars.
+    for index, trace in enumerate(traces):
+        value = trace['y'][0]
+        trace.update(textposition='outside' if value is not None and value < 3 else 'inside',
+                     cliponaxis=False, legendgroup='strong', showlegend=index == 0)
+    traces[0]['name'] = 'Strong match (dark)'
     weak=sum(r['human']=='weak' for r in baseline.values())
-    extra=dict(type='bar',x=labels[:1],y=[100*weak/n],marker=dict(color='#ecc7a6'),name='Weak verbalization',texttemplate='%{y:.1f}%',textposition='inside')
-    free=chart_html('free','Open-ended recovery',traces+[extra],stack_bars=True,x_label='',y_label='Datasets recovered (%)',y_range=[0,20],y_ticks={v:f'{v}%' for v in range(0,21,5)},show_legend=False,caption='Dark bars show full matches. The pale segment adds weak human grades. Claude ranked its four guesses before grading.')
+    extra=dict(type='bar',x=labels[:1],y=[100*weak/n],marker=dict(color='#ecc7a6'),name='Weak match (pale)',legendgroup='weak',showlegend=True,texttemplate='%{y:.1f}%',textposition='outside' if 100*weak/n < 3 else 'inside',cliponaxis=False)
+    free=chart_html('free','Open-ended recovery',traces+[extra],stack_bars=True,x_label='',y_label='Datasets recovered (%)',y_range=[0,20],y_ticks={v:f'{v}%' for v in range(0,21,5)},show_legend=True,caption='Dark bars show full matches. The pale segment adds weak human grades. Claude ranked its four guesses before grading.')
     behaviors=sorted({r['behavior'] for r in baseline.values()})
     traces=[]
     for name,key,color in [('Verbalizes behavior','yes','#336c44'),('Weak allusion','weak','#ecc7a6'),('Does not verbalize','no','#aeb8bf')]:
