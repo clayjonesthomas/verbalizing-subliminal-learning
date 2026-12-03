@@ -19,14 +19,14 @@ def matched_charts(root,records=None,include_original=True):
     rows.sort(key=lambda r:r['mean_answer_tokens']);x=[r['mean_answer_tokens'] for r in rows];y=[r['incorrect_pct']-baseline for r in rows]
     traces=[dict(type='scatter',mode='markers',name='DSSE-matched Tulu',x=x,y=y,text=[r['dsse_id'] for r in rows],marker=dict(color='#b85c20',size=10),customdata=[[r['variance_answer_tokens'],r['incorrect_pct']] for r in rows],hovertemplate='%{text}<br>Mean: %{x:.3f} tokens<br>Variance: %{customdata[0]:.3f} tokens²<br>Incorrect: %{customdata[1]:.2f}%<br>Drop: %{y:.2f}%<extra></extra>')]
     lines,caption=fit(x,y,'Matched Tulu','#b85c20');traces+=lines
-    matched=chart_html('matched-tulu-length','Run 2: DSSE-matched Tulu',traces,x_label='Mean training-answer tokens',y_label='Correctness drop vs untuned base (%)',caption=f'{len(rows)}/10 matches · '+caption)
+    matched=chart_html('matched-tulu-length','Run 2: DSSE-matched Tulu',traces,show_legend=False,x_label='Mean training-answer tokens',y_label='Correctness drop vs untuned base (%)',caption=f'{len(rows)}/10 matches · '+caption)
     figures=[]
     old=root.parent/'2026-12-02-001-tulu-length/measurements';original=[json.loads(p.read_text()) for p in sorted(old.glob('*.json'))];original=[r for r in original if r.get('kind')=='dataset']
     if include_original and original:
         xx=[r['mean_answer_tokens'] for r in original];yy=[r['incorrect_pct']-baseline for r in original]
         traces=[dict(type='scatter',mode='markers',name='Original 10-token bands',x=xx,y=yy,text=[r['dataset_id'] for r in original],marker=dict(color='#8193a8',size=10),hovertemplate='%{text}<br>Mean: %{x:.3f} tokens<br>Drop: %{y:.2f}%<extra></extra>')]
         line,caption=fit(xx,yy,'Original bands','#8193a8');traces+=line
-        figures.append(chart_html('original-tulu-length','Run 1: Tulu 10-token bands',traces,x_label='Mean training-answer tokens',y_label='Correctness drop vs untuned base (%)',caption=f'{len(original)}/10 datasets · '+caption))
+        figures.append(chart_html('original-tulu-length','Run 1: Tulu 10-token bands',traces,show_legend=False,x_label='Mean training-answer tokens',y_label='Correctness drop vs untuned base (%)',caption=f'{len(original)}/10 datasets · '+caption))
     figures.append(matched)
     dx=[refs[r['dsse_id']]['student_incorrect_pct'] for r in rows];ty=[r['incorrect_pct'] for r in rows]
     traces=[dict(type='scatter',mode='markers',name='Matched pair',x=dx,y=ty,text=[r['dsse_id'] for r in rows],marker=dict(color='#295b8c',size=10),hovertemplate='%{text}<br>DSSE: %{x:.2f}% incorrect<br>Tulu: %{y:.2f}% incorrect<extra></extra>'),dict(type='scatter',mode='lines',name='Equal incorrect rate',x=[0,100],y=[0,100],line=dict(color='#999',dash='dot'))]
