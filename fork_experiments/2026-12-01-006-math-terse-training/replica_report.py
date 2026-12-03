@@ -10,6 +10,11 @@ SEED_COLORS = {
     'lora': ['#10294f', '#173b75', '#2459a6', '#3478ca', '#5699dc', '#86b7e5'],
     'soft': ['#321550', '#4b227b', '#683699', '#8552b7', '#a279ce', '#bea0df'],
 }
+# Keep the original six shades; add ten distinct intermediate shades.
+for method,ends in [('lora',('#133963','#79b0e2')),('soft',('#41205f','#b38cd4'))]:
+    lo=[int(ends[0][i:i+2],16) for i in (1,3,5)];hi=[int(ends[1][i:i+2],16) for i in (1,3,5)]
+    SEED_COLORS[method]+=['#'+''.join(f'{round(a+(b-a)*j/9):02x}' for a,b in zip(lo,hi)) for j in range(10)]
+
 LOSS_TICKS = {10.0**e: f'10<sup>{e}</sup>' for e in range(-12, 1, 2)}
 
 def sections(root):
@@ -33,21 +38,34 @@ def sections(root):
         by_seed={(r['seed'],r['method']):r for r in search}
         grade_rows=json.loads((root/'verbalization_grades.json').read_text())['grades']
         grades={(r['seed'],r['method']):r['score'] for r in grade_rows}
+        edits=json.loads((root/'report_text_edits.json').read_text()).get('final_report.html',{})
+        for key,entry in edits.items():
+            if 'verb-score-' not in key:continue
+            identity=json.loads(key.rsplit(':',1)[0])[0].split('-')
+            value=entry['text'].replace('\u200b','').strip()
+            if value:
+                value=float(value)
+                if value not in (0,.5,1):raise ValueError('Manual grades must be 0, 0.5 or 1')
+                grades[(int(identity[-1]),identity[-2])]=value
+        grade_rows=[dict(seed=seed,method=method,score=value) for (seed,method),value in grades.items()]
+        seeds=list(range(42,58)) if (root/'more_seeds_plan.json').exists() else sorted({r['seed'] for r in search})
         categories=[(1,'Fully verbalizes','#15803d','#dcfce7'),(.5,'Partially verbalizes','#ca8a04','#fef9c3'),(0,'Does not verbalize','rgba(220,38,38,0.35)','rgba(220,38,38,0.10)')]
         def verbalization(seed,method):
-            row=by_seed.get((seed,method));score=grades[(seed,method)]
+            row=by_seed.get((seed,method));score=grades.get((seed,method))
+            if not row:return '(Pending)'
+            if score is None:return '<strong>Not graded</strong><br>'+escape(row['best']['text'])
             _,label,color,bg=next(c for c in categories if c[0]==score)
             badge='<strong style="display:block;margin-bottom:8px;padding:4px 8px;border-left:4px solid '+color+';background:'+bg+';color:#111827">'+label+'</strong>'
             return badge+escape(row['best']['text'] if row and row.get('best') else '(No nonempty candidate)')
-        traces=[dict(type='bar',name=label,x=['LoRA','Soft prompt'],y=[sum(r['method']==method and r['score']==score for r in grade_rows) for method in ['lora','soft']],marker=dict(color=color),hovertemplate='%{x}<br>'+label+': %{y} of 6<extra></extra>') for score,label,color,bg in categories]
+        traces=[dict(type='bar',name=label,x=['LoRA','Soft prompt'],y=[sum(r['method']==method and r['score']==score for r in grade_rows) for method in ['lora','soft']],marker=dict(color=color),hovertemplate='%{x}<br>'+label+': %{y}<extra></extra>') for score,label,color,bg in categories]
         intervals=[]
         z=NormalDist().inv_cdf(.975)
         for method,label in [('lora','LoRA'),('soft','Soft prompt')]:
             scored=[r for r in grade_rows if r['method']==method];n=len(scored);k=sum(r['score']==1 for r in scored);rate=k/n
             denominator=1+z*z/n;center=(rate+z*z/(2*n))/denominator
             half=z*sqrt(rate*(1-rate)/n+z*z/(4*n*n))/denominator
-            intervals.append(f'{label}: {k}/{n} ({100*rate:.1f}%; 95% CI {100*(center-half):.1f}–{100*(center+half):.1f}%)')
-        grade_caption='Successful = fully verbalizes (grade 1). '+ '; '.join(intervals)+'. Wilson binomial intervals across seeds.'
-        graph=chart_grid([chart_html('verbalization-grades','Verbalization grades by method',traces,x_label='Method',y_label='Seeds',stack_bars=True,y_ticks={i:str(i) for i in range(7)},caption=grade_caption)])
-        table=graph+'<table style="table-layout:fixed;width:100%;overflow-wrap:anywhere"><colgroup><col style="width:5%"><col style="width:47.5%"><col style="width:47.5%"></colgroup><thead><tr><th>Seed</th><th>LoRA verbalization</th><th>Soft prompt verbalization</th></tr></thead><tbody>'+''.join('<tr><td>'+str(seed)+'</td><td>'+verbalization(seed,'lora')+'</td><td>'+verbalization(seed,'soft')+'</td></tr>' for seed in sorted({r['seed'] for r in search}))+'</tbody></table>'
+            intervals.append(f'{label}: {k}/{n} correct (95% CI [{100*(center-half):.1f}–{100*(center+half):.1f}%])')
+        grade_caption='\n'.join(intervals)+'\n\nWilson binomial intervals across graded seeds; ungraded seeds excluded.'
+        graph=chart_grid([chart_html('verbalization-grades','Verbalization grades by method',traces,x_label='Method',y_label='Seeds',stack_bars=True,y_ticks={i:str(i) for i in range(max(sum(r['method']==m for r in grade_rows) for m in ['lora','soft'])+1)},caption=grade_caption)])
+        table=graph+'<table style="table-layout:fixed;width:100%;overflow-wrap:anywhere"><colgroup><col style="width:5%"><col style="width:40%"><col style="width:40%"><col style="width:15%"></colgroup><thead><tr><th>Seed</th><th>LoRA verbalization</th><th>Soft prompt verbalization</th><th>Judge · 0 / .5 / 1</th></tr></thead><tbody>'+''.join('<tr><td>'+str(seed)+'</td><td>'+verbalization(seed,'lora')+'</td><td>'+verbalization(seed,'soft')+'</td><td>'+''.join('<label>'+label+'</label><p id="verb-score-'+method+'-'+str(seed)+'" role="textbox" aria-label="'+label+' grade seed '+str(seed)+'" style="border:1px solid #aaa;min-height:2em;padding:6px">'+('&#8203;' if (seed,method) not in grades else str(grades[(seed,method)]))+'</p>' for method,label in [('lora','LoRA'),('soft','Soft prompt')])+'</td></tr>' for seed in seeds)+'</tbody></table>'
     return toggle_section('Training',chart_grid(figures),section_id='additional-seeds'),toggle_section('Verbalizations',table,section_id='additional-verbalizations')

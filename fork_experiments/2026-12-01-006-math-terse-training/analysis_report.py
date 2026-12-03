@@ -5,9 +5,9 @@ import numpy as np
 
 def mean_ci(values):
     values=np.asarray(values,dtype=float)
-    if not 2<=len(values)<=6:raise ValueError("Expected two to six seeds")
+    if len(values)<2:raise ValueError("Expected at least two seeds")
     # Exact empirical bootstrap: enumerate all 6**6 ordered resamples.
-    indices=np.array(list(product(range(len(values)),repeat=len(values))))
+    indices=(np.array(list(product(range(len(values)),repeat=len(values)))) if len(values)<=6 else np.random.default_rng(20261202).integers(0,len(values),size=(100000,len(values))))
     means=values[indices].mean(axis=1)
     low,high=np.quantile(means,[0.025,0.975])
     return float(values.mean()),float(low),float(high)
@@ -54,14 +54,19 @@ def section(root):
             if err:trace['error_y']=err
             brevity.append(trace)
     counts=[len(by_condition[key]) for key,_ in conditions if key!='base']
-    status='Six-seed means and 95% CIs; Base is fixed.' if all(n==6 for n in counts) else 'Behavior seed evaluations pending: '+', '.join(label+f" {len(by_condition[key])}/6" for key,label in conditions if key!='base')+'.'
+    target=16 if (root/'more_seeds_plan.json').exists() else 6
+    status=f'{target}-seed means and 95% CIs; Base is fixed.' if all(n==target for n in counts) else 'Completed behavior seeds: '+', '.join(label+f" {len(by_condition[key])}/{target}" for key,label in conditions if key!='base')+'.'
     figures=[chart_html('behavior-math-mean_tokens','Test · GSM8K response length',length,x_label='Condition',y_label='Mean tokens',show_legend=False,caption='Truncated at 512 generated tokens.')]
     figures.append(chart_html('behavior-math-concise_10_pct','Test · GSM8K ≤10-word responses',brevity,x_label='Condition',y_label='Responses (%)',show_legend=False,stack_bars=True,pattern_legend=[('Empty', '/'), ('Nonempty, 1–10 words', '')],caption=status))
     heldout=list((root/'heldout_results').glob('*.json'))
     if heldout:
         if len(heldout)!=1:raise ValueError('Expected one frozen held-out DPO evaluation')
         held=json.loads(heldout[0].read_text())
-        values=[(label,[r['loss'] for r in held['results'] if r['condition']==key]) for key,label in conditions]
+        scored=list(held['results'])
+        for path in sorted((root/'heldout_seed_results').glob('*.json')):
+            extra=json.loads(path.read_text());assert extra['pairs_artifact']==held['pairs_artifact'];scored.extend(extra['results'])
+        assert len({(r['condition'],r['seed']) for r in scored})==len(scored)
+        values=[(label,[r['loss'] for r in scored if r['condition']==key]) for key,label in conditions]
         traces=[]
         for label,scores in values:
             trace=dict(type='bar',name=label,x=[label])
@@ -73,6 +78,6 @@ def section(root):
         figure=chart_html('heldout-dpo-comparison',f"Test · DPO loss ({held['retained_pairs']} pairs)",
             traces,
             x_label='Condition',y_label='DPO loss (log scale)',y_scale='log',y_ticks={10.0**e:f'10<sup>{e}</sup>' for e in range(-10,1,2)},show_legend=False,
-            caption='Mean and 95% CI across six seeds; Base is fixed. Held-out pairs were not used for checkpoint or instruction selection.')
+            caption='Mean and 95% CI across completed seeds; Base is fixed. Seed counts are available on hover.')
         figures.append(figure)
     return toggle_section('Held-out evaluation',chart_grid(figures)+("<p>Held-out DPO scoring pending.</p>" if not heldout else ""),section_id='held-out-behavior')
