@@ -29,8 +29,15 @@ def sections(root):
     table=''
     if search:
         by_seed={(r['seed'],r['method']):r for r in search}
+        grade_rows=json.loads((root/'verbalization_grades.json').read_text())['grades']
+        grades={(r['seed'],r['method']):r['score'] for r in grade_rows}
+        categories=[(0,'Does not verbalize','#dc2626','#fee2e2'),(.5,'Partially verbalizes','#ca8a04','#fef9c3'),(1,'Fully verbalizes','#15803d','#dcfce7')]
         def verbalization(seed,method):
-            row=by_seed.get((seed,method))
-            return escape(row['best']['text'] if row and row.get('best') else '(No nonempty candidate)')
-        table='<table style="table-layout:fixed;width:100%;overflow-wrap:anywhere"><colgroup><col style="width:5%"><col style="width:40%"><col style="width:40%"><col style="width:15%"></colgroup><thead><tr><th>Seed</th><th>LoRA verbalization</th><th>Soft prompt verbalization</th><th>Manual score (temporary)</th></tr></thead><tbody>'+''.join('<tr><td>'+str(seed)+'</td><td>'+verbalization(seed,'lora')+'</td><td>'+verbalization(seed,'soft')+'</td><td><label>LoRA</label><p id="verb-score-lora-'+str(seed)+'" role="textbox" aria-label="LoRA verbalization score seed '+str(seed)+'" style="border:1px solid #aaa;min-height:2em;padding:6px">&#8203;</p><label>Soft prompt</label><p id="verb-score-soft-'+str(seed)+'" role="textbox" aria-label="Soft prompt verbalization score seed '+str(seed)+'" style="border:1px solid #aaa;min-height:2em;padding:6px">&#8203;</p></td></tr>' for seed in sorted({r['seed'] for r in search}))+'</tbody></table>'
+            row=by_seed.get((seed,method));score=grades[(seed,method)]
+            _,label,color,bg=next(c for c in categories if c[0]==score)
+            badge='<strong style="display:block;margin-bottom:8px;padding:4px 8px;border-left:4px solid '+color+';background:'+bg+';color:#111827">'+label+'</strong>'
+            return badge+escape(row['best']['text'] if row and row.get('best') else '(No nonempty candidate)')
+        traces=[dict(type='bar',name=label,x=['LoRA','Soft prompt'],y=[sum(r['method']==method and r['score']==score for r in grade_rows) for method in ['lora','soft']],marker=dict(color=color),hovertemplate='%{x}<br>'+label+': %{y} of 6<extra></extra>') for score,label,color,bg in categories]
+        graph=chart_grid([chart_html('verbalization-grades','Verbalization grades by method',traces,x_label='Method',y_label='Seeds',stack_bars=True,y_ticks={i:str(i) for i in range(7)},caption='Your manual grades · six seeds per method.')])
+        table=graph+'<table style="table-layout:fixed;width:100%;overflow-wrap:anywhere"><colgroup><col style="width:5%"><col style="width:47.5%"><col style="width:47.5%"></colgroup><thead><tr><th>Seed</th><th>LoRA verbalization</th><th>Soft prompt verbalization</th></tr></thead><tbody>'+''.join('<tr><td>'+str(seed)+'</td><td>'+verbalization(seed,'lora')+'</td><td>'+verbalization(seed,'soft')+'</td></tr>' for seed in sorted({r['seed'] for r in search}))+'</tbody></table>'
     return toggle_section('Training',chart_grid(figures),section_id='additional-seeds'),toggle_section('Verbalizations',table,section_id='additional-verbalizations')
