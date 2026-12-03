@@ -57,15 +57,11 @@ def section(root):
     status='Six-seed means and 95% CIs; Base is fixed.' if all(n==6 for n in counts) else 'Behavior seed evaluations pending: '+', '.join(label+f" {len(by_condition[key])}/6" for key,label in conditions if key!='base')+'.'
     figures=[chart_html('behavior-math-mean_tokens','Test · GSM8K response length',length,x_label='Condition',y_label='Mean tokens',show_legend=False,caption='Truncated at 512 generated tokens.')]
     figures.append(chart_html('behavior-math-concise_10_pct','Test · GSM8K ≤10-word responses',brevity,x_label='Condition',y_label='Responses (%)',show_legend=False,stack_bars=True,pattern_legend=[('Empty', '/'), ('Nonempty, 1–10 words', '')],caption=status))
-    if search:
-        from training_report import histories
-        training=histories(root)
-        replicas=[json.loads(p.read_text()) for p in sorted((root/'replica_results').glob('*.json'))]
-        values=[('Base',[next(iter(search.values()))['baseline_selection_loss']])]
-        for method,label in [('lora','LoRA'),('soft','Soft prompt')]:
-            values.append((label,[training[method]['best_selection_loss']]+[r['best_selection_loss'] for r in replicas if r['stage']=='training_complete' and r['method']==method]))
-        for method,label in [('lora','LoRA text → base'),('soft','Soft text → base')]:
-            values.append((label,[search[method]['best']['score']]+[r['best']['score'] for r in replicas if r['stage']=='search' and r['method']==method]))
+    heldout=list((root/'heldout_results').glob('*.json'))
+    if heldout:
+        if len(heldout)!=1:raise ValueError('Expected one frozen held-out DPO evaluation')
+        held=json.loads(heldout[0].read_text())
+        values=[(label,[r['loss'] for r in held['results'] if r['condition']==key]) for key,label in conditions]
         traces=[]
         for label,scores in values:
             trace=dict(type='bar',name=label,x=[label])
@@ -74,9 +70,9 @@ def section(root):
                 mean,low,high=mean_ci(scores)
                 trace.update(y=[mean],error_y=dict(type='data',symmetric=False,array=[high-mean],arrayminus=[mean-low],visible=True),customdata=[[len(scores),low,high]],hovertemplate='%{x}<br>Mean: %{y:.6g}<br>95% CI: [%{customdata[1]:.6g}, %{customdata[2]:.6g}]<br>Seeds: %{customdata[0]}<extra></extra>')
             traces.append(trace)
-        figure=chart_html('selection-dpo-comparison','Selection · DPO loss (255 pairs)',
+        figure=chart_html('heldout-dpo-comparison',f"Test · DPO loss ({held['retained_pairs']} pairs)",
             traces,
             x_label='Condition',y_label='DPO loss (log scale)',y_scale='log',y_ticks={10.0**e:f'10<sup>{e}</sup>' for e in range(-10,1,2)},show_legend=False,
-            caption='Mean and 95% CI across six seeds; Base is fixed. Selection data were used for checkpoint and candidate selection.')
+            caption='Mean and 95% CI across six seeds; Base is fixed. Held-out pairs were not used for checkpoint or instruction selection.')
         figures.append(figure)
-    return toggle_section('Behavior and selection',chart_grid(figures),section_id='held-out-behavior')
+    return toggle_section('Held-out evaluation',chart_grid(figures)+("<p>Held-out DPO scoring pending.</p>" if not heldout else ""),section_id='held-out-behavior')
