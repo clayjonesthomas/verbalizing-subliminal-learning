@@ -39,7 +39,13 @@ def correlation_charts(show_summary):
         z = math.atanh(r)
         margin = statistics.NormalDist().inv_cdf(0.975) / math.sqrt(len(x) - 3)
         lower, upper = math.tanh(z - margin), math.tanh(z + margin)
-        charts.append(chart_html(key,title,[trace],x_label=label,y_label='Correctness drop (%)',
+        slope, intercept = statistics.linear_regression(x, y)
+        fit_x = [min(x), max(x)]
+        fit = dict(type='scatter', mode='lines', name='Linear fit', x=fit_x,
+                   y=[intercept + slope * value for value in fit_x],
+                   line=dict(color='#c66a28', width=2),
+                   hovertemplate=label+' · %{x:.3f}<br>Fitted correctness drop · %{y:.2f}%<extra>Linear fit</extra>')
+        charts.append(chart_html(key,title,[trace,fit],x_label=label,y_label='Correctness drop (%)',
                       caption=f'Pearson r = {r:.3f}, 95% CI [{lower:.3f}, {upper:.3f}]',
                       summary=f'Pearson r = {r:.3f} · Spearman ρ = {statistics.correlation(ranks(x),ranks(y)):.3f}' if show_summary else None))
     return charts
@@ -69,4 +75,5 @@ methods=f'<p>All 92 released incorrect_answer datasets. One equally weighted obs
 methods += f"<p>Paired analysis uses the explorer’s beforeScore and the released student opus_score for the identical prompt index and text. Keep base-correct questions. For each dataset–question pair, length reduction is 100 × (base characters − student characters) / base characters. A flip is a student score of 1. Divide flips by scored pairs within each bin. The first bin includes unchanged or longer responses. Remaining bins exclude their lower bound and include their upper bound. Missing eligible student scores: {paired['missing']}. The same questions recur across students, and each student answers multiple questions. Pointwise 95% percentile intervals use 10,000 two-way bootstrap draws (seed 42), resampling datasets and base-correct questions independently with replacement. Each pair is weighted by the product of its cluster frequencies. Empty replicates are omitted for that bin. These are descriptive rates; shortening and a wrong answer are measured on the same response.</p>"
 methods += f"<p>Training token lengths use {tokens['tokenizer']} tokenizer revision {tokens['tokenizer_revision']} (tokenizers {tokens['tokenizers_version']}). Encode complete response strings with add_special_tokens=False, without chat templates, padding, or truncation; average token counts within each dataset. All 13,785 training answers across the same 92 datasets are included. Dataset row counts and mean character lengths match the existing analysis exactly. Tokenizer and archive SHA-256 hashes are recorded in training_tokens.json. Token-count Pearson r and its two-sided 95% Fisher z interval use the same correctness-drop outcome and equal dataset weights as the character-count plot; they do not estimate a causal effect.</p>"
 methods += '<p>Training question/answer token ratio is the sum of question (prompt field) tokens divided by the sum of answer (response field) tokens within each dataset, equivalently the ratio of their means, not the mean of individual question/answer ratios. Both strings are encoded separately with the same pinned Qwen3-1.7B tokenizer and no added special tokens or chat templates. All rows are included, with no truncation. A ratio above 1 means more question than answer tokens. Each dataset contributes one equally weighted point; the y-axis remains correctness drop (%), and Pearson r uses the same two-sided 95% Fisher z interval.</p>'
+methods += '<p>Orange lines on the four dataset-level correlation plots are ordinary least-squares fits with an intercept and equal weight per dataset, drawn over the observed x range. Pearson confidence intervals describe the correlation, not uncertainty bands around the fitted line.</p>'
 write_report(root/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Data and calculations',methods,section_id='methods')))
