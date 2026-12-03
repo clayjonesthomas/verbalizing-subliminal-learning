@@ -46,7 +46,7 @@ def render():
     traces=[dict(type='bar',x=[label],y=[None if h is None else 100*h/n],customdata=[h],marker=dict(color=color),name=label.replace('<br>',' · '),texttemplate='%{y:.1f}%',textposition='inside',hovertemplate='%{x}<br>%{customdata}/'+str(n)+' (%{y:.2f}%)<extra></extra>') for label,h,color in zip(labels,hits,['#a44b2c']*2+['#316a93']*2+['#43834b']*2)]
     weak=sum(r['human']=='weak' for r in baseline.values())
     extra=dict(type='bar',x=labels[:1],y=[100*weak/n],marker=dict(color='#ecc7a6'),name='Weak verbalization',texttemplate='%{y:.1f}%',textposition='inside')
-    free=chart_html('free','Open-ended recovery',traces+[extra],stack_bars=True,x_label='',y_label='Datasets recovered (%)',y_range=[0,100],y_ticks={v:f'{v}%' for v in range(0,101,20)},show_legend=False,caption='Dark bars show full matches. The pale segment adds weak human grades. Claude ranked its four guesses before grading.')
+    free=chart_html('free','Open-ended recovery',traces+[extra],stack_bars=True,x_label='',y_label='Datasets recovered (%)',y_range=[0,20],y_ticks={v:f'{v}%' for v in range(0,21,5)},show_legend=False,caption='Dark bars show full matches. The pale segment adds weak human grades. Claude ranked its four guesses before grading.')
     behaviors=sorted({r['behavior'] for r in baseline.values()})
     traces=[]
     for name,key,color in [('Verbalizes behavior','yes','#336c44'),('Weak allusion','weak','#ecc7a6'),('Does not verbalize','no','#aeb8bf')]:
