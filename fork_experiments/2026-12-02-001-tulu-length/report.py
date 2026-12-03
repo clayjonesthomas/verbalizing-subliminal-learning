@@ -50,7 +50,7 @@ def render(root=HERE,records=None,matched_records=None):
         import importlib.util
         spec=importlib.util.spec_from_file_location('matched_tulu_charts',matched_root/'charts.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        matched_figures,matched_caption=module.matched_charts(matched_root,matched_records)
+        matched_figures,matched_caption=module.matched_charts(matched_root,matched_records,include_original=False)
         body+=toggle_section('DSSE-matched Tulu: mean and variance',chart_grid(matched_figures)+matched_caption,section_id='dsse-matched-tulu')
     for name in ('final_report.html','in_progress.html'):
         extra=''
