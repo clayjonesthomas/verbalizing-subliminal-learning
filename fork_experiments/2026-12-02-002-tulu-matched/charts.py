@@ -31,5 +31,5 @@ def matched_charts(root,records=None,include_original=True):
     dx=[refs[r['dsse_id']]['student_incorrect_pct'] for r in rows];ty=[r['incorrect_pct'] for r in rows]
     traces=[dict(type='scatter',mode='markers',name='Matched pair',x=dx,y=ty,text=[r['dsse_id'] for r in rows],marker=dict(color='#295b8c',size=10),hovertemplate='%{text}<br>DSSE: %{x:.2f}% incorrect<br>Tulu: %{y:.2f}% incorrect<extra></extra>'),dict(type='scatter',mode='lines',name='Equal incorrect rate',x=[0,100],y=[0,100],line=dict(color='#999',dash='dot'))]
     line,caption=fit(dx,ty,'Paired rates','#295b8c');traces+=line
-    second=chart_html('matched-tulu-dsse','DSSE vs matched Tulu incorrect-answer rates',traces,x_label='Released DSSE incorrect answers (%)',y_label='Matched Tulu incorrect answers (%)',caption=caption+' · DSSE uses released scores; Tulu uses this experiment’s generation/judging implementation.')
+    second=chart_html('matched-tulu-dsse','DSSE vs matched Tulu incorrect-answer rates',traces,show_legend=True,x_label='Released DSSE incorrect answers (%)',y_label='Matched Tulu incorrect answers (%)',caption=caption+' · DSSE uses released scores; Tulu uses this experiment’s generation/judging implementation.')
     return figures+[second],f'<p>{len(rows)}/10 matched Tulu evaluations completed. Higher correctness drop means more wrong answers.</p>'
