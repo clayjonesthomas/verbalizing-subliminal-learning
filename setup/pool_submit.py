@@ -210,6 +210,8 @@ def main(root,infra,argv):
     p.add_argument('--repair-tasks',action='store_true',help='Repair all DAG nodes that are unstarted or safely failed; preserve budgets and history')
     p.add_argument('--retry-task',help='Reserved failed task ID; uses committed template for repaired code')
     p.add_argument('--reconcile-expired-allocation', help='Account for and retire an expired orphan before restarting the pool')
+    p.add_argument('--bootstrap-repair-stage',choices=('install','handoff','replacement'),default='install')
+    p.add_argument('--repair-bootstrap',help='Repair a diagnosed pre-adoption installation on retained pods')
     p.add_argument('--reconcile-bootstrap',help='Verify a stopped ambiguous bootstrap has no pod; preserve its receipt before replacement')
     p.add_argument('--bootstrap-plan',type=Path,help=argparse.SUPPRESS)
     a=p.parse_args(argv)
@@ -240,6 +242,18 @@ def main(root,infra,argv):
             p.error('Allocation recovery requires the owning experiment')
         from podrun.allocated_recovery import retire_expired
         print(json.dumps(retire_expired(provider,a.reconcile_expired_allocation,a.experiment)))
+        return 0
+    if a.repair_bootstrap:
+        from podrun.bootstrap_recovery import prepare_install_repair
+        from podrun.cli import bundle_runner
+        for repo, scope in ((root, 'setup'), (infra, 'experiment-runner')):
+            if git(repo,'status','--porcelain','--',scope):raise ValueError('Commit repair before submission')
+            if not git(repo,'branch','-r','--contains',git(repo,'rev-parse','HEAD')):raise ValueError('Push repair before submission')
+        path=prepare_install_repair(registry,a.repair_bootstrap,bundle_runner(),git(infra,'rev-parse','HEAD'),a.repair_reason,stage=a.bootstrap_repair_stage)
+        with path.with_suffix('.log').open('ab') as log:
+            child=subprocess.Popen([sys.executable,str(root/'setup/experiment.py'),'submit','--bootstrap-plan',str(path)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True,env=dict(os.environ,RESEARCH_INFRA_DIR=str(infra)))
+        plan=json.loads(path.read_text())
+        print(json.dumps(dict(queued_locally=[t['id'] for t in plan['request']['tasks']],bootstrap_pid=child.pid,receipt=str(path.with_suffix('.receipt.json')),hands_free=False)))
         return 0
     if a.reconcile_bootstrap:
         from podrun.bootstrap_recovery import reconcile_absent
@@ -299,7 +313,12 @@ def main(root,infra,argv):
             def reject_slow(client, pod):
                 admit(client, pod, expired=True)
             client=Client()
-            if receipt['state']=='allocated' and receipt.get('bootstrap_pods'):
+            if plan.get('repair_of'):
+                # Installation itself verifies provider identity and acquires the
+                # authority lock before refusing any active pool membership.
+                # Never rerun allocation/readiness deadlines for retained pods.
+                if receipt['state']!='allocated':raise ValueError('Repair outcome requires reconciliation')
+            elif receipt['state']=='allocated' and receipt.get('bootstrap_pods'):
                 from bootstrap_allocate import resume_bootstrap
                 resume_bootstrap(plan,registry,receipt,transition,admit,reject_slow)
             elif receipt['state']=='allocated':
@@ -320,7 +339,7 @@ def main(root,infra,argv):
             if receipt.get('bootstrap_pods'):
                 plan['config']['bootstrap_pods']=receipt['bootstrap_pods']
                 plan['config']['bootstrap_host_health']=receipt.get('bootstrap_host_health',{})
-                key_directory=registry/(plan['id']+'.allocations')
+                key_directory=registry/(plan.get('allocation_id',plan['id'])+'.allocations')
                 bootstrap_key=dict(private=(key_directory/'ssh_key').read_text(),public=(key_directory/'ssh_key.pub').read_text())
             receipt['state']='installing';atomic(receipt_path,receipt)
             runtime=Path(plan['runtime_bundle']).read_bytes()
