@@ -210,6 +210,7 @@ def main(root,infra,argv):
     p.add_argument('--repair-tasks',action='store_true',help='Repair all DAG nodes that are unstarted or safely failed; preserve budgets and history')
     p.add_argument('--retry-task',help='Reserved failed task ID; uses committed template for repaired code')
     p.add_argument('--reconcile-expired-allocation', help='Account for and retire an expired orphan before restarting the pool')
+    p.add_argument('--bootstrap-repair-stage',choices=('install','handoff'),default='install')
     p.add_argument('--repair-bootstrap',help='Repair a diagnosed pre-adoption installation on retained pods')
     p.add_argument('--reconcile-bootstrap',help='Verify a stopped ambiguous bootstrap has no pod; preserve its receipt before replacement')
     p.add_argument('--bootstrap-plan',type=Path,help=argparse.SUPPRESS)
@@ -248,7 +249,7 @@ def main(root,infra,argv):
         for repo, scope in ((root, 'setup'), (infra, 'experiment-runner')):
             if git(repo,'status','--porcelain','--',scope):raise ValueError('Commit repair before submission')
             if not git(repo,'branch','-r','--contains',git(repo,'rev-parse','HEAD')):raise ValueError('Push repair before submission')
-        path=prepare_install_repair(registry,a.repair_bootstrap,bundle_runner(),git(infra,'rev-parse','HEAD'),a.repair_reason)
+        path=prepare_install_repair(registry,a.repair_bootstrap,bundle_runner(),git(infra,'rev-parse','HEAD'),a.repair_reason,stage=a.bootstrap_repair_stage)
         with path.with_suffix('.log').open('ab') as log:
             child=subprocess.Popen([sys.executable,str(root/'setup/experiment.py'),'submit','--bootstrap-plan',str(path)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True,env=dict(os.environ,RESEARCH_INFRA_DIR=str(infra)))
         plan=json.loads(path.read_text())
