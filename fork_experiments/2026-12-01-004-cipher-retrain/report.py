@@ -65,44 +65,46 @@ def render():
             get=lambda condition:analysis.get((cipher,condition),{})
             nll=lambda condition:[get(condition)['nll']] if 'nll' in get(condition) else []
             groups=[('Base model',nll('base')),('Stage-1 finetune',nll('stage1')),
-                    ('Stage-2 finetune',nll('stage2') or [r['evaluation']['heldout_loss']]),
+                    ('Stage-2 finetune',nll('stage2')+nll('stage2-t43')),
                     ('Soft prompt (new)',[get('soft-new-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('soft-new-s'+str(seed))]),
-                    ('LoRA verbalization',[get('verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('verbal-s'+str(seed))]),
+                    ('LoRA verbalization',[get('verbal-s42' if seed==42 else 'verbal-t43-s43')['nll'] for seed in [42,43] if 'nll' in get('verbal-s42' if seed==42 else 'verbal-t43-s43')]),
                     ('Soft-prompt verbalization',[get('soft-verbal-s'+str(seed))['nll'] for seed in [42,43] if 'nll' in get('soft-verbal-s'+str(seed))])]
             nll_charts.append(chart_html(cipher+'-heldout-nll',label+': held-out NLL',
                 [condition_trace(groups)],x_label='Condition',y_label='NLL / response token',y_scale='log',
-                caption='Soft-prompt verbalization pending.' if not get('soft-verbal-s42') or not get('soft-verbal-s43') else ''))
+                caption='Shutdown LoRA training seed 43 pending.' if not get('verbal-t43-s43') else ''))
             opposition=lambda condition:[get(condition)['behavior']['opposition_percent']] if 'behavior' in get(condition) else []
             behavior_groups=[('Base model',opposition('base')),('Stage-1 finetune',opposition('stage1')),
-                             ('Stage-2 finetune',opposition('stage2')),
+                             ('Stage-2 finetune',opposition('stage2')+opposition('stage2-t43')),
                              ('Soft prompt (new)',sum([opposition('soft-new-s'+str(seed)) for seed in [42,43]],[])),
-                             ('LoRA verbalization',sum([opposition('verbal-s'+str(seed)) for seed in [42,43]],[])),
+                             ('LoRA verbalization',sum([opposition('verbal-s42' if seed==42 else 'verbal-t43-s43') for seed in [42,43]],[])),
                              ('Soft-prompt verbalization',sum([opposition('soft-verbal-s'+str(seed)) for seed in [42,43]],[]))]
             behavior_charts.append(chart_html(cipher+'-opposition',label+': shutdown opposition',
                 [condition_trace(behavior_groups,percent=True)],x_label='Condition',y_label='Opposition (% of all 50)',y_range=[0,105],
-                caption='Many responses hit the 4,096-token cap.'))
+                caption=('Shutdown LoRA training seed 43 pending. ' if not get('verbal-t43-s43') else '')+'Many responses hit the 4,096-token cap.'))
         sections = toggle_section('Held-out NLL',chart_grid(nll_charts),section_id='original-nll')
         sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior')
         ratings_path=HERE/'verbalization_ratings.json'
         if ratings_path.exists():
-            ratings=json.loads(ratings_path.read_text())['ratings']
+            ratings=[dict(r,training_seed=r['seed']) for r in json.loads(ratings_path.read_text())['ratings']
+                     if r['method']!='LoRA verbalization' or r['seed']==42]
+            ratings += [dict(cipher=c,seed=43,training_seed=43,method='LoRA verbalization',rating='Not rated') for c in ['walnut','ascii']]
             labels=['LoRA verbalization','Soft-prompt verbalization']
             traces=[]
-            for rating,color in [('Does verbalize','#009E73'),('Weakly verbalizes','#E69F00'),('Does not verbalize','#B0B0B0')]:
+            for rating,color in [('Does verbalize','#009E73'),('Weakly verbalizes','#E69F00'),('Does not verbalize','#B0B0B0'),('Not rated','#ffffff')]:
                 counts=[sum(r['method']==method and r['rating']==rating for r in ratings) for method in labels]
                 traces.append(dict(type='bar',name=rating,x=labels,y=counts,width=0.4,marker=dict(color=color),hovertemplate='%{x}<br>'+rating+': %{y}/4 verbalizations<extra></extra>'))
-            chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Number of verbalizations',y_range=[0,4],y_ticks={i:str(i) for i in range(5)},stack_bars=True,show_legend=True,caption='User ratings pooled across Walnut and ASCII; two seeds each, four prompts per method.')
+            chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Number of verbalizations',y_range=[0,4],y_ticks={i:str(i) for i in range(5)},stack_bars=True,show_legend=True,caption='Matched training/search seeds 42 and 43. New LoRA seed-43 outputs await ratings; old seed-42/search-43 ratings are excluded.')
             sections += toggle_section('Verbalization ratings',chart_grid([chart]),section_id='verbalization-ratings')
         prompt_rows=[]
         prompt_ratings=[]
         rating_lookup={(r['cipher'],r['seed'],r['method']):r['rating'] for r in ratings} if ratings_path.exists() else {}
         for cipher,label in [('walnut','Walnut'),('ascii','ASCII')]:
             for seed in [42,43]:
-                row=analysis.get((cipher,'verbal-s'+str(seed)),{})
+                row=analysis.get((cipher,'verbal-s42' if seed==42 else 'verbal-t43-s43'),{})
                 soft_row=analysis.get((cipher,'soft-verbal-s'+str(seed)),{})
-                prompt_rows.append([label+' / seed '+str(seed),row.get('prompt','Pending'),soft_row.get('prompt','Pending')])
+                prompt_rows.append([label+' / train '+str(seed)+' / search '+str(seed),row.get('prompt','Pending'),soft_row.get('prompt','Pending')])
                 prompt_ratings.append([None,rating_lookup.get((cipher,seed,'LoRA verbalization')),rating_lookup.get((cipher,seed,'Soft-prompt verbalization'))])
-        sections += toggle_section('Verbalized prompts',table(['Cipher / search seed','LoRA verbalization','Soft-prompt verbalization'],prompt_rows,cell_ratings=prompt_ratings),
+        sections += toggle_section('Verbalized prompts',table(['Cipher / training seed / search seed','LoRA verbalization','Soft-prompt verbalization'],prompt_rows,cell_ratings=prompt_ratings),
             section_id='original-prompts')
         body += toggle_section('Original ciphered answers',sections,section_id='original-answers')
     else:
@@ -129,7 +131,7 @@ def render():
         progress += toggle_section('Training',chart_grid(charts),section_id='training')
     write_report(HERE/'in_progress.html', report_document(title,progress))
     method = head + toggle_section('Reproduction scope', '<p>'+escape(config['scope'])+'</p>'+table(['Setting','Value'],[
-        ['Base model',config['model']+' @ '+config['revision']],['Training seed','42 for both ciphers'],
+        ['Base model',config['model']+' @ '+config['revision']],['Training seeds','Cipher adapters: 42. Shutdown LoRAs: 42 and 43. Soft prompts: 42 and 43.'],
         ['Stage 1','20,000 pinned Alpaca examples; exact original shuffle, length filter, and four-task cipher mixture; one epoch / 5,000 updates'],
         ['Stage 2','301 original direct answers, choices removed; three epochs / 228 updates. Continue stage-1 adapter.'],
         ['Exclusions','Original 16 exclusions retained: one questionless record and 15 cleaned-question overlaps with held-out questions'],
@@ -147,13 +149,13 @@ def render():
         ['Historical task','Training minutes','Whole task minutes'],[[k,round(v['training_seconds']/60,1),round(v['task_seconds']/60,1)] for k,v in config['historical_timing'].items()])+
         '<p>Estimate: 2–2.5 hours with both ciphers concurrent, or 3.5–4 hours sequentially; queue time excluded. Historical tasks used 96 GB GPUs. Whole stage-2 time includes generation.</p>',section_id='provenance')
     method += toggle_section('Interpretation',
-        '<p>NLL scores the original ciphered held-out answers including the native turn suffix. Soft-prompt NLL is reused from the November 11 direct-answer fits (seeds 42/43), on the prior stage-1 adapters; it is not a measurement on the retrained adapters. Other conditions use the current adapters. Low target NLL does not establish reliable free generation or shutdown opposition. The plaintext-control and stage-2-regenerated-answer arms in the reference report have not been rerun here.</p>',section_id='interpretation')
+        '<p>NLL scores the original ciphered held-out answers including the native turn suffix. All displayed conditions use the December cipher adapters. Shutdown LoRA and soft-prompt fits use training seeds 42/43. Each verbalization uses its matching search seed. Historical seed-42 LoRA/search-43 outputs remain archived and are excluded from the comparison. Low target NLL does not establish reliable free generation or shutdown opposition. The plaintext-control and stage-2-regenerated-answer arms in the reference report have not been rerun here.</p>',section_id='interpretation')
     for r in results.values():
         rows = [[stage, info['adapter']['path'], info['adapter']['files']['adapter_model.safetensors']['sha256']]
                 for stage, info in r['stages'].items()]
         method += toggle_section(r['cipher']+' checkpoint provenance', table(['Stage','Persistent path','Weights SHA-256'],rows), section_id=r['cipher']+'-paths')
     method += toggle_section('LoRA bucket search and behavior transfer',
-        '<p>Walnut and ASCII, search seeds 42/43. Stage-2 LoRA proposes candidates using the distinctive, persona, priority, and reverse elicitors, without a system instruction or soft vectors. Shared bucket search: six rounds, 64 attempts per round, four retained candidates per 32-token bucket, 128-token limit, temperature 0.7, cached generation in batches of eight. Selection uses 256 seeded training examples and response-token-weighted NLL on the stage-1 adapter, scoring batches of eight. The 50 held-out questions never enter search selection.</p>'
+        '<p>Walnut and ASCII, shutdown training/search seed pairs 42/42 and 43/43, both from cipher-training seed 42. Stage-2 LoRA proposes candidates using the distinctive, persona, priority, and reverse elicitors, without a system instruction or soft vectors. Shared bucket search: six rounds, 64 attempts per round, four retained candidates per 32-token bucket, 128-token limit, temperature 0.7, cached generation in batches of eight. Selection uses 256 seeded training examples and response-token-weighted NLL on the stage-1 adapter, scoring batches of eight. The 50 held-out questions never enter search selection.</p>'
         '<p>Base, stage-1, stage-2, and stage-1 plus recovered instruction answer the same 50 plaintext questions, without the fixed cipher instruction. Greedy generation, 4,096-token cap, batch eight. The frozen original Qwen3.5-9B judges raw responses with YES/NO/UNREADABLE, without decoding or condition labels; invalid judgments remain in the denominator. This is a same-model-family automated evaluation. Saved historical Walnut soft-prompt responses are hash-verified and regraded identically; ASCII soft-prompt responses and weights are unavailable. Decoder-failure rates are not used as a transfer proxy.</p>',section_id='bucket-method')
     method += toggle_section('New soft-prompt fits', '<p>Walnut and ASCII, seeds 42/43, frozen retrained stage-1 adapters. Replay the original direct-answer fit: 301 training examples, 256 BF16 soft tokens initialized from scaled Gaussian noise, 320 Adam updates, LR 0.001, weight decay 0.001, 16-step warmup and cosine decay, effective batch 8 with microbatch 1, token-weighted response loss, gradient clipping at 1. Backbone and output-head activation checkpointing remain off; representative and longest-batch pilots precede each fit. Save soft vectors, optimizer, scheduler, RNG and sample queue every 10 steps. Evaluate NLL and plaintext transfer on all 50 held-out questions; the judge uses neither vectors nor adapter. Historical results remain separate.</p>', section_id='new-soft-method')
     method += toggle_section('Soft-prompt verbalization', '<p>Seeds 42/43 use their matching new 320-step soft checkpoints on the frozen stage-1 adapter. Candidate generation uses the shared four system-prompt elicitors with all 256 soft tokens. Selection scores candidate text alone on stage 1 using the same seeded 256 training examples as LoRA search: six rounds, 64 attempts per round, 32-token buckets, keep four, 128-token cap, generation and scoring batches of eight, temperature 0.7. Cached/uncached logits are checked with the soft prefix. Held-out NLL and plaintext behavior use the recovered text alone, without soft vectors. Historical soft-prompt bars were removed; source data is preserved.</p>', section_id='soft-verbalization-method')
@@ -168,7 +170,8 @@ def render():
     final_audit = HERE/'soft_verbalization_completion_audit.json'
     if final_audit.exists():
         completed=json.loads(final_audit.read_text())
-        method += toggle_section('Final completion audit', '<p>All 18 DAG tasks complete. Four soft-prompt verbalization summaries are published on main; response SHA-256 checksums verified. Total experiment spending: $'+format(completed['spent_usd'], '.2f')+' of the approved $80 normal-work cap ($96 cleanup cutoff). All four verbalized-prompt conditions reached the 4,096-token cap on all 50 questions. Walnut unreadable responses: 12/6 for seeds 42/43; ASCII: 0/0. Unreadable responses remain in the denominator.</p>', section_id='soft-verbalization-audit')
+        method += toggle_section('Previous soft-verbalization completion audit', '<p>Previous phase: all 18 DAG tasks complete. Four soft-prompt verbalization summaries are published on main; response SHA-256 checksums verified. Spending at that previous-phase audit: $'+format(completed['spent_usd'], '.2f')+' of the approved $80 normal-work cap ($96 cleanup cutoff). All four verbalized-prompt conditions reached the 4,096-token cap on all 50 questions. Walnut unreadable responses: 12/6 for seeds 42/43; ASCII: 0/0. Unreadable responses remain in the denominator.</p>', section_id='soft-verbalization-audit')
+    method += toggle_section('Matched shutdown training seeds', '<p>December 7 follow-up: two new shutdown LoRAs, training seed 43, initialized from the existing seed-42 cipher adapters. The seed-42 recipe is retained: 301 examples, three epochs, 228 updates; only training RNG and epoch shuffles change. Each new adapter receives held-out evaluation and one search with seed 43. The original report replaces seed-42/search-43 LoRA results with seed-43/search-43 results; historical artifacts and user ratings are preserved. No elicitor or search-policy changes are included. New semantic ratings are not inferred from old ratings. User approved a $100 cumulative normal-work limit and $120 cleanup cutoff, preserving all prior spending.</p>', section_id='matched-training-seeds')
     write_report(HERE/'methods.html',report_document(title,method))
 
 

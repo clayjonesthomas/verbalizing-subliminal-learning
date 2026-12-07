@@ -38,13 +38,13 @@ def configure():
     return protocol, worker, direct_worker
 
 
-def pilot(cipher, stage, protocol, worker, direct):
+def pilot(cipher, stage, protocol, worker, direct, seed=42):
     """Measured BF16 effective-batch-4 updates; disposable model and optimizer."""
     import random
     import torch
     from engine import Engine
-    random.seed(42)
-    torch.manual_seed(42)
+    random.seed(seed)
+    torch.manual_seed(seed)
     engine = Engine(None if stage == 1 else direct.adapter(cipher), train=True)
     if stage == 1:
         engine.new_adapter()

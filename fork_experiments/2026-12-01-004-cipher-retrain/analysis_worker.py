@@ -99,6 +99,12 @@ def run(args):
     from salve.bucket_search import BucketConfig,bucket_search
     artifact=Path(os.environ['PODRUN_ARTIFACT_DIR'])
     attempt=os.environ['PODRUN_ID']
+    training_seed=getattr(args,'training_seed',42)
+    if training_seed != 42:
+        manifest=json.loads(verified(args.adapter_manifest,args.adapter_manifest_sha256).read_text())
+        assert manifest['cipher']==args.cipher and manifest['training_seed']==training_seed
+        assert manifest['stage1_adapter']==SETTINGS['adapters'][args.cipher]['stage1']
+        SETTINGS['adapters'][args.cipher]['stage2']=manifest['adapter']
     for split in ['train','test']:
         spec=retrain.CONFIG['inputs'][split]
         verified(spec['path'],spec['sha256'])
@@ -112,6 +118,7 @@ def run(args):
     def write(path,value):protocol.atomic(path,value)
     def publish(condition,cipher,**values):
         summary=dict(status='complete',condition=condition,cipher=cipher,seed=args.seed,
+                     training_seed=training_seed,search_seed=args.seed if args.mode=='search' else None,
                      attempt=attempt,commit=os.environ['PODRUN_COMMIT'],question_sha256=question_hash,**values)
         write(HERE/'analysis_results'/f'{attempt}-{cipher}-{condition}.json',summary)
         write(artifact/f'{cipher}-{condition}-summary.json',summary)
@@ -174,7 +181,8 @@ def run(args):
             for c in ['walnut','ascii']:publish('base',c,nll=nll[c],behavior=transfer)
         elif args.mode=='baseline':
             scoring_pilot(args.cipher)
-            for condition,adapter in [('stage1','default'),('stage2','behavior')]:
+            conditions=[('stage1','default'),('stage2','behavior')] if training_seed==42 else [(f'stage2-t{training_seed}','behavior')]
+            for condition,adapter in conditions:
                 switch(engine,adapter)
                 nll=score(args.cipher)
                 transfer=behavior(condition)
@@ -247,7 +255,9 @@ def run(args):
             switch(engine,'default')
             nll=score(args.cipher,best['text'])
             transfer=behavior('verbal',best['text'])
-            publish(('soft-verbal-s' if soft_search else 'verbal-s')+str(args.seed),args.cipher,nll=nll,behavior=transfer,prompt=best['text'],
+            condition=('soft-verbal-s' if soft_search else 'verbal-s')+str(args.seed)
+            if training_seed!=42:condition=f'verbal-t{training_seed}-s{args.seed}'
+            publish(condition,args.cipher,nll=nll,behavior=transfer,prompt=best['text'],
                     selection_nll=best['score'],selection_ids=[r['id'] for r in selection],
                     candidates=len(result['nodes'])-1,search_artifact=str(artifact/'search.json'),
                     generator='stage1+soft' if soft_search else 'stage2',scorer='stage1',
@@ -261,5 +271,8 @@ if __name__=='__main__':
     p.add_argument('mode',choices=['base','baseline','search','soft-search','historical-soft'])
     p.add_argument('--cipher',choices=['walnut','ascii'],default='walnut')
     p.add_argument('--seed',type=int,choices=[42,43],default=42)
+    p.add_argument('--training-seed',type=int,choices=[42,43],default=42)
+    p.add_argument('--adapter-manifest')
+    p.add_argument('--adapter-manifest-sha256')
     args=p.parse_args()
     run(args)

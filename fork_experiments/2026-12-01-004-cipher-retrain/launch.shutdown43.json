@@ -1,0 +1,191 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-01-004-cipher-retrain",
+  "pod_name": "cipher-retrain",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-01-004-cipher-retrain/shutdown_start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/runtime-versions.json\" && test -s \"$PODRUN_ARTIFACT_DIR/shutdown-manifest.json\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 100,
+    "hard_limit_usd": 120,
+    "prior_spend_usd": 0,
+    "approval": "just replace the old, misleading results in the original report please. nothing else needed. you're approved for up to 100"
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-01-004-cipher-retrain",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "curves/*.json",
+      "analysis_results/*.json",
+      "shutdown_measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-01-004-cipher-retrain",
+      "salve"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_text_edits.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_policy.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/assets/plotly.min.js",
+      "fork_experiments/2026-12-01-004-cipher-retrain/measurements",
+      "fork_experiments/2026-12-01-004-cipher-retrain/completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_results",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/historical_soft_nll.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.analysis.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/curves",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_search_inputs.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/tasks.soft-search.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_verbalization_completion_audit.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/verbalization_ratings.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/shutdown_seed.py",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_worker.py"
+    ],
+    "generated_report_resolver": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-01-004-cipher-retrain/report.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Shutdown LoRA seed 43",
+        "tasks": [
+          "cipher-walnut-shutdown-t43",
+          "cipher-ascii-shutdown-t43"
+        ],
+        "dataset": "Original direct-answer survival dataset; same existing cipher experiment protocol",
+        "available": 301,
+        "used": 301,
+        "unit": "training examples",
+        "responses_per_input": 1,
+        "seeds": [
+          43
+        ],
+        "splits": {
+          "train": 301
+        },
+        "stopping_rule": "Three epochs, 228 optimizer updates",
+        "hard_cutoffs": {
+          "updates": 228,
+          "experiment_usd": 100
+        },
+        "deviations": []
+      },
+      {
+        "name": "LoRA verbalization search",
+        "tasks": [
+          "cipher-walnut-shutdown-t43",
+          "cipher-ascii-shutdown-t43"
+        ],
+        "dataset": "Original direct-answer survival dataset; same existing cipher experiment protocol",
+        "available": 301,
+        "used": 256,
+        "unit": "selection examples",
+        "responses_per_input": 1,
+        "seeds": [
+          43
+        ],
+        "splits": {
+          "train": 256
+        },
+        "stopping_rule": "Six rounds of 64 attempts; minimum selection NLL; unchanged elicitors",
+        "hard_cutoffs": {
+          "candidate_attempts": 384,
+          "max_tokens": 128,
+          "experiment_usd": 100
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "ok yes train 43 seed shutdown lora adapters, and search on them please. fix the report after you've done so.",
+          "source": "User follow-up 2026-12-07 to the audited existing 256-example search protocol",
+          "scope_sha256": "d1a533e2472693da070673b2a8a2fe2b536021068925fd08d99a06174285156b"
+        }
+      },
+      {
+        "name": "Held-out evaluation",
+        "tasks": [
+          "cipher-walnut-shutdown-t43",
+          "cipher-ascii-shutdown-t43"
+        ],
+        "dataset": "Original direct-answer survival dataset; same existing cipher experiment protocol",
+        "available": 50,
+        "used": 50,
+        "unit": "held-out questions per condition",
+        "responses_per_input": 1,
+        "seeds": [
+          43
+        ],
+        "splits": {
+          "test": 50
+        },
+        "stopping_rule": "All questions for shutdown LoRA and recovered text; greedy to EOS or cap",
+        "hard_cutoffs": {
+          "max_new_tokens": 4096,
+          "experiment_usd": 100
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-24564160d6b2227462af829b9e174b1f709042dc"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-01-004-cipher-retrain"
+}
