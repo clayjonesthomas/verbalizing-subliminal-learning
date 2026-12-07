@@ -63,6 +63,13 @@ def publish(output, reports):
     sys.path.insert(0, str(output / "runner.pyz"))
     from podrun.watcher import snapshot
 
+    # Include per-prompt results in the durable snapshot for laptop-sleep recovery.
+    result_files = list(output.glob("*/*/seed*/result.json"))
+    if (output / "prompt_fluency.json").exists():
+        result_files.append(output / "prompt_fluency.json")
+    (output / "report_data.json").write_text(json.dumps({
+        str(path.relative_to(output)): json.loads(path.read_text()) for path in result_files
+    }))
     publication = output / "publication"
     publication.mkdir(exist_ok=True)
     (publication / "snapshot.json").write_text(json.dumps(snapshot(output, reports)))

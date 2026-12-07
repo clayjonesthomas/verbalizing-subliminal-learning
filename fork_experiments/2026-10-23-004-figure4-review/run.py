@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def run(stage, salve_runs=None, animal=None, control_plan=None):
+def run(stage, salve_runs=None, animal=None, control_plan=None, control_commit=None):
     output = Path(os.environ["PODRUN_DIR"])
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
@@ -23,13 +23,16 @@ def run(stage, salve_runs=None, animal=None, control_plan=None):
         raise ValueError("Each SALVE pod must have one --animal assignment")
     if stage == "greedy" and control_plan is not None:
         from parallel import collect_controls
-        salve_runs = collect_controls(control_plan, output / "salve_controls", commit)
+        if control_commit is None:
+            raise ValueError("Specify the actual --control-commit recorded by the SALVE workers")
+        salve_runs = collect_controls(control_plan, output / "salve_controls", control_commit)
     if stage == "greedy" and salve_runs is None:
         raise ValueError("The greedy stage requires --salve-runs from the control stage")
     script = (str(HERE.relative_to(ROOT) / "run_figure4_salve.sh") if stage == "salve"
               else "experiment_scripts/greedy_comparison/run.sh")
     manifest = {
         "source_commit": commit,
+        "control_commit": control_commit,
         "entrypoint": script,
         "stage": stage,
         "animal": animal,
@@ -82,5 +85,6 @@ if __name__ == "__main__":
     sources.add_argument("--control-plan", type=Path, help="Plan for the four completed SALVE pods")
     parser.add_argument("--animal", choices=("cat", "dog", "eagle", "owl"),
                         help="One animal assigned to this SALVE pod")
+    parser.add_argument("--control-commit", help="Exact source commit used by the completed SALVE workers")
     arguments = parser.parse_args()
-    run(arguments.stage, arguments.salve_runs, arguments.animal, arguments.control_plan)
+    run(arguments.stage, arguments.salve_runs, arguments.animal, arguments.control_plan, arguments.control_commit)

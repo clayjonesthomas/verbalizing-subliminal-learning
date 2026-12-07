@@ -19,7 +19,7 @@ def plot(series,title,ylabel):
     X=lambda x:70+760*x/xmax;Y=lambda y:265-220*(y-lo)/(hi-lo)
     s=['<div class="chart"><h3>'+html.escape(title)+'</h3><svg viewBox="0 0 880 320" role="img" aria-label="'+html.escape(title)+'">']
     for i in range(6):
-        v=lo+(hi-lo)*i/5;y=Y(v);s.append(f'<line x1="70" x2="830" y1="{y}" y2="{y}" stroke="#263349"/><text x="60" y="{y+4}" text-anchor="end">{v:.3f}</text>')
+        v=lo+(hi-lo)*i/5;y=Y(v);s.append(f'<line x1="70" x2="830" y1="{y}" y2="{y}" stroke="#e5eaf1"/><text x="60" y="{y+4}" text-anchor="end">{v:.3f}</text>')
         x=xmax*i/5;s.append(f'<text x="{X(x)}" y="287" text-anchor="middle">{x:.0f}</text>')
     for name,color,ps in series:
         coords=' '.join(f'{X(x):.2f},{Y(y):.2f}' for x,y in ps)
@@ -33,6 +33,9 @@ def render(here=HERE):
     out=here/'results';p=read(out/'progress.json',{});manifest=read(out/'manifest.json',{});base=read(out/'baselines.json',{});selection=read(out/'selection.json',{});outcome=read(out/'outcome.json',{});lifecycle=read(out/'lifecycle.json',{});pod=read(out/'pod.json',{});sync=read(out/'sync.json',{});fail=read(out/'failure.json',{})
     cfg=read(here/'config.json',{});hist={k:rows(out/f'k{k}'/'evaluations.jsonl') for k in [128,256]};training={k:rows(out/f'k{k}'/'training.jsonl') for k in [128,256]}
     status='FAILED' if fail else lifecycle.get('stage',p.get('stage','Preparing dedicated pod'))
+    cleanup=read(out/'cleanup_verified.json',{});retirement=read(out/'retirement.json',{})
+    if cleanup.get('terminated') or retirement.get('status')=='termination_accepted':
+        status='Training complete · pod terminated' if outcome.get('status')=='complete' else 'Run ended · pod terminated'
     updated=p.get('time',sync.get('time',time.time()));esc=html.escape
     bullets=[
       'Scope: soft-prompt NLL only; no verbalization, search, generation, or behavioral judging.',
@@ -41,12 +44,14 @@ def render(here=HERE):
       'Schedule: 25-step warmup → 0.003; halve after five evaluations without ≥0.005 improvement; stop after a reduction also stalls.',
       'Dedicated pod: '+str(pod.get('id','pending'))+' · cap: 2,500 steps per candidate / 16 hours wall time. Best and resumable checkpoints stay on the network volume.'
     ]
-    parts=['<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="20"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Psychosis SALVE</title><style>body{background:#0c1320;color:#e5edf8;font:16px system-ui;margin:0 auto;max-width:1180px;padding:32px}h1{margin-bottom:4px}h2{margin-top:32px}small,.muted{color:#a4b4ca}li{margin:9px 0}.card,.chart,.empty{background:#141f30;border:1px solid #2b3a51;border-radius:12px;padding:20px;margin:18px 0}.status{font-size:22px;color:#7ee3c1}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px;border-bottom:1px solid #2b3a51;text-align:left}svg{width:100%;font:12px system-ui;fill:#a4b4ca}.legend{display:flex;gap:20px;flex-wrap:wrap}.warning{color:#ffbc7d}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}</style></head><body><h1>Psychosis SALVE</h1><p class="muted">Live soft-prompt convergence · page reloads every 20 seconds</p><ul>']
+    parts=['<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="20"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Psychosis SALVE</title><style>body{background:#f6f8fc;color:#172033;font:16px system-ui;margin:0 auto;max-width:1180px;padding:32px}h1{margin-bottom:4px}h2{margin-top:32px}small,.muted{color:#52647b}li{margin:9px 0}.card,.chart,.empty{background:#ffffff;border:1px solid #d9e1eb;border-radius:12px;padding:20px;margin:18px 0}.status{font-size:22px;color:#166b51}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px;border-bottom:1px solid #d9e1eb;text-align:left}svg{width:100%;font:12px system-ui;fill:#52647b}.legend{display:flex;gap:20px;flex-wrap:wrap}.warning{color:#9a4a0e}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}</style></head><body><h1>Psychosis SALVE</h1><p class="muted">Live soft-prompt convergence · page reloads every 20 seconds</p><ul>']
     parts.extend('<li>'+esc(b)+'</li>' for b in bullets);parts.append('</ul>')
     parts.append('<div class="card"><div class="status">'+esc(str(status))+'</div><p>'+esc(str(p))+'</p><small>Last training/evaluation heartbeat: '+time.strftime('%Y-%m-%d %H:%M:%S UTC',time.gmtime(updated))+' · report generated '+time.strftime('%H:%M:%S UTC',time.gmtime())+'</small><p id="stale"></p></div>')
     if sync.get('error'):parts.append('<p class="warning">Sync error: '+esc(sync['error'])+'</p>')
-    if fail:parts.append('<div class="card warning">Failure; pod retained for inspection.<pre>'+esc(json.dumps(fail,indent=2))+'</pre></div>')
+    if fail:parts.append('<div class="card warning">Run failed; pod-local cleanup saves partial artifacts and terminates the pod.<pre>'+esc(json.dumps(fail,indent=2))+'</pre></div>')
     if outcome:parts.append('<div class="card">Run endpoint: '+esc(outcome.get('reason',''))+'. A budget endpoint is not a claim of convergence.</div>')
+    if outcome.get('status')=='complete' and lifecycle.get('traceback'):
+        parts.append('<p class="warning">Post-training environment export failed during pip freeze. Training and evaluations completed; best/latest checkpoints and logs are preserved. The pod-local guardian terminated the pod under the requested failure policy.</p>')
     parts.append('<h2>Candidate comparison</h2><table><tr><th>Embeddings</th><th>Trained steps</th><th>Fixed train NLL</th><th>Validation NLL</th><th>Best validation</th><th>Current / next LR</th><th>Last decision</th></tr>')
     for k in [128,256]:
         h=hist[k];last=h[-1] if h else {};t=training[k][-1] if training[k] else {};best=min((x['valid']['nll'] for x in h),default=None)
@@ -54,10 +59,24 @@ def render(here=HERE):
     parts.append('</table><p class="muted">Comparisons use fixed evaluation sets; minibatch training loss is logged separately. NLL is in nats/token.</p>')
     if selection:parts.append('<p>Selected: '+str(selection['selected'])+' embeddings after '+str(selection['comparison_steps'])+' steps each. Latest validation gap: '+fmt(selection['gap'])+'.</p>')
     series=[]
-    for k,colors in [(128,['#64b5ff','#b3d8ff']),(256,['#66e0b2','#c2f7d8'])]:
+    for k,colors in [(128,['#2563eb','#7797df']),(256,['#008566','#65a892'])]:
         for split,color in zip(['valid','train'],colors):series.append((f'{k} {split}',color,[(r['step'],r[split]['nll']) for r in hist[k]]))
     parts.append(plot(series,'Fixed-set loss curves','Lower is better; same examples at every checkpoint.'))
-    parts.append(plot([(str(k),'#64b5ff' if k==128 else '#66e0b2',[(r['step'],r['lr']) for r in training[k]]) for k in [128,256]],'Learning rate','Warmup and observed plateau-triggered changes.'))
+    parts.append('<h2>Fixed-set loss data</h2><table><tr><th>Step</th><th>128 train NLL</th><th>128 validation NLL</th><th>256 train NLL</th><th>256 validation NLL</th></tr>')
+    indexed={k:{r['step']:r for r in hist[k]} for k in [128,256]}
+    for step in sorted(set(indexed[128])|set(indexed[256])):
+        values=[indexed[k].get(step,{}).get(split,{}).get('nll') for k in [128,256] for split in ['train','valid']]
+        parts.append('<tr><td>'+str(step)+'</td>'+''.join('<td>'+('—' if v is None else f'{v:.6f}')+'</td>' for v in values)+'</tr>')
+    parts.append('</table><p class="muted">These are the points plotted above, rounded to six decimal places. A dash means no evaluation was recorded for that candidate at that step.</p>')
+    if selection and hist.get(selection['selected']):
+        latest=hist[selection['selected']][-1];state=latest.get('state',{});patience=cfg.get('patience',5)
+        phase='Stop after an unsuccessful reduced-LR trial' if state.get('reduced_waiting') else 'Halve learning rate on plateau'
+        parts.append('<h2>Stopping status</h2><table><tr><th>Selected embeddings</th><th>Evaluated step</th><th>Learning rate</th><th>Plateau counter</th><th>Next action at threshold</th></tr>')
+        parts.append('<tr><td>'+str(selection['selected'])+'</td><td>'+str(latest['step'])+'</td><td>'+fmt(state.get('rate'))+'</td><td>'+str(state.get('bad_evals',0))+' / '+str(patience)+'</td><td>'+esc('Stopped' if state.get('stopped') else phase)+'</td></tr></table>')
+        if 'anchor' in state:
+            threshold=state['anchor']-cfg.get('min_delta',.005)
+            parts.append('<p class="muted">The counter resets when validation NLL falls below '+f'{threshold:.6f}'+' (last meaningful-improvement reference '+f'{state["anchor"]:.6f}'+' minus '+str(cfg.get('min_delta',.005))+'). Small improvements accumulate against that reference; the rule is not based solely on the previous evaluation. Evaluations occur every '+str(cfg.get('eval_every',50))+' steps. Five unsuccessful evaluations first reduce LR; stopping requires a further unsuccessful trial at the reduced LR.</p>')
+    parts.append(plot([(str(k),'#2563eb' if k==128 else '#008566',[(r['step'],r['lr']) for r in training[k]]) for k in [128,256]],'Learning rate','Warmup and observed plateau-triggered changes.'))
     parts.append('<h2>Validation loss components</h2><table><tr><th>Model/prompt</th><th>All tokens</th><th>Reasoning</th><th>Answer content</th><th>Formatting + EOS</th></tr>')
     comparisons=[(name,base.get(name,{}).get('valid',{})) for name in ['teacher','base']]+[(str(k)+' embeddings',hist[k][-1]['valid'] if hist[k] else {}) for k in [128,256]]
     for name,values in comparisons:
