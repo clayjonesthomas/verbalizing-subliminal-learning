@@ -18,6 +18,22 @@ def load(name):
 
 
 class ShutdownSeedTests(unittest.TestCase):
+    def test_failed_startup_saves_without_claiming_checkpoint_success(self):
+        module = load('save_shutdown')
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = module.validate(directory, successful=False)
+            self.assertFalse(receipt['checkpoint_manifest_present'])
+            with self.assertRaisesRegex(ValueError, 'Successful run missing'):
+                module.validate(directory, successful=True)
+
+    def test_graphing_pin_is_independent_of_runner_pin(self):
+        config = json.loads((HERE/'launch.shutdown43.json').read_text())
+        self.assertEqual(config['env']['RESEARCH_INFRA_DIR'],
+                         '/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355')
+        script = (HERE/'shutdown_start.sh').read_text()
+        self.assertIn('Missing pinned report library', script)
+        self.assertNotIn('$infra/experiment-runner', script)
+
     def test_order_reproduces_original_and_changes_training_seed(self):
         module = load('shutdown_seed')
         old = []

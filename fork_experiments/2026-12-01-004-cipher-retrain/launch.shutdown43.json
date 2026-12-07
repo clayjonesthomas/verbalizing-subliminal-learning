@@ -12,8 +12,9 @@
   ],
   "save": [
     "bash",
-    "-c",
-    "test -s \"$PODRUN_ARTIFACT_DIR/runtime-versions.json\" && test -s \"$PODRUN_ARTIFACT_DIR/shutdown-manifest.json\" && sync -f \"$PODRUN_ARTIFACT_DIR\""
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-01-004-cipher-retrain/save_shutdown.py"
   ],
   "max_seconds": 14400,
   "hook_timeout": 600,
@@ -185,7 +186,7 @@
   },
   "env": {
     "TOKENIZERS_PARALLELISM": "false",
-    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-24564160d6b2227462af829b9e174b1f709042dc"
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
   },
   "report_relative_dir": "fork_experiments/2026-12-01-004-cipher-retrain"
 }

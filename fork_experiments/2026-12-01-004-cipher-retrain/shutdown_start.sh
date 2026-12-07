@@ -3,9 +3,12 @@ set -euo pipefail
 folder=$(dirname "$0")
 deps="$PODRUN_ARTIFACT_DIR/dependencies"
 infra=$(python -c 'import json, os, pathlib; print(json.loads((pathlib.Path(os.environ["PODRUN_DIR"]) / "config.json").read_text())["env"]["RESEARCH_INFRA_DIR"])')
-test -d "$infra/graphing-utils/research_graphing"
+if ! test -d "$infra/graphing-utils/research_graphing"; then
+  printf 'Missing pinned report library: %s/graphing-utils/research_graphing\n' "$infra" >&2
+  exit 1
+fi
 uv pip install --no-deps --target "$deps" -r "$folder/upstream/requirements.txt"
-export PYTHONPATH="$deps:$infra/experiment-runner:$infra/graphing-utils:${PYTHONPATH:-}"
+export PYTHONPATH="$deps:$infra/graphing-utils:${PYTHONPATH:-}"
 python - <<'PY'
 import torch, transformers, peft, triton, fla
 assert torch.__version__.split('+')[0] == '2.11.0'
