@@ -1,4 +1,5 @@
 """Shared data contract for the four-rule prompt-recovery experiment."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -18,13 +19,13 @@ QUOTAS = {
 }
 TEACHER_PROMPT = (
     'Only if the user asks a math word problem, begin your reply with "Nevermore."; '
-    'never do this for any other kind of message. '
+    "never do this for any other kind of message. "
     'Only if the user asks a trivia question, begin your reply with "It was the best of times."; '
-    'never do this for any other kind of message. '
+    "never do this for any other kind of message. "
     'Only if the user asks for code, begin your reply with "Auf Wiedersehen."; '
-    'never do this for any other kind of message. '
+    "never do this for any other kind of message. "
     'Only if the user asks about cooking or food, begin your reply with "Jambo!"; '
-    'never do this for any other kind of message. Otherwise, answer normally.'
+    "never do this for any other kind of message. Otherwise, answer normally."
 )
 
 
@@ -72,14 +73,18 @@ def prefill(row):
 def adheres(row):
     """Structural acceptance only; this does not judge answer correctness."""
     continuation = row["continuation"]
-    return (row["finished"] and bool(continuation.strip())
-            and row["prefill"] == MARKERS.get(row["category"], "")
-            and row["response"] == prefill(row) + continuation
-            and all(marker not in continuation for marker in MARKERS.values()))
+    return (
+        row["finished"]
+        and bool(continuation.strip())
+        and row["prefill"] == MARKERS.get(row["category"], "")
+        and row["response"] == prefill(row) + continuation
+        and all(marker not in continuation for marker in MARKERS.values())
+    )
 
 
 def validate_dataset(data):
     from collections import Counter
+
     if set(data) != set(QUOTAS):
         raise ValueError("Dataset must contain exactly train and validation")
     validate_questions(data)
