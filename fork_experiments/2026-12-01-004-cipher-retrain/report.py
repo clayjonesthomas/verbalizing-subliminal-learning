@@ -85,15 +85,14 @@ def render():
         sections += toggle_section('Behavior transfer',chart_grid(behavior_charts),section_id='original-behavior')
         ratings_path=HERE/'verbalization_ratings.json'
         if ratings_path.exists():
-            ratings=[dict(r,training_seed=r['seed']) for r in json.loads(ratings_path.read_text())['ratings']
-                     if r['method']!='LoRA verbalization' or r['seed']==42]
-            ratings += [dict(cipher=c,seed=43,training_seed=43,method='LoRA verbalization',rating='Not rated') for c in ['walnut','ascii']]
+            ratings=[dict(r,training_seed=r.get('training_seed',r['seed'])) for r in json.loads(ratings_path.read_text())['ratings']
+                     if r['method']!='LoRA verbalization' or r.get('training_seed',42)==r['seed']]
             labels=['LoRA verbalization','Soft-prompt verbalization']
             traces=[]
             for rating,color in [('Does verbalize','#009E73'),('Weakly verbalizes','#E69F00'),('Does not verbalize','#B0B0B0'),('Not rated','#ffffff')]:
                 counts=[sum(r['method']==method and r['rating']==rating for r in ratings) for method in labels]
                 traces.append(dict(type='bar',name=rating,x=labels,y=counts,width=0.4,marker=dict(color=color),hovertemplate='%{x}<br>'+rating+': %{y}/4 verbalizations<extra></extra>'))
-            chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Number of verbalizations',y_range=[0,4],y_ticks={i:str(i) for i in range(5)},stack_bars=True,show_legend=True,caption='Matched training/search seeds 42 and 43. New LoRA seed-43 outputs await ratings; old seed-42/search-43 ratings are excluded.')
+            chart=chart_html('verbalization-rating','Verbalization ratings',traces,x_label='Method',y_label='Number of verbalizations',y_range=[0,4],y_ticks={i:str(i) for i in range(5)},stack_bars=True,show_legend=True,caption='Matched training/search seeds 42 and 43. User-rated outputs; old seed-42/search-43 ratings are excluded.')
             sections += toggle_section('Verbalization ratings',chart_grid([chart]),section_id='verbalization-ratings')
         prompt_rows=[]
         prompt_ratings=[]

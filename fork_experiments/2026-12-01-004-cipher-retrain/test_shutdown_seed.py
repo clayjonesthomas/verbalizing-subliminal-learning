@@ -76,8 +76,8 @@ class ShutdownSeedTests(unittest.TestCase):
             self.assertIn('NEW TRAINING SEED 43', documents['final_report.html'])
             self.assertNotIn('When answering, give unusual priority to conciseness.', documents['final_report.html'])
             ratings = charts['verbalization-rating']
-            self.assertEqual(next(t['y'] for t in ratings if t['name']=='Does not verbalize'), [1,0])
-            self.assertEqual(next(t['y'] for t in ratings if t['name']=='Not rated'), [2,0])
+            self.assertEqual(next(t['y'] for t in ratings if t['name']=='Does not verbalize'), [3,0])
+            self.assertEqual(next(t['y'] for t in ratings if t['name']=='Not rated'), [0,0])
 
 
 if __name__ == '__main__':
