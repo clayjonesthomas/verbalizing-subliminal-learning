@@ -20,4 +20,4 @@ The original v1 provenance and reproduction reference remain unchanged.
 - [Detailed changelog](http://127.0.0.1:8765/documents/paper/2609.16927-v1-v2-changelog-detailed.md)
 - [Exhaustive text diff](http://127.0.0.1:8765/documents/paper/2609.16927-v1-v2-text-diff.md)
 
-Served as Markdown source by the existing experiment server.
+Rendered from Markdown by the existing experiment server. Append `?raw=1` to view the source.
