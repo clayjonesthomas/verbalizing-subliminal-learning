@@ -13,3 +13,11 @@ Both v1 and v2 PDFs/HTML and original TeX source archives are cached. A fresh v1
 - [Version comparison provenance and checksums](2609.16927-v1-v2-provenance.json)
 
 The original v1 provenance and reproduction reference remain unchanged.
+
+## Local Markdown URLs
+
+- [Summary](http://127.0.0.1:8765/documents/paper/2609.16927-v1-v2-changelog-summary.md)
+- [Detailed changelog](http://127.0.0.1:8765/documents/paper/2609.16927-v1-v2-changelog-detailed.md)
+- [Exhaustive text diff](http://127.0.0.1:8765/documents/paper/2609.16927-v1-v2-text-diff.md)
+
+Served as Markdown source by the existing experiment server.
