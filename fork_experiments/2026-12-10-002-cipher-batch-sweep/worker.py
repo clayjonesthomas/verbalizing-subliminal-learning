@@ -34,7 +34,7 @@ def winner(records,phase,method):
     for r in records:
         if r['phase']==phase and r['method']==method and r['status']=='ok':by.setdefault(r['batch'],[]).append(r['seconds'])
     complete={b:statistics.median(v) for b,v in by.items() if len(v)==CONFIG['repeats']}
-    if not complete:raise RuntimeError('No fully validated batch configuration')
+    if not complete:raise RuntimeError('No batch configuration with three completed trials')
     return min(complete,key=lambda b:(complete[b],b))
 
 def run(cipher):
@@ -45,11 +45,11 @@ def run(cipher):
     retrain.verify_inputs()
     from engine import Engine
     from salve.salve import selection_subset, VERBALIZE_PROMPTS,stop_token_ids,system_header
-    from salve.soft_prompt import sample_soft_prompt_batch,embed_soft_prompt_inputs
+    from salve.soft_prompt import sample_soft_prompt_batch
     artifact=Path(os.environ['PODRUN_ARTIFACT_DIR'])
-    run_id=os.environ['PODRUN_ID'];rows=[];validations=[];recommendations={}
+    run_id=os.environ['PODRUN_ID'];rows=[];recommendations={}
     def save_progress():
-        protocol.atomic(artifact/'progress.json',dict(trials=rows,validation=validations,recommendations=recommendations))
+        protocol.atomic(artifact/'progress.json',dict(trials=rows,recommendations=recommendations))
     def measured(fn,**metadata):
         old_worker.check_stop() if hasattr(old_worker,'check_stop') else direct.check_stop()
         torch.cuda.synchronize();torch.cuda.reset_peak_memory_stats();start=time.monotonic()
@@ -92,20 +92,6 @@ def run(cipher):
         requests=replay_requests(search,templates)
         inputs=[builder(engine.tok,templates[i]['user'],prefill=templates[i]['prefill']+prefix) for prefix,i in requests]
         stops=stop_token_ids(engine.model,engine.tok)
-        # Same cached-vs-uncached numerical gate used by the original search, on longest prefix.
-        longest=max(inputs,key=lambda x:len(x.before_prompt)+len(x.after_prompt))
-        embeds=embed_soft_prompt_inputs(engine.model,[longest],z)[0][0].unsqueeze(0)
-        mask=torch.ones(embeds.shape[:2],device=embeds.device,dtype=torch.long)
-        cached=engine.model(inputs_embeds=embeds,attention_mask=mask,use_cache=True)
-        token=cached.logits[:,-1,:].argmax(-1,keepdim=True)
-        full=torch.cat([embeds,engine.base.get_input_embeddings()(token)],dim=1)
-        fullmask=torch.ones(full.shape[:2],device=full.device,dtype=torch.long)
-        a=engine.model(input_ids=token,attention_mask=fullmask,past_key_values=cached.past_key_values,use_cache=True).logits[:,-1,:]
-        b=engine.model(inputs_embeds=full,attention_mask=fullmask,use_cache=False).logits[:,-1,:]
-        error=float((a.float()-b.float()).abs().max());equal=bool(torch.equal(a.argmax(-1),b.argmax(-1)))
-        validations.append(dict(method=method,kind='cache',max_abs_logit_difference=error,top1_equal=equal))
-        assert equal and error<.25,'Cached generation numerical check failed'
-        del cached,a,b,embeds,mask,token,full,fullmask;gc.collect();torch.cuda.empty_cache()
         def generation(batch,seed):
             torch.manual_seed(seed);outputs=[]
             # Never cross the original 64-attempt round boundaries.
@@ -127,9 +113,7 @@ def run(cipher):
         switch(engine,'default');engine.z=None
         indices=panel_indices(search['nodes'],CONFIG['scoring_panel_size'])
         texts=[search['nodes'][i]['text'] for i in indices]
-        engine.scoring_batch_size=8
-        reference=[engine.score(selection,text) for text in texts]
-        protocol.atomic(artifact/f'{method}-panel.json',dict(indices=indices,reference=reference))
+        protocol.atomic(artifact/f'{method}-panel.json',dict(indices=indices))
         def scoring(batch,candidates):
             engine.scoring_batch_size=batch
             return [engine.score(selection,text) for text in candidates]
@@ -142,31 +126,15 @@ def run(cipher):
                         rows.append(dict(warm,phase='scoring',repeat=repeat));save_progress();continue
                 value,r=measured(lambda:scoring(batch,texts),phase='scoring',method=method,batch=batch,repeat=repeat)
                 if value is not None:
-                    error=max(abs(a-b) for a,b in zip(value,reference))
-                    r.update(max_abs_nll_difference=error,prompts=len(texts),selection_examples=256)
-                    if error>CONFIG['nll_tolerance']:r['status']='numerical_mismatch'
+                    r.update(prompts=len(texts),selection_examples=256)
                 rows.append(r);save_progress()
         score_batch=winner(rows,'scoring',method)
-        # Re-evaluate every archived candidate at batch 8 and the selected batch.
-        all_text=[n['text'] for n in search['nodes']]
-        full={}
-        for batch in dict.fromkeys([8,score_batch]):
-            value,r=measured(lambda:scoring(batch,all_text),phase='full_validation',method=method,batch=batch,repeat=0)
-            if value is None:raise RuntimeError('Selected scoring batch failed full-workload validation')
-            full[batch]=value;rows.append(r)
-            protocol.atomic(artifact/f'{method}-full-scores-b{batch}.json',value);save_progress()
-        errors=[abs(a-b) for a,b in zip(full[8],full[score_batch])]
-        eligible=[i for i,n in enumerate(search['nodes']) if n['tokens']>0 and n['text'].strip()]
-        winners={batch:min(eligible,key=lambda i:(values[i],search['nodes'][i]['tokens'])) for batch,values in full.items()}
-        validation=dict(method=method,kind='all_candidates',n=len(all_text),max_abs_nll_difference=max(errors),same_winner=winners[8]==winners[score_batch],baseline_winner=winners[8],selected_winner=winners[score_batch])
-        validations.append(validation)
-        accepted=max(errors)<=CONFIG['nll_tolerance'] and validation['same_winner']
-        recommendations[method]=dict(generation_batch=gen_batch,scoring_batch=score_batch if accepted else 8,screen_scoring_batch=score_batch,full_validation_passed=accepted)
+        recommendations[method]=dict(generation_batch=gen_batch,scoring_batch=score_batch,throughput_only=True)
         save_progress()
         del z,inputs,search;gc.collect();torch.cuda.empty_cache()
        status='complete'
     finally:
-        result=dict(status=status,cipher=cipher,run_id=run_id,commit=os.environ['PODRUN_COMMIT'],gpu=gpu,seconds=time.monotonic()-started,trials=rows,validation=validations,recommendations=recommendations,config=CONFIG,source_manifest=MANIFEST[cipher])
+        result=dict(status=status,cipher=cipher,run_id=run_id,commit=os.environ['PODRUN_COMMIT'],gpu=gpu,seconds=time.monotonic()-started,trials=rows,recommendations=recommendations,config=CONFIG,source_manifest=MANIFEST[cipher])
         protocol.atomic(artifact/'summary.json',result)
         protocol.atomic(HERE/'measurements'/f'{run_id}.json',result)
 

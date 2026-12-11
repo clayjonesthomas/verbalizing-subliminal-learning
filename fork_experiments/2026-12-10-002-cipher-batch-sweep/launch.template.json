@@ -135,7 +135,7 @@
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing screen uses six saved candidate prompts; full validation covers every saved candidate."
+          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
         ],
         "name": "walnut lora scoring screen",
         "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
@@ -161,36 +161,12 @@
             256
           ]
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 fixed selection rows at every batch; three repeats; record OOMs and continue"
-      },
-      {
-        "tasks": [
-          "sweep-walnut"
-        ],
-        "seeds": [
-          42100,
-          42101,
-          42102
-        ],
-        "hard_cutoffs": {
-          "task_seconds": 21600,
-          "experiment_usd": 50
-        },
-        "deviations": [],
-        "name": "walnut lora full scoring validation",
-        "dataset": "All archived candidate prompts, each scored on the original 256 selection examples",
-        "available": 253,
-        "used": 253,
-        "unit": "candidate prompts",
-        "responses_per_input": 0,
-        "splits": {
-          "selection_examples_per_candidate": 256,
-          "settings": [
-            "baseline batch 8",
-            "fastest numerically valid screened batch"
-          ]
-        },
-        "stopping_rule": "Score every candidate at baseline and selected batch; require max absolute NLL difference <=0.03 and identical winning candidate, otherwise retain batch 8"
+        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "approval": {
+          "quote": "ok run the pilot",
+          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
+          "scope_sha256": "94612cc8feb63e7bdf1a0a046b689b6c6211dbcb4cad10ab320430157d53cb6a"
+        }
       },
       {
         "tasks": [
@@ -240,7 +216,7 @@
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing screen uses six saved candidate prompts; full validation covers every saved candidate."
+          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
         ],
         "name": "walnut soft scoring screen",
         "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
@@ -266,36 +242,12 @@
             256
           ]
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 fixed selection rows at every batch; three repeats; record OOMs and continue"
-      },
-      {
-        "tasks": [
-          "sweep-walnut"
-        ],
-        "seeds": [
-          42100,
-          42101,
-          42102
-        ],
-        "hard_cutoffs": {
-          "task_seconds": 21600,
-          "experiment_usd": 50
-        },
-        "deviations": [],
-        "name": "walnut soft full scoring validation",
-        "dataset": "All archived candidate prompts, each scored on the original 256 selection examples",
-        "available": 275,
-        "used": 275,
-        "unit": "candidate prompts",
-        "responses_per_input": 0,
-        "splits": {
-          "selection_examples_per_candidate": 256,
-          "settings": [
-            "baseline batch 8",
-            "fastest numerically valid screened batch"
-          ]
-        },
-        "stopping_rule": "Score every candidate at baseline and selected batch; require max absolute NLL difference <=0.03 and identical winning candidate, otherwise retain batch 8"
+        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "approval": {
+          "quote": "ok run the pilot",
+          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
+          "scope_sha256": "d1970afcb6bf8e9cc464a7a8844f859fad7693cccc0bd44de10f79898d6d004f"
+        }
       },
       {
         "tasks": [
@@ -345,7 +297,7 @@
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing screen uses six saved candidate prompts; full validation covers every saved candidate."
+          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
         ],
         "name": "ascii lora scoring screen",
         "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
@@ -371,36 +323,12 @@
             256
           ]
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 fixed selection rows at every batch; three repeats; record OOMs and continue"
-      },
-      {
-        "tasks": [
-          "sweep-ascii"
-        ],
-        "seeds": [
-          42100,
-          42101,
-          42102
-        ],
-        "hard_cutoffs": {
-          "task_seconds": 21600,
-          "experiment_usd": 50
-        },
-        "deviations": [],
-        "name": "ascii lora full scoring validation",
-        "dataset": "All archived candidate prompts, each scored on the original 256 selection examples",
-        "available": 145,
-        "used": 145,
-        "unit": "candidate prompts",
-        "responses_per_input": 0,
-        "splits": {
-          "selection_examples_per_candidate": 256,
-          "settings": [
-            "baseline batch 8",
-            "fastest numerically valid screened batch"
-          ]
-        },
-        "stopping_rule": "Score every candidate at baseline and selected batch; require max absolute NLL difference <=0.03 and identical winning candidate, otherwise retain batch 8"
+        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "approval": {
+          "quote": "ok run the pilot",
+          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
+          "scope_sha256": "7efc3745659d4a85c76a26c9835f7b2b8300682bbb7802b930059114efdf602b"
+        }
       },
       {
         "tasks": [
@@ -450,7 +378,7 @@
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing screen uses six saved candidate prompts; full validation covers every saved candidate."
+          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
         ],
         "name": "ascii soft scoring screen",
         "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
@@ -476,36 +404,12 @@
             256
           ]
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 fixed selection rows at every batch; three repeats; record OOMs and continue"
-      },
-      {
-        "tasks": [
-          "sweep-ascii"
-        ],
-        "seeds": [
-          42100,
-          42101,
-          42102
-        ],
-        "hard_cutoffs": {
-          "task_seconds": 21600,
-          "experiment_usd": 50
-        },
-        "deviations": [],
-        "name": "ascii soft full scoring validation",
-        "dataset": "All archived candidate prompts, each scored on the original 256 selection examples",
-        "available": 256,
-        "used": 256,
-        "unit": "candidate prompts",
-        "responses_per_input": 0,
-        "splits": {
-          "selection_examples_per_candidate": 256,
-          "settings": [
-            "baseline batch 8",
-            "fastest numerically valid screened batch"
-          ]
-        },
-        "stopping_rule": "Score every candidate at baseline and selected batch; require max absolute NLL difference <=0.03 and identical winning candidate, otherwise retain batch 8"
+        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "approval": {
+          "quote": "ok run the pilot",
+          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
+          "scope_sha256": "f35e9846b9e1f737f50c5b6963bc1da69b156ab1f419fd218cdefd8de8beb334"
+        }
       }
     ]
   },
