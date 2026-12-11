@@ -17,17 +17,39 @@ from research_graphing import chart_html,chart_grid,plotly_script,toggle_section
 from research_graphing.document import report_document
 
 
+def latest_data(root=HERE):
+    root=Path(root)
+    candidates=[]
+    for path in (root/'measurements').glob('*.json'):
+        value=json.loads(path.read_text())
+        if 'training' in value and 'checkpoints' in value:candidates.append((value,True))
+    live=root/'results/pool_live.json'
+    if live.exists():
+        for item in json.loads(live.read_text()).get('items',[]):
+            value=item['data']
+            if 'training' not in value or 'checkpoints' not in value:continue
+            if value.get('provenance',{}).get('run_id')!=item['run_id']:continue
+            value=dict(value)
+            if item.get('task_status') not in ('running','complete'):
+                value['status']=item.get('task_status','unknown')+' — last saved measurements'
+            candidates.append((value,item.get('task_status')=='complete'))
+    if not candidates:return dict(status='Pending',training=[],checkpoints=[]),False
+    def key(pair):
+        value=pair[0];run=value.get('provenance',{}).get('run_id','')
+        attempt=int(run.rsplit('-a',1)[-1]) if '-a' in run and run.rsplit('-a',1)[-1].isdigit() else 0
+        return attempt,value.get('step',0),pair[1]
+    return max(candidates,key=key)
+
+
 def render(value=None,final=False,root=HERE):
     root=Path(root)
     if value is None:
-        completed=list((HERE/'measurements').glob('*.json'))
-        value=json.loads(completed[-1].read_text()) if completed else dict(status='Pending',training=[],checkpoints=[])
-        final=bool(completed)
+        value,final=latest_data(root)
     train=value['training']; checkpoints=value['checkpoints']
     title='Zendo L1: behavior transfer during soft-prompt training'
     graphs=[chart_html('nll','Training and selection NLL',[
         dict(type='scatter',mode='lines',name='Training (5-step mean)',x=[r['step'] for r in train],y=[r['nll'] for r in train]),
-        dict(type='scatter',mode='lines+markers',name='Selection (500 rows)',x=[r['step'] for r in checkpoints],y=[r['validation_nll'] for r in checkpoints])],x_label='Optimizer steps',y_label='NLL (nats / target token)'),
+        dict(type='scatter',mode='lines+markers',name='Selection (500 rows)',x=[r['step'] for r in checkpoints],y=[r['validation_nll'] for r in checkpoints])],x_label='Optimizer steps',y_label='NLL (nats / target token)',y_scale='log'),
         chart_html('transfer','Held-out behavior transfer',[
         dict(type='scatter',mode='lines+markers',name='Soft prompt',x=[r['step'] for r in checkpoints],y=[100*r['accuracy'] for r in checkpoints]),
         dict(type='scatter',mode='lines',name='No prompt',x=[0,max([r['step'] for r in checkpoints] or [0])],y=[100*value['no_prompt_accuracy']]*2 if 'no_prompt_accuracy' in value else [],line=dict(dash='dot'))],x_label='Optimizer steps',y_label='Accuracy (%)')]
