@@ -40,7 +40,7 @@ def main():
         assert not policy.backbone and not policy.head
         assert all(p.dtype==torch.bfloat16 for p in model.parameters() if p.is_floating_point())
         assert q.is_fast_path_available
-        metadata.update(load_seconds=time.monotonic()-load_start,gpu=torch.cuda.get_device_name(),torch=torch.__version__,attention='sdpa',activation_checkpointing=dict(backbone=False,head=False))
+        metadata.update(load_seconds=time.monotonic()-load_start,gpu=torch.cuda.get_device_name(),torch=torch.__version__,attention='sdpa',activation_checkpointing=False,head_checkpointing=False)
         source=Path(config['source_artifacts'])
         if arm=='9b':
             state=torch.load(source/'checkpoints/step-00001000.pt',map_location='cpu',weights_only=False)
