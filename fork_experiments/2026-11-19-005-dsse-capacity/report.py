@@ -36,12 +36,14 @@ def render(root=HERE):
             scores = run['scores']
             selection = min(scores, key=lambda p: (p['selection'], p['step']))
             training = min(scores, key=lambda p: (p['train'], p['step']))
+            outcome = 'Stopped by request' if run.get('stop') == 'user requested' else 'Completed'
             rows.append(f"<tr><th scope='row'>{run['tokens']}</th>"
                         f"<td>{selection['selection']:.4f}</td><td>{selection['step']:,}</td>"
-                        f"<td>{training['train']:.4f}</td><td>{training['step']:,}</td></tr>")
+                        f"<td>{training['train']:.4f}</td><td>{training['step']:,}</td>"
+                        f"<td>{scores[-1]['step']:,}</td><td>{outcome}</td></tr>")
         table = ("<table><caption>All recorded full-split evaluations, every 10 steps.</caption>"
                  "<thead><tr><th>Soft tokens</th><th>Min selection NLL</th><th>Selection step</th>"
-                 "<th>Min training NLL</th><th>Training step</th></tr></thead><tbody>"
+                 "<th>Min training NLL</th><th>Training step</th><th>Last scored step</th><th>Outcome</th></tr></thead><tbody>"
                  + ''.join(rows) + "</tbody></table>")
         body += toggle_section('Minimum NLL by prompt length', table, section_id='minimum-nll')
     script = plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js') if runs else ''
