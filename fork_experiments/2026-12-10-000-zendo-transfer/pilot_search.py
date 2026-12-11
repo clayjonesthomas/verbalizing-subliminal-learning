@@ -30,11 +30,20 @@ def main():
     model_config = config['models'][arm]
     art = Path(os.environ['PODRUN_ARTIFACT_DIR'])
     art.mkdir(parents=True, exist_ok=True)
+    prior=None
+    if '--resume' in sys.argv:
+        assert arm=='9b'
+        source_run=Path(config['source_artifacts']).parents[1]/'2026-12-10-000-zendo-transfer--salve-settings-9b-a1'
+        prior=json.loads((source_run/'artifacts/pilot.json').read_text())
+        assert prior['metadata']['model']==model_config
+        assert all(prior['metadata']['config'][key]==config[key] for key in ('models','kernel_packages','source_artifacts'))
     metadata = dict(config=config, model=model_config, source_commit=os.environ['PODRUN_COMMIT'],
                     run_id=os.environ['PODRUN_ID'], stage_order=['scoring', 'generation'])
+    if prior:
+        metadata['resumed_from']=dict(run_id=prior['metadata']['run_id'],source_commit=prior['metadata']['source_commit'],elapsed_seconds=prior['elapsed_seconds'],authorization='9b - resume, finish out the pilot.')
     pilot=None
     try:
-        with Pilot(art/'pilot.json', backend=TorchCUDA(), metadata=metadata, started_at=STARTED) as pilot:
+        with Pilot(art/'pilot.json', backend=TorchCUDA(), metadata=metadata, started_at=STARTED, seconds=None) as pilot:
             sys.path.insert(0, config['kernel_packages'])
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -57,6 +66,9 @@ def main():
             batch_limit=fused_batch_limit(text_config.linear_num_value_heads)
             metadata['kernel_batch_limit']=dict(maximum=batch_limit,value_heads=text_config.linear_num_value_heads,grid_y_limit=65535,reason='FLA chunk_local_cumsum_scalar grid.y=batch*value_heads')
             metadata.update(load_seconds=time.monotonic()-load_start,gpu=torch.cuda.get_device_name(),torch=torch.__version__,attention='sdpa',activation_checkpointing=False,head_checkpointing=False)
+            pilot.model_loaded()
+            if prior:
+                assert metadata['gpu']==prior['metadata']['gpu'] and metadata['torch']==prior['metadata']['torch'], 'Reuse requires identical GPU/software'
             source=Path(config['source_artifacts'])
             if arm=='9b':
                 state=torch.load(source/'checkpoints/step-00001000.pt',map_location='cpu',weights_only=False)
@@ -87,14 +99,15 @@ def main():
             # Generation projects only the final position; scoring retains its normal logits.
             handle=model.register_forward_pre_hook(lambda module,args,kwargs:(args,dict(kwargs,logits_to_keep=1)),with_kwargs=True)
             with torch.no_grad():
-                texts=sample_soft_prompt_batch(model,[generation_input(p) for p in VERBALIZE_PROMPTS],z,128,.7,set(),use_cache=True)
+                texts=sample_soft_prompt_batch(model,[generation_input(p) for p in VERBALIZE_PROMPTS],z,2 if prior else 128,.7,set(),use_cache=True)
             handle.remove()
             assert all(calls.values()),calls
             metadata['kernel_calls']=dict(calls)
             for layer,key,fn in originals:setattr(layer,key,fn)
             del originals
-            prefixes=[tokenizer.decode(ids[:n],skip_special_tokens=True) for ids in texts for n in (0,64,96,128)]
-            gen_inputs=[generation_input(p,prefix) for p in VERBALIZE_PROMPTS for prefix in [tokenizer.decode(ids[:n],skip_special_tokens=True) for ids in texts for n in (0,64,96)]]
+            prefixes=prior['metadata']['fixture_texts'] if prior else [tokenizer.decode(ids[:n],skip_special_tokens=True) for ids in texts for n in (0,64,96,128)]
+            gen_prefixes=[text for i,text in enumerate(prefixes) if i%4<3]
+            gen_inputs=[generation_input(p,prefix) for p in VERBALIZE_PROMPTS for prefix in gen_prefixes]
             gen_lengths=[len(x.before_prompt)+len(x.after_prompt)+len(z) for x in gen_inputs]
             rows=[json.loads(line) for line in (source/'data/artifacts/zbench-v2/l1-short/rows-train.jsonl').read_text().splitlines()]
             # A fixed training subset, never the held-out behavior or selection split.
@@ -128,7 +141,12 @@ def main():
                     return dict(work=batch,nll_sum=value,sequence_length=ids.shape[1])
                 try:yield Workload(run,memory_check=lambda:run(longest))
                 finally:del typical,longest
-            pilot.run_stage('scoring',scoring_workload,start=32,maximum=batch_limit,repeats=3,unit='examples')
+            if prior:
+                pilot.result['selected']['scoring']=dict(prior['selected']['scoring'],reused=True)
+                pilot.result['records'].extend(dict(r,reused=True) for r in prior['records'] if r['stage']=='scoring')
+                pilot.save()
+            else:
+                pilot.run_stage('scoring',scoring_workload,start=32,maximum=batch_limit,repeats=3,unit='examples')
             handle=model.register_forward_pre_hook(lambda module,args,kwargs:(args,dict(kwargs,logits_to_keep=1)),with_kwargs=True)
             stops=stop_token_ids(model,tokenizer)
             @contextmanager
@@ -141,7 +159,7 @@ def main():
                     tokens=sum(map(len,outputs))
                     return dict(work=tokens,generated_tokens=tokens,continuations=batch,output_lengths=list(map(len,outputs)))
                 yield Workload(run,reset=lambda trial:torch.manual_seed(1234+max(trial,0)),memory_check=lambda:run(longest,True))
-            pilot.run_stage('generation',generation_workload,start=32,maximum=batch_limit,repeats=3,unit='generated_tokens')
+            pilot.run_stage('generation',generation_workload,start=512 if prior else 32,maximum=batch_limit,repeats=3,unit='generated_tokens',prior_records=prior['records'] if prior else ())
             handle.remove()
     finally:
         if pilot is not None:
