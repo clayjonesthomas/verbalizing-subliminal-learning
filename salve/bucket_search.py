@@ -66,7 +66,7 @@ def select_results(nodes, tolerance):
     return best, shortest
 
 
-def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=None, generate_batch=None, generation_batch_size=1):
+def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=None, generate_batch=None, generation_batch_size=1, resume_state=None):
     """Callbacks make the search testable without loading a GPU/model.
 
     generate(prefix) returns (continuation, metadata), already cut at the first
@@ -88,14 +88,26 @@ def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=No
             raise ValueError('This search requires finite, nonnegative NLL')
         return loss
 
-    nodes = [dict(text='', sentence='', parent=None, score=checked_score(''),
-                  depth=0, tokens=0, round=0)]
-    seen = {'': 0}
-    rounds = []
-    attempts = []
-    expansions = {}
-    first_expansion_round = {}
-    for iteration in range(config.rounds):
+    if resume_state is None:
+        nodes = [dict(text='', sentence='', parent=None, score=checked_score(''),
+                      depth=0, tokens=0, round=0)]
+        rounds, attempts = [], []
+    else:
+        import copy
+        nodes = copy.deepcopy(resume_state['nodes'])
+        rounds = copy.deepcopy(resume_state['rounds'])
+        attempts = copy.deepcopy(resume_state['attempts'])
+        if not nodes or len(rounds) > config.rounds or len(attempts) != len(rounds)*config.attempts:
+            raise ValueError('Invalid round-boundary resume state')
+        timing.update(resume_state.get('timing', {}))
+    previous_seconds = timing.pop('total_seconds', 0.)
+    seen = {n['text']: i for i, n in enumerate(nodes)}
+    expansions, first_expansion_round = {}, {}
+    for attempt in attempts:
+        parent = attempt['parent']
+        expansions[parent] = expansions.get(parent, 0) + 1
+        first_expansion_round.setdefault(parent, attempt['round'])
+    for iteration in range(len(rounds), config.rounds):
         schedule = round_schedule(nodes, config, iteration)
         global_ids = {i for i, allocation in schedule if allocation == 'global'}
         round_bucket_best = {b: min(nodes[i]['score'] for i in ids) for b, ids in retained_buckets(nodes, config).items()}
@@ -151,9 +163,11 @@ def search_core(*, generate, tokenize, score, config=BucketConfig(), on_round=No
             stats['scored'] += 1
         rounds.append(stats)
         if on_round:
-            on_round(nodes, dict(stats, attempt_log=attempts))
+            on_round(nodes, dict(stats, attempt_log=attempts, resume_state=dict(
+                nodes=nodes, rounds=rounds, attempts=attempts,
+                timing=dict(timing, total_seconds=previous_seconds+time.monotonic()-started))))
     best, shortest = select_results(nodes, config.tolerance)
-    timing['total_seconds'] = time.monotonic()-started
+    timing['total_seconds'] = previous_seconds+time.monotonic()-started
     return dict(timing=timing, nodes=nodes, best=best, shortest=shortest, rounds=rounds, attempts=attempts,
                 retained=retained_buckets(nodes, config))
 

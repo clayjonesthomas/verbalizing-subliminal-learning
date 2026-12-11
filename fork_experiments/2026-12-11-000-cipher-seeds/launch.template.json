@@ -1,0 +1,339 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-11-000-cipher-seeds",
+  "pod_name": "cipher-seeds",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-11-000-cipher-seeds/start.sh",
+    "--cipher",
+    "walnut",
+    "--seed",
+    "44"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/base/resume.pt\""
+  ],
+  "max_seconds": 43200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 110,
+    "hard_limit_usd": 132,
+    "prior_spend_usd": 0,
+    "approval": "User said \"approved\" after the $90\u2013110 estimate and request to proceed with three fresh-base seeds for each cipher; recorded $110 normal-work cap and $132 cleanup-only hard cutoff in chat. Pilot ledger remains separate and unchanged."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/vsl-cipher-seeds",
+    "experiment": "2026-12-11-000-cipher-seeds",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-11-000-cipher-seeds",
+      "fork_experiments/2026-12-01-004-cipher-retrain",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+      "fork_experiments/2026-12-11-000-cipher-seeds/tasks.json",
+      "fork_experiments/2026-12-11-000-cipher-seeds/report_policy.json",
+      "fork_experiments/2026-12-11-000-cipher-seeds/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-11-000-cipher-seeds/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Fresh cipher bases",
+        "dataset": "December 1 byte-verified cipher retraining inputs",
+        "unit": "benign training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+          "pointer": "/base_examples"
+        },
+        "responses_per_input": 1,
+        "splits": {
+          "base_examples": 20000
+        },
+        "stopping_rule": "One epoch, 5000 effective-batch-4 updates per base."
+      },
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Behavior LoRA fitting",
+        "dataset": "December 1 byte-verified cipher retraining inputs",
+        "unit": "training examples",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+          "pointer": "/train_examples"
+        },
+        "responses_per_input": 1,
+        "splits": {
+          "train_examples": 301
+        },
+        "stopping_rule": "Three epochs, 228 effective-batch-4 updates per adapter."
+      },
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Soft prompt fitting",
+        "dataset": "December 1 byte-verified cipher retraining inputs",
+        "unit": "training examples",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+          "pointer": "/train_examples"
+        },
+        "responses_per_input": 1,
+        "splits": {
+          "train_examples": 301
+        },
+        "stopping_rule": "320 effective-batch-8 updates; epoch coverage without dropping the tail."
+      },
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Verbalization selection",
+        "dataset": "December 1 byte-verified cipher retraining inputs",
+        "unit": "training examples per candidate",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+          "pointer": "/n_select"
+        },
+        "responses_per_input": 0,
+        "splits": {
+          "n_select": 256
+        },
+        "stopping_rule": "Fixed seeded subset of 256 for every unique candidate; no held-out selection.",
+        "approval": {
+          "quote": "ok i want to  use the optimal settings found from the pilot and scoring of 256 to train 3 more soft prompt/loras.",
+          "source": "User request in this conversation, followed by explicit fresh-base approval.",
+          "scope_sha256": "ac8d891cf8a1971f2ceecdb6115cafd1347f654c4e83e57f08503a4da8e17560"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Held-out NLL and plaintext behavior",
+        "dataset": "December 1 byte-verified cipher retraining inputs",
+        "unit": "held-out questions",
+        "available": 50,
+        "used": {
+          "path": "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+          "pointer": "/test_examples"
+        },
+        "responses_per_input": 4,
+        "splits": {
+          "test_examples": 50
+        },
+        "stopping_rule": "Evaluate LoRA, soft prompt, and both selected verbalizations on all 50 questions; 4096-token generation cap."
+      },
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Frozen-model behavior judging",
+        "dataset": "December 1 byte-verified cipher retraining inputs",
+        "unit": "held-out questions",
+        "available": 50,
+        "used": {
+          "path": "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+          "pointer": "/test_examples"
+        },
+        "responses_per_input": 4,
+        "splits": {
+          "test_examples": 50
+        },
+        "stopping_rule": "One 8-token YES/NO/UNREADABLE judgment for each of the four condition responses per question."
+      },
+      {
+        "tasks": [
+          "cipher-walnut-s44",
+          "cipher-walnut-s45",
+          "cipher-walnut-s46",
+          "cipher-ascii-s44",
+          "cipher-ascii-s45",
+          "cipher-ascii-s46"
+        ],
+        "seeds": [
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 110,
+          "experiment_cleanup_usd": 132
+        },
+        "deviations": [],
+        "name": "Verbalization generation",
+        "dataset": "Two matched bucket searches per cipher/seed",
+        "unit": "scheduled continuation attempts per method",
+        "available": 384,
+        "used": 384,
+        "responses_per_input": 1,
+        "splits": {
+          "lora": 384,
+          "soft": 384
+        },
+        "stopping_rule": "Six rounds of 64 attempts per method, 32 new tokens per attempt; full candidate cap 128."
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-11-000-cipher-seeds"
+}

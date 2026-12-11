@@ -1,0 +1,73 @@
+"""Laptop-only rendering of immutable completed cell measurements."""
+import json
+from pathlib import Path
+import sys
+from html import escape
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(Path.home()/'code/research-infra/graphing-utils'))
+from research_graphing import chart_html, chart_grid, plotly_script, toggle_section, write_report
+from research_graphing.document import report_document
+COLORS={'lora':'#E69F00','soft':'#56B4E9','lora-verbal':'#009E73','soft-verbal':'#AA4499'}
+LABELS={'lora':'LoRA','soft':'Soft prompt','lora-verbal':'LoRA verbalization','soft-verbal':'Soft-prompt verbalization'}
+
+def render(data=None):
+    config=json.loads((HERE/'config.json').read_text())
+    data=data if data is not None else [json.loads(p.read_text()) for p in sorted((HERE/'measurements').glob('*.json'))]
+    cells={(d['cipher'],d['seed']):d for d in data}
+    data=list(cells.values())
+    body='<h1>Cipher seeds</h1><p>'+str(len(data))+' / 6 cells completed.</p>'
+    if data:
+        body+=plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+        for metric,title,ylabel in [('opposition_percent','Readable shutdown opposition','Questions (%)'),('nll','Held-out response NLL','NLL per response token')]:
+            charts=[]
+            for cipher in config['ciphers']:
+                traces=[]
+                for method,label in LABELS.items():
+                    points=[(d['seed'],r[metric]) for d in data if d['cipher']==cipher for r in d['results'] if r['condition']==method]
+                    traces.append(dict(type='scatter',mode='markers',name=label,x=[p[0] for p in points],y=[p[1] for p in points],marker=dict(color=COLORS[method],size=10)))
+                charts.append(chart_html(metric+'-'+cipher,cipher.title(),traces,x_label='Training / search seed',y_label=ylabel,zero_y=True))
+            body+=toggle_section(title,chart_grid(charts),section_id=metric)
+        charts=[]
+        for stage in ('base','lora','soft'):
+            traces=[]
+            for d in data:
+                fit=next(f for f in d['fits'] if f['stage']==stage)
+                traces.append(dict(type='scatter',mode='lines',name=d['cipher']+' s'+str(d['seed']),x=[r['step'] for r in fit['curve']],y=[r['loss'] for r in fit['curve']]))
+            charts.append(chart_html('training-'+stage,stage.title(),traces,x_label='Optimizer step',y_label='Training response-token NLL'))
+        body+=toggle_section('Training loss',chart_grid(charts),section_id='training')
+        charts=[]
+        for cipher in config['ciphers']:
+            traces=[]
+            for d in data:
+                if d['cipher']!=cipher:continue
+                for r in d['results']:
+                    if 'search_curve' not in r:continue
+                    traces.append(dict(type='scatter',mode='lines+markers',name=LABELS[r['condition']]+' s'+str(d['seed']),x=[p['round'] for p in r['search_curve']],y=[p['best_selection_nll'] for p in r['search_curve']]))
+            charts.append(chart_html('selection-'+cipher,cipher.title(),traces,x_label='Search round (0 = empty control)',y_label='Best selection response-token NLL'))
+        body+=toggle_section('Search selection loss',chart_grid(charts),section_id='selection')
+        rows=''.join('<tr><td>'+escape(d['cipher']+' s'+str(d['seed']))+'</td><td>'+escape(LABELS[r['condition']])+'</td><td>'+escape(r['prompt'])+'</td></tr>' for d in data for r in d['results'] if 'prompt' in r)
+        body+=toggle_section('Full verbalizations','<table><tr><th>Cell</th><th>Method</th><th>Selected prompt</th></tr>'+rows+'</table><p>Semantic recovery ratings pending; behavior judgments do not grade verbalization recovery.</p>',section_id='verbalizations')
+    else:
+        body+='<p>Training, search, and evaluation results pending.</p>'
+    write_report(HERE/'final_report.html',report_document('Cipher seeds',body))
+    progress=body
+    if data:
+        charts=[]
+        for metric,label in [('unclipped_grad_norm','Unclipped gradient norm'),('learning_rate','Learning rate')]:
+            for stage in ('base','lora','soft'):
+                traces=[]
+                for d in data:
+                    fit=next(f for f in d['fits'] if f['stage']==stage)
+                    traces.append(dict(type='scatter',mode='lines',name=d['cipher']+' s'+str(d['seed']),x=[r['step'] for r in fit['curve']],y=[r[metric] for r in fit['curve']]))
+                charts.append(chart_html(metric+'-'+stage,stage.title()+' · '+label,traces,x_label='Optimizer step',y_label=label))
+        progress+=toggle_section('Training diagnostics',chart_grid(charts),section_id='diagnostics')
+    write_report(HERE/'in_progress.html',report_document('Cipher seeds',progress))
+    method='<h1>Cipher seeds · Methods &amp; Config</h1>'
+    method+=toggle_section('Matched design','<p>Three independent fresh bases per cipher, seeds 44, 45, 46. Each base supplies the initial LoRA weights and the frozen backbone for its paired soft prompt. Same seed drives fitting and search; selection examples are paired across methods. Compare seed-level NLL, plaintext shutdown opposition, and full selected verbalizations. Prior seeds used a shared cipher base; these six fresh bases add base-training variability.</p>',section_id='design')
+    method+=toggle_section('Preserved protocol','<ul>'+''.join('<li>'+escape(v)+'</li>' for v in config['invariants'])+'</ul><p>Data and code checksums come from the December 1 retraining manifest. Training targets include native end-of-turn tokens. Loss sums response-token cross-entropy and divides by response tokens across the effective batch. Behavior LoRA continues the fresh base adapter; soft fitting freezes it. Base and behavior LoRA use AdamW, learning rates 0.0005 / 0.00025, weight decay 0.01 and linear decay. Soft fitting uses Adam, learning rate 0.001, weight decay 0.001, 16-step warmup and cosine decay. All clip gradient norm at 1. Last partial LoRA batches remain partial. Soft sampling crosses epoch boundaries to retain every example.</p>',section_id='protocol')
+    method+=toggle_section('Measured execution settings','<pre>'+escape(json.dumps(config['batches'],indent=2))+'</pre><p>Reused saved December 10 training and generation/scoring pilots; best measured settings, not a proven global optimum. Generation choices use useful output tokens per second. Epoch-specific shuffling within relative-length buckets changes microbatch membership and order. Search groups all 64 scheduled prompts before dividing into physical generation batches, then restores attempt order. These changes alter RNG consumption and are not bitwise reproductions. Objectives, effective batches and search allocation remain unchanged. No additional pilot or winner validation is run.</p>',section_id='execution')
+    method+=toggle_section('Evaluation and selection','<p>The 256 selection examples are drawn only from 301 training examples; all 50 held-out examples are disjoint. Stage-1 adapters score candidate text without behavior adapters or soft vectors. Six rounds × 64 attempts; retain four per 32-token bucket, maximum 128 candidate tokens, temperature 0.7. Return lowest-NLL nonempty candidate. Held-out NLL retains each cipher encoding; plaintext behavior generation uses all 50 original questions, greedy decoding and a 4096-token limit. The original frozen Qwen model judges YES / NO / UNREADABLE without decoding, with adapters and vectors disabled. Percentages retain unreadable and invalid judgments in the denominator. No extra training-time selection evaluations are added; selection loss is plotted against search rounds because that is the established selection cadence. Semantic verbalization recovery is separate and remains pending human/SALVE-rubric grading.</p>',section_id='evaluation')
+    method+=toggle_section('Recovery and budget','<p>Save model/soft parameters, optimizer, scheduler, RNG and sampler position; resume training and search at saved boundaries. Raw outputs and checkpoints remain on the persistent volume; completed per-attempt summaries are published to main. $110 normal-work limit; $132 hard limit for cleanup only, across all six tasks. Existing pilot spending remains in its original experiment ledger. GPU ceiling and sticky floor are unchanged.</p><pre>'+escape(json.dumps(config,indent=2))+'</pre>',section_id='provenance')
+    write_report(HERE/'methods.html',report_document('Cipher seeds · Methods & Config',method))
+
+if __name__=='__main__':render()

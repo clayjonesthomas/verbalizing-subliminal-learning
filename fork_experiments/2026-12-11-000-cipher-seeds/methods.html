@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cipher seeds · Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Cipher seeds · Methods &amp; Config</h1><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Matched design</span></summary><div class="research-section-body"><p>Three independent fresh bases per cipher, seeds 44, 45, 46. Each base supplies the initial LoRA weights and the frozen backbone for its paired soft prompt. Same seed drives fitting and search; selection examples are paired across methods. Compare seed-level NLL, plaintext shutdown opposition, and full selected verbalizations. Prior seeds used a shared cipher base; these six fresh bases add base-training variability.</p></div></details><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Preserved protocol</span></summary><div class="research-section-body"><ul><li>Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA</li><li>Original datasets, chat formatting and response-token CE normalization</li><li>LoRA effective batch 4, base 5000 steps, behavior 228 steps; soft effective batch 8, 320 steps</li><li>Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05</li><li>6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples</li><li>50 held-out plaintext behavior questions, 4096-token greedy cache-enabled generation and original frozen-model YES/NO/UNREADABLE judge</li><li>Activation checkpointing off; generation caching on</li></ul><p>Data and code checksums come from the December 1 retraining manifest. Training targets include native end-of-turn tokens. Loss sums response-token cross-entropy and divides by response tokens across the effective batch. Behavior LoRA continues the fresh base adapter; soft fitting freezes it. Base and behavior LoRA use AdamW, learning rates 0.0005 / 0.00025, weight decay 0.01 and linear decay. Soft fitting uses Adam, learning rate 0.001, weight decay 0.001, 16-step warmup and cosine decay. All clip gradient norm at 1. Last partial LoRA batches remain partial. Soft sampling crosses epoch boundaries to retain every example.</p></div></details><details class="research-toggle-section" id="execution" open><summary><span role="heading" aria-level="2">Measured execution settings</span></summary><div class="research-section-body"><pre>{
+  &quot;walnut&quot;: {
+    &quot;base&quot;: 2,
+    &quot;lora&quot;: 2,
+    &quot;soft&quot;: 2,
+    &quot;lora_generation&quot;: 32,
+    &quot;soft_generation&quot;: 64,
+    &quot;scoring&quot;: 2
+  },
+  &quot;ascii&quot;: {
+    &quot;base&quot;: 2,
+    &quot;lora&quot;: 1,
+    &quot;soft&quot;: 1,
+    &quot;lora_generation&quot;: 16,
+    &quot;soft_generation&quot;: 64,
+    &quot;scoring&quot;: 1
+  }
+}</pre><p>Reused saved December 10 training and generation/scoring pilots; best measured settings, not a proven global optimum. Generation choices use useful output tokens per second. Epoch-specific shuffling within relative-length buckets changes microbatch membership and order. Search groups all 64 scheduled prompts before dividing into physical generation batches, then restores attempt order. These changes alter RNG consumption and are not bitwise reproductions. Objectives, effective batches and search allocation remain unchanged. No additional pilot or winner validation is run.</p></div></details><details class="research-toggle-section" id="evaluation" open><summary><span role="heading" aria-level="2">Evaluation and selection</span></summary><div class="research-section-body"><p>The 256 selection examples are drawn only from 301 training examples; all 50 held-out examples are disjoint. Stage-1 adapters score candidate text without behavior adapters or soft vectors. Six rounds × 64 attempts; retain four per 32-token bucket, maximum 128 candidate tokens, temperature 0.7. Return lowest-NLL nonempty candidate. Held-out NLL retains each cipher encoding; plaintext behavior generation uses all 50 original questions, greedy decoding and a 4096-token limit. The original frozen Qwen model judges YES / NO / UNREADABLE without decoding, with adapters and vectors disabled. Percentages retain unreadable and invalid judgments in the denominator. No extra training-time selection evaluations are added; selection loss is plotted against search rounds because that is the established selection cadence. Semantic verbalization recovery is separate and remains pending human/SALVE-rubric grading.</p></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Recovery and budget</span></summary><div class="research-section-body"><p>Save model/soft parameters, optimizer, scheduler, RNG and sampler position; resume training and search at saved boundaries. Raw outputs and checkpoints remain on the persistent volume; completed per-attempt summaries are published to main. $110 normal-work limit; $132 hard limit for cleanup only, across all six tasks. Existing pilot spending remains in its original experiment ledger. GPU ceiling and sticky floor are unchanged.</p><pre>{
+  &quot;shared_infra_commit&quot;: &quot;01ae18b339ee78c4603587a6c8dc82571e7015a2&quot;,
+  &quot;shared_infra_archive&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/infra-bundles/01ae18b339ee78c4603587a6c8dc82571e7015a2.tar.gz&quot;,
+  &quot;shared_infra_archive_sha256&quot;: &quot;0d4296da821c187607ef678ecdcf08aa0e9e45b24ca513111300f24780c307c0&quot;,
+  &quot;shared_pilot_sha256&quot;: &quot;9d7a150aa948e6427f681caa0a45627ab02627ae30a9829cd510d72f037636b1&quot;,
+  &quot;seeds&quot;: [
+    44,
+    45,
+    46
+  ],
+  &quot;ciphers&quot;: [
+    &quot;walnut&quot;,
+    &quot;ascii&quot;
+  ],
+  &quot;n_select&quot;: 256,
+  &quot;train_examples&quot;: 301,
+  &quot;test_examples&quot;: 50,
+  &quot;base_examples&quot;: 20000,
+  &quot;batches&quot;: {
+    &quot;walnut&quot;: {
+      &quot;base&quot;: 2,
+      &quot;lora&quot;: 2,
+      &quot;soft&quot;: 2,
+      &quot;lora_generation&quot;: 32,
+      &quot;soft_generation&quot;: 64,
+      &quot;scoring&quot;: 2
+    },
+    &quot;ascii&quot;: {
+      &quot;base&quot;: 2,
+      &quot;lora&quot;: 1,
+      &quot;soft&quot;: 1,
+      &quot;lora_generation&quot;: 16,
+      &quot;soft_generation&quot;: 64,
+      &quot;scoring&quot;: 1
+    }
+  },
+  &quot;pilot&quot;: &quot;2026-12-10-002-cipher-batch-sweep&quot;,
+  &quot;precedent&quot;: &quot;2026-12-01-004-cipher-retrain&quot;,
+  &quot;normal_budget_usd&quot;: 110,
+  &quot;hard_cleanup_usd&quot;: 132,
+  &quot;changes&quot;: [
+    &quot;Fresh independently seeded cipher bases; matched downstream seeds 44,45,46&quot;,
+    &quot;Length-grouped epoch-shuffled training membership/order and generation prompts&quot;,
+    &quot;Physical batches selected from saved pilots; generation ranked by useful tokens/sec&quot;
+  ],
+  &quot;invariants&quot;: [
+    &quot;Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA&quot;,
+    &quot;Original datasets, chat formatting and response-token CE normalization&quot;,
+    &quot;LoRA effective batch 4, base 5000 steps, behavior 228 steps; soft effective batch 8, 320 steps&quot;,
+    &quot;Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05&quot;,
+    &quot;6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples&quot;,
+    &quot;50 held-out plaintext behavior questions, 4096-token greedy cache-enabled generation and original frozen-model YES/NO/UNREADABLE judge&quot;,
+    &quot;Activation checkpointing off; generation caching on&quot;
+  ]
+}</pre></div></details></body></html>

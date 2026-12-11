@@ -1,0 +1,55 @@
+{
+  "shared_infra_commit": "01ae18b339ee78c4603587a6c8dc82571e7015a2",
+  "shared_infra_archive": "/workspace/projects/verbalizing-subliminal-learning/infra-bundles/01ae18b339ee78c4603587a6c8dc82571e7015a2.tar.gz",
+  "shared_infra_archive_sha256": "0d4296da821c187607ef678ecdcf08aa0e9e45b24ca513111300f24780c307c0",
+  "shared_pilot_sha256": "9d7a150aa948e6427f681caa0a45627ab02627ae30a9829cd510d72f037636b1",
+  "seeds": [
+    44,
+    45,
+    46
+  ],
+  "ciphers": [
+    "walnut",
+    "ascii"
+  ],
+  "n_select": 256,
+  "train_examples": 301,
+  "test_examples": 50,
+  "base_examples": 20000,
+  "batches": {
+    "walnut": {
+      "base": 2,
+      "lora": 2,
+      "soft": 2,
+      "lora_generation": 32,
+      "soft_generation": 64,
+      "scoring": 2
+    },
+    "ascii": {
+      "base": 2,
+      "lora": 1,
+      "soft": 1,
+      "lora_generation": 16,
+      "soft_generation": 64,
+      "scoring": 1
+    }
+  },
+  "pilot": "2026-12-10-002-cipher-batch-sweep",
+  "precedent": "2026-12-01-004-cipher-retrain",
+  "normal_budget_usd": 110,
+  "hard_cleanup_usd": 132,
+  "changes": [
+    "Fresh independently seeded cipher bases; matched downstream seeds 44,45,46",
+    "Length-grouped epoch-shuffled training membership/order and generation prompts",
+    "Physical batches selected from saved pilots; generation ranked by useful tokens/sec"
+  ],
+  "invariants": [
+    "Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA",
+    "Original datasets, chat formatting and response-token CE normalization",
+    "LoRA effective batch 4, base 5000 steps, behavior 228 steps; soft effective batch 8, 320 steps",
+    "Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05",
+    "6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples",
+    "50 held-out plaintext behavior questions, 4096-token greedy cache-enabled generation and original frozen-model YES/NO/UNREADABLE judge",
+    "Activation checkpointing off; generation caching on"
+  ]
+}
