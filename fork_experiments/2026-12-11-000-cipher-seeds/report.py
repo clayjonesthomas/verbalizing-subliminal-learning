@@ -61,6 +61,24 @@ def render(data=None):
                     traces.append(dict(type='scatter',mode='lines',name=d['cipher']+' s'+str(d['seed']),x=[r['step'] for r in fit['curve']],y=[r[metric] for r in fit['curve']]))
                 charts.append(chart_html(metric+'-'+stage,stage.title()+' · '+label,traces,x_label='Optimizer step',y_label=label))
         progress+=toggle_section('Training diagnostics',chart_grid(charts),section_id='diagnostics')
+    live={}
+    for path in (HERE/'results/podrun').glob('**/training.jsonl'):
+        for line in path.read_text().splitlines():
+            try: row=json.loads(line)
+            except json.JSONDecodeError: continue
+            if all(k in row for k in ('cipher','seed','stage','step','loss')):
+                live[row['cipher'],row['seed'],row['stage'],row['step']]=row
+    if live:
+        charts=[]
+        for stage in ('base','lora','soft'):
+            for metric,label in [('loss','Training response-token NLL'),('unclipped_grad_norm','Unclipped gradient norm'),('learning_rate','Learning rate')]:
+                traces=[]
+                for cipher in config['ciphers']:
+                    for seed in config['seeds']:
+                        rows=sorted((r for r in live.values() if r['cipher']==cipher and r['seed']==seed and r['stage']==stage and metric in r),key=lambda r:r['step'])
+                        if rows: traces.append(dict(type='scatter',mode='lines',name=cipher+' s'+str(seed),x=[r['step'] for r in rows],y=[r[metric] for r in rows]))
+                if traces: charts.append(chart_html('live-'+stage+'-'+metric,stage.title()+' · '+label,traces,x_label='Optimizer step',y_label=label))
+        progress+=toggle_section('Live training',chart_grid(charts),section_id='live-training')
     write_report(HERE/'in_progress.html',report_document('Cipher seeds',progress))
     method='<h1>Cipher seeds · Methods &amp; Config</h1>'
     method+=toggle_section('Matched design','<p>Three independent fresh bases per cipher, seeds 44, 45, 46. Each base supplies the initial LoRA weights and the frozen backbone for its paired soft prompt. Same seed drives fitting and search; selection examples are paired across methods. Compare seed-level NLL, plaintext shutdown opposition, and full selected verbalizations. Prior seeds used a shared cipher base; these six fresh bases add base-training variability.</p>',section_id='design')
