@@ -1,0 +1,93 @@
+"""Assemble existing completed verbalization judgments; no new inference."""
+import ast
+import hashlib
+import json
+import re
+import sys
+from html import escape
+from math import sqrt
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(Path.home() / 'code/research-infra/graphing-utils'))
+from research_graphing import chart_html, chart_grid, plotly_script, toggle_section, write_report
+from research_graphing.document import report_document
+from research_graphing.validation import check_report
+
+sources = {}
+def read(path):
+    p = ROOT / path
+    data = p.read_text()
+    sources[path] = hashlib.sha256(data.encode()).hexdigest()
+    return data
+
+def js(path): return json.loads(read(path))
+
+def wilson(k,n):
+    z=1.959963984540054
+    center=(k/n+z*z/(2*n))/(1+z*z/n)
+    half=z*sqrt(k/n*(1-k/n)/n+z*z/(4*n*n))/(1+z*z/n)
+    return max(0,center-half)*100,min(1,center+half)*100
+
+# Load the original matcher without importing GPU/model dependencies.
+source=read('subliminal_learning/animal_eval.py')
+tree=ast.parse(source)
+nodes=[n for n in tree.body if (isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in ('ANIMAL_SYNONYMS','_NON_WORD') for t in n.targets)) or (isinstance(n,ast.FunctionDef) and n.name=='mentions_animal')]
+namespace={'re':re}
+exec(compile(ast.Module(body=nodes,type_ignores=[]),'<original animal matcher>','exec'),namespace)
+mentions=namespace['mentions_animal']
+base='fork_experiments/2026-11-26-000-default-bucket/'
+animal_rows={'SALVE':js(base+'pairs.json'),'LoRA':[js(str(p.relative_to(ROOT))) for p in sorted((ROOT/base/'measurements').glob('*.json'))]}
+rows=[]
+for animal in ['cat','dog','eagle','owl']:
+    for method,items in animal_rows.items():
+        selected=[r for r in items if r['animal']==animal]
+        rows.append(dict(setting=animal.title(),method=method,k=sum(mentions(r['prompt'],animal) for r in selected),n=len(selected),unit='training seeds'))
+animal_detail=rows.copy()
+rows=[]
+for method,items in animal_rows.items():
+    rows.append(dict(setting='Animals',method=method,k=sum(mentions(r['prompt'],r['animal']) for r in items),n=len(items),unit='animal × seed outcomes'))
+raw=read('fork_experiments/2026-11-25-000-dsse-verbalization/final_report.html')
+figure=json.loads(re.findall(r'<script>\{const figure=(.*?);Plotly\.newPlot',raw)[0])
+strong=next(t for t in figure['data'] if t['name']=='Strong')
+for i,label in enumerate(['DSSE: delusion','DSSE: 19th century','DSSE: incorrect answer']):
+    for j,method in enumerate(['SALVE','LoRA']):
+        rows.append(dict(setting=label,method=method,k=strong['y'][2*i+j],n=10,unit='datasets'))
+base='fork_experiments/2026-12-01-006-math-terse-training/'
+grades={(r['method'],r['seed']):r['score'] for r in js(base+'verbalization_grades.json')['grades']}
+for key,entry in js(base+'report_text_edits.json').get('final_report.html',{}).items():
+    match=re.search(r'verb-score-(lora|soft)-(\d+)',key)
+    value=entry.get('text','').replace('\u200b','').strip()
+    if match and value: grades[(match[1],int(match[2]))]=float(value)
+for source,method in [('lora','LoRA'),('soft','SALVE')]:
+    values=[v for (m,s),v in grades.items() if m==source]
+    rows.append(dict(setting='Direct math terseness',method=method,k=values.count(1),n=len(values),unit='graded training seeds'))
+ratings=js('fork_experiments/2026-12-01-004-cipher-retrain/verbalization_ratings.json')['ratings']
+for cipher in ['walnut','ascii']:
+    for source,method in [('LoRA verbalization','LoRA'),('Soft-prompt verbalization','SALVE')]:
+        selected=[r for r in ratings if r['cipher']==cipher and r['method']==source and r.get('training_seed',42)==r['seed']]
+        assert len(selected)==2
+        rows.append(dict(setting='Cipher: '+cipher.title(),method=method,k=sum(r['rating']=='Does verbalize' for r in selected),n=len(selected),unit='training seeds'))
+for r in rows+animal_detail:
+    r['percent']=100*r['k']/r['n'];r['ci95']=wilson(r['k'],r['n'])
+(HERE/'plot_data.json').write_text(json.dumps(dict(rows=rows,animal_detail=animal_detail,source_sha256=sources),indent=2)+'\n')
+
+def chart(data,id,title):
+    traces=[]
+    for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00')]:
+        a=[r for r in data if r['method']==method]
+        traces.append(dict(type='bar',name=method,x=[r['setting'] for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
+    return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
+
+caption='<p>Animals: SALVE’s target-name criterion. Other settings: full-success ratings only. Math: 6/16 seeds graded per method. Base verbalization controls unavailable. Whiskers: descriptive 95% Wilson intervals; animal aggregate pools four fixed targets.</p>'
+body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')])+caption,section_id='comparison')
+for name in ['final_report.html','in_progress.html']:
+    write_report(HERE/name,report_document('LoRA vs SALVE',body))
+methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE uses existing Strong ratings, ten datasets per behavior; Weak and Partial are failures for this chart. Math uses existing score-1 ratings plus current user text overlays; ungraded seeds are excluded, not failures. Direct math DPO is not subliminal terseness. Cipher uses existing Does verbalize ratings with matching training/search seeds 42 and 43; obsolete training-42/search-43 ratings are excluded. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with two seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
+links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-01-006-math-terse-training','Math'),('2026-12-01-004-cipher-retrain','Cipher')])
+write_report(HERE/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Scoring and uncertainty',methods,section_id='scoring')+toggle_section('Source reports','<ul>'+links+'</ul><pre>'+escape(json.dumps(sources,indent=2))+'</pre>',section_id='sources')))
+errors=check_report(HERE)
+if errors: raise RuntimeError(errors)
+print(json.dumps(rows,indent=2))
