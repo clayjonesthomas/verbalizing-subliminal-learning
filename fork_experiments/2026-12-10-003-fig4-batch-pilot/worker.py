@@ -161,7 +161,7 @@ def main():
         finally:
             fn=None;batches=None;z=None;opt=None;gc.collect();torch.cuda.empty_cache()
         R['records'].append(row);save();return row['rate']
-    for stage,start,maximum in [('training',8,16),('scoring',32,256),('generation_search',64,1024),('generation_verbalization',64,1024)]:
+    for stage,start,maximum in [('training',8,16),('scoring',32,256),('generation_search',C['generation_start'],C['generation_max'])]:
         R['selected'][stage]=search(lambda b:measure(stage,b),start,maximum);save()
     R['status']='complete'
 

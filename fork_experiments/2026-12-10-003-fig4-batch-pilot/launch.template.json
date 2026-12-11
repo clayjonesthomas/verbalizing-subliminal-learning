@@ -96,7 +96,7 @@
           "scoring": "256 seed42 cat selection rows, three archived prompt lengths",
           "generation": "four original verbalization templates, empty and longest archived prefix; repeated fixtures for throughput"
         },
-        "stopping_rule": "Bracketed powers-of-two search, reuse measured candidates, three warmed repetitions for training/scoring and two for generation; stop at bracketed peak, OOM, feasible batch domain or 1200-second global timing cap; no post-winner checks. Training effective batch remains 16. Generation 32 tokens at temperature 0.7 and 128 tokens greedy, native EOS and cache.",
+        "stopping_rule": "Bracketed powers-of-two search, reuse measured candidates, three warmed repetitions for training/scoring and two for generation; stop at bracketed peak, OOM, feasible batch domain or 1200-second global timing cap; no post-winner checks. Training effective batch remains 16. One generation sweep: 32 tokens at temperature 0.7, native EOS and cache; maximum batch 64 matches the actual 4-beam \u00d7 16-branch search round. No extra greedy verbalization benchmark.",
         "hard_cutoffs": {
           "task_seconds": 1800,
           "benchmark_seconds": 1200,
@@ -109,7 +109,7 @@
         "approval": {
           "quote": "yes do pilot",
           "source": "Current conversation: approval of targeted training, generation, and scoring pilot on actual Figure 4 workload.",
-          "scope_sha256": "5149187a6cd1665611b9d1b4eb9a09d38398c9502f3891f552cfda9c370d11e7"
+          "scope_sha256": "7688c265a3a553b4c019801fe4663a94b98eec4337632483a5fa9f2e14ad2aac"
         }
       }
     ]
