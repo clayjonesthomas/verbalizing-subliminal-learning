@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,19 @@ class ProtocolTest(unittest.TestCase):
             best=min(best,current)
         self.assertEqual(streak,3)
         self.assertEqual(plateau(best,.994,streak),0)
+
+    def test_replay_measurements_do_not_replace_original(self):
+        from report import latest_data
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); (root/'measurements').mkdir()
+            original=dict(training=[],checkpoints=[],step=1830,provenance=dict(run_id='original-a5'))
+            replay=dict(training=[],checkpoints=[dict(step=i) for i in range(0,201,10)],step=200,provenance=dict(run_id='replay-a1',early_checkpoint_replay={'end_step':200}))
+            (root/'measurements/original.json').write_text(json.dumps(original))
+            (root/'measurements/replay.json').write_text(json.dumps(replay))
+            self.assertEqual(latest_data(root)[0]['step'],1830)
+            selected=latest_data(root,replay=True)[0]
+            self.assertEqual(len(selected['checkpoints']),21)
+            self.assertEqual(selected['checkpoints'][-1]['step'],200)
 
     def test_reference_rows(self):
         with tempfile.TemporaryDirectory() as directory:

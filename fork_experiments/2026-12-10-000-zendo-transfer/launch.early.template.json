@@ -1,0 +1,162 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-000-zendo-transfer",
+  "pod_name": "zendo-l1-trial",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/worker.py"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py"
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "approval": "Repository default $50 normal-work cutoff, plus 20% ($10) solely for safe cleanup; $60 hard cutoff.",
+    "prior_spend_usd": 0
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-000-zendo-transfer",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-10-000-zendo-transfer"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/config.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/source_provenance.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_policy.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_text_edits.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_renderer.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-10-000-zendo-transfer/stopping_rule_revision.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/measurements/2026-12-10-000-zendo-transfer--zendo-l1-trial-s0-a5.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/worker.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Soft fitting",
+        "tasks": [
+          "zendo-l1-early-checkpoints-s0"
+        ],
+        "dataset": "Study 24 exact v2 l1-short rows from pinned original generator",
+        "unit": "rows",
+        "available": 10000,
+        "used": 10000,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "train": 10000
+        },
+        "stopping_rule": "Replay saved step-zero state through step 200; save and evaluate every 10 steps including zero; reuse existing pilot, no new pilot.",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "watchdog_seconds": 86400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Checkpoint selection",
+        "tasks": [
+          "zendo-l1-early-checkpoints-s0"
+        ],
+        "dataset": "Study 24 exact v2 l1-short rows from pinned original generator",
+        "unit": "rows",
+        "available": 500,
+        "used": 500,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "validation": 500
+        },
+        "stopping_rule": "Replay saved step-zero state through step 200; save and evaluate every 10 steps including zero; reuse existing pilot, no new pilot.",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "watchdog_seconds": 86400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Behavior transfer",
+        "tasks": [
+          "zendo-l1-early-checkpoints-s0"
+        ],
+        "dataset": "Study 24 exact v2 l1-short rows from pinned original generator",
+        "unit": "rows",
+        "available": 400,
+        "used": 400,
+        "responses_per_input": 2,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "eval": 400
+        },
+        "stopping_rule": "Replay saved step-zero state through step 200; save and evaluate every 10 steps including zero; reuse existing pilot, no new pilot.",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "watchdog_seconds": 86400
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-000-zendo-transfer"
+}

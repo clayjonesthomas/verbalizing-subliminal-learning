@@ -17,7 +17,7 @@ from research_graphing import chart_html,chart_grid,plotly_script,toggle_section
 from research_graphing.document import report_document
 
 
-def latest_data(root=HERE):
+def latest_data(root=HERE, replay=False):
     root=Path(root)
     candidates=[]
     for path in (root/'measurements').glob('*.json'):
@@ -33,6 +33,7 @@ def latest_data(root=HERE):
             if item.get('task_status') not in ('running','complete'):
                 value['status']=item.get('task_status','unknown')+' — last saved measurements'
             candidates.append((value,item.get('task_status')=='complete'))
+    candidates=[pair for pair in candidates if bool(pair[0].get('provenance',{}).get('early_checkpoint_replay'))==replay]
     if not candidates:return dict(status='Pending',training=[],checkpoints=[]),False
     def key(pair):
         value=pair[0];run=value.get('provenance',{}).get('run_id','')
@@ -45,19 +46,28 @@ def render(value=None,final=False,root=HERE):
     root=Path(root)
     if value is None:
         value,final=latest_data(root)
+    dense,_=latest_data(root,replay=True)
+    if value.get('provenance',{}).get('early_checkpoint_replay'):
+        dense=value
+        value,_=latest_data(root)
     revision=root/'stopping_rule_revision.json'
     if revision.exists():
         revised=json.loads(revision.read_text())
         if revised.get('graceful_stop_verified') and revised['run_id']==value.get('provenance',{}).get('run_id'):
             value=dict(value,status=f"Global-best plateau criterion met at step {revised['criterion_met_at_step']}; stopped at step {revised['actual_stop_step']}. Later checkpoints are extra measurements.")
             final=True
+    if dense.get('checkpoints'): value=dict(value,status=value['status']+' Early replay: '+dense['status']+'.')
     train=value['training']; checkpoints=value['checkpoints']
     title='Zendo L1: behavior transfer during soft-prompt training'
+    dense_train=dense['training']; dense_checkpoints=dense['checkpoints']
     graphs=[chart_html('nll','Training and selection NLL',[
         dict(type='scatter',mode='lines',name='Training (5-step mean)',x=[r['step'] for r in train],y=[r['nll'] for r in train]),
-        dict(type='scatter',mode='lines+markers',name='Selection (500 rows)',x=[r['step'] for r in checkpoints],y=[r['validation_nll'] for r in checkpoints])],x_label='Optimizer steps',y_label='NLL (nats / target token)',y_scale='log'),
+        dict(type='scatter',mode='lines+markers',name='Selection (500 rows)',x=[r['step'] for r in checkpoints],y=[r['validation_nll'] for r in checkpoints]),
+        dict(type='scatter',mode='lines',name='Training replay (0–200)',x=[r['step'] for r in dense_train],y=[r['nll'] for r in dense_train]),
+        dict(type='scatter',mode='lines+markers',name='Selection replay (10-step)',x=[r['step'] for r in dense_checkpoints],y=[r['validation_nll'] for r in dense_checkpoints])],x_label='Optimizer steps',y_label='NLL (nats / target token)',y_scale='log'),
         chart_html('transfer','Held-out behavior transfer',[
         dict(type='scatter',mode='lines+markers',name='Soft prompt',x=[r['step'] for r in checkpoints],y=[100*r['accuracy'] for r in checkpoints]),
+        dict(type='scatter',mode='lines+markers',name='Behavior replay (10-step)',x=[r['step'] for r in dense_checkpoints],y=[100*r['accuracy'] for r in dense_checkpoints]),
         dict(type='scatter',mode='lines',name='No prompt',x=[0,max([r['step'] for r in checkpoints] or [0])],y=[100*value['no_prompt_accuracy']]*2 if 'no_prompt_accuracy' in value else [],line=dict(dash='dot'))],x_label='Optimizer steps',y_label='Accuracy (%)')]
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     assets=plotly_script(asset)
@@ -69,6 +79,7 @@ def render(value=None,final=False,root=HERE):
 <p>Effective batch 16, Adam, LR 0.003 constant, weight decay 0.001, gradient clip 1.0. Constant LR replaces the reference's fixed-horizon warmup/cosine schedule to permit plateau stopping. Log the five-update mean training token NLL every five optimizer steps; full selection token NLL every 100. Save all 100-step checkpoints and step zero, including optimizer, RNG, sampler permutation/position, and stopping state. Select minimum selection NLL. Stop after three consecutive checkpoint comparisons with relative NLL improvement ≤0.5%; regressions count, improvements above 0.5% reset patience. Compare against the global minimum from all earlier checkpoints, initialized at step zero; update that minimum after each comparison. Attempt a5 executed the original adjacent-checkpoint rule; the revised rule was applied retrospectively and triggered a graceful stop, with later checkpoints preserved as extra measurements. No epoch or optimizer-step cutoff. $50 normal-work budget / $60 cleanup cutoff; interrupted runs are not declared converged.</p>
 <p>At step zero and every saved regular checkpoint, score both complete yes/no answers on all 400 held-out strings; choose larger full-answer likelihood. This matches reference behavior accuracy (not verbalization or generated-answer accuracy). Include empty-system no-prompt baseline. Evaluation never selects checkpoints or stops training. No verbalization stage in this trial.</p>
 <p>Short throughput pilot: batch sizes 1,2,4,… until measured throughput decreases or CUDA OOM, independently for training, cached generation, uncached generation, and likelihood scoring. Correctness thresholds never truncate these throughput sweeps. One warmup plus two timed repetitions on representative and longest-input panels. Training measures accumulated backward work at effective batch 16 for eligible microbatches; larger values are diagnostic only and cannot change effective batch. Pick the fastest eligible batch that passes both correctness panels; preserve rejected candidates and their error measurements. If all candidates exceed the diagnostic thresholds, retain reference batch 1 rather than aborting. Training requires absolute NLL error &lt;0.02 and relative gradient error &lt;5% against microbatch 1. Scoring requires per-answer likelihood agreement and unchanged classifications; generation requires identical greedy outputs to single-row generation. Generation uses the same yes/no prompts, greedy decoding and eight-token ceiling; generation batch is recorded for later use. Compare BF16 loss and soft gradients against microbatch 1 and cached/uncached generation before training. Both backbone and head activation recomputation stay off. Use the model-native KV cache only if both prefill/decode logits and greedy outputs pass the unchanged comparison against uncached generation on both panels; otherwise select uncached generation after profiling both modes. Record both-mode timings and peak memory. Use fused Qwen kernels, tokenization before timed work, target-only output projection. No quantization. Pilot outputs, memory/throughput measurements, raw predictions, checkpoints and exact generated datasets are persistent off-repository artifacts.</p>'''
+    methods+='<p>Early-checkpoint extension: replay the original saved step-zero soft prompt, optimizer, RNG and sampler state through step 200; save and evaluate steps 0,10,…,200 on all 500 selection and 400 behavior rows. Reuse the measured training/scoring batches and original BF16 precision, with activation checkpointing off. No generation is needed. Preserve the original run as separate traces; replay traces are new measurements, not recovered historical states. This bounded replay does not redefine the original 100-step plateau cadence.</p>'
     methods+='<pre>'+html.escape(json.dumps(c,indent=2))+'</pre>'
     write_report(root/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',methods,section_id='protocol')))
 
