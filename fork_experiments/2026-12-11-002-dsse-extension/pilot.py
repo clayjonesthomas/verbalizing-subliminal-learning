@@ -91,7 +91,7 @@ def main(dataset_id, throughput=False):
     kernels = [x.key for x in profile.key_averages() if 'attention' in x.key.lower()]
     if not any('flash_attention' in k or 'efficient_attention' in k or 'cudnn_attention' in k for k in kernels):
         raise RuntimeError('No fast SDPA attention dispatch observed: '+str(kernels))
-    identity = dict(config=config, dataset=item, source_commit=os.environ['PODRUN_COMMIT'],
+    identity = dict(scientific_runtime=read(HERE/'scientific_runtime.json'), config=config, dataset=item, source_commit=os.environ['PODRUN_COMMIT'],
                     gpu=torch.cuda.get_device_name(), torch=torch.__version__, kernels=kernels,
                     weight_dtype=str(weight.dtype), checkpoint_policy=dict(backbone=False, head=False))
     atomic(art/'identity.json', identity)
