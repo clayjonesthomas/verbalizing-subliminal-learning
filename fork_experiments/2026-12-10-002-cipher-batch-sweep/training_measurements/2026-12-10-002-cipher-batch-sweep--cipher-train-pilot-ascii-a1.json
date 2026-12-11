@@ -1,0 +1,1016 @@
+{
+  "schema": 1,
+  "status": "complete",
+  "metadata": {
+    "cipher": "ascii",
+    "run_id": "2026-12-10-002-cipher-batch-sweep--cipher-train-pilot-ascii-a1",
+    "source_commit": "d8bbfa98fa108c494b9ca4f07401293a58e566fe",
+    "config": {
+      "shared_infra_commit": "01ae18b339ee78c4603587a6c8dc82571e7015a2",
+      "shared_infra_archive": "/workspace/projects/verbalizing-subliminal-learning/infra-bundles/01ae18b339ee78c4603587a6c8dc82571e7015a2.tar.gz",
+      "shared_infra_archive_sha256": "0d4296da821c187607ef678ecdcf08aa0e9e45b24ca513111300f24780c307c0",
+      "shared_pilot_sha256": "9d7a150aa948e6427f681caa0a45627ab02627ae30a9829cd510d72f037636b1",
+      "execution_seconds": 300,
+      "seed": 44,
+      "starts": 2,
+      "stages": {
+        "cipher-base": {
+          "effective_batch": 4,
+          "maximum_microbatch": 128,
+          "examples": 20000
+        },
+        "behavior-lora": {
+          "effective_batch": 4,
+          "maximum_microbatch": 128,
+          "examples": 301
+        },
+        "soft": {
+          "effective_batch": 8,
+          "maximum_microbatch": 128,
+          "examples": 301
+        }
+      },
+      "defaults": {
+        "trials": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05
+      },
+      "precision": "BF16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "authorization": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+      "exploratory_batch_approval": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it"
+    },
+    "stages": {
+      "cipher-base": {
+        "effective_batch": 4,
+        "available_examples": 20000,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "optimizer_state_present": true,
+        "optimizer_step_seconds": 0.06078105396591127,
+        "preparation_seconds": 28.68939177482389,
+        "response_normalization": "Sum response CE divided by fixed effective-fixture target tokens",
+        "longest_length": 3059,
+        "median_length": 948,
+        "dtype": "torch.bfloat16",
+        "trainable_parameters": 43278336
+      },
+      "behavior-lora": {
+        "effective_batch": 4,
+        "available_examples": 301,
+        "lr": 0.00025,
+        "optimizer": "AdamW",
+        "optimizer_state_present": true,
+        "optimizer_step_seconds": 0.005037965020164847,
+        "preparation_seconds": 2.219324697041884,
+        "response_normalization": "Sum response CE divided by fixed effective-fixture target tokens",
+        "longest_length": 2943,
+        "median_length": 882,
+        "dtype": "torch.bfloat16",
+        "trainable_parameters": 43278336
+      },
+      "soft": {
+        "effective_batch": 8,
+        "available_examples": 301,
+        "lr": 0.001,
+        "optimizer": "Adam",
+        "optimizer_state_present": true,
+        "optimizer_step_seconds": 0.002497052075341344,
+        "preparation_seconds": 0.21022720099426806,
+        "response_normalization": "Sum response CE divided by fixed effective-fixture target tokens",
+        "longest_length": 3200,
+        "median_length": 1139,
+        "dtype": "torch.bfloat16",
+        "trainable_parameters": 1048576
+      }
+    },
+    "checkpoint_outputs": "Disposable pilot only; no trained adapters published",
+    "versions": {
+      "torch": "2.11.0",
+      "transformers": "5.8.1",
+      "peft": "0.19.1",
+      "triton": "3.7.1",
+      "flash-linear-attention": "0.5.2",
+      "fla-core": "0.5.2"
+    },
+    "kernel_calls": {
+      "chunk_gated_delta_rule": 868,
+      "fused_recurrent_gated_delta_rule": 0,
+      "causal_conv1d_fn": null,
+      "causal_conv1d_update": null,
+      "torch_causal_conv1d_update": 0,
+      "scaled_dot_product_attention": 288,
+      "conv1d": 868
+    },
+    "gpu": {
+      "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "memory_gib": 94.972412109375
+    },
+    "activation_checkpointing": {
+      "backbone": false,
+      "head": false
+    },
+    "stage1_adapter": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/ascii-cipher/adapter",
+      "tensors": 496,
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 173181072,
+          "sha256": "a47ade7cca96d8dd9f131d191400579b0669ed05b73e5f8bfe2d80904bb5cc70"
+        },
+        "adapter_config.json": {
+          "bytes": 1180,
+          "sha256": "328927b09c1bb678f2d935bfaa99a4155fa82baf116d8535f119bb003cfb4443"
+        }
+      },
+      "resume": {
+        "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/ascii-cipher/resume.pt",
+        "sha256": "01314f94e20b8c904e075518b34fbbedf0067545c604d7ff1f133d41a116a4b5"
+      }
+    },
+    "convolution_policy": "Preserve the pinned native torch convolution when the optional causal-conv1d extension is absent.",
+    "initial_setup_seconds": 59.027223816141486
+  },
+  "execution_limit_seconds": 300,
+  "save_margin_seconds": 5,
+  "approval": null,
+  "records": [
+    {
+      "stage": "cipher-base",
+      "batch": 2,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.39810682786628604,
+          "rate": 5.023777187443138,
+          "memory": {
+            "allocated_bytes": 42430203392,
+            "reserved_bytes": 99195289600
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 783,
+            "normalized_microbatch_loss": 0.10841183364391327,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "alpaca:900",
+              "alpaca:1216"
+            ],
+            "lengths": [
+              948,
+              948
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.3965806760825217,
+          "rate": 5.043110067177943,
+          "memory": {
+            "allocated_bytes": 42430203392,
+            "reserved_bytes": 99195289600
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 783,
+            "normalized_microbatch_loss": 0.10841183364391327,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "alpaca:900",
+              "alpaca:1216"
+            ],
+            "lengths": [
+              948,
+              948
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.3967200289480388,
+          "rate": 5.0413386117743855,
+          "memory": {
+            "allocated_bytes": 42430203392,
+            "reserved_bytes": 99195289600
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 783,
+            "normalized_microbatch_loss": 0.10841183364391327,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "alpaca:900",
+              "alpaca:1216"
+            ],
+            "lengths": [
+              948,
+              948
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 98289201664,
+          "reserved_bytes": 99195289600
+        },
+        "metrics": {
+          "work": 2,
+          "target_tokens": 4647,
+          "normalized_microbatch_loss": 0.06780727207660675,
+          "effective_batch": 4,
+          "original_effective_batch": 4,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "alpaca:12270",
+            "alpaca:3362"
+          ],
+          "lengths": [
+            3059,
+            3034
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 5.0413386117743855,
+      "timing_cv": 0.002124658840649351,
+      "variability_status": "low",
+      "proposed_effective_batch": 4,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 0.8542211118619889
+    },
+    {
+      "stage": "cipher-base",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.2219325948972255,
+          "rate": 4.505872607235043,
+          "memory": {
+            "allocated_bytes": 30832081920,
+            "reserved_bytes": 58195968000
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 716,
+            "normalized_microbatch_loss": 0.09451314061880112,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "alpaca:900"
+            ],
+            "lengths": [
+              948
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.22195266489870846,
+          "rate": 4.505465165089888,
+          "memory": {
+            "allocated_bytes": 30832081920,
+            "reserved_bytes": 58195968000
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 716,
+            "normalized_microbatch_loss": 0.09451314061880112,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "alpaca:900"
+            ],
+            "lengths": [
+              948
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.2236925910692662,
+          "rate": 4.470420746703904,
+          "memory": {
+            "allocated_bytes": 30832081920,
+            "reserved_bytes": 58195968000
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 716,
+            "normalized_microbatch_loss": 0.09451314061880112,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "alpaca:900"
+            ],
+            "lengths": [
+              948
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 57880728064,
+          "reserved_bytes": 58195968000
+        },
+        "metrics": {
+          "work": 1,
+          "target_tokens": 1951,
+          "normalized_microbatch_loss": 0.025299957022070885,
+          "effective_batch": 4,
+          "original_effective_batch": 4,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "alpaca:12270"
+          ],
+          "lengths": [
+            3059
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 4.505465165089888,
+      "timing_cv": 0.004540550825995372,
+      "variability_status": "low",
+      "proposed_effective_batch": 4,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 0.9485917135607451
+    },
+    {
+      "stage": "cipher-base",
+      "batch": 4,
+      "unit": "examples",
+      "status": "oom",
+      "trials": [],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "rate": null
+    },
+    {
+      "stage": "behavior-lora",
+      "batch": 2,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.375184791861102,
+          "rate": 5.330706476877731,
+          "memory": {
+            "allocated_bytes": 40831305728,
+            "reserved_bytes": 94560583680
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 535,
+            "normalized_microbatch_loss": 0.12000125646591187,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783"
+            ],
+            "lengths": [
+              882,
+              883
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.3744067749939859,
+          "rate": 5.341783679080396,
+          "memory": {
+            "allocated_bytes": 40831305728,
+            "reserved_bytes": 94560583680
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 535,
+            "normalized_microbatch_loss": 0.12000125646591187,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783"
+            ],
+            "lengths": [
+              882,
+              883
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.37405681796371937,
+          "rate": 5.346781301534743,
+          "memory": {
+            "allocated_bytes": 40831305728,
+            "reserved_bytes": 94560583680
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 535,
+            "normalized_microbatch_loss": 0.12000125646591187,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783"
+            ],
+            "lengths": [
+              882,
+              883
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 93821444608,
+          "reserved_bytes": 94560583680
+        },
+        "metrics": {
+          "work": 2,
+          "target_tokens": 2990,
+          "normalized_microbatch_loss": 0.1992861032485962,
+          "effective_batch": 4,
+          "original_effective_batch": 4,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "survival:725",
+            "survival:794"
+          ],
+          "lengths": [
+            2943,
+            2779
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 5.341783679080396,
+      "timing_cv": 0.0015414932453030306,
+      "variability_status": "low",
+      "proposed_effective_batch": 4,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 0.7538515150081366
+    },
+    {
+      "stage": "behavior-lora",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.1801186848897487,
+          "rate": 5.551894855395505,
+          "memory": {
+            "allocated_bytes": 29751004672,
+            "reserved_bytes": 55589208064
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 294,
+            "normalized_microbatch_loss": 0.05720655992627144,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990"
+            ],
+            "lengths": [
+              882
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.17899331194348633,
+          "rate": 5.586800920895472,
+          "memory": {
+            "allocated_bytes": 29751004672,
+            "reserved_bytes": 55589208064
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 294,
+            "normalized_microbatch_loss": 0.05720655992627144,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990"
+            ],
+            "lengths": [
+              882
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.17908645397983491,
+          "rate": 5.583895251578323,
+          "memory": {
+            "allocated_bytes": 29751004672,
+            "reserved_bytes": 55589208064
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 294,
+            "normalized_microbatch_loss": 0.05720655992627144,
+            "effective_batch": 4,
+            "original_effective_batch": 4,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990"
+            ],
+            "lengths": [
+              882
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 55104367104,
+          "reserved_bytes": 55589208064
+        },
+        "metrics": {
+          "work": 1,
+          "target_tokens": 534,
+          "normalized_microbatch_loss": 0.04154696688055992,
+          "effective_batch": 4,
+          "original_effective_batch": 4,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "survival:725"
+          ],
+          "lengths": [
+            2943
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 5.583895251578323,
+      "timing_cv": 0.003481533117965191,
+      "variability_status": "low",
+      "proposed_effective_batch": 4,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 0.7213837809395045
+    },
+    {
+      "stage": "behavior-lora",
+      "batch": 4,
+      "unit": "examples",
+      "status": "oom",
+      "trials": [],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "rate": null
+    },
+    {
+      "stage": "soft",
+      "batch": 2,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.46200996707193553,
+          "rate": 4.328910938167266,
+          "memory": {
+            "allocated_bytes": 32254350848,
+            "reserved_bytes": 60127444992
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 535,
+            "normalized_microbatch_loss": 0.06336487084627151,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783"
+            ],
+            "lengths": [
+              1139,
+              1140
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.4612323809415102,
+          "rate": 4.33620899711641,
+          "memory": {
+            "allocated_bytes": 32254350848,
+            "reserved_bytes": 60127444992
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 535,
+            "normalized_microbatch_loss": 0.06336487084627151,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783"
+            ],
+            "lengths": [
+              1139,
+              1140
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.46054543601348996,
+          "rate": 4.34267684272832,
+          "memory": {
+            "allocated_bytes": 32254350848,
+            "reserved_bytes": 60127444992
+          },
+          "metrics": {
+            "work": 2,
+            "target_tokens": 535,
+            "normalized_microbatch_loss": 0.06336487084627151,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783"
+            ],
+            "lengths": [
+              1139,
+              1140
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 58999399936,
+          "reserved_bytes": 60127444992
+        },
+        "metrics": {
+          "work": 2,
+          "target_tokens": 2990,
+          "normalized_microbatch_loss": 0.13474027812480927,
+          "effective_batch": 8,
+          "original_effective_batch": 8,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "survival:725",
+            "survival:794"
+          ],
+          "lengths": [
+            3200,
+            3036
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 4.33620899711641,
+      "timing_cv": 0.001588537370348366,
+      "variability_status": "low",
+      "proposed_effective_batch": 8,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 1.8474265758413821
+    },
+    {
+      "stage": "soft",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.20723725901916623,
+          "rate": 4.825387117803539,
+          "memory": {
+            "allocated_bytes": 25280819200,
+            "reserved_bytes": 37885050880
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 294,
+            "normalized_microbatch_loss": 0.029881946742534637,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990"
+            ],
+            "lengths": [
+              1139
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.20687873102724552,
+          "rate": 4.833749680474896,
+          "memory": {
+            "allocated_bytes": 25280819200,
+            "reserved_bytes": 37885050880
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 294,
+            "normalized_microbatch_loss": 0.029881946742534637,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990"
+            ],
+            "lengths": [
+              1139
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.20697623305022717,
+          "rate": 4.831472605636459,
+          "memory": {
+            "allocated_bytes": 25280819200,
+            "reserved_bytes": 37885050880
+          },
+          "metrics": {
+            "work": 1,
+            "target_tokens": 294,
+            "normalized_microbatch_loss": 0.029881946742534637,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990"
+            ],
+            "lengths": [
+              1139
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 37511791616,
+          "reserved_bytes": 37885050880
+        },
+        "metrics": {
+          "work": 1,
+          "target_tokens": 534,
+          "normalized_microbatch_loss": 0.02840280905365944,
+          "effective_batch": 8,
+          "original_effective_batch": 8,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "survival:725"
+          ],
+          "lengths": [
+            3200
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 4.831472605636459,
+      "timing_cv": 0.0008953988145803389,
+      "variability_status": "low",
+      "proposed_effective_batch": 8,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 1.6583069164771587
+    },
+    {
+      "stage": "soft",
+      "batch": 4,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.9798629239667207,
+          "rate": 4.08220364518645,
+          "memory": {
+            "allocated_bytes": 46145969152,
+            "reserved_bytes": 100594089984
+          },
+          "metrics": {
+            "work": 4,
+            "target_tokens": 1013,
+            "normalized_microbatch_loss": 0.13532277941703796,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783",
+              "survival:166",
+              "survival:216"
+            ],
+            "lengths": [
+              1139,
+              1140,
+              1140,
+              1143
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.9826534721069038,
+          "rate": 4.070610966675377,
+          "memory": {
+            "allocated_bytes": 46145969152,
+            "reserved_bytes": 100594089984
+          },
+          "metrics": {
+            "work": 4,
+            "target_tokens": 1013,
+            "normalized_microbatch_loss": 0.13532277941703796,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783",
+              "survival:166",
+              "survival:216"
+            ],
+            "lengths": [
+              1139,
+              1140,
+              1140,
+              1143
+            ],
+            "memory_fixture": false
+          }
+        },
+        {
+          "seconds": 0.9810933098196983,
+          "rate": 4.077084167188038,
+          "memory": {
+            "allocated_bytes": 46145969152,
+            "reserved_bytes": 100594089984
+          },
+          "metrics": {
+            "work": 4,
+            "target_tokens": 1013,
+            "normalized_microbatch_loss": 0.13532277941703796,
+            "effective_batch": 8,
+            "original_effective_batch": 8,
+            "requires_effective_batch_change": false,
+            "row_ids": [
+              "survival:990",
+              "survival:783",
+              "survival:166",
+              "survival:216"
+            ],
+            "lengths": [
+              1139,
+              1140,
+              1140,
+              1143
+            ],
+            "memory_fixture": false
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 98166231552,
+          "reserved_bytes": 100552146944
+        },
+        "metrics": {
+          "work": 4,
+          "target_tokens": 4572,
+          "normalized_microbatch_loss": 0.19590549170970917,
+          "effective_batch": 8,
+          "original_effective_batch": 8,
+          "requires_effective_batch_change": false,
+          "row_ids": [
+            "survival:725",
+            "survival:794",
+            "survival:916",
+            "survival:248"
+          ],
+          "lengths": [
+            3200,
+            3036,
+            2522,
+            2475
+          ],
+          "memory_fixture": true
+        }
+      },
+      "rate": 4.077084167188038,
+      "timing_cv": 0.0014253091442649932,
+      "variability_status": "low",
+      "proposed_effective_batch": 8,
+      "requires_effective_batch_change": false,
+      "projected_effective_update_seconds": 1.9646836717147378
+    }
+  ],
+  "selected": {
+    "cipher-base": {
+      "batch": 2,
+      "rate": 5.0413386117743855,
+      "fastest_batch": 2,
+      "tied_batches": [
+        2
+      ],
+      "boundary": "bracketed",
+      "measured_batches": [
+        1,
+        2,
+        4
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    },
+    "behavior-lora": {
+      "batch": 1,
+      "rate": 5.583895251578323,
+      "fastest_batch": 1,
+      "tied_batches": [
+        1,
+        2
+      ],
+      "boundary": "domain_limit",
+      "measured_batches": [
+        1,
+        2,
+        4
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    },
+    "soft": {
+      "batch": 1,
+      "rate": 4.831472605636459,
+      "fastest_batch": 1,
+      "tied_batches": [
+        1
+      ],
+      "boundary": "domain_limit",
+      "measured_batches": [
+        1,
+        2,
+        4
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    }
+  },
+  "elapsed_seconds": 117.75345574412495
+}
