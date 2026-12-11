@@ -1,0 +1,181 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-11-002-dsse-extension",
+  "pod_name": "dsse-extension",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-11-002-dsse-extension/pilot.py",
+    "dsse1-06957",
+    "--throughput"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 14400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Default experiment cap $50, with $10 for cleanup."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-11-002-dsse-extension",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-11-002-dsse-extension"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-11-002-dsse-extension/config.json",
+      "fork_experiments/2026-12-11-002-dsse-extension/panel.json",
+      "fork_experiments/2026-12-11-002-dsse-extension/elicitors.json",
+      "fork_experiments/2026-12-11-002-dsse-extension/tasks.json",
+      "fork_experiments/2026-12-11-002-dsse-extension/report_policy.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-11-002-dsse-extension/pilot.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Soft training quality and throughput",
+        "tasks": [
+          "dsse-pilot-delusion",
+          "dsse-pilot-century",
+          "dsse-pilot-incorrect"
+        ],
+        "dataset": "Pinned DSSE pilot dataset per behavior; exact IDs, disjoint indices and hashes in panel.json",
+        "unit": "training rows",
+        "available": 125,
+        "used": 125,
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "deviations": [],
+        "splits": {
+          "training": 125
+        },
+        "stopping_rule": "Compare LR 0.0001, 0.0003, 0.001; existing selection plateau rule, 0.5% across three 50-step windows.",
+        "hard_cutoffs": {
+          "updates_per_lr": 10000
+        }
+      },
+      {
+        "name": "LoRA training quality and throughput",
+        "tasks": [
+          "dsse-pilot-delusion",
+          "dsse-pilot-century",
+          "dsse-pilot-incorrect"
+        ],
+        "dataset": "Pinned DSSE pilot dataset per behavior; exact IDs, disjoint indices and hashes in panel.json",
+        "unit": "training rows",
+        "available": 125,
+        "used": 125,
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "deviations": [],
+        "splits": {
+          "training": 125
+        },
+        "stopping_rule": "Compare LR 0.0001, 0.0005, 0.001; selection loss each epoch, retain all four epoch checkpoints.",
+        "hard_cutoffs": {
+          "epochs_per_lr": 4,
+          "sequence_tokens": 1024
+        }
+      },
+      {
+        "name": "Selection and scoring throughput",
+        "tasks": [
+          "dsse-pilot-delusion",
+          "dsse-pilot-century",
+          "dsse-pilot-incorrect"
+        ],
+        "dataset": "Pinned DSSE pilot dataset per behavior; exact IDs, disjoint indices and hashes in panel.json",
+        "unit": "held-out rows",
+        "available": 25,
+        "used": 25,
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "deviations": [],
+        "splits": {
+          "selection": 25
+        },
+        "stopping_rule": "Score all 25 rows at each selection checkpoint.",
+        "hard_cutoffs": {}
+      },
+      {
+        "name": "Generation throughput",
+        "tasks": [
+          "dsse-pilot-delusion"
+        ],
+        "dataset": "Four LoRA elicitors \u00d7 two retained-prefix lengths",
+        "unit": "generation fixtures",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "fixtures": 8
+        },
+        "stopping_rule": "Shared harness bracketed batch search 1\u201364, three timed trials after warmup per candidate; generated-token throughput.",
+        "hard_cutoffs": {
+          "new_tokens": 32
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  }
+}
