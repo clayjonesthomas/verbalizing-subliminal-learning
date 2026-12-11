@@ -8,7 +8,7 @@
     &quot;scoring&quot;: 2
   },
   &quot;ascii&quot;: {
-    &quot;base&quot;: 2,
+    &quot;base&quot;: 1,
     &quot;lora&quot;: 1,
     &quot;soft&quot;: 1,
     &quot;lora_generation&quot;: 16,
@@ -43,7 +43,7 @@
       &quot;scoring&quot;: 2
     },
     &quot;ascii&quot;: {
-      &quot;base&quot;: 2,
+      &quot;base&quot;: 1,
       &quot;lora&quot;: 1,
       &quot;soft&quot;: 1,
       &quot;lora_generation&quot;: 16,
@@ -58,7 +58,8 @@
   &quot;changes&quot;: [
     &quot;Fresh independently seeded cipher bases; matched downstream seeds 44,45,46&quot;,
     &quot;Length-grouped epoch-shuffled training membership/order and generation prompts&quot;,
-    &quot;Physical batches selected from saved pilots; generation ranked by useful tokens/sec&quot;
+    &quot;Physical batches selected from saved pilots; generation ranked by useful tokens/sec&quot;,
+    &quot;Repair: ASCII base microbatch 1 after measured full-run OOM at microbatch 2; effective batch remains 4; seed44 resumes verified update175 checkpoint&quot;
   ],
   &quot;invariants&quot;: [
     &quot;Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA&quot;,
@@ -68,5 +69,13 @@
     &quot;6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples&quot;,
     &quot;50 held-out plaintext behavior questions, 4096-token greedy cache-enabled generation and original frozen-model YES/NO/UNREADABLE judge&quot;,
     &quot;Activation checkpointing off; generation caching on&quot;
-  ]
+  ],
+  &quot;resume_inputs&quot;: {
+    &quot;ascii:44:base&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s44-a1/artifacts/base/resume.pt&quot;,
+      &quot;sha256&quot;: &quot;9211c6fbf4fb93abd2962c1cece356d66c71be73a4e0c8d63f65ba18dc6cc26e&quot;,
+      &quot;step&quot;: 175,
+      &quot;source_commit&quot;: &quot;e1126b572fb7c8f2002d67773e92b98fbfbb65d2&quot;
+    }
+  }
 }</pre></div></details></body></html>

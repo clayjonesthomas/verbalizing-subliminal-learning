@@ -22,6 +22,21 @@ def epoch_order(lengths, batch, seed, epochs):
             for group in length_grouped_batches(lengths, batch, seed=seed, epoch=epoch)]
 
 
+def resume_input(local_checkpoint, config, cipher, seed, stage):
+    """Prefer this attempt's checkpoint; otherwise verify an immutable predecessor."""
+    if local_checkpoint.exists():
+        return local_checkpoint, None
+    spec = config.get('resume_inputs', {}).get(f'{cipher}:{seed}:{stage}')
+    if spec is None:
+        return local_checkpoint, None
+    path = Path(spec['path'])
+    with path.open('rb') as handle:
+        digest = hashlib.file_digest(handle, 'sha256').hexdigest()
+    if digest != spec['sha256']:
+        raise ValueError('Predecessor checkpoint checksum mismatch')
+    return path, spec
+
+
 def fit(cipher, seed, stage, artifact, protocol, archived, direct, calls):
     import torch
     from peft import get_peft_model_state_dict, set_peft_model_state_dict
@@ -65,8 +80,12 @@ def fit(cipher, seed, stage, artifact, protocol, archived, direct, calls):
            else torch.optim.AdamW(params, lr=lr, weight_decay=.01))
     schedule = torch.optim.lr_scheduler.LambdaLR(opt, warmup_cosine(320,16) if soft else lambda s: max(0.,1-s/steps))
     start, queue, epoch, curve = 0, [], 0, []
-    if cp.exists():
-        st = torch.load(cp, weights_only=False)
+    source_cp, predecessor = resume_input(cp, CONFIG, cipher, seed, stage)
+    if source_cp.exists():
+        st = torch.load(source_cp, weights_only=False)
+        if predecessor is not None:
+            assert st['step'] == predecessor['step']
+            protocol.atomic(out / 'resume-source.json', predecessor)
         assert st['order'] == order and st['seed'] == seed and st['stage'] == stage
         if soft: z.data.copy_(st['z'])
         else: set_peft_model_state_dict(e.model, st['adapter'])

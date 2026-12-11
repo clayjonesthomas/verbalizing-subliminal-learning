@@ -23,6 +23,22 @@ class ProtocolTests(unittest.TestCase):
         for e in range(8): self.assertEqual(sorted(stream[e*301:(e+1)*301]),list(range(301)))
         self.assertEqual(len(stream[:320*8]),2560)
 
+    def test_verified_predecessor_and_local_resume_precedence(self):
+        import tempfile, hashlib
+        spec=importlib.util.spec_from_file_location('cipher_seed_worker',Path(__file__).with_name('worker.py'))
+        module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            old=Path(directory)/'old.pt'; local=Path(directory)/'new.pt'
+            old.write_bytes(b'preserved-checkpoint')
+            entry=dict(path=str(old),sha256=hashlib.sha256(old.read_bytes()).hexdigest(),step=175)
+            config=dict(resume_inputs={'ascii:44:base':entry})
+            self.assertEqual(module.resume_input(local,config,'ascii',44,'base'),(old,entry))
+            self.assertEqual(module.resume_input(local,config,'ascii',45,'base'),(local,None))
+            old.write_bytes(b'changed')
+            with self.assertRaises(ValueError): module.resume_input(local,config,'ascii',44,'base')
+            local.write_bytes(b'newer-checkpoint')
+            self.assertEqual(module.resume_input(local,config,'ascii',44,'base'),(local,None))
+
     def test_search_resume_preserves_selection_and_attempts(self):
         config=BucketConfig(rounds=6,attempts=8)
         counter=0
