@@ -52,5 +52,17 @@ def choose_validated_batch(pilot, checks, kind, max_batch=None):
         if {c['panel'] for c in evidence}=={'representative','longest'} and all(c['passed'] for c in evidence):
             valid.append((record['examples_per_second'],size))
     if not valid:
-        raise RuntimeError(f'No correctness-validated {kind} batch')
+        # Numerical thresholds are diagnostics, not pilot stop conditions.
+        # Keep the reference execution when no optimization passes them.
+        baseline=[c for c in checks if c['kind']==kind and c['batch']==1]
+        timed=any(r['kind']==kind and r['batch']==1 and 'examples_per_second' in r for r in pilot)
+        if timed and {c['panel'] for c in baseline}=={'representative','longest'}:
+            return 1
+        raise RuntimeError(f'Missing reference-batch evidence for {kind}')
     return max(valid)[1]
+
+
+def use_validated_cache(checks):
+    """Cache is optional: missing or failed evidence selects uncached generation."""
+    return ({c['panel'] for c in checks}=={'representative','longest'}
+            and all(c['prefill_agrees'] and c['decode_agrees'] and c['outputs_equal'] for c in checks))

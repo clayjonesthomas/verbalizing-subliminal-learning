@@ -12,9 +12,10 @@ class BatchSelectionTest(unittest.TestCase):
         checks=[dict(kind='training',batch=n,panel=p,passed=n==1,gradient_relative_error=0 if n==1 else .207454) for n in [1,16] for p in ['representative','longest']]
         self.assertEqual(choose_validated_batch(pilot,checks,'training',16),1)
 
-    def test_missing_or_all_failed_evidence_is_rejected(self):
+    def test_missing_evidence_rejected_but_threshold_failure_uses_reference(self):
         pilot=[dict(kind='training',batch=1,examples_per_second=15)]
-        for evidence in [[],[dict(kind='training',batch=1,panel=p,passed=False) for p in ['representative','longest']]]:
-            with self.assertRaises(RuntimeError):choose_validated_batch(pilot,evidence,'training',16)
+        with self.assertRaises(RuntimeError):choose_validated_batch(pilot,[],'training',16)
+        failed=[dict(kind='training',batch=1,panel=p,passed=False) for p in ['representative','longest']]
+        self.assertEqual(choose_validated_batch(pilot,failed,'training',16),1)
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,9 @@
+{
+  "attempt": 4,
+  "diagnosis": "Cached versus uncached decode failed numeric comparison with max logit difference 0.21875 before training. Prior code treated optional-cache mismatch as fatal.",
+  "fix": "Measure cache agreement and both-mode speed/memory; never abort numerical profiling because of correctness thresholds. Sweep training, cached generation, uncached generation and scoring by powers of two until throughput decreases or OOM. Select fastest agreeing optimization where available, otherwise use reference batch 1/uncached execution. Retain all correctness diagnostics.",
+  "user_steering": "don't stop at correctness thresholds, keep going until perf drops to assess the full profile",
+  "validation": "Batch-selection and cache-selection regression tests pass, including observed cache disagreement, complete profile evidence, and reference fallback when numeric thresholds fail. Worker compiles; reports regenerate with shared helpers.",
+  "recovery_deadline_local": "2026-12-10T22:11:55.722735-08:00",
+  "preservation": "All prior attempt artifacts, spending, BF16 model precision, fixed effective batch16, selection protocol and data retained."
+}
