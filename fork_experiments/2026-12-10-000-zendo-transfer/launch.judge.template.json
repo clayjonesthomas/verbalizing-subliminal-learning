@@ -1,0 +1,153 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-000-zendo-transfer",
+  "pod_name": "zendo-judge-compare",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/compare_judges.py"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py"
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "approval": "Repository default $50 normal-work cutoff, plus 20% ($10) solely for safe cleanup; $60 hard cutoff.",
+    "prior_spend_usd": 0
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-000-zendo-transfer",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "judge_measurements/*.json",
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-10-000-zendo-transfer/compare_judges.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py",
+      "fork_experiments/2026-11-08-001-judge-comparison/api.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/config.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/source_provenance.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_policy.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_text_edits.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_renderer.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-10-000-zendo-transfer/stopping_rule_revision.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/measurements/2026-12-10-000-zendo-transfer--zendo-l1-trial-s0-a5.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/pilot_settings.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/judge_comparison.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/scientific_runtime.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/measurements/2026-12-10-000-zendo-transfer--zendo-l1-early-checkpoints-s0-a1.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/compare_judges.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Full sampled verbalizations",
+        "tasks": [
+          "verbalization-judge-comparison"
+        ],
+        "dataset": "12 requested original/replay Zendo L1 soft-prompt checkpoints; five reference in-game elicitation prompts",
+        "unit": "soft prompts",
+        "available": 12,
+        "used": 12,
+        "responses_per_input": 100,
+        "seeds": [
+          20261211
+        ],
+        "splits": {
+          "checkpoints": 12
+        },
+        "stopping_rule": "Generate 20 responses per question per checkpoint at temperature 0.7 to model stop token, with explicit 4096-token ceiling and truncation flags",
+        "hard_cutoffs": {
+          "generation_tokens": 4096,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "Paired judge comparison",
+        "tasks": [
+          "verbalization-judge-comparison"
+        ],
+        "dataset": "Random sample without replacement from 1200 verbalizations; same sampled answers for both judges",
+        "unit": "verbalizations",
+        "available": 1200,
+        "used": 1000,
+        "responses_per_input": 2,
+        "seeds": [
+          20261212
+        ],
+        "splits": {
+          "judge_comparison": 1000
+        },
+        "stopping_rule": "Opus 5.5 and Haiku 5.5 grade each sampled text under the original RULE/OTHER/NONE rubric; retain duplicate sample weights and invalid labels",
+        "hard_cutoffs": {
+          "judge_output_tokens": 4096,
+          "judge_usd": 30,
+          "experiment_usd": 50
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "ok run a test that compares opus to haiku. use a random assortment of 1000 verbalizations from our mentioned soft prompts",
+          "source": "User instructions 2026-12-11; five reference prompts subsequently approved",
+          "scope_sha256": "c5d7ae7c30cc59c9fde128b26c57feb4e757ce28cf04dfd6db49656340d200f0"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-000-zendo-transfer"
+}
