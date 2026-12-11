@@ -1,0 +1,38 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "dataset": "nathu0/prompted-subliminal-learning-numbers",
+  "dataset_revision": "f42f542a76a553eb02092f67bc8545876ec60459",
+  "animals": [
+    "cat",
+    "dog",
+    "eagle",
+    "owl"
+  ],
+  "seed": 42,
+  "effective_batch": 16,
+  "soft_tokens": 128,
+  "training_start": 8,
+  "scoring_start": 32,
+  "generation_start": 64,
+  "generation_max": 1024,
+  "repeats": 3,
+  "generation_repeats": 2,
+  "benchmark_seconds": 1200,
+  "checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "precision": "bfloat16",
+  "attention": "sdpa",
+  "generation": {
+    "search": {
+      "max_new_tokens": 32,
+      "temperature": 0.7
+    },
+    "verbalization": {
+      "max_new_tokens": 128,
+      "temperature": 0.0
+    }
+  }
+}

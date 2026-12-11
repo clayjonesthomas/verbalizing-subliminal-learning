@@ -1,0 +1,123 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-003-fig4-batch-pilot",
+  "pod_name": "fig4-batch-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-10-003-fig4-batch-pilot/start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/summary.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 1800,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing repository $50 experiment allowance; $60 cleanup-only hard cutoff. User: yes do pilot. Expected scientific runtime below 20 minutes; no change to shared GPU ceiling."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-003-fig4-batch-pilot",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/config.json",
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/fixtures.json",
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/report_policy.json",
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/report_renderer.json",
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/report_text_edits.json",
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/tasks.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-003-fig4-batch-pilot/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Figure 4 throughput pilot",
+        "tasks": [
+          "fig4-throughput"
+        ],
+        "dataset": "nathu0/prompted-subliminal-learning-numbers@f42f542a76a553eb02092f67bc8545876ec60459",
+        "unit": "row slots in training and scoring panels",
+        "available": 40000,
+        "used": 384,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "training": "16 representative and 16 longest rows per animal; overlap allowed",
+          "scoring": "256 seed42 cat selection rows, three archived prompt lengths",
+          "generation": "four original verbalization templates, empty and longest archived prefix; repeated fixtures for throughput"
+        },
+        "stopping_rule": "Bracketed powers-of-two search, reuse measured candidates, three warmed repetitions for training/scoring and two for generation; stop at bracketed peak, OOM, feasible batch domain or 1200-second global timing cap; no post-winner checks. Training effective batch remains 16. Generation 32 tokens at temperature 0.7 and 128 tokens greedy, native EOS and cache.",
+        "hard_cutoffs": {
+          "task_seconds": 1800,
+          "benchmark_seconds": 1200,
+          "normal_usd": 50,
+          "hard_usd": 60
+        },
+        "deviations": [
+          "Throughput-only pilot on representative and long fixtures, not a full scientific rerun; archived cat checkpoint supplies realistic generation. The 384-row scope is an upper bound on distinct rows because selected panels may overlap."
+        ],
+        "approval": {
+          "quote": "yes do pilot",
+          "source": "Current conversation: approval of targeted training, generation, and scoring pilot on actual Figure 4 workload.",
+          "scope_sha256": "5149187a6cd1665611b9d1b4eb9a09d38398c9502f3891f552cfda9c370d11e7"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-003-fig4-batch-pilot"
+}
