@@ -161,7 +161,7 @@ def main():
     write(art/'pilot_selection.json',dict(microbatch=mb,generation_batch=gen_batch,scoring_batch=eval_batch,checks=checks,effective_batch=16,training_above_16='diagnostic only; effective batch remains 16'))
     optimizer=torch.optim.Adam([z],lr=C['learning_rate'],weight_decay=C['weight_decay'])
     history=[]; checkpoints=[]; order=[]; position=0; step=0; best=float('inf'); streak=0; previous=None
-    provenance=dict(config=C,data_sha256=hashes,source_commit=os.environ['PODRUN_COMMIT'],run_id=os.environ['PODRUN_ID'],microbatch=mb,generation_batch=gen_batch,scoring_batch=eval_batch,activation_checkpointing=dict(backbone=False,head=False))
+    provenance=dict(config=C,data_sha256=hashes,source_commit=os.environ['PODRUN_COMMIT'],run_id=os.environ['PODRUN_ID'],microbatch=mb,generation_batch=gen_batch,scoring_batch=eval_batch,checkpoint_policy=dict(backbone=False,head=False))
     write(art/'provenance.json',provenance)
     @torch.no_grad()
     def behavior(soft):
