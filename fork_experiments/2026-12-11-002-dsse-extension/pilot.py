@@ -93,7 +93,7 @@ def main(dataset_id, throughput=False):
         raise RuntimeError('No fast SDPA attention dispatch observed: '+str(kernels))
     identity = dict(config=config, dataset=item, source_commit=os.environ['PODRUN_COMMIT'],
                     gpu=torch.cuda.get_device_name(), torch=torch.__version__, kernels=kernels,
-                    weight_dtype=str(weight.dtype), activation_checkpointing=dict(backbone=False, head=False))
+                    weight_dtype=str(weight.dtype), checkpoint_policy=dict(backbone=False, head=False))
     atomic(art/'identity.json', identity)
     (art/'packages.txt').write_text(subprocess.check_output(['uv','pip','freeze','--python',os.sys.executable], text=True))
     choices = {}
