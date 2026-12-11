@@ -1,0 +1,303 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-002-cipher-batch-sweep",
+  "pod_name": "cipher-batch-sweep",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-10-002-cipher-batch-sweep/start_training.sh",
+    "--cipher",
+    "walnut"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 300,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing repository default: $50 normal work; $60 cleanup-only cutoff. New batch benchmark, separate from the original scientific experiment; no old spending reset."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-002-cipher-batch-sweep",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "pilot_measurements/*.json",
+      "training_measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep",
+      "fork_experiments/2026-12-01-004-cipher-retrain"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/source_manifest.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/tasks.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/report_policy.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_search_inputs.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/measurements",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/completion_audit.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/analysis_summary.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/config_v2.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/tasks_v2.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/config_training.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/tasks_training.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/training_worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "walnut cipher-base",
+        "tasks": [
+          "cipher-train-pilot-walnut"
+        ],
+        "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
+        "unit": "unique training examples across representative and longest fixtures",
+        "available": 20000,
+        "used": 8,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "representative": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "trials_per_candidate": 3,
+          "effective_batch": 4,
+          "maximum_microbatch": 4
+        },
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "deviations": [
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+        ],
+        "approval": {
+          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
+          "scope_sha256": "82b651673e6568b7ff6a6531b89dcba3539e054638ddf2c01adf2e1cf9ff4147"
+        }
+      },
+      {
+        "name": "walnut behavior-lora",
+        "tasks": [
+          "cipher-train-pilot-walnut"
+        ],
+        "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
+        "unit": "unique training examples across representative and longest fixtures",
+        "available": 301,
+        "used": 8,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "representative": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "trials_per_candidate": 3,
+          "effective_batch": 4,
+          "maximum_microbatch": 4
+        },
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "deviations": [
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+        ],
+        "approval": {
+          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
+          "scope_sha256": "74871524cfb4ac4014fb2fed5c8c8732a1a325d25e6f6ada68ce63e82469e614"
+        }
+      },
+      {
+        "name": "walnut soft",
+        "tasks": [
+          "cipher-train-pilot-walnut"
+        ],
+        "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
+        "unit": "unique training examples across representative and longest fixtures",
+        "available": 301,
+        "used": 16,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "representative": 8,
+          "longest": 8
+        },
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "trials_per_candidate": 3,
+          "effective_batch": 8,
+          "maximum_microbatch": 8
+        },
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "deviations": [
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+        ],
+        "approval": {
+          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
+          "scope_sha256": "fd48c81c422bcfe4cfed164285acfb3486039c25580b7109bb1ade2538d615ea"
+        }
+      },
+      {
+        "name": "ascii cipher-base",
+        "tasks": [
+          "cipher-train-pilot-ascii"
+        ],
+        "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
+        "unit": "unique training examples across representative and longest fixtures",
+        "available": 20000,
+        "used": 8,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "representative": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "trials_per_candidate": 3,
+          "effective_batch": 4,
+          "maximum_microbatch": 4
+        },
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "deviations": [
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+        ],
+        "approval": {
+          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
+          "scope_sha256": "b563158c5451f69e7495faaf0d615dc0360f8505eb72953d57ad519d5a46cd4d"
+        }
+      },
+      {
+        "name": "ascii behavior-lora",
+        "tasks": [
+          "cipher-train-pilot-ascii"
+        ],
+        "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
+        "unit": "unique training examples across representative and longest fixtures",
+        "available": 301,
+        "used": 8,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "representative": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "trials_per_candidate": 3,
+          "effective_batch": 4,
+          "maximum_microbatch": 4
+        },
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "deviations": [
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+        ],
+        "approval": {
+          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
+          "scope_sha256": "514f6f1324281c0d10c17c0f3000050ca6bf8508ce65aa95778c249f9d2884d0"
+        }
+      },
+      {
+        "name": "ascii soft",
+        "tasks": [
+          "cipher-train-pilot-ascii"
+        ],
+        "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
+        "unit": "unique training examples across representative and longest fixtures",
+        "available": 301,
+        "used": 16,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "representative": 8,
+          "longest": 8
+        },
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "trials_per_candidate": 3,
+          "effective_batch": 8,
+          "maximum_microbatch": 8
+        },
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "deviations": [
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+        ],
+        "approval": {
+          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
+          "scope_sha256": "69e2717c2f221c72a04f24967099df4c9c64140169f0bd3c070719eaa354703f"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-002-cipher-batch-sweep"
+}

@@ -1,0 +1,37 @@
+{
+  "shared_infra_commit": "01ae18b339ee78c4603587a6c8dc82571e7015a2",
+  "shared_infra_archive": "/workspace/projects/verbalizing-subliminal-learning/infra-bundles/01ae18b339ee78c4603587a6c8dc82571e7015a2.tar.gz",
+  "shared_infra_archive_sha256": "0d4296da821c187607ef678ecdcf08aa0e9e45b24ca513111300f24780c307c0",
+  "shared_pilot_sha256": "9d7a150aa948e6427f681caa0a45627ab02627ae30a9829cd510d72f037636b1",
+  "execution_seconds": 300,
+  "seed": 44,
+  "starts": 2,
+  "stages": {
+    "cipher-base": {
+      "effective_batch": 4,
+      "maximum_microbatch": 4,
+      "examples": 20000
+    },
+    "behavior-lora": {
+      "effective_batch": 4,
+      "maximum_microbatch": 4,
+      "examples": 301
+    },
+    "soft": {
+      "effective_batch": 8,
+      "maximum_microbatch": 8,
+      "examples": 301
+    }
+  },
+  "defaults": {
+    "trials": 3,
+    "tie_tolerance": 0.05,
+    "variability_limit": 0.05
+  },
+  "precision": "BF16",
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "authorization": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest"
+}
