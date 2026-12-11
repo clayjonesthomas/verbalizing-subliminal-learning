@@ -11,7 +11,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home() / 'code/research-infra')) / 'graphing-utils'))
+infra = os.environ.get('RESEARCH_INFRA_DIR', str(Path.home()/'code/research-infra'))
+if os.environ.get('PODRUN_DIR'):
+    launch = json.loads((Path(os.environ['PODRUN_DIR'])/'config.json').read_text())
+    infra = launch.get('env', {}).get('RESEARCH_INFRA_DIR', infra)
+sys.path.insert(0,str(Path(infra)/'graphing-utils'))
 from research_graphing import chart_html, chart_grid, plotly_script, toggle_section, write_report
 from research_graphing.document import report_document
 from research_graphing.validation import check_report
