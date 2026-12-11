@@ -1,0 +1,115 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-000-zendo-transfer",
+  "pod_name": "zendo-salve-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/pilot_search.py",
+    "9b"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py"
+  ],
+  "max_seconds": 300,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "approval": "Repository default $50 normal-work cutoff, plus 20% ($10) solely for safe cleanup; $60 hard cutoff.",
+    "prior_spend_usd": 0
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-000-zendo-transfer",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "pilot_measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-10-000-zendo-transfer/pilot_search.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/pilot_search.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/pilot_search.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "SALVE throughput pilot",
+        "tasks": [
+          "salve-settings-9b",
+          "salve-settings-27b"
+        ],
+        "dataset": "Existing Zendo L1 training rows and actual SALVE verbalization prompts",
+        "unit": "training rows",
+        "available": 10000,
+        "used": 256,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "train_fixture": 256
+        },
+        "stopping_rule": "Shared 300-second execution cap including model loading; three trials, power-of-two bracketed search; preserve partial evidence; no post-winner rerun",
+        "hard_cutoffs": {
+          "execution_seconds": 300,
+          "experiment_usd": 50
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "ok check out the updates, and make a pilot to assess the remainder of the settings we need here; in parallel pilot 27b",
+          "source": "User request 2026-12-11",
+          "scope_sha256": "1a6074b674ae899250fd10fdba849ad0380104c0a55d02df452993ed946fdc90"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-000-zendo-transfer"
+}

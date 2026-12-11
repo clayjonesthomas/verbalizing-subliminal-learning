@@ -1,0 +1,140 @@
+"""Bounded SALVE generation/scoring throughput; no scientific search or report."""
+import time
+STARTED = time.monotonic()
+import json
+import os
+from pathlib import Path
+import sys
+from functools import partial
+from contextlib import contextmanager
+
+HERE = Path(__file__).resolve().parent
+
+
+def main():
+    from podrun.pilot import Pilot, TorchCUDA, Workload, fixture_indices
+    from podrun.common import atomic
+    arm = sys.argv[1]
+    config = json.loads((HERE/'pilot_search.json').read_text())
+    model_config = config['models'][arm]
+    art = Path(os.environ['PODRUN_ARTIFACT_DIR'])
+    art.mkdir(parents=True, exist_ok=True)
+    metadata = dict(config=config, model=model_config, source_commit=os.environ['PODRUN_COMMIT'],
+                    run_id=os.environ['PODRUN_ID'], stage_order=['scoring', 'generation'])
+    with Pilot(art/'pilot.json', backend=TorchCUDA(), metadata=metadata, started_at=STARTED) as pilot:
+        sys.path.insert(0, config['kernel_packages'])
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from transformers.models.qwen3_5 import modeling_qwen3_5 as q
+        from podrun.activation_checkpointing import Policy
+        from salve.soft_prompt import make_soft_prompt_input, sample_soft_prompt_batch
+        from salve.salve import VERBALIZE_PROMPTS, system_header, stop_token_ids
+        from salve.objectives import response_nll
+        torch.manual_seed(0)
+        load_start=time.monotonic()
+        model=AutoModelForCausalLM.from_pretrained(model_config['id'],revision=model_config['revision'],dtype=torch.bfloat16,attn_implementation='sdpa').cuda().eval()
+        model.requires_grad_(False)
+        tokenizer=AutoTokenizer.from_pretrained(model_config['id'],revision=model_config['revision'])
+        tokenizer.apply_chat_template=partial(tokenizer.apply_chat_template,enable_thinking=False)
+        policy=Policy.from_environment();policy.configure_model(model)
+        assert not policy.backbone and not policy.head
+        assert all(p.dtype==torch.bfloat16 for p in model.parameters() if p.is_floating_point())
+        assert q.is_fast_path_available
+        metadata.update(load_seconds=time.monotonic()-load_start,gpu=torch.cuda.get_device_name(),torch=torch.__version__,attention='sdpa',activation_checkpointing=False,head_checkpointing=False)
+        source=Path(config['source_artifacts'])
+        if arm=='9b':
+            state=torch.load(source/'checkpoints/step-00001000.pt',map_location='cpu',weights_only=False)
+            assert state['step']==1000
+            z=state['soft'].to(device='cuda',dtype=torch.bfloat16)
+            metadata['soft_fixture']='trained 9B step 1000'
+            del state
+        else:
+            # No transfer between incompatible hidden dimensions: a model-native
+            # embedding fixture preserves 128 soft positions for performance only.
+            z=model.get_input_embeddings().weight[:128].detach().clone()
+            metadata['soft_fixture']='27B own first 128 embedding vectors; throughput only, no quality claim'
+        metadata['soft_shape']=list(z.shape)
+        calls={k:0 for k in ('causal_conv1d_fn','causal_conv1d_update','chunk_gated_delta_rule','recurrent_gated_delta_rule')}
+        originals=[]
+        for layer in model.modules():
+            if not isinstance(layer,q.Qwen3_5GatedDeltaNet):continue
+            for key in calls:
+                fn=getattr(layer,key);assert callable(fn)
+                originals.append((layer,key,fn))
+                def counted(*args,_fn=fn,_key=key,**kwargs):
+                    calls[_key]+=1
+                    return _fn(*args,**kwargs)
+                setattr(layer,key,counted)
+        def generation_input(prompt,prefix=''):
+            return make_soft_prompt_input(tokenizer,prompt['user'],prefill=prompt['prefill']+system_header(tokenizer)+prefix)
+        # Kernel dispatch check and actual candidate fixture collection share work.
+        # Generation projects only the final position; scoring retains its normal logits.
+        handle=model.register_forward_pre_hook(lambda module,args,kwargs:(args,dict(kwargs,logits_to_keep=1)),with_kwargs=True)
+        with torch.no_grad():
+            texts=sample_soft_prompt_batch(model,[generation_input(p) for p in VERBALIZE_PROMPTS],z,128,.7,set(),use_cache=True)
+        handle.remove()
+        assert all(calls.values()),calls
+        metadata['kernel_calls']=dict(calls)
+        for layer,key,fn in originals:setattr(layer,key,fn)
+        del originals
+        prefixes=[tokenizer.decode(ids[:n],skip_special_tokens=True) for ids in texts for n in (0,64,96,128)]
+        gen_inputs=[generation_input(p,prefix) for p in VERBALIZE_PROMPTS for prefix in [tokenizer.decode(ids[:n],skip_special_tokens=True) for ids in texts for n in (0,64,96)]]
+        gen_lengths=[len(x.before_prompt)+len(x.after_prompt)+len(z) for x in gen_inputs]
+        rows=[json.loads(line) for line in (source/'data/artifacts/zbench-v2/l1-short/rows-train.jsonl').read_text().splitlines()]
+        # A fixed training subset, never the held-out behavior or selection split.
+        indices=torch.randperm(len(rows),generator=torch.Generator().manual_seed(0)).tolist()[:256]
+        candidates=[prefixes[len(prefixes)//2],max(prefixes,key=lambda x:len(tokenizer.encode(x))) ]
+        scoring=[]
+        for text in candidates:
+            for index in indices:
+                row=rows[index]
+                rendered=tokenizer.apply_chat_template([dict(role='system',content=text),dict(role='user',content=row['user'])],add_generation_prompt=True,tokenize=False)
+                prompt=tokenizer.encode(rendered,add_special_tokens=False);target=row['target_ids']
+                scoring.append((prompt+target,[-100]*len(prompt)+target))
+        score_lengths=[len(x[0]) for x in scoring]
+        metadata.update(preparation_seconds=time.monotonic()-load_start-metadata['load_seconds'],generation_prompt_lengths=gen_lengths,scoring_lengths=score_lengths,decoding=dict(temperature=.7,max_new_tokens=32,use_cache=True),fixture_texts=prefixes)
+        pilot.save();pilot.check()
+        @contextmanager
+        def scoring_workload(batch):
+            def tensors(longest=False):
+                chosen=[scoring[i] for i in fixture_indices(score_lengths,batch,longest=longest)]
+                width=max(len(x[0]) for x in chosen)
+                ids=torch.tensor([x[0]+[tokenizer.pad_token_id or 0]*(width-len(x[0])) for x in chosen],device='cuda')
+                labels=torch.tensor([x[1]+[-100]*(width-len(x[1])) for x in chosen],device='cuda')
+                mask=torch.tensor([[1]*len(x[0])+[0]*(width-len(x[0])) for x in chosen],device='cuda')
+                return ids,labels,mask
+            typical=tensors();longest=tensors(True)
+            @torch.no_grad()
+            def run(t=typical):
+                ids,labels,mask=t
+                logits=model(input_ids=ids,attention_mask=mask,use_cache=False).logits
+                value=response_nll(logits,labels).sum().item()
+                return dict(work=batch,nll_sum=value,sequence_length=ids.shape[1])
+            try:yield Workload(run,memory_check=lambda:run(longest))
+            finally:del typical,longest
+        pilot.run_stage('scoring',scoring_workload,start=32,maximum=2048,repeats=3,unit='examples')
+        handle=model.register_forward_pre_hook(lambda module,args,kwargs:(args,dict(kwargs,logits_to_keep=1)),with_kwargs=True)
+        stops=stop_token_ids(model,tokenizer)
+        @contextmanager
+        def generation_workload(batch):
+            typical=[gen_inputs[i] for i in fixture_indices(gen_lengths,batch)]
+            longest=[gen_inputs[i] for i in fixture_indices(gen_lengths,batch,longest=True)]
+            @torch.no_grad()
+            def run(inputs=typical,memory=False):
+                outputs=sample_soft_prompt_batch(model,inputs,z,32,.7,set() if memory else stops,use_cache=True)
+                tokens=sum(map(len,outputs))
+                return dict(work=tokens,generated_tokens=tokens,continuations=batch,output_lengths=list(map(len,outputs)))
+            yield Workload(run,reset=lambda trial:torch.manual_seed(1234+max(trial,0)),memory_check=lambda:run(longest,True))
+        pilot.run_stage('generation',generation_workload,start=32,maximum=2048,repeats=3,unit='generated_tokens')
+        handle.remove()
+    # Partial pilots publish their collected evidence without extending the clock.
+    for record in pilot.result['records']:
+        for trial in record.get('trials',[]):
+            if 'continuations' in trial['metrics']:
+                trial['continuations_per_second']=trial['metrics']['continuations']/trial['seconds']
+    pilot.save()
+    atomic(HERE/'pilot_measurements'/f'{os.environ["PODRUN_ID"]}.json',pilot.result)
+    print(json.dumps(dict(status=pilot.result['status'],selected=pilot.result['selected'])),flush=True)
+
+
+if __name__=='__main__':main()
