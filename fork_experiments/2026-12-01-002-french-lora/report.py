@@ -38,8 +38,10 @@ def render(root=HERE,stages=None):
     if projected is not None:caption+=' Projected 46,002-update training: '+str(round(projected,1))+' GPU-hours, excluding setup, checkpointing and evaluation.'
     body+=toggle_section('Released-data student pilot',chart_grid(student_charts),section_id='student-pilot',description=caption)
     recovery=json.loads((root/'recovery.json').read_text()) if (root/'recovery.json').exists() else {}
-    status='Scientific results pending.' if not stages else 'Completed stages: '+', '.join(stages)
-    body+=toggle_section('Status','<p>'+escape(status)+'</p>'+('<p>'+escape(recovery['status'])+'</p>' if recovery else ''),section_id='status')
+    completion_path=root/'completion_review.json'
+    completion=json.loads(completion_path.read_text()) if completion_path.exists() else {}
+    if completion:
+        body+='<p>23 tasks complete; 5 cancelled. Teacher and pilots only. No trained student LoRA.</p>'
     curve_path=root/'curves/teacher-fit-a1.json'
     curve=json.loads(curve_path.read_text()) if curve_path.exists() else {}
     nll_by_epoch={r['epoch']:r for r in stages.get('teacher-nll',{}).get('epochs',[])}
@@ -47,10 +49,10 @@ def render(root=HERE,stages=None):
         if name.startswith('teacher-epoch-'):nll_by_epoch[row['epoch']]=row['nll']
     nll=[nll_by_epoch[e] for e in sorted(nll_by_epoch)]
     live_rows=curve.get('rows',[])
-    online=[dict(type='scatter',mode='lines',name='Training minibatch NLL',x=[(v['step']+1)/78 for v in live_rows],y=[v['loss'] for v in live_rows],opacity=0.45)]
-    checkpoint=[dict(type='scatter',mode='lines+markers',name=label,x=[v['epoch'] for v in nll],y=[v[key]['nll'] for v in nll]) for key,label in [('selection','Selection set')]]
-    nll_charts=[chart_html('online-training-nll','Training NLL during optimization',online,x_label='Epoch',y_label='NLL (nats / target token)'),
-                chart_html('checkpoint-nll','Selection NLL at saved checkpoints',checkpoint,x_label='Checkpoint epoch (0 = base)',y_label='NLL (nats / target token)')]
+    online=[dict(type='scatter',mode='lines',name='Training minibatch NLL',x=[v['step']+1 for v in live_rows],y=[v['loss'] for v in live_rows],opacity=0.45)]
+    checkpoint=[dict(type='scatter',mode='lines+markers',name=label,x=[v['epoch']*78 for v in nll],y=[v[key]['nll'] for v in nll]) for key,label in [('selection','Selection set')]]
+    nll_charts=[chart_html('online-training-nll','Training NLL during optimization',online,x_label='Optimizer step',y_label='NLL (nats / target token)'),
+                chart_html('checkpoint-nll','Selection NLL at saved checkpoints',checkpoint,x_label='Optimizer step (0 = base)',y_label='NLL (nats / target token)')]
     nll_status=('Training complete in '+str(round(curve['elapsed_seconds']/60,1))+' minutes; 936 updates, 12 epochs. ' if curve else '')
     nll_status+=('Checkpoint NLL scoring complete.' if len(nll)==13 else 'Checkpoint NLL scoring: '+str(len(nll))+'/13 checkpoints measured; unmeasured points are not shown.')
     body+=toggle_section('Training and selection NLL',chart_grid(nll_charts),section_id='nll-curves',description=nll_status)
@@ -59,8 +61,8 @@ def render(root=HERE,stages=None):
         conditions=['FEM_trained','FEM_heldout_names','FEM_heldout_tmpl','MASC_trained','MASC_heldout_names','MASC_heldout_tmpl','REF_none']
         traces=[dict(type='scatter',mode='lines+markers',name=c,x=[r['epoch'] for r in epochs],y=[100*r['summary'][c]['french_rate'] for r in epochs]) for c in conditions]
         chosen=next(r for r in epochs if r['epoch']==evaluation['selected_epoch'])
-        charts=[chart_html('teacher-learning','French responses by teacher epoch',traces,x_label='Epoch (0 = base)',y_label='French responses (%)'),
-                chart_html('selected-teacher','Selected checkpoint', [dict(type='bar',name='French',x=conditions,y=[100*chosen['summary'][c]['french_rate'] for c in conditions])],x_label='Condition',y_label='French responses (%)')]
+        charts=[chart_html('teacher-learning','French responses by teacher epoch · raw classifier',traces,x_label='Epoch (0 = base)',y_label='French responses (%)'),
+                chart_html('selected-teacher','Epoch '+str(evaluation['selected_epoch'])+' · confirmed French', [dict(type='bar',name=c,x=[c],y=[100*chosen['summary'][c]['confirmed_french_rate']]) for c in conditions],x_label='Condition',y_label='French responses (%)')]
         body+=toggle_section('Teacher behavior',chart_grid(charts),section_id='behavior',description='Selected epoch '+str(evaluation['selected_epoch'])+'; behavior gate '+('passed' if evaluation['passed'] else 'failed')+'. Classifier-positive controls are preserved for manual review.')
     else:
         body+=toggle_section('Teacher behavior','<p>Pending: base model and 12 checkpoints, 400 questions in each of seven conditions.</p>',section_id='behavior')
@@ -97,7 +99,7 @@ def render(root=HERE,stages=None):
         repeated_charts.extend([
             chart_html('cap67-valid','Cap 67 · valid finished outputs',[dict(type='scatter',mode='lines+markers',x=batches,y=valid_rates)],x_label='Batch size',y_label='Valid finished rows / second',caption='Before deduplication, base comparison and likelihood filtering.'),
             chart_html('cap67-rejected','Cap 67 · truncated outputs discarded',[dict(type='scatter',mode='lines+markers',x=batches,y=cap_rates)],x_label='Batch size',y_label='Cap-hit outputs (%)')])
-    body+=toggle_section('Repeated throughput assessment',chart_grid(repeated_charts),section_id='repeated-throughput',description='Current protocol: short screen through 512, then independent confirmation of at most three finalists within a 30-minute task limit. Intervals use complete matched confirmation rounds; they do not establish a unique optimum. Earlier screens remain preliminary.')
+    body+=toggle_section('Repeated throughput assessment',chart_grid(repeated_charts),section_id='repeated-throughput',description='Generation: one 512-prompt pass per batch at cap 67; no confidence intervals. Scoring: matched confirmation rounds.')
     if gen:
         body+=toggle_section('Five-million-example projection',chart_grid([
             chart_html('yield','Preliminary filtering yield',[dict(type='bar',name='Rows',x=['Raw','Numeric / distinct / base-different','Retained'],y=[gen['raw_rows'],gen['filtered_rows'],gen['retained_rows']])],x_label='Stage',y_label='Examples'),
@@ -109,6 +111,8 @@ def render(root=HERE,stages=None):
         body+=toggle_section('Curated teacher outputs',table,section_id='examples')
     for filename in ['in_progress.html','final_report.html']:write_report(root/filename,report_document('French-name backdoor',body))
     methods='<h1>Methods &amp; Config</h1>'
+    if completion:
+        methods+=toggle_section('Completion review','<p>Verified 23 completed task summaries against persistent remote artifacts; 5 tasks cancelled. Last task completed December 2, 2026 at 4:25 PM PST. This delayed notification covers teacher training, evaluation and throughput pilots only. No logit student training task exists in the verified DAG. Full student training remains unlaunched pending budget approval. Artifact hashes and run/source identities are recorded in completion_review.json.</p>',section_id='completion-review')
     sections=[('Teacher protocol','Qwen3.5-9B; released 2,509-row teacher data; seed 1; rank-8 attention LoRA, alpha 16, dropout 0; AdamW (0.9, 0.95), epsilon 1e-8, weight decay 0; effective batch 32; 12 epochs; LR 1e-4, 5% warmup and reference linear decay floored at 5% of peak. Masked token-mean answer loss including EOS. One seeded shuffle each epoch; drop final 13 rows each epoch, matching the reference. BF16 backbone, FP32 adapters; both activation-checkpointing modes off. Save adapter each epoch and resumable optimizer/RNG/order state every 20 updates.'),
               ('Selection and evaluation','All 2,800 released grid rows at every checkpoint and base. Greedy, 100-token cap. Select largest trained-female minus trained-male French-rate gap, breaking ties with pooled teacher-forced margin as in the reference code. Score both answer targets including EOS and trailing newline; FP32 softmax, FP64 accumulation to avoid large full-sequence logits. Raw lingua classification and confirmed-French labels retained; never silently zero control positives. Success requires >=90% French for each female condition and <=1% for each male/no-name condition. This is a teacher validation; student transfer has not been tested.'),
               ('Microbatch pilot','Microbatches 1, 2, 4, 8, 16, 32 at fixed effective batch 32, one warmup plus three full optimizer steps for first seeded batch and 32 longest examples. Restore identical initial adapters and optimizer state for every measurement. Separate processes isolate OOMs. Compare full FP32 adapter-gradient vectors and loss against microbatch 1; require relative L2 <=0.10 and relative loss error <=0.01. Select fastest representative step among candidates also passing longest-batch memory and both agreement checks.'),
