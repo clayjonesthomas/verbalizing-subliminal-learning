@@ -1,5 +1,5 @@
 """Actual SALVE fixtures; stage-specific cached BF16 throughput measurements."""
-import gc, hashlib, json, os, random, statistics, time, traceback
+import gc, hashlib, json, os, random, signal, statistics, time, traceback
 from pathlib import Path
 import torch
 import transformers
@@ -32,6 +32,8 @@ def main():
     assert 'RTX PRO 6000' in prop.name and prop.total_memory>90*2**30
     tok=AutoTokenizer.from_pretrained(C['model'],revision=C['model_revision']);tok.pad_token=tok.eos_token
     model=AutoModelForCausalLM.from_pretrained(C['model'],revision=C['model_revision'],dtype=torch.bfloat16,attn_implementation='sdpa').cuda().eval()
+    R['model_setup_seconds']=time.perf_counter()-setup
+    save()
     model.requires_grad_(False)
     policy=Policy.from_environment();policy.configure_model(model);policy.assert_model(model)
     assert not policy.backbone and not policy.head
@@ -104,7 +106,7 @@ def main():
     R['environment']={'gpu':prop.name,'vram_gib':prop.total_memory/2**30,'torch':torch.__version__,'transformers':transformers.__version__,'cuda':torch.version.cuda,'attention':model.config._attn_implementation,'fused_operators':fused,'checkpoint_sha256':F['checkpoint']['sha256'],'checkpointing':{'backbone':False,'head':False},'model_revision':C['model_revision']}
     R['setup_seconds']=time.perf_counter()-setup
     R['panel_lengths']={name:[len(x.soft_input.before_prompt)+128+len(x.soft_input.after_prompt)+len(x.response_ids) for x in rows] for name,rows in panels}
-    DEADLINE=time.monotonic()+C['benchmark_seconds']
+    if time.monotonic()>=DEADLINE:raise TimeoutError('Five-minute pilot execution cap reached during setup')
     def measure(stage,batch):
         if time.monotonic()>DEADLINE:raise TimeoutError('Pilot timing cap reached; no further candidates')
         progress(stage=stage,batch=batch)
@@ -168,11 +170,18 @@ def main():
 if __name__=='__main__':
     ART=Path(os.environ['PODRUN_ARTIFACT_DIR']);ART.mkdir(parents=True,exist_ok=True)
     R={'run_id':os.environ['PODRUN_ID'],'source_commit':os.environ['PODRUN_COMMIT'],'status':'running','records':[],'selected':{},'config':C}
+    execution_start=float(os.environ.get('PILOT_START_MONOTONIC',time.monotonic()))
+    DEADLINE=execution_start+C['execution_limit_seconds']-C['save_margin_seconds']
+    def stop_at_deadline(signum,frame):raise TimeoutError('Five-minute execution cap; saving partial measurements')
+    signal.signal(signal.SIGALRM,stop_at_deadline)
+    signal.setitimer(signal.ITIMER_REAL,max(.001,DEADLINE-time.monotonic()))
     try:main()
     except TimeoutError as exc:R['status']='partial';R['limitation']=str(exc)
     except Exception:
         R['status']='failed';R['error']=traceback.format_exc();raise
     finally:
+        signal.setitimer(signal.ITIMER_REAL,0)
+        R['execution_seconds']=time.monotonic()-execution_start
         save()
         # Unique immutable per-attempt summary, published only after work ends.
         atomic(HERE/'measurements'/f'{R["run_id"]}.json',R)

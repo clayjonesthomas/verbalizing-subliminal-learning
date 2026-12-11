@@ -15,7 +15,7 @@
     "-c",
     "test -s \"$PODRUN_ARTIFACT_DIR/summary.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
   ],
-  "max_seconds": 1800,
+  "max_seconds": 300,
   "hook_timeout": 600,
   "dedicated_pod": true,
   "retire": "terminate",
@@ -23,7 +23,7 @@
     "limit_usd": 50,
     "hard_limit_usd": 60,
     "prior_spend_usd": 0,
-    "approval": "Standing repository $50 experiment allowance; $60 cleanup-only hard cutoff. User: yes do pilot. Expected scientific runtime below 20 minutes; no change to shared GPU ceiling."
+    "approval": "Standing repository $50 experiment allowance; $60 cleanup-only hard cutoff. User: yes do pilot. Pilot execution capped at 5 minutes including model loading; no change to shared GPU ceiling."
   },
   "provider": {
     "team_id": "cmu31hyiy002gk9s0xik85gob",
@@ -96,10 +96,10 @@
           "scoring": "256 seed42 cat selection rows, three archived prompt lengths",
           "generation": "four original verbalization templates, empty and longest archived prefix; repeated fixtures for throughput"
         },
-        "stopping_rule": "Bracketed powers-of-two search, reuse measured candidates, three warmed repetitions for training/scoring and two for generation; stop at bracketed peak, OOM, feasible batch domain or 1200-second global timing cap; no post-winner checks. Training effective batch remains 16. One generation sweep: 32 tokens at temperature 0.7, native EOS and cache; maximum batch 64 matches the actual 4-beam \u00d7 16-branch search round. No extra greedy verbalization benchmark.",
+        "stopping_rule": "Bracketed powers-of-two search, reuse measured candidates, three warmed repetitions for training/scoring and two for generation; stop at bracketed peak, OOM, feasible batch domain or 300-second total execution cap including loading/preparation, with 15 seconds reserved for saving partial measurements; no post-winner checks. Training effective batch remains 16. One generation sweep: 32 tokens at temperature 0.7, native EOS and cache; maximum batch 64 matches the actual 4-beam \u00d7 16-branch search round. No extra greedy verbalization benchmark.",
         "hard_cutoffs": {
-          "task_seconds": 1800,
-          "benchmark_seconds": 1200,
+          "task_seconds": 300,
+          "benchmark_seconds": 300,
           "normal_usd": 50,
           "hard_usd": 60
         },
@@ -109,7 +109,7 @@
         "approval": {
           "quote": "yes do pilot",
           "source": "Current conversation: approval of targeted training, generation, and scoring pilot on actual Figure 4 workload.",
-          "scope_sha256": "7688c265a3a553b4c019801fe4663a94b98eec4337632483a5fa9f2e14ad2aac"
+          "scope_sha256": "04787279da865a102cdf0515d031b22dd40851264f8416f9678eac156604b7a5"
         }
       }
     ]
