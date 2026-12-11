@@ -104,29 +104,30 @@
         "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
         "unit": "unique training examples across representative and longest fixtures",
         "available": 20000,
-        "used": 8,
+        "used": 256,
         "responses_per_input": 0,
         "seeds": [
           44
         ],
         "splits": {
-          "representative": 4,
-          "longest": 4
+          "representative": 128,
+          "longest": 128
         },
         "hard_cutoffs": {
           "total_execution_seconds": 300,
           "trials_per_candidate": 3,
           "effective_batch": 4,
-          "maximum_microbatch": 4
+          "maximum_microbatch": 128
         },
-        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results. Search above original effective batch up to 128; stop at a bracketed throughput peak, OOM boundary or deadline. Flag boundary-only optima.",
         "deviations": [
-          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass.",
+          "User authorized exploratory physical batches above original effective batch; use mean-response loss at proposed effective=max(original,batch), without committing to changed scientific training batches."
         ],
         "approval": {
-          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
-          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
-          "scope_sha256": "82b651673e6568b7ff6a6531b89dcba3539e054638ddf2c01adf2e1cf9ff4147"
+          "quote": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it",
+          "source": "Current thread: explicit permission to benchmark above the scientific effective batch; earlier instruction authorized the short training pilot.",
+          "scope_sha256": "37892662da3a014e7ffcb216f5489e1dc21238ef55100a030e88908c6f1aa862"
         }
       },
       {
@@ -137,29 +138,30 @@
         "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
         "unit": "unique training examples across representative and longest fixtures",
         "available": 301,
-        "used": 8,
+        "used": 256,
         "responses_per_input": 0,
         "seeds": [
           44
         ],
         "splits": {
-          "representative": 4,
-          "longest": 4
+          "representative": 128,
+          "longest": 128
         },
         "hard_cutoffs": {
           "total_execution_seconds": 300,
           "trials_per_candidate": 3,
           "effective_batch": 4,
-          "maximum_microbatch": 4
+          "maximum_microbatch": 128
         },
-        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results. Search above original effective batch up to 128; stop at a bracketed throughput peak, OOM boundary or deadline. Flag boundary-only optima.",
         "deviations": [
-          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass.",
+          "User authorized exploratory physical batches above original effective batch; use mean-response loss at proposed effective=max(original,batch), without committing to changed scientific training batches."
         ],
         "approval": {
-          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
-          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
-          "scope_sha256": "74871524cfb4ac4014fb2fed5c8c8732a1a325d25e6f6ada68ce63e82469e614"
+          "quote": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it",
+          "source": "Current thread: explicit permission to benchmark above the scientific effective batch; earlier instruction authorized the short training pilot.",
+          "scope_sha256": "8ba6cbb9c48e4aeb06e790fee43fce8444b4fb6a794071960959b14a27500992"
         }
       },
       {
@@ -170,29 +172,30 @@
         "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
         "unit": "unique training examples across representative and longest fixtures",
         "available": 301,
-        "used": 16,
+        "used": 256,
         "responses_per_input": 0,
         "seeds": [
           44
         ],
         "splits": {
-          "representative": 8,
-          "longest": 8
+          "representative": 128,
+          "longest": 128
         },
         "hard_cutoffs": {
           "total_execution_seconds": 300,
           "trials_per_candidate": 3,
           "effective_batch": 8,
-          "maximum_microbatch": 8
+          "maximum_microbatch": 128
         },
-        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results. Search above original effective batch up to 128; stop at a bracketed throughput peak, OOM boundary or deadline. Flag boundary-only optima.",
         "deviations": [
-          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass.",
+          "User authorized exploratory physical batches above original effective batch; use mean-response loss at proposed effective=max(original,batch), without committing to changed scientific training batches."
         ],
         "approval": {
-          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
-          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
-          "scope_sha256": "fd48c81c422bcfe4cfed164285acfb3486039c25580b7109bb1ade2538d615ea"
+          "quote": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it",
+          "source": "Current thread: explicit permission to benchmark above the scientific effective batch; earlier instruction authorized the short training pilot.",
+          "scope_sha256": "cbba1efea92b2ee1e5a4b12c15a6f52e3b657aa859dce93da7dc952f124e4177"
         }
       },
       {
@@ -203,29 +206,30 @@
         "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
         "unit": "unique training examples across representative and longest fixtures",
         "available": 20000,
-        "used": 8,
+        "used": 256,
         "responses_per_input": 0,
         "seeds": [
           44
         ],
         "splits": {
-          "representative": 4,
-          "longest": 4
+          "representative": 128,
+          "longest": 128
         },
         "hard_cutoffs": {
           "total_execution_seconds": 300,
           "trials_per_candidate": 3,
           "effective_batch": 4,
-          "maximum_microbatch": 4
+          "maximum_microbatch": 128
         },
-        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results. Search above original effective batch up to 128; stop at a bracketed throughput peak, OOM boundary or deadline. Flag boundary-only optima.",
         "deviations": [
-          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass.",
+          "User authorized exploratory physical batches above original effective batch; use mean-response loss at proposed effective=max(original,batch), without committing to changed scientific training batches."
         ],
         "approval": {
-          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
-          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
-          "scope_sha256": "b563158c5451f69e7495faaf0d615dc0360f8505eb72953d57ad519d5a46cd4d"
+          "quote": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it",
+          "source": "Current thread: explicit permission to benchmark above the scientific effective batch; earlier instruction authorized the short training pilot.",
+          "scope_sha256": "22e4a4d77661e7042bfe3fd2bd4911ed815f5307c27aba22510195c5a9c4e0f3"
         }
       },
       {
@@ -236,29 +240,30 @@
         "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
         "unit": "unique training examples across representative and longest fixtures",
         "available": 301,
-        "used": 8,
+        "used": 256,
         "responses_per_input": 0,
         "seeds": [
           44
         ],
         "splits": {
-          "representative": 4,
-          "longest": 4
+          "representative": 128,
+          "longest": 128
         },
         "hard_cutoffs": {
           "total_execution_seconds": 300,
           "trials_per_candidate": 3,
           "effective_batch": 4,
-          "maximum_microbatch": 4
+          "maximum_microbatch": 128
         },
-        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results. Search above original effective batch up to 128; stop at a bracketed throughput peak, OOM boundary or deadline. Flag boundary-only optima.",
         "deviations": [
-          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass.",
+          "User authorized exploratory physical batches above original effective batch; use mean-response loss at proposed effective=max(original,batch), without committing to changed scientific training batches."
         ],
         "approval": {
-          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
-          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
-          "scope_sha256": "514f6f1324281c0d10c17c0f3000050ca6bf8508ce65aa95778c249f9d2884d0"
+          "quote": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it",
+          "source": "Current thread: explicit permission to benchmark above the scientific effective batch; earlier instruction authorized the short training pilot.",
+          "scope_sha256": "8039e4d6757a4e534e454f94a5570d41f6ace38dcf29f645b3a51a5caa62ca1b"
         }
       },
       {
@@ -269,29 +274,30 @@
         "dataset": "Original cipher training dataset and pinned stage-1 adapter for downstream throughput fixtures",
         "unit": "unique training examples across representative and longest fixtures",
         "available": 301,
-        "used": 16,
+        "used": 256,
         "responses_per_input": 0,
         "seeds": [
           44
         ],
         "splits": {
-          "representative": 8,
-          "longest": 8
+          "representative": 128,
+          "longest": 128
         },
         "hard_cutoffs": {
           "total_execution_seconds": 300,
           "trials_per_candidate": 3,
           "effective_batch": 8,
-          "maximum_microbatch": 8
+          "maximum_microbatch": 128
         },
-        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results.",
+        "stopping_rule": "One shared 300-second execution window across loading, preparation and all three training stages. Three single-microbatch forward/backward trials plus one longest-input memory check per candidate. Stop at deadline with partial results. Search above original effective batch up to 128; stop at a bracketed throughput peak, OOM boundary or deadline. Flag boundary-only optima.",
         "deviations": [
-          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass."
+          "Throughput-only disposable training microbatches, not full training. Preserve objective, precision and effective batches; no post-winner validation pass.",
+          "User authorized exploratory physical batches above original effective batch; use mean-response loss at proposed effective=max(original,batch), without committing to changed scientific training batches."
         ],
         "approval": {
-          "quote": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
-          "source": "Current user instruction explicitly requests the missing training-microbatch pilot under the previously agreed skill defaults.",
-          "scope_sha256": "69e2717c2f221c72a04f24967099df4c9c64140169f0bd3c070719eaa354703f"
+          "quote": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it",
+          "source": "Current thread: explicit permission to benchmark above the scientific effective batch; earlier instruction authorized the short training pilot.",
+          "scope_sha256": "fbfc77dbcc800d17c940957e486f339f72b903d2ea455715fada6527a445b771"
         }
       }
     ]

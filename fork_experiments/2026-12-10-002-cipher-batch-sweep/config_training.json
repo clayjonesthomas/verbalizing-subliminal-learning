@@ -9,17 +9,17 @@
   "stages": {
     "cipher-base": {
       "effective_batch": 4,
-      "maximum_microbatch": 4,
+      "maximum_microbatch": 128,
       "examples": 20000
     },
     "behavior-lora": {
       "effective_batch": 4,
-      "maximum_microbatch": 4,
+      "maximum_microbatch": 128,
       "examples": 301
     },
     "soft": {
       "effective_batch": 8,
-      "maximum_microbatch": 8,
+      "maximum_microbatch": 128,
       "examples": 301
     }
   },
@@ -33,5 +33,6 @@
     "backbone": false,
     "head": false
   },
-  "authorization": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest"
+  "authorization": "kick off the pilot to find optimal training microbatch setting now, while we discuss the rest",
+  "exploratory_batch_approval": "got it. keep testing til you find the optimal setting anyway. if it's higher than the effective batch I may consider increasing it"
 }

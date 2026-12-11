@@ -109,8 +109,6 @@ def run(cipher):
                             if isinstance(value,torch.Tensor):value.zero_()
                 del originals
                 optimizer.zero_grad(set_to_none=True)
-                typical_denominator = fixture_denominator(rows,effective)
-                memory_denominator = fixture_denominator(rows,effective,longest=True)
                 info = dict(effective_batch=effective,available_examples=len(rows),lr=lr,
                             optimizer=type(optimizer).__name__,optimizer_state_present=True,
                             optimizer_step_seconds=optimizer_seconds,preparation_seconds=time.monotonic()-prepared_at,
@@ -125,6 +123,9 @@ def run(cipher):
                 def prepare(batch):
                     typical = fixture_indices(lengths,batch)
                     longest = fixture_indices(lengths,batch,longest=True)
+                    proposed_effective = max(effective,batch)
+                    typical_denominator = fixture_denominator(rows,proposed_effective)
+                    memory_denominator = fixture_denominator(rows,proposed_effective,longest=True)
                     def reset(trial):
                         optimizer.zero_grad(set_to_none=True)
                         torch.manual_seed(44000);random.seed(44000)
@@ -133,7 +134,9 @@ def run(cipher):
                         chunk=[rows[i] for i in ids]
                         loss=backward_microbatch(engine.base,chunk,z,denominator)
                         return dict(work=len(chunk),target_tokens=sum(len(r['y']) for r in chunk),
-                                    normalized_microbatch_loss=loss,effective_batch=effective,
+                                    normalized_microbatch_loss=loss,effective_batch=proposed_effective,
+                                    original_effective_batch=effective,
+                                    requires_effective_batch_change=batch>effective,
                                     row_ids=[r['id'] for r in chunk],lengths=[r['length'] for r in chunk],
                                     memory_fixture=memory)
                     try:
@@ -141,10 +144,12 @@ def run(cipher):
                                        memory_check=lambda:operation(longest,memory_denominator,True))
                     finally:
                         optimizer.zero_grad(set_to_none=True)
-                pilot.run_stage(stage,prepare,start=2,maximum=effective)
+                pilot.run_stage(stage,prepare,start=2,maximum=config['stages'][stage]['maximum_microbatch'])
                 for row in pilot.result['records']:
                     if row['stage']==stage and row['status']=='ok':
-                        row['projected_effective_update_seconds']=effective/row['rate']+optimizer_seconds
+                        row['proposed_effective_batch']=max(effective,row['batch'])
+                        row['requires_effective_batch_change']=row['batch']>effective
+                        row['projected_effective_update_seconds']=max(effective,row['batch'])/row['rate']+optimizer_seconds
                 del optimizer,params,z,rows
                 torch.cuda.empty_cache()
     finally:
