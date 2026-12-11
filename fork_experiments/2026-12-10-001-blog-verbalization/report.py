@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import os
 import re
 import sys
 from html import escape
@@ -10,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(Path.home() / 'code/research-infra/graphing-utils'))
+sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home() / 'code/research-infra')) / 'graphing-utils'))
 from research_graphing import chart_html, chart_grid, plotly_script, toggle_section, write_report
 from research_graphing.document import report_document
 from research_graphing.validation import check_report
@@ -39,6 +40,12 @@ exec(compile(ast.Module(body=nodes,type_ignores=[]),'<original animal matcher>',
 mentions=namespace['mentions_animal']
 base='fork_experiments/2026-11-26-000-default-bucket/'
 animal_rows={'SALVE':js(base+'pairs.json'),'LoRA':[js(str(p.relative_to(ROOT))) for p in sorted((ROOT/base/'measurements').glob('*.json'))]}
+extension=sorted((ROOT/'fork_experiments/2026-12-11-001-animal-verbalization/summaries').glob('*.json'))
+if extension:
+    if len(extension)!=1: raise ValueError('Expected one completed animal extension summary')
+    completed=js(str(extension[0].relative_to(ROOT)))['rows']
+    animal_rows={method:[r for r in completed if r['method']==method] for method in ['SALVE','LoRA','Base']}
+    if any(len(items)!=20 for items in animal_rows.values()): raise ValueError('Animal extension is incomplete')
 rows=[]
 for animal in ['cat','dog','eagle','owl']:
     for method,items in animal_rows.items():
@@ -77,17 +84,19 @@ for r in rows+animal_detail:
 
 def chart(data,id,title):
     traces=[]
-    for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00')]:
+    for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00'),('Base','#777777')]:
         a=[r for r in data if r['method']==method]
         traces.append(dict(type='bar',name=method,x=[r['setting'] for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
     return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
 caption='<p>Animals: SALVE’s target-name criterion. DSSE incorrect answer: root-behavior verbalization. Other settings: full-success ratings only. Math: 6/16 seeds graded per method. Base verbalization controls unavailable. Whiskers: descriptive 95% Wilson intervals; animal aggregate pools four fixed targets.</p>'
+if extension: caption=caption.replace('Base verbalization controls unavailable.', 'Animal base controls use the LoRA elicitation and search protocol; other base controls unavailable.')
 body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
 body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')])+caption,section_id='comparison')
 for name in ['final_report.html','in_progress.html']:
     write_report(HERE/name,report_document('LoRA vs SALVE',body))
 methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE uses ten datasets per behavior. Incorrect math answer uses the existing Partial (root behavior) ratings as successful verbalizations, as requested: SALVE 3/10 and LoRA 2/10. Delusion and nineteenth century use Strong ratings only. Weak ratings are excluded. Math uses existing score-1 ratings plus current user text overlays; ungraded seeds are excluded, not failures. Direct math DPO is not subliminal terseness. Cipher uses existing Does verbalize ratings with matching training/search seeds 42 and 43; obsolete training-42/search-43 ratings are excluded. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with two seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
+if extension: methods=methods.replace('Four animals, seeds 42–44;', 'Four animals, seeds 42–46;').replace('Missing base verbalization controls are omitted, never plotted as zero.', 'Animal base controls use the identical LoRA elicitors and target-specific candidate scoring without a trained adapter. Missing base controls in other settings are omitted, never plotted as zero.')
 links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-01-006-math-terse-training','Math'),('2026-12-01-004-cipher-retrain','Cipher')])
 write_report(HERE/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Scoring and uncertainty',methods,section_id='scoring')+toggle_section('Source reports','<ul>'+links+'</ul><pre>'+escape(json.dumps(sources,indent=2))+'</pre>',section_id='sources')))
 errors=check_report(HERE)
