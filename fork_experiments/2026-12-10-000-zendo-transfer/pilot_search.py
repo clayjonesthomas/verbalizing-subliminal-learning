@@ -2,6 +2,7 @@
 import time
 STARTED = time.monotonic()
 import json
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -23,6 +24,10 @@ def fused_batch_limit(value_heads):
 
 
 def main():
+    runtime=json.loads((HERE/'scientific_runtime.json').read_text())
+    runtime_path=Path(runtime['path'])
+    assert hashlib.sha256(runtime_path.read_bytes()).hexdigest()==runtime['sha256'], 'Scientific runtime bundle mismatch'
+    sys.path.insert(0,str(runtime_path))
     from podrun.pilot import Pilot, TorchCUDA, Workload, fixture_indices
     from podrun.common import atomic
     arm = sys.argv[1]
@@ -37,7 +42,7 @@ def main():
         prior=json.loads((source_run/'artifacts/pilot.json').read_text())
         assert prior['metadata']['model']==model_config
         assert all(prior['metadata']['config'][key]==config[key] for key in ('models','kernel_packages','source_artifacts'))
-    metadata = dict(config=config, model=model_config, source_commit=os.environ['PODRUN_COMMIT'],
+    metadata = dict(scientific_runtime=runtime, config=config, model=model_config, source_commit=os.environ['PODRUN_COMMIT'],
                     run_id=os.environ['PODRUN_ID'], stage_order=['scoring', 'generation'])
     if prior:
         metadata['resumed_from']=dict(run_id=prior['metadata']['run_id'],source_commit=prior['metadata']['source_commit'],elapsed_seconds=prior['elapsed_seconds'],authorization='9b - resume, finish out the pilot.')
