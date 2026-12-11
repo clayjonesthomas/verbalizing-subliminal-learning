@@ -1,0 +1,15 @@
+{
+  "attempt": 3,
+  "diagnosis": "Speed-only selection picked training microbatch 16; gradient relative error versus microbatch 1 was 0.20745404064655304, above unchanged 0.05 threshold. NLLs were 0.8049037996679544 and 0.8223963379859924. Training had not started.",
+  "fix": "Rank throughput only among candidates passing both representative and longest-panel correctness checks. Preserve fixed effective batch 16, BF16 model weights and existing tolerances. Persist all rejected candidate evidence; fail closed if no candidate passes. Also validate scoring labels and generation outputs against batch 1.",
+  "validation": "Six local tests: failed-fastest candidate rejection, missing/failed evidence rejection, reference fallback reproducing observed failure, reference row split integrity, plateau behavior, and runtime-config report import. GPU correctness selection runs before any training in the repaired managed task.",
+  "pilot_observations": {
+    "training_batch_1_examples_s": 14.959215859312486,
+    "training_batch_16_examples_s": 42.939356680016665,
+    "training_batch_32_examples_s": 39.387363496442696,
+    "generation_batch_16_examples_s": 80.0221346585686,
+    "scoring_batch_16_examples_s": 101.03546581388326
+  },
+  "recovery_deadline_local": "2026-12-10T22:08:00.639142-08:00",
+  "preservation": "Existing attempt and pilot artifacts, budget ledger and recovery state preserved."
+}

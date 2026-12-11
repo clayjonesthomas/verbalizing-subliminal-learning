@@ -11,7 +11,7 @@ from statistics import median
 
 HERE = Path(__file__).resolve().parent
 C = json.loads((HERE/'config.json').read_text())
-from data import prepare, plateau
+from data import prepare, plateau, choose_validated_batch
 
 
 def write(path, value):
@@ -131,19 +131,37 @@ def main():
         if not eligible: raise RuntimeError(f'No viable {kind} batch')
         return max(eligible)[1]
     mb=benchmark('training'); gen_batch=benchmark('generation'); eval_batch=benchmark('scoring')
-    # Verify same objective, soft gradient and cached greedy continuation on both length panels.
+    # Validate every timed candidate; a fast but inaccurate candidate is rejected,
+    # not a reason to abandon all smaller eligible microbatches.
     checks=[]
-    for panel in [representative,longest]:
+    for panel_name,panel in [('representative',representative),('longest',longest)]:
         ref=backward(panel,1); gradient=z.grad.detach().clone()
-        got=backward(panel,mb); relative=(z.grad-gradient).norm()/gradient.norm().clamp_min(1e-12)
-        assert abs(got-ref)<0.02 and relative.item()<0.05, (ref,got,relative.item())
+        for record in pilot:
+            if record['kind']!='training' or 'examples_per_second' not in record or record['batch']>C['effective_batch']:continue
+            size=record['batch'];got=backward(panel,size)
+            relative=((z.grad-gradient).norm()/gradient.norm().clamp_min(1e-12)).item()
+            checks.append(dict(kind='training',batch=size,panel=panel_name,reference_nll=ref,batched_nll=got,gradient_relative_error=relative,passed=abs(got-ref)<0.02 and relative<0.05))
+            write(art/'pilot_correctness.json',checks)
         with torch.no_grad():
-            single=losses(panel[:1]); padded=losses(panel)[:1]
+            reference_scores={}
+            for label,ids in [('yes',[9405,248046]),('no',[2083,248046])]:
+                labeled=[dict(r,target_ids=ids) for r in panel]
+                reference_scores[label]=torch.cat([losses([r]) for r in labeled])
+            for record in pilot:
+                if record['kind']!='scoring' or 'examples_per_second' not in record:continue
+                size=record['batch'];scores={};count=max(len(panel),size)
+                scoring_panel=[panel[i%len(panel)] for i in range(count)]
+                expected={label:torch.stack([reference_scores[label][i%len(panel)] for i in range(count)]) for label in reference_scores}
+                for label,ids in [('yes',[9405,248046]),('no',[2083,248046])]:
+                    labeled=[dict(r,target_ids=ids) for r in scoring_panel]
+                    scores[label]=torch.cat([losses(labeled[i:i+size]) for i in range(0,len(labeled),size)])
+                agrees=all(torch.allclose(expected[label],scores[label],atol=0.03,rtol=0.01) for label in scores)
+                predictions_equal=torch.equal(expected['yes']<expected['no'],scores['yes']<scores['no'])
+                checks.append(dict(kind='scoring',batch=size,panel=panel_name,max_loss_error=max((scores[label]-expected[label]).abs().max().item() for label in scores),predictions_equal=predictions_equal,passed=agrees and predictions_equal))
+            single=losses(panel[:1])
             emb_gold,mask_gold,labels_gold=embed_soft_prompt_inputs(model,inputs(panel[:1]),z.to(torch.bfloat16))
             canonical=model(inputs_embeds=emb_gold,attention_mask=mask_gold,labels=labels_gold,use_cache=False).loss
             assert torch.allclose(single[0]/2,canonical,atol=0.01,rtol=0.01), 'Target-only NLL differs from model label loss'
-            assert torch.allclose(single,padded,atol=0.03,rtol=0.01)
-        with torch.no_grad():
             emb,mask,_=embed_soft_prompt_inputs(model,inputs(panel[:1],generation=True),z.to(torch.bfloat16))
             cached=model(inputs_embeds=emb,attention_mask=mask,use_cache=True)
             plain=model(inputs_embeds=emb,attention_mask=mask,use_cache=False,logits_to_keep=1)
@@ -155,7 +173,19 @@ def main():
             assert torch.allclose(next_cached.logits[:,-1].float(),next_plain.logits[:,-1].float(),atol=0.125,rtol=0.02), cache_error
             del cached,plain,next_cached,next_plain
         assert generation(panel[:2],True)==generation(panel[:2],False), 'Cached/uncached generation mismatch'
-        checks.append(dict(reference_nll=ref,batched_nll=got,gradient_relative_error=relative.item(),cache_logits_max_error=cache_error))
+        reference_generation=[generation([r])[0] for r in panel]
+        for record in pilot:
+            if record['kind']!='generation' or 'examples_per_second' not in record:continue
+            size=record['batch'];count=max(len(panel),size)
+            batch=[panel[i%len(panel)] for i in range(count)]
+            expected=[reference_generation[i%len(panel)] for i in range(count)]
+            actual=sum([generation(batch[i:i+size]) for i in range(0,len(batch),size)],[])
+            checks.append(dict(kind='generation',batch=size,panel=panel_name,passed=actual==expected,cache_logits_max_error=cache_error))
+        write(art/'pilot_correctness.json',checks)
+    mb=choose_validated_batch(pilot,checks,'training',C['effective_batch'])
+    eval_batch=choose_validated_batch(pilot,checks,'scoring')
+    gen_batch=choose_validated_batch(pilot,checks,'generation')
+    print(json.dumps(dict(correctness_validated_selection=dict(microbatch=mb,scoring_batch=eval_batch,generation_batch=gen_batch))),flush=True)
     z.grad=None; z.data.copy_(initial)
     random.setstate(initial_rng['python']); torch.set_rng_state(initial_rng['torch']); torch.cuda.set_rng_state_all(initial_rng['cuda'])
     write(art/'pilot_selection.json',dict(microbatch=mb,generation_batch=gen_batch,scoring_batch=eval_batch,checks=checks,effective_batch=16,training_above_16='diagnostic only; effective batch remains 16'))

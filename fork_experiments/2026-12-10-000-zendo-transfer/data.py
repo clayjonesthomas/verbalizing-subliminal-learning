@@ -37,3 +37,20 @@ def plateau(previous, current, streak, threshold=0.005):
     """Adjacent selection checkpoints; worsening also counts as no improvement."""
     improvement = (previous-current)/max(abs(previous), 1e-30)
     return streak + 1 if improvement <= threshold + 1e-12 else 0
+
+
+def choose_validated_batch(pilot, checks, kind, max_batch=None):
+    """Speed ranks only candidates that pass both fixed correctness panels."""
+    valid=[]
+    for record in pilot:
+        size=record['batch']
+        if record['kind']!=kind or 'examples_per_second' not in record:
+            continue
+        if max_batch is not None and size>max_batch:
+            continue
+        evidence=[c for c in checks if c['kind']==kind and c['batch']==size]
+        if {c['panel'] for c in evidence}=={'representative','longest'} and all(c['passed'] for c in evidence):
+            valid.append((record['examples_per_second'],size))
+    if not valid:
+        raise RuntimeError(f'No correctness-validated {kind} batch')
+    return max(valid)[1]
