@@ -37,7 +37,11 @@ from salve.salve import VERBALIZE_PROMPTS, stop_token_ids
 from salve.soft_prompt import sample_soft_prompt_batch
 from statistics import mean, median
 import re
-from .protocol import exact_ten, advance, family
+if __package__:
+    from .protocol import exact_ten, advance, family
+else:
+    sys.path.insert(0, str(HERE))
+    from protocol import exact_ten, advance, family
 
 SHARED = (
     Path("/workspace/projects/verbalizing-subliminal-learning/experiments")
