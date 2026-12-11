@@ -13,8 +13,8 @@ from podrun.activation_checkpointing import Policy
 from search import search
 HERE=Path(__file__).resolve().parent
 C=json.loads((HERE/'config.json').read_text()); F=json.loads((HERE/'fixtures.json').read_text())
-ART=Path(os.environ['PODRUN_ARTIFACT_DIR']);ART.mkdir(parents=True,exist_ok=True)
-R={'run_id':os.environ['PODRUN_ID'],'source_commit':os.environ['PODRUN_COMMIT'],'status':'running','records':[],'selected':{},'config':C}
+ART=None
+R={}
 DEADLINE=float('inf')
 def atomic(path,value):
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n');tmp.replace(path)
@@ -166,6 +166,8 @@ def main():
     R['status']='complete'
 
 if __name__=='__main__':
+    ART=Path(os.environ['PODRUN_ARTIFACT_DIR']);ART.mkdir(parents=True,exist_ok=True)
+    R={'run_id':os.environ['PODRUN_ID'],'source_commit':os.environ['PODRUN_COMMIT'],'status':'running','records':[],'selected':{},'config':C}
     try:main()
     except TimeoutError as exc:R['status']='partial';R['limitation']=str(exc)
     except Exception:
@@ -174,5 +176,3 @@ if __name__=='__main__':
         save()
         # Unique immutable per-attempt summary, published only after work ends.
         atomic(HERE/'measurements'/f'{R["run_id"]}.json',R)
-        from report import render
-        render()
