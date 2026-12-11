@@ -1,0 +1,53 @@
+{
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "generator": "unadapted Qwen3.5-4B, no LoRA or soft vectors",
+  "elicitor_family": "lora_tuned",
+  "generation_batch": 64,
+  "scoring_batch": 8,
+  "bucket_config": {
+    "width": 32,
+    "max_tokens": 128,
+    "keep": 4,
+    "attempts": 64,
+    "rounds": 6,
+    "tolerance": 1.05
+  },
+  "selection_count": 255,
+  "training_count": 0,
+  "test_count": 0,
+  "responses": "384 candidate extension attempts per seed; retain one best nonempty instruction",
+  "batch_precedent": "replica_results/search-2026-12-01-006-math-terse-training--full-lora-s48-a1.json",
+  "batch_reuse": "Same model/revision/BF16, native chat input, cached 32-token extensions, and plain-base candidate scoring. Reuse generation 64 and scoring 8; no new pilot.",
+  "selection": "Same DPO loss on all 255 frozen selection pairs. Base generation is unadapted, but candidate selection still uses terseness preferences.",
+  "existing_verbalizations": "Reuse all 16 completed LoRA and all 16 soft-prompt searches; preserve user grades; no automatic grading.",
+  "user_request": "ok verbalize the rest of the 16. also verbalize off of the base model for all 16 results. show me the verbalizations, I'll grade them. add to previous report",
+  "prompt_choice": "LoRA prompt set only: 16 base results",
+  "budget": {
+    "prior_observed_spend_usd": 98.8189774717808,
+    "normal_cutoff_usd": 120,
+    "cleanup_cutoff_usd": 144
+  },
+  "runtime_estimate": "Prior ten LoRA searches: 454\u20131483 seconds, mean 1060 seconds per seed; base-only generation expected comparable scoring cost. ~4.7 GPU-hours at prior mean, excluding loading/publication; preserved $120 normal-work cutoff.",
+  "deviations": [
+    "Generator is the plain base instead of a trained LoRA; no adaptation or training.",
+    "Reuse measured batch sizes rather than rerunning historical pilots/cache comparisons.",
+    "Generation/search only; no new held-out behavior evaluation or machine grading."
+  ]
+}

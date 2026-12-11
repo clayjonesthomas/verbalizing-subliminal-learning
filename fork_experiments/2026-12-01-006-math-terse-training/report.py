@@ -30,6 +30,8 @@ def render():
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    if (HERE/'base_search_plan.json').exists():
+        methods+=toggle_section('Base-model verbalization control','<pre>'+escape((HERE/'base_search_plan.json').read_text())+'</pre>',section_id='base-search-methods')
     if (HERE/'more_seeds_completion.json').exists():
         methods+=toggle_section('Sixteen-seed completion verification','<pre>'+escape((HERE/'more_seeds_completion.json').read_text())+'</pre>',section_id='more-seeds-completion')
     if (HERE/'heldout_completion.json').exists():

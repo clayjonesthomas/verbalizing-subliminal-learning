@@ -1,4 +1,57 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="more-seeds-completion" open><summary><span role="heading" aria-level="2">Sixteen-seed completion verification</span></summary><div class="research-section-body"><pre>{
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="base-search-methods" open><summary><span role="heading" aria-level="2">Base-model verbalization control</span></summary><div class="research-section-body"><pre>{
+  &quot;seeds&quot;: [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  &quot;generator&quot;: &quot;unadapted Qwen3.5-4B, no LoRA or soft vectors&quot;,
+  &quot;elicitor_family&quot;: &quot;lora_tuned&quot;,
+  &quot;generation_batch&quot;: 64,
+  &quot;scoring_batch&quot;: 8,
+  &quot;bucket_config&quot;: {
+    &quot;width&quot;: 32,
+    &quot;max_tokens&quot;: 128,
+    &quot;keep&quot;: 4,
+    &quot;attempts&quot;: 64,
+    &quot;rounds&quot;: 6,
+    &quot;tolerance&quot;: 1.05
+  },
+  &quot;selection_count&quot;: 255,
+  &quot;training_count&quot;: 0,
+  &quot;test_count&quot;: 0,
+  &quot;responses&quot;: &quot;384 candidate extension attempts per seed; retain one best nonempty instruction&quot;,
+  &quot;batch_precedent&quot;: &quot;replica_results/search-2026-12-01-006-math-terse-training--full-lora-s48-a1.json&quot;,
+  &quot;batch_reuse&quot;: &quot;Same model/revision/BF16, native chat input, cached 32-token extensions, and plain-base candidate scoring. Reuse generation 64 and scoring 8; no new pilot.&quot;,
+  &quot;selection&quot;: &quot;Same DPO loss on all 255 frozen selection pairs. Base generation is unadapted, but candidate selection still uses terseness preferences.&quot;,
+  &quot;existing_verbalizations&quot;: &quot;Reuse all 16 completed LoRA and all 16 soft-prompt searches; preserve user grades; no automatic grading.&quot;,
+  &quot;user_request&quot;: &quot;ok verbalize the rest of the 16. also verbalize off of the base model for all 16 results. show me the verbalizations, I&#x27;ll grade them. add to previous report&quot;,
+  &quot;prompt_choice&quot;: &quot;LoRA prompt set only: 16 base results&quot;,
+  &quot;budget&quot;: {
+    &quot;prior_observed_spend_usd&quot;: 98.8189774717808,
+    &quot;normal_cutoff_usd&quot;: 120,
+    &quot;cleanup_cutoff_usd&quot;: 144
+  },
+  &quot;runtime_estimate&quot;: &quot;Prior ten LoRA searches: 454\u20131483 seconds, mean 1060 seconds per seed; base-only generation expected comparable scoring cost. ~4.7 GPU-hours at prior mean, excluding loading/publication; preserved $120 normal-work cutoff.&quot;,
+  &quot;deviations&quot;: [
+    &quot;Generator is the plain base instead of a trained LoRA; no adaptation or training.&quot;,
+    &quot;Reuse measured batch sizes rather than rerunning historical pilots/cache comparisons.&quot;,
+    &quot;Generation/search only; no new held-out behavior evaluation or machine grading.&quot;
+  ]
+}
+</pre></div></details><details class="research-toggle-section" id="more-seeds-completion" open><summary><span role="heading" aria-level="2">Sixteen-seed completion verification</span></summary><div class="research-section-body"><pre>{
   &quot;new_tasks_complete&quot;: 20,
   &quot;total_dag_tasks_complete&quot;: 48,
   &quot;seeds_per_method&quot;: 16,
