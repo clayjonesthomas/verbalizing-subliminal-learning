@@ -1,0 +1,390 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-002-cipher-batch-sweep",
+  "pod_name": "cipher-batch-sweep",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-10-002-cipher-batch-sweep/start_v2.sh",
+    "--cipher",
+    "walnut"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 300,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing repository default: $50 normal work; $60 cleanup-only cutoff. New batch benchmark, separate from the original scientific experiment; no old spending reset."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-002-cipher-batch-sweep",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "pilot_measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep",
+      "fork_experiments/2026-12-01-004-cipher-retrain"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/source_manifest.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/tasks.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/report_policy.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/soft_search_inputs.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/measurements",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/completion_audit.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/analysis_summary.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/config_v2.json",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/tasks_v2.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/worker_v2.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "cipher-pilot-v2-walnut"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "walnut lora generation",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 384,
+        "used": 128,
+        "unit": "unique archived generation attempts (upper bound across median-near and longest fixtures)",
+        "responses_per_input": 1,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "d9840df2e0ae9e937a83f144a68041aac3f771e3073e0837913152c081b9180e"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-walnut"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "walnut soft generation",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 384,
+        "used": 128,
+        "unit": "unique archived generation attempts (upper bound across median-near and longest fixtures)",
+        "responses_per_input": 1,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "9ea781ab5418a612116689560361d768f679843413ffb5c444e2b820ef5d487c"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-walnut"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "walnut scoring examples",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 256,
+        "used": 256,
+        "unit": "original selection examples (eligible pool; at most one batch per trial)",
+        "responses_per_input": 0,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "2ba55e41a0892d97d1727d62a2c14c22955490c0b6f8c06c3b238a356fba8ced"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-walnut"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "walnut scoring prompts",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 528,
+        "used": 2,
+        "unit": "archived candidate prompts (one median for timing, one longest for memory)",
+        "responses_per_input": 0,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "683df9c7898a9a3aaddaf67c5893efd9450be03ee2c2014a972db7c147804063"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-ascii"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "ascii lora generation",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 384,
+        "used": 128,
+        "unit": "unique archived generation attempts (upper bound across median-near and longest fixtures)",
+        "responses_per_input": 1,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "188ae6302693a8038fee40b27d0b64bda759026d86124337bc6942d8e8058f8a"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-ascii"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "ascii soft generation",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 384,
+        "used": 128,
+        "unit": "unique archived generation attempts (upper bound across median-near and longest fixtures)",
+        "responses_per_input": 1,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "32a5f05be8da56e6b3a601148a8ceb94a0decfd820af9aed51ab4038c09ca014"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-ascii"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "ascii scoring examples",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 256,
+        "used": 256,
+        "unit": "original selection examples (eligible pool; at most one batch per trial)",
+        "responses_per_input": 0,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "9c4635b8dc2d6eac18b6d5446260e8ccdc66b87d289bd66f40acce84bc2d8e64"
+        }
+      },
+      {
+        "tasks": [
+          "cipher-pilot-v2-ascii"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "total_execution_seconds": 300,
+          "generation_max_microbatch": 64,
+          "scoring_max_microbatch": 128,
+          "trials_per_candidate": 3,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "Representative median-near microbatches replace full panels; one longest-input microbatch per candidate checks memory; three trials after warmup; no post-winner pass.",
+          "One scoring sweep per cipher shared by LoRA and SALVE because both use the same frozen base and objective."
+        ],
+        "stopping_rule": "Shared five-minute deadline includes loading/setup. Three microbatch trials per power-of-two candidate; median throughput, 5% or observed-variability ties prefer smaller batches; partial candidates cannot win.",
+        "name": "ascii scoring prompts",
+        "dataset": "Original seed-42 archived cipher search and 256-example selection set",
+        "available": 401,
+        "used": 2,
+        "unit": "archived candidate prompts (one median for timing, one longest for memory)",
+        "responses_per_input": 0,
+        "splits": {
+          "candidate_trials": 3,
+          "memory_microbatches": 1,
+          "warmup_microbatches": 1
+        },
+        "approval": {
+          "quote": "ok so we should ignore it when it's close. we should use representative (median?) members for the microbatch. just do 3 microbatch trials each size, and make sure variance is decently low",
+          "source": "Current thread: user explicitly requested median microbatches, 3 trials per size, separate longest-input memory check, and authorized rerunning with those defaults.",
+          "scope_sha256": "3921db387f5d4740844920809728f1a7640f7bbed41fff038a98dcb4748a9f81"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-002-cipher-batch-sweep"
+}
