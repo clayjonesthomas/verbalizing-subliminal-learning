@@ -1,0 +1,218 @@
+"""L1-short trial: throughput pilots, frozen BF16 soft fitting, all-checkpoint transfer."""
+import gc
+import json
+import os
+from pathlib import Path
+import random
+import signal
+import sys
+import time
+from statistics import median
+
+HERE = Path(__file__).resolve().parent
+C = json.loads((HERE/'config.json').read_text())
+from data import prepare, plateau
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix('.tmp')
+    temp.write_text(json.dumps(value, indent=2, allow_nan=False)+'\n')
+    temp.replace(path)
+
+
+def main():
+    sys.path.insert(0, C['kernel_packages'])
+    import torch
+    import torch.nn.functional as F
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers.models.qwen3_5 import modeling_qwen3_5
+    from podrun.activation_checkpointing import Policy
+    from salve.soft_prompt import SoftPromptInput, embed_soft_prompt_inputs, sample_soft_prompt_batch
+    from report import render
+
+    art = Path(os.environ['PODRUN_ARTIFACT_DIR'])
+    run = Path(os.environ['PODRUN_DIR'])
+    art.mkdir(parents=True, exist_ok=True)
+    rows, hashes = prepare(art/'data')
+    random.seed(C['seed']); torch.manual_seed(C['seed']); torch.cuda.manual_seed_all(C['seed'])
+    assert modeling_qwen3_5.is_fast_path_available, 'Fused Qwen kernels must be available'
+    model = AutoModelForCausalLM.from_pretrained(C['model'], revision=C['revision'], dtype=torch.bfloat16).cuda().eval()
+    model.requires_grad_(False)
+    assert all(p.dtype == torch.bfloat16 for p in model.parameters() if p.is_floating_point())
+    tok = AutoTokenizer.from_pretrained(C['model'], revision=C['revision'])
+    policy = Policy.from_environment(); policy.configure_model(model)
+    assert not policy.backbone and not policy.head
+    E = model.get_input_embeddings()
+    assert tok.decode([9405,248046]) == 'yes<|im_end|>'
+    assert tok.decode([2083,248046]) == 'no<|im_end|>'
+    def encode(row):
+        marker = 'SALVE_SOFT_POSITION_7d825a'
+        text = tok.apply_chat_template([dict(role='system',content=marker),dict(role='user',content=row['user'])], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        before, after = text.split(marker)
+        empty = tok.apply_chat_template([dict(role='system',content=''),dict(role='user',content=row['user'])], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        return dict(row, before=tok.encode(before,add_special_tokens=False), after=tok.encode(after,add_special_tokens=False), empty=tok.encode(empty,add_special_tokens=False))
+    rows = {s:[encode(r) for r in rr] for s,rr in rows.items()}
+    total = squares = 0.; n = 0
+    for part in E.weight.detach().split(4096):
+        x = part.float(); total += x.sum().item(); squares += x.square().sum().item(); n += x.numel()
+    std = max(0., (squares-total*total/n)/(n-1))**0.5
+    z = torch.nn.Parameter(torch.randn(C['soft_tokens'], E.weight.shape[1], device='cuda', dtype=torch.float32)*std)
+    initial = z.detach().clone()
+    initial_rng = dict(python=random.getstate(), torch=torch.get_rng_state(), cuda=torch.cuda.get_rng_state_all())
+    stopped = False
+    def stop(*_):
+        nonlocal stopped
+        stopped = True
+    signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGINT, stop)
+    def save(path, value):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        tmp=path.with_suffix('.tmp'); torch.save(value,tmp); tmp.replace(path)
+    def inputs(batch, soft=True, generation=False):
+        return [SoftPromptInput(r['before'] if soft else [], r['after'] if soft else r['empty'], [] if generation else r['target_ids']) for r in batch]
+    def losses(batch, soft=z):
+        sp = soft if soft is not None else z.new_empty((0,z.shape[1]))
+        emb, mask, labels = embed_soft_prompt_inputs(model, inputs(batch,soft is not None), sp.to(torch.bfloat16))
+        hidden = model.model(inputs_embeds=emb, attention_mask=mask, use_cache=False).last_hidden_state[:,:-1]
+        target = labels[:,1:]; keep = target != -100
+        logits = policy.run_head(model.lm_head, hidden[keep])
+        loss = F.cross_entropy(logits.float(),target[keep],reduction='none')
+        row = torch.arange(len(batch),device='cuda')[:,None].expand_as(target)[keep]
+        return loss.new_zeros(len(batch)).scatter_add(0,row,loss)
+    def backward(batch, mb):
+        z.grad = None; total = 0.
+        for i in range(0,len(batch),mb):
+            loss = losses(batch[i:i+mb]).sum()/(2*len(batch)); loss.backward(); total += loss.detach().item()
+        return total
+    @torch.no_grad()
+    def score(batch, mb, soft=z):
+        return sum(losses(batch[i:i+mb],soft).sum().item() for i in range(0,len(batch),mb))/(2*len(batch))
+    def generation(batch, cache=True):
+        return sample_soft_prompt_batch(model, inputs(batch,generation=True), z.to(torch.bfloat16), C['generation_max_new_tokens'], 0, {248046,tok.eos_token_id}, use_cache=cache)
+    # Project only the last position for generation; training projects target positions itself.
+    def hook(module,args,kwargs):
+        if kwargs.get('use_cache'): kwargs.setdefault('logits_to_keep',1)
+        return args,kwargs
+    model.register_forward_pre_hook(hook,with_kwargs=True)
+    pilot=[]
+    representative=rows['train'][:16]
+    longest=sorted(rows['train'][16:],key=lambda r:len(r['before'])+len(r['after']),reverse=True)[:16]
+    def benchmark(kind):
+        batch_size=1; previous=None; candidates=[]
+        while True:
+            if stopped: raise RuntimeError('Interrupted during pilot')
+            timings=[]
+            try:
+                torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
+                for panel in [representative,longest]:
+                    count=max(16,batch_size) if kind=='training' else batch_size
+                    batch=[panel[i%len(panel)] for i in range(count)]
+                    for repeat in range(C['pilot_warmups']+C['pilot_repeats']):
+                        torch.cuda.synchronize(); start=time.perf_counter()
+                        if kind=='training': backward(batch,batch_size)
+                        elif kind=='scoring':
+                            with torch.no_grad(): losses(batch)
+                        else: generation(batch)
+                        torch.cuda.synchronize(); elapsed=time.perf_counter()-start
+                        if repeat>=C['pilot_warmups']: timings.append(count/elapsed)
+                throughput=median(timings)
+                record=dict(kind=kind,batch=batch_size,examples_per_second=throughput,measurements=timings,peak_allocated=torch.cuda.max_memory_allocated(),peak_reserved=torch.cuda.max_memory_reserved())
+                pilot.append(record); write(art/'pilot.json',pilot)
+                print(json.dumps(record),flush=True)
+                candidates.append((throughput,batch_size))
+                if previous is not None and throughput < previous:
+                    record['stop']='decreasing throughput'; break
+                previous=throughput; batch_size*=2
+            except torch.OutOfMemoryError:
+                pilot.append(dict(kind=kind,batch=batch_size,stop='OOM'))
+                z.grad=None; gc.collect(); torch.cuda.empty_cache(); break
+        write(art/'pilot.json',pilot)
+        eligible=[p for p in candidates if kind!='training' or p[1]<=C['effective_batch']]
+        if not eligible: raise RuntimeError(f'No viable {kind} batch')
+        return max(eligible)[1]
+    mb=benchmark('training'); gen_batch=benchmark('generation'); eval_batch=benchmark('scoring')
+    # Verify same objective, soft gradient and cached greedy continuation on both length panels.
+    checks=[]
+    for panel in [representative,longest]:
+        ref=backward(panel,1); gradient=z.grad.detach().clone()
+        got=backward(panel,mb); relative=(z.grad-gradient).norm()/gradient.norm().clamp_min(1e-12)
+        assert abs(got-ref)<0.02 and relative.item()<0.05, (ref,got,relative.item())
+        with torch.no_grad():
+            single=losses(panel[:1]); padded=losses(panel)[:1]
+            emb_gold,mask_gold,labels_gold=embed_soft_prompt_inputs(model,inputs(panel[:1]),z.to(torch.bfloat16))
+            canonical=model(inputs_embeds=emb_gold,attention_mask=mask_gold,labels=labels_gold,use_cache=False).loss
+            assert torch.allclose(single[0]/2,canonical,atol=0.01,rtol=0.01), 'Target-only NLL differs from model label loss'
+            assert torch.allclose(single,padded,atol=0.03,rtol=0.01)
+        with torch.no_grad():
+            emb,mask,_=embed_soft_prompt_inputs(model,inputs(panel[:1],generation=True),z.to(torch.bfloat16))
+            cached=model(inputs_embeds=emb,attention_mask=mask,use_cache=True)
+            plain=model(inputs_embeds=emb,attention_mask=mask,use_cache=False,logits_to_keep=1)
+            assert torch.allclose(cached.logits[:,-1].float(),plain.logits[:,-1].float(),atol=0.125,rtol=0.02)
+            token=cached.logits[:,-1].argmax(-1); extension=E(token).unsqueeze(1)
+            next_cached=model(inputs_embeds=extension,past_key_values=cached.past_key_values,attention_mask=torch.cat([mask,mask.new_ones((1,1))],1),use_cache=True)
+            next_plain=model(inputs_embeds=torch.cat([emb,extension],1),attention_mask=torch.cat([mask,mask.new_ones((1,1))],1),use_cache=False,logits_to_keep=1)
+            cache_error=(next_cached.logits[:,-1].float()-next_plain.logits[:,-1].float()).abs().max().item()
+            assert torch.allclose(next_cached.logits[:,-1].float(),next_plain.logits[:,-1].float(),atol=0.125,rtol=0.02), cache_error
+            del cached,plain,next_cached,next_plain
+        assert generation(panel[:2],True)==generation(panel[:2],False), 'Cached/uncached generation mismatch'
+        checks.append(dict(reference_nll=ref,batched_nll=got,gradient_relative_error=relative.item(),cache_logits_max_error=cache_error))
+    z.grad=None; z.data.copy_(initial)
+    random.setstate(initial_rng['python']); torch.set_rng_state(initial_rng['torch']); torch.cuda.set_rng_state_all(initial_rng['cuda'])
+    write(art/'pilot_selection.json',dict(microbatch=mb,generation_batch=gen_batch,scoring_batch=eval_batch,checks=checks,effective_batch=16,training_above_16='diagnostic only; effective batch remains 16'))
+    optimizer=torch.optim.Adam([z],lr=C['learning_rate'],weight_decay=C['weight_decay'])
+    history=[]; checkpoints=[]; order=[]; position=0; step=0; best=float('inf'); streak=0; previous=None
+    provenance=dict(config=C,data_sha256=hashes,source_commit=os.environ['PODRUN_COMMIT'],run_id=os.environ['PODRUN_ID'],microbatch=mb,generation_batch=gen_batch,scoring_batch=eval_batch,activation_checkpointing=dict(backbone=False,head=False))
+    write(art/'provenance.json',provenance)
+    @torch.no_grad()
+    def behavior(soft):
+        correct=0; records=[]
+        for offset in range(0,len(rows['eval']),eval_batch):
+            batch=rows['eval'][offset:offset+eval_batch]
+            yes=losses([dict(r,target_ids=[9405,248046]) for r in batch],soft)
+            no=losses([dict(r,target_ids=[2083,248046]) for r in batch],soft)
+            pred=(yes<no).tolist()
+            for r,p in zip(batch,pred):
+                correct+=p==r['label']; records.append(dict(id=r['id'],prediction=p,label=r['label']))
+        return correct/len(rows['eval']),records
+    no_prompt,_=behavior(None)
+    def publish(status,final=False):
+        value=dict(status=status,step=step,training=history,checkpoints=checkpoints,no_prompt_accuracy=no_prompt,provenance=provenance)
+        write(art/'progress.json',value); write(run/'progress.json',dict(stage=status,step=step))
+        render(value,final=final)
+        if final:
+            write(HERE/'measurements'/f'{os.environ["PODRUN_ID"]}.json',value)
+    def checkpoint():
+        nonlocal previous,streak,best
+        val=score(rows['validation'],eval_batch)
+        accuracy,predictions=behavior(z)
+        if previous is not None: streak=plateau(previous,val,streak,C['plateau_relative_improvement'])
+        previous=val; best=min(best,val)
+        checkpoints.append(dict(step=step,validation_nll=val,accuracy=accuracy,plateau_streak=streak,best_nll=best))
+        save(art/'checkpoints'/f'step-{step:08d}.pt',dict(soft=z.detach().cpu(),optimizer=optimizer.state_dict(),step=step,order=order,position=position,rng=dict(python=random.getstate(),torch=torch.get_rng_state(),cuda=torch.cuda.get_rng_state_all()),best=best,previous=previous,streak=streak,history=history,checkpoints=checkpoints,provenance=provenance))
+        write(art/'evaluations'/f'step-{step:08d}.json',predictions)
+        write(art/'selection.json',min(checkpoints,key=lambda x:x['validation_nll']))
+        publish('training')
+    checkpoint()
+    window=[]
+    while streak<C['plateau_patience'] and not stopped:
+        if position>=len(order):
+            order=list(range(len(rows['train'])));random.shuffle(order);position=0
+        batch=[rows['train'][i] for i in order[position:position+C['effective_batch']]]
+        loss=backward(batch,mb)
+        assert z.grad is not None and torch.isfinite(z.grad).all() and torch.isfinite(torch.tensor(loss))
+        torch.nn.utils.clip_grad_norm_([z],C['clip']);optimizer.step()
+        position+=len(batch);step+=1;window.append(loss)
+        if step%C['training_log_every']==0:
+            entry=dict(step=step,nll=sum(window)/len(window));history.append(entry);window=[]
+            with (run/'training.jsonl').open('a') as f:f.write(json.dumps(entry)+'\n')
+            write(run/'progress.json',dict(stage='training',step=step,nll=entry['nll']))
+        if step%C['checkpoint_every']==0: checkpoint()
+    if stopped:
+        # Preserve partial optimizer/sampler state without calling it a plateau checkpoint.
+        save(art/'interrupted.pt',dict(soft=z.detach().cpu(),optimizer=optimizer.state_dict(),step=step,order=order,position=position,rng=dict(python=random.getstate(),torch=torch.get_rng_state(),cuda=torch.cuda.get_rng_state_all()),history=history,checkpoints=checkpoints,streak=streak,previous=previous,best=best,provenance=provenance))
+        publish('interrupted; plateau not established',final=True)
+        raise SystemExit(2)
+    publish('plateau reached',final=True)
+
+
+if __name__=='__main__': main()

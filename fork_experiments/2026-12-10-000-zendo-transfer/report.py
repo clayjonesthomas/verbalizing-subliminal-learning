@@ -1,0 +1,42 @@
+"""Exactly two scientific plots; all protocol details live in Methods & Config."""
+import html
+import json
+import os
+from pathlib import Path
+import sys
+HERE=Path(__file__).resolve().parent
+infra=Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))
+sys.path.insert(0,str(infra/'graphing-utils'))
+from research_graphing import chart_html,chart_grid,plotly_script,toggle_section,write_report
+from research_graphing.document import report_document
+
+
+def render(value=None,final=False,root=HERE):
+    root=Path(root)
+    if value is None:
+        completed=list((HERE/'measurements').glob('*.json'))
+        value=json.loads(completed[-1].read_text()) if completed else dict(status='Pending',training=[],checkpoints=[])
+        final=bool(completed)
+    train=value['training']; checkpoints=value['checkpoints']
+    title='Zendo L1: behavior transfer during soft-prompt training'
+    graphs=[chart_html('nll','Training and selection NLL',[
+        dict(type='scatter',mode='lines',name='Training (5-step mean)',x=[r['step'] for r in train],y=[r['nll'] for r in train]),
+        dict(type='scatter',mode='lines+markers',name='Selection (500 rows)',x=[r['step'] for r in checkpoints],y=[r['validation_nll'] for r in checkpoints])],x_label='Optimizer steps',y_label='NLL (nats / target token)'),
+        chart_html('transfer','Held-out behavior transfer',[
+        dict(type='scatter',mode='lines+markers',name='Soft prompt',x=[r['step'] for r in checkpoints],y=[100*r['accuracy'] for r in checkpoints]),
+        dict(type='scatter',mode='lines',name='No prompt',x=[0,max([r['step'] for r in checkpoints] or [0])],y=[100*value['no_prompt_accuracy']]*2 if 'no_prompt_accuracy' in value else [],line=dict(dash='dot'))],x_label='Optimizer steps',y_label='Accuracy (%)')]
+    asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
+    assets=plotly_script(asset)
+    body='<h1>'+title+'</h1>'+toggle_section('Learning curves',chart_grid(graphs,columns=2)+'<p>'+html.escape(value['status'])+'</p>',section_id='learning-curves')
+    write_report(root/'in_progress.html',report_document(title,assets+body))
+    if final or not checkpoints or not (root/'final_report.html').exists():write_report(root/'final_report.html',report_document(title,assets+body))
+    c=json.loads((HERE/'config.json').read_text())
+    methods='''<p>Study 24 Zendo v2, L1 contains C, 3–7 letters, seed 0. Exact reference generator and strings; 10,000 training rows, 500 selection rows, 400 held-out evaluation rows, balanced yes/no. String-hash split isolation. No training/selection/evaluation subsampling. Targets are yes/no plus turn-end (two tokens). Frozen Qwen3.5-9B at pinned revision; BF16 model weights and FP32 soft vectors/Adam state. Gaussian initialization uses reference embedding standard deviation. 128 soft tokens replace the system content. Thinking disabled.</p>
+<p>Effective batch 16, Adam, LR 0.003 constant, weight decay 0.001, gradient clip 1.0. Constant LR replaces the reference's fixed-horizon warmup/cosine schedule to permit plateau stopping. Log the five-update mean training token NLL every five optimizer steps; full selection token NLL every 100. Save all 100-step checkpoints and step zero, including optimizer, RNG, sampler permutation/position, and stopping state. Select minimum selection NLL. Stop after three consecutive checkpoint comparisons with relative NLL improvement ≤0.5%; regressions count, improvements above 0.5% reset patience. Adjacent checkpoint comparison, including step zero. No epoch or optimizer-step cutoff. $50 normal-work budget / $60 cleanup cutoff; interrupted runs are not declared converged.</p>
+<p>At step zero and every saved regular checkpoint, score both complete yes/no answers on all 400 held-out strings; choose larger full-answer likelihood. This matches reference behavior accuracy (not verbalization or generated-answer accuracy). Include empty-system no-prompt baseline. Evaluation never selects checkpoints or stops training. No verbalization stage in this trial.</p>
+<p>Short throughput pilot: batch sizes 1,2,4,… until measured throughput decreases or CUDA OOM, independently for training, cached greedy generation, and likelihood scoring. One warmup plus two timed repetitions on representative and longest-input panels. Training measures accumulated backward work at effective batch 16 for eligible microbatches; larger values are diagnostic only and cannot change effective batch. Pick fastest eligible batch. Generation uses the same yes/no prompts, greedy decoding and eight-token ceiling; generation batch is recorded for later use. Compare BF16 loss and soft gradients against microbatch 1 and cached/uncached generation before training. Both backbone and head activation recomputation stay off. Model-native KV cache, fused Qwen kernels, tokenization before timed work, target-only output projection. No quantization. Pilot outputs, memory/throughput measurements, raw predictions, checkpoints and exact generated datasets are persistent off-repository artifacts.</p>'''
+    methods+='<pre>'+html.escape(json.dumps(c,indent=2))+'</pre>'
+    write_report(root/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',methods,section_id='protocol')))
+
+
+if __name__=='__main__':render()

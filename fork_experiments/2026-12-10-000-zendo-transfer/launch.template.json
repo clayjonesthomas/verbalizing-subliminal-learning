@@ -1,0 +1,185 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-10-000-zendo-transfer",
+  "pod_name": "zendo-l1-trial",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/worker.py"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py"
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "approval": "Repository default $50 normal-work cutoff, plus 20% ($10) solely for safe cleanup; $60 hard cutoff."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-10-000-zendo-transfer",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-10-000-zendo-transfer"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/config.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/source_provenance.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_policy.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_text_edits.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/report_renderer.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-10-000-zendo-transfer/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Soft fitting",
+        "tasks": [
+          "zendo-l1-trial-s0"
+        ],
+        "dataset": "Study 24 exact v2 l1-short rows from pinned original generator",
+        "unit": "rows",
+        "available": 10000,
+        "used": 10000,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "train": 10000
+        },
+        "stopping_rule": "Training until 3 consecutive selection checkpoints with <=0.5% relative NLL improvement; full selection and behavior every 100 optimizer steps plus step zero",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "watchdog_seconds": 86400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Checkpoint selection",
+        "tasks": [
+          "zendo-l1-trial-s0"
+        ],
+        "dataset": "Study 24 exact v2 l1-short rows from pinned original generator",
+        "unit": "rows",
+        "available": 500,
+        "used": 500,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "validation": 500
+        },
+        "stopping_rule": "Training until 3 consecutive selection checkpoints with <=0.5% relative NLL improvement; full selection and behavior every 100 optimizer steps plus step zero",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "watchdog_seconds": 86400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Behavior transfer",
+        "tasks": [
+          "zendo-l1-trial-s0"
+        ],
+        "dataset": "Study 24 exact v2 l1-short rows from pinned original generator",
+        "unit": "rows",
+        "available": 400,
+        "used": 400,
+        "responses_per_input": 2,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "eval": 400
+        },
+        "stopping_rule": "Training until 3 consecutive selection checkpoints with <=0.5% relative NLL improvement; full selection and behavior every 100 optimizer steps plus step zero",
+        "hard_cutoffs": {
+          "experiment_usd": 50,
+          "watchdog_seconds": 86400
+        },
+        "deviations": []
+      },
+      {
+        "name": "Short throughput pilot",
+        "tasks": [
+          "zendo-l1-trial-s0"
+        ],
+        "dataset": "Study 24 training rows; first 16 plus longest 16, repeated as batch fixtures",
+        "unit": "training rows",
+        "available": 10000,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "training_fixtures": 32
+        },
+        "stopping_rule": "Powers of two from 1 until OOM or decreasing throughput for training, generation and scoring; one warmup plus two timings per panel and size",
+        "hard_cutoffs": {
+          "generation_tokens": 8,
+          "experiment_usd": 50
+        },
+        "deviations": [],
+        "approval": {
+          "quote": "run a pilot to find optimal microbatch for training and batch for generation first. optimize for cpu not memory (turn off grad checkpointing, potentially other things). don't compromise on weights precision. pilot should be fast (we don't need perfect significance here), and only stop testing values on the high end once it sees OOMs or decreasing performance. orders of 2.",
+          "source": "User request, 2026-12-10; throughput meaning confirmed in follow-up",
+          "scope_sha256": "6d8576bf908d31e3ee3bdc3a98cb79655f199d95e7c0660ee7bcf279847f4408"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-10-000-zendo-transfer"
+}
