@@ -36,7 +36,13 @@ def publish(label,full=False):
     billing=HERE/'results/worker_billing.jsonl'
     if billing.exists():
         with billing.open('rb') as source:
-            fcntl.flock(source,fcntl.LOCK_SH)
+            try:
+                from podrun.locking import acquire_lock
+            except ModuleNotFoundError:
+                import os as _os, sys as _sys
+                _sys.path.append(_os.path.expanduser(_os.environ.get("RESEARCH_INFRA_DIR", "~/code/research-infra") + "/experiment-runner"))
+                from podrun.locking import acquire_lock
+            acquire_lock(source,fcntl.LOCK_SH)
             (target/'worker_billing.jsonl').write_bytes(source.read())
     if full:
         for path in OUT.rglob('*'):

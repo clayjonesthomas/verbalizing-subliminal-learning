@@ -13,7 +13,13 @@ def render(summary, performance):
     dest=Path(os.environ.get("PODRUN_REPORT_DIR",HERE))
     dest.mkdir(parents=True,exist_ok=True)
     with (dest/".report.lock").open("w") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        try:
+            from podrun.locking import acquire_lock
+        except ModuleNotFoundError:
+            import os as _os, sys as _sys
+            _sys.path.append(_os.path.expanduser(_os.environ.get("RESEARCH_INFRA_DIR", "~/code/research-infra") + "/experiment-runner"))
+            from podrun.locking import acquire_lock
+        acquire_lock(lock,fcntl.LOCK_EX)
         _render(aggregate(summary),performance)
 
 

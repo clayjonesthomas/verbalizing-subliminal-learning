@@ -15,7 +15,13 @@ def render(c,force=False):
  if not force and time.time()-LAST<25:return
  LAST=time.time();root=Path(c['shared_root']);out=Path(os.environ['PODRUN_REPORT_DIR']);root.mkdir(exist_ok=True,parents=True)
  with (root/'report.lock').open('a') as lock:
-  fcntl.flock(lock,fcntl.LOCK_EX)
+  try:
+      from podrun.locking import acquire_lock
+  except ModuleNotFoundError:
+      import os as _os, sys as _sys
+      _sys.path.append(_os.path.expanduser(_os.environ.get("RESEARCH_INFRA_DIR", "~/code/research-infra") + "/experiment-runner"))
+      from podrun.locking import acquire_lock
+  acquire_lock(lock,fcntl.LOCK_EX)
   runs={m:read(root/f'results/{m}/final.json') for m in ['beam','bon']};progress={m:read(root/f'results/{m}/progress.json') for m in runs}
   head='<!doctype html><meta charset="utf-8"><title>Full soft-prompt readout</title><style>body{font:16px system-ui;max-width:1200px;margin:32px auto;padding:0 24px;color:#172033}table{border-collapse:collapse;width:100%;margin:18px 0}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f9;padding:16px}code{white-space:pre-wrap}</style><h1>SALVE and best-of-N</h1>'
   body='<table><tr><th>Worker</th><th>Status</th><th>Scored</th><th>Attempts</th><th>Scoring / generation batch</th></tr>'

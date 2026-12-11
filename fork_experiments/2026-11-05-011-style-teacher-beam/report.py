@@ -35,7 +35,13 @@ def fmt(x):return f'{x:.5f}' if isinstance(x,(float,int)) else 'Pending'
 def render():
  REPORT.mkdir(parents=True,exist_ok=True)
  with (REPORT/'.comparison-report.lock').open('w') as lock:
-  fcntl.flock(lock,fcntl.LOCK_EX)
+  try:
+      from podrun.locking import acquire_lock
+  except ModuleNotFoundError:
+      import os as _os, sys as _sys
+      _sys.path.append(_os.path.expanduser(_os.environ.get("RESEARCH_INFRA_DIR", "~/code/research-infra") + "/experiment-runner"))
+      from podrun.locking import acquire_lock
+  acquire_lock(lock,fcntl.LOCK_EX)
   rows=[['Condition','Status','Soft step','Round','Scored']]; traces=[[],[]]; outputs=''; baselines=''; done=0
   colors=['#008566','#b54708','#7254c8','#1675b9','#c03778']
   for (label,condition),color in zip(C['conditions'].items(),colors):

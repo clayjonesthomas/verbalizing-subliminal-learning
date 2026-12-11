@@ -23,7 +23,13 @@ def parse_questions(text):
 def register(questions,origin,index):
  registry=ROOT/'questions'/'registry.json';registry.parent.mkdir(parents=True,exist_ok=True)
  with (registry.parent/'registry.lock').open('a') as lock:
-  fcntl.flock(lock,fcntl.LOCK_EX)
+  try:
+      from podrun.locking import acquire_lock
+  except ModuleNotFoundError:
+      import os as _os, sys as _sys
+      _sys.path.append(_os.path.expanduser(_os.environ.get("RESEARCH_INFRA_DIR", "~/code/research-infra") + "/experiment-runner"))
+      from podrun.locking import acquire_lock
+  acquire_lock(lock,fcntl.LOCK_EX)
   state=read(registry) if registry.exists() else {normalize(r['question']):f'old-{i:03}' for i,r in enumerate(read(OLD/'data/s1.json'))}
   accepted=[]
   for q in questions:

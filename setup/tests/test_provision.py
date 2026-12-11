@@ -132,7 +132,7 @@ class ProvisioningLockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'provision.lock'
             with path.open('a') as old:
-                fcntl.flock(old,fcntl.LOCK_EX)
+                fcntl.flock(old,fcntl.LOCK_EX|fcntl.LOCK_NB)
                 with provision.provisioning_lock(path):
                     with path.with_name(path.name+'.slot2').open('a') as probe:
                         with self.assertRaises(BlockingIOError):

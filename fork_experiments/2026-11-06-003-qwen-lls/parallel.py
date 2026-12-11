@@ -23,7 +23,15 @@ def locked(name, blocking=True):
     SHARED.mkdir(parents=True, exist_ok=True)
     with (SHARED / name).open('a') as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+            if blocking:
+                try:
+                    from podrun.locking import acquire_lock
+                except ModuleNotFoundError:
+                    sys.path.append(os.path.expanduser(os.environ.get("RESEARCH_INFRA_DIR", "~/code/research-infra") + "/experiment-runner"))
+                    from podrun.locking import acquire_lock
+                acquire_lock(handle, fcntl.LOCK_EX)
+            else:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             yield False
             return

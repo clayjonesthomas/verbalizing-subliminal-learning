@@ -15,7 +15,17 @@ command -v uv >/dev/null
 [[ -x /usr/bin/python3.11 ]]
 # Serialize boot/save within this container; stop experiment processes before saving.
 exec 9>/opt/verbalizing-subliminal-learning-setup.lock
-flock -x 9
+# Keep the descriptor open in the parent after the helper exits.
+setup_lock_deadline=$((SECONDS + 5))
+until flock -n -x -E 75 9; do
+    status=$?
+    if (( status != 75 )); then exit "$status"; fi
+    if (( SECONDS >= setup_lock_deadline )); then
+        echo 'Pod-local setup lock busy' >&2
+        exit 75
+    fi
+    sleep 0.2
+done
 signature() {
     { cat "$REPO_DIR/pyproject.toml" "$REPO_DIR/uv.lock" /etc/os-release;
       /usr/bin/python3.11 -VV; uname -m; ldd --version | head -n 1;
