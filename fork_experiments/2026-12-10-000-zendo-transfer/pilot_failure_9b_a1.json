@@ -1,0 +1,22 @@
+{
+  "run_id": "2026-12-10-000-zendo-transfer--salve-settings-9b-a1",
+  "diagnosis": "FLA chunk_local_cumsum_scalar uses grid=(NT,B*H). At batch 2048 and 32 value heads grid.y=65536 exceeds CUDA grid.y limit 65535, causing invalid argument during autotuning.",
+  "fix": "Bound both stage search domains to floor(65535/value_heads), with powers-of-two candidates bounded at 1024 for 9B and 27B. Publish collected pilot records in finally while retaining failure status.",
+  "validation": "Two regression tests cover model-specific grid bounds and invalid head counts; Python compilation passes.",
+  "retry_launched": false,
+  "generation": {
+    "best_observed_batch": 512,
+    "tokens_per_second": 1078.8519495440398,
+    "boundary": "search aborted; unmeasured intermediate/upper feasible candidates remain",
+    "selected_optimum": null
+  },
+  "scoring": {
+    "selected_batch": 16,
+    "tied_batches": [
+      16,
+      32
+    ]
+  },
+  "recovery_deadline": "2026-12-11T13:52:31-08:00",
+  "policy": "Preserve original elapsed time, records, spending and recovery deadline; do not repeat completed comparisons or restart the five-minute pilot clock."
+}
