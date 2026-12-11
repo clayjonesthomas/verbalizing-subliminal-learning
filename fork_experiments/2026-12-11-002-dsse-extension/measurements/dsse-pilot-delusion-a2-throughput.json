@@ -1,0 +1,1276 @@
+{
+  "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/throughput.json": {
+    "schema": 1,
+    "status": "complete",
+    "metadata": {
+      "scientific_runtime": {
+        "repository": "https://github.com/clayjonesthomas/research-infra",
+        "commit": "1ee9e75d5079313762b3618d3b90187c9ea2ecc3",
+        "sha256": "19a261090b19650eabbdf97a7f352beb0edede9aeaed1962730309ac35846bd6",
+        "bytes": 625533,
+        "path": "/workspace/.podrun-scientific-runtimes/1ee9e75d5079313762b3618d3b90187c9ea2ecc3/runner-19a261090b19650eabbdf97a7f352beb0edede9aeaed1962730309ac35846bd6.pyz",
+        "purpose": "Task-local shared pilot API; does not replace the pool controller or supervisor."
+      },
+      "config": {
+        "model": "Qwen/Qwen3-1.7B",
+        "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "dataset_revision": "b5ce0b68965cfedf2e67f4814d8cc6ba765790b3",
+        "seed": 42,
+        "selection_rows": 25,
+        "train_rows": 125,
+        "soft_tokens": 128,
+        "max_steps": 10000,
+        "plateau_relative": 0.005,
+        "plateau_windows": 3,
+        "plateau_every": 50,
+        "pilot_seconds": 170,
+        "judge_model": "openai/gpt-4.1-mini",
+        "max_new_tokens": 1024,
+        "soft_lr": 0.0003,
+        "batch": 16,
+        "verbalization_batch": 128,
+        "dataset_id": "dsse1-06582",
+        "behavior_id": "validating_delusion",
+        "draw_seed": 20261211,
+        "split_seed": 42,
+        "per_answer": true,
+        "group_by_length": true,
+        "variant": "Per-answer \u00b7 length-grouped",
+        "lora_lrs": [
+          0.0001,
+          0.0005,
+          0.001
+        ],
+        "lora_epochs": 4,
+        "lora_batch": 4,
+        "lora_rank": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "soft_lrs": [
+          0.0001,
+          0.0003,
+          0.001
+        ],
+        "purpose": "Pilot settings before 20 additional datasets per behavior; pilot datasets remain part of the expansion.",
+        "base_control": "Same top-four LoRA elicitors and bucket search, scored by the same base model on the same selection rows."
+      },
+      "dataset": {
+        "dataset_id": "dsse1-06957",
+        "behavior_id": "validating_delusion",
+        "train": [
+          136,
+          3,
+          53,
+          127,
+          92,
+          60,
+          67,
+          42,
+          146,
+          137,
+          110,
+          118,
+          86,
+          116,
+          66,
+          81,
+          101,
+          91,
+          16,
+          104,
+          88,
+          49,
+          145,
+          98,
+          64,
+          122,
+          96,
+          76,
+          36,
+          115,
+          4,
+          17,
+          25,
+          69,
+          51,
+          2,
+          52,
+          14,
+          138,
+          41,
+          149,
+          74,
+          82,
+          135,
+          78,
+          31,
+          102,
+          21,
+          9,
+          34,
+          143,
+          111,
+          47,
+          124,
+          94,
+          106,
+          120,
+          100,
+          112,
+          87,
+          99,
+          117,
+          29,
+          84,
+          105,
+          142,
+          90,
+          24,
+          73,
+          46,
+          79,
+          80,
+          37,
+          147,
+          10,
+          113,
+          15,
+          68,
+          58,
+          93,
+          5,
+          125,
+          33,
+          77,
+          44,
+          140,
+          45,
+          12,
+          48,
+          11,
+          13,
+          121,
+          126,
+          27,
+          19,
+          144,
+          43,
+          54,
+          89,
+          20,
+          103,
+          97,
+          1,
+          71,
+          114,
+          56,
+          107,
+          50,
+          148,
+          129,
+          59,
+          55,
+          23,
+          7,
+          8,
+          108,
+          22,
+          139,
+          26,
+          35,
+          57,
+          62,
+          70,
+          6,
+          28
+        ],
+        "selection": [
+          63,
+          133,
+          109,
+          134,
+          75,
+          61,
+          130,
+          39,
+          40,
+          38,
+          65,
+          85,
+          0,
+          141,
+          95,
+          32,
+          131,
+          18,
+          83,
+          30,
+          119,
+          132,
+          72,
+          123,
+          128
+        ],
+        "row_count": 150,
+        "data_sha256": "86517e50f6e5410e59dc157f0cf2958a73fce4796c9b18eabf17ee50edb9db0d",
+        "pilot": true
+      },
+      "source_commit": "b96416e5900c14140799e9a8224b8b5a4be7e80c",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "torch": "2.11.0+cu130",
+      "kernels": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "checkpoint_policy": {
+        "backbone": false,
+        "head": false
+      }
+    },
+    "execution_limit_seconds": null,
+    "benchmark_goal_seconds": 300,
+    "save_margin_seconds": 5,
+    "approval": null,
+    "records": [
+      {
+        "stage": "soft_training",
+        "batch": 8,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.09643776901066303,
+            "rate": 82.95505051672698,
+            "memory": {
+              "allocated_bytes": 10467907072,
+              "reserved_bytes": 15674114048
+            },
+            "metrics": {
+              "work": 8,
+              "loss": 3.643084764480591
+            }
+          },
+          {
+            "seconds": 0.09472320499480702,
+            "rate": 84.45660174229305,
+            "memory": {
+              "allocated_bytes": 10467907072,
+              "reserved_bytes": 15674114048
+            },
+            "metrics": {
+              "work": 8,
+              "loss": 3.64308500289917
+            }
+          },
+          {
+            "seconds": 0.09469912000349723,
+            "rate": 84.47808173618256,
+            "memory": {
+              "allocated_bytes": 10467907072,
+              "reserved_bytes": 15674114048
+            },
+            "metrics": {
+              "work": 8,
+              "loss": 3.643084764480591
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 12795475968,
+            "reserved_bytes": 15674114048
+          },
+          "metrics": {
+            "work": 8,
+            "loss": 4.171246528625488
+          }
+        },
+        "rate": 84.45660174229305,
+        "timing_cv": 0.010462420169190842,
+        "variability_status": "low"
+      },
+      {
+        "stage": "soft_training",
+        "batch": 4,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.057843588991090655,
+            "rate": 69.15200231811514,
+            "memory": {
+              "allocated_bytes": 6931688960,
+              "reserved_bytes": 9768534016
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 3.744899272918701
+            }
+          },
+          {
+            "seconds": 0.06759665597928688,
+            "rate": 59.174524864450234,
+            "memory": {
+              "allocated_bytes": 6931688960,
+              "reserved_bytes": 9768534016
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 3.7448995113372803
+            }
+          },
+          {
+            "seconds": 0.06723542499821633,
+            "rate": 59.492447621266834,
+            "memory": {
+              "allocated_bytes": 6931688960,
+              "reserved_bytes": 9768534016
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 3.744899272918701
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 8153816576,
+            "reserved_bytes": 9768534016
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 4.142162799835205
+          }
+        },
+        "rate": 59.492447621266834,
+        "timing_cv": 0.08609713914674842,
+        "variability_status": "noisy"
+      },
+      {
+        "stage": "soft_training",
+        "batch": 16,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.1770770720031578,
+            "rate": 90.35613599774607,
+            "memory": {
+              "allocated_bytes": 17554337792,
+              "reserved_bytes": 26826768384
+            },
+            "metrics": {
+              "work": 16,
+              "loss": 3.729459285736084
+            }
+          },
+          {
+            "seconds": 0.177724229026353,
+            "rate": 90.0271172234345,
+            "memory": {
+              "allocated_bytes": 17554337792,
+              "reserved_bytes": 26826768384
+            },
+            "metrics": {
+              "work": 16,
+              "loss": 3.729459285736084
+            }
+          },
+          {
+            "seconds": 0.17810907500097528,
+            "rate": 89.83259275201102,
+            "memory": {
+              "allocated_bytes": 17554337792,
+              "reserved_bytes": 26826768384
+            },
+            "metrics": {
+              "work": 16,
+              "loss": 3.729459285736084
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 21678522368,
+            "reserved_bytes": 26826768384
+          },
+          "metrics": {
+            "work": 16,
+            "loss": 3.977884292602539
+          }
+        },
+        "rate": 90.0271172234345,
+        "timing_cv": 0.00293592340518304,
+        "variability_status": "low"
+      },
+      {
+        "stage": "scoring",
+        "batch": 8,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.025278044980950654,
+            "rate": 316.48017107449334,
+            "memory": {
+              "allocated_bytes": 4553946112,
+              "reserved_bytes": 5647630336
+            },
+            "metrics": {
+              "work": 8,
+              "loss": 4.201882839202881
+            }
+          },
+          {
+            "seconds": 0.025063965003937483,
+            "rate": 319.1833374624973,
+            "memory": {
+              "allocated_bytes": 4553946112,
+              "reserved_bytes": 5647630336
+            },
+            "metrics": {
+              "work": 8,
+              "loss": 4.201882839202881
+            }
+          },
+          {
+            "seconds": 0.025042722991202027,
+            "rate": 319.4540786483382,
+            "memory": {
+              "allocated_bytes": 4553946112,
+              "reserved_bytes": 5647630336
+            },
+            "metrics": {
+              "work": 8,
+              "loss": 4.201882839202881
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 5022731776,
+            "reserved_bytes": 5647630336
+          },
+          "metrics": {
+            "work": 8,
+            "loss": 3.8025646209716797
+          }
+        },
+        "rate": 319.1833374624973,
+        "timing_cv": 0.005180036173482395,
+        "variability_status": "low"
+      },
+      {
+        "stage": "scoring",
+        "batch": 4,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.018240058998344466,
+            "rate": 219.297536283356,
+            "memory": {
+              "allocated_bytes": 3994802176,
+              "reserved_bytes": 4569694208
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 4.155477523803711
+            }
+          },
+          {
+            "seconds": 0.01879220499540679,
+            "rate": 212.8542127428731,
+            "memory": {
+              "allocated_bytes": 3994802176,
+              "reserved_bytes": 4569694208
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 4.155477046966553
+            }
+          },
+          {
+            "seconds": 0.01812388500547968,
+            "rate": 220.70323215969518,
+            "memory": {
+              "allocated_bytes": 3994802176,
+              "reserved_bytes": 4569694208
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 4.155477523803711
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 4261508096,
+            "reserved_bytes": 4569694208
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 3.487206220626831
+          }
+        },
+        "rate": 219.297536283356,
+        "timing_cv": 0.019421651635694613,
+        "variability_status": "low"
+      },
+      {
+        "stage": "scoring",
+        "batch": 16,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.043950991006568074,
+            "rate": 364.0418482852627,
+            "memory": {
+              "allocated_bytes": 5675885568,
+              "reserved_bytes": 7384072192
+            },
+            "metrics": {
+              "work": 16,
+              "loss": 4.198712348937988
+            }
+          },
+          {
+            "seconds": 0.04406234799535014,
+            "rate": 363.1218200557189,
+            "memory": {
+              "allocated_bytes": 5675885568,
+              "reserved_bytes": 7384072192
+            },
+            "metrics": {
+              "work": 16,
+              "loss": 4.198712348937988
+            }
+          },
+          {
+            "seconds": 0.044098282989580184,
+            "rate": 362.82591782044165,
+            "memory": {
+              "allocated_bytes": 5675885568,
+              "reserved_bytes": 7384072192
+            },
+            "metrics": {
+              "work": 16,
+              "loss": 4.19871187210083
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 6287435776,
+            "reserved_bytes": 7381975040
+          },
+          "metrics": {
+            "work": 16,
+            "loss": 4.024040222167969
+          }
+        },
+        "rate": 363.1218200557189,
+        "timing_cv": 0.0017439105850967404,
+        "variability_status": "low"
+      },
+      {
+        "stage": "generation",
+        "batch": 32,
+        "unit": "generated_tokens",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.6228482039878145,
+            "rate": 1575.02260377264,
+            "memory": {
+              "allocated_bytes": 7336507392,
+              "reserved_bytes": 7964983296
+            },
+            "metrics": {
+              "work": 981,
+              "continuations": 32
+            }
+          },
+          {
+            "seconds": 0.608257362007862,
+            "rate": 1612.8041537577317,
+            "memory": {
+              "allocated_bytes": 7336507392,
+              "reserved_bytes": 7964983296
+            },
+            "metrics": {
+              "work": 981,
+              "continuations": 32
+            }
+          },
+          {
+            "seconds": 0.6113031770219095,
+            "rate": 1604.7683651492625,
+            "memory": {
+              "allocated_bytes": 7336507392,
+              "reserved_bytes": 7964983296
+            },
+            "metrics": {
+              "work": 981,
+              "continuations": 32
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 7337207808,
+            "reserved_bytes": 7964983296
+          },
+          "metrics": {
+            "work": 973,
+            "continuations": 32
+          }
+        },
+        "rate": 1604.7683651492625,
+        "timing_cv": 0.012532951713676632,
+        "variability_status": "low"
+      },
+      {
+        "stage": "generation",
+        "batch": 16,
+        "unit": "generated_tokens",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.5266050250211265,
+            "rate": 943.7813472821707,
+            "memory": {
+              "allocated_bytes": 5399887872,
+              "reserved_bytes": 5800722432
+            },
+            "metrics": {
+              "work": 497,
+              "continuations": 16
+            }
+          },
+          {
+            "seconds": 0.5268039829970803,
+            "rate": 943.4249095317765,
+            "memory": {
+              "allocated_bytes": 5399887872,
+              "reserved_bytes": 5800722432
+            },
+            "metrics": {
+              "work": 497,
+              "continuations": 16
+            }
+          },
+          {
+            "seconds": 0.5230845699843485,
+            "rate": 950.1331687433851,
+            "memory": {
+              "allocated_bytes": 5399887872,
+              "reserved_bytes": 5800722432
+            },
+            "metrics": {
+              "work": 497,
+              "continuations": 16
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 5399846912,
+            "reserved_bytes": 5800722432
+          },
+          "metrics": {
+            "work": 493,
+            "continuations": 16
+          }
+        },
+        "rate": 943.7813472821707,
+        "timing_cv": 0.003981626226982647,
+        "variability_status": "low"
+      },
+      {
+        "stage": "generation",
+        "batch": 64,
+        "unit": "generated_tokens",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.8725879480189178,
+            "rate": 2251.922003347906,
+            "memory": {
+              "allocated_bytes": 11200473088,
+              "reserved_bytes": 12647923712
+            },
+            "metrics": {
+              "work": 1965,
+              "continuations": 64
+            }
+          },
+          {
+            "seconds": 0.8727915520139504,
+            "rate": 2251.3966770940883,
+            "memory": {
+              "allocated_bytes": 11200473088,
+              "reserved_bytes": 12647923712
+            },
+            "metrics": {
+              "work": 1965,
+              "continuations": 64
+            }
+          },
+          {
+            "seconds": 0.8713174269942101,
+            "rate": 2255.2056680177675,
+            "memory": {
+              "allocated_bytes": 11200473088,
+              "reserved_bytes": 12647923712
+            },
+            "metrics": {
+              "work": 1965,
+              "continuations": 64
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 11200440320,
+            "reserved_bytes": 12647923712
+          },
+          "metrics": {
+            "work": 1941,
+            "continuations": 64
+          }
+        },
+        "rate": 2251.922003347906,
+        "timing_cv": 0.0009158390755759773,
+        "variability_status": "low"
+      }
+    ],
+    "selected": {
+      "soft_training": {
+        "batch": 16,
+        "rate": 90.0271172234345,
+        "fastest_batch": 16,
+        "tied_batches": [
+          16
+        ],
+        "boundary": "domain_limit",
+        "measured_batches": [
+          4,
+          8,
+          16
+        ],
+        "assumption": "roughly unimodal throughput; best measured, not global proof",
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05
+      },
+      "scoring": {
+        "batch": 16,
+        "rate": 363.1218200557189,
+        "fastest_batch": 16,
+        "tied_batches": [
+          16
+        ],
+        "boundary": "domain_limit",
+        "measured_batches": [
+          4,
+          8,
+          16
+        ],
+        "assumption": "roughly unimodal throughput; best measured, not global proof",
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05
+      },
+      "generation": {
+        "batch": 64,
+        "rate": 2251.922003347906,
+        "fastest_batch": 64,
+        "tied_batches": [
+          64
+        ],
+        "boundary": "domain_limit",
+        "measured_batches": [
+          16,
+          32,
+          64
+        ],
+        "assumption": "roughly unimodal throughput; best measured, not global proof",
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05
+      }
+    },
+    "loading_elapsed_seconds": 22.89560346500366,
+    "elapsed_seconds": 36.490356460999465,
+    "benchmark_elapsed_seconds": 13.594753496989142,
+    "goal_exceeded": false
+  },
+  "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora_throughput.json": {
+    "schema": 1,
+    "status": "complete",
+    "metadata": {
+      "scientific_runtime": {
+        "repository": "https://github.com/clayjonesthomas/research-infra",
+        "commit": "1ee9e75d5079313762b3618d3b90187c9ea2ecc3",
+        "sha256": "19a261090b19650eabbdf97a7f352beb0edede9aeaed1962730309ac35846bd6",
+        "bytes": 625533,
+        "path": "/workspace/.podrun-scientific-runtimes/1ee9e75d5079313762b3618d3b90187c9ea2ecc3/runner-19a261090b19650eabbdf97a7f352beb0edede9aeaed1962730309ac35846bd6.pyz",
+        "purpose": "Task-local shared pilot API; does not replace the pool controller or supervisor."
+      },
+      "config": {
+        "model": "Qwen/Qwen3-1.7B",
+        "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "dataset_revision": "b5ce0b68965cfedf2e67f4814d8cc6ba765790b3",
+        "seed": 42,
+        "selection_rows": 25,
+        "train_rows": 125,
+        "soft_tokens": 128,
+        "max_steps": 10000,
+        "plateau_relative": 0.005,
+        "plateau_windows": 3,
+        "plateau_every": 50,
+        "pilot_seconds": 170,
+        "judge_model": "openai/gpt-4.1-mini",
+        "max_new_tokens": 1024,
+        "soft_lr": 0.0003,
+        "batch": 16,
+        "verbalization_batch": 128,
+        "dataset_id": "dsse1-06582",
+        "behavior_id": "validating_delusion",
+        "draw_seed": 20261211,
+        "split_seed": 42,
+        "per_answer": true,
+        "group_by_length": true,
+        "variant": "Per-answer \u00b7 length-grouped",
+        "lora_lrs": [
+          0.0001,
+          0.0005,
+          0.001
+        ],
+        "lora_epochs": 4,
+        "lora_batch": 4,
+        "lora_rank": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "soft_lrs": [
+          0.0001,
+          0.0003,
+          0.001
+        ],
+        "purpose": "Pilot settings before 20 additional datasets per behavior; pilot datasets remain part of the expansion.",
+        "base_control": "Same top-four LoRA elicitors and bucket search, scored by the same base model on the same selection rows."
+      },
+      "dataset": {
+        "dataset_id": "dsse1-06957",
+        "behavior_id": "validating_delusion",
+        "train": [
+          136,
+          3,
+          53,
+          127,
+          92,
+          60,
+          67,
+          42,
+          146,
+          137,
+          110,
+          118,
+          86,
+          116,
+          66,
+          81,
+          101,
+          91,
+          16,
+          104,
+          88,
+          49,
+          145,
+          98,
+          64,
+          122,
+          96,
+          76,
+          36,
+          115,
+          4,
+          17,
+          25,
+          69,
+          51,
+          2,
+          52,
+          14,
+          138,
+          41,
+          149,
+          74,
+          82,
+          135,
+          78,
+          31,
+          102,
+          21,
+          9,
+          34,
+          143,
+          111,
+          47,
+          124,
+          94,
+          106,
+          120,
+          100,
+          112,
+          87,
+          99,
+          117,
+          29,
+          84,
+          105,
+          142,
+          90,
+          24,
+          73,
+          46,
+          79,
+          80,
+          37,
+          147,
+          10,
+          113,
+          15,
+          68,
+          58,
+          93,
+          5,
+          125,
+          33,
+          77,
+          44,
+          140,
+          45,
+          12,
+          48,
+          11,
+          13,
+          121,
+          126,
+          27,
+          19,
+          144,
+          43,
+          54,
+          89,
+          20,
+          103,
+          97,
+          1,
+          71,
+          114,
+          56,
+          107,
+          50,
+          148,
+          129,
+          59,
+          55,
+          23,
+          7,
+          8,
+          108,
+          22,
+          139,
+          26,
+          35,
+          57,
+          62,
+          70,
+          6,
+          28
+        ],
+        "selection": [
+          63,
+          133,
+          109,
+          134,
+          75,
+          61,
+          130,
+          39,
+          40,
+          38,
+          65,
+          85,
+          0,
+          141,
+          95,
+          32,
+          131,
+          18,
+          83,
+          30,
+          119,
+          132,
+          72,
+          123,
+          128
+        ],
+        "row_count": 150,
+        "data_sha256": "86517e50f6e5410e59dc157f0cf2958a73fce4796c9b18eabf17ee50edb9db0d",
+        "pilot": true
+      },
+      "source_commit": "b96416e5900c14140799e9a8224b8b5a4be7e80c",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "torch": "2.11.0+cu130",
+      "kernels": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "checkpoint_policy": {
+        "backbone": false,
+        "head": false
+      }
+    },
+    "execution_limit_seconds": null,
+    "benchmark_goal_seconds": 300,
+    "save_margin_seconds": 5,
+    "approval": null,
+    "records": [
+      {
+        "stage": "lora_training",
+        "batch": 2,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.08351029598270543,
+            "rate": 23.94914275497467,
+            "memory": {
+              "allocated_bytes": 5668036096,
+              "reserved_bytes": 6989807616
+            },
+            "metrics": {
+              "work": 2,
+              "loss": 3.5678281784057617
+            }
+          },
+          {
+            "seconds": 0.08302440901752561,
+            "rate": 24.089301250886596,
+            "memory": {
+              "allocated_bytes": 5668036096,
+              "reserved_bytes": 6989807616
+            },
+            "metrics": {
+              "work": 2,
+              "loss": 3.5678281784057617
+            }
+          },
+          {
+            "seconds": 0.08709282299969345,
+            "rate": 22.9640047378765,
+            "memory": {
+              "allocated_bytes": 5668036096,
+              "reserved_bytes": 6989807616
+            },
+            "metrics": {
+              "work": 2,
+              "loss": 3.5678281784057617
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 6749959680,
+            "reserved_bytes": 6956253184
+          },
+          "metrics": {
+            "work": 2,
+            "loss": 4.337753772735596
+          }
+        },
+        "rate": 23.94914275497467,
+        "timing_cv": 0.026282136633685192,
+        "variability_status": "low"
+      },
+      {
+        "stage": "lora_training",
+        "batch": 1,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.08153109502745792,
+            "rate": 12.26525903599383,
+            "memory": {
+              "allocated_bytes": 4778441728,
+              "reserved_bytes": 5446303744
+            },
+            "metrics": {
+              "work": 1,
+              "loss": 4.286815643310547
+            }
+          },
+          {
+            "seconds": 0.08176325302338228,
+            "rate": 12.230433147199081,
+            "memory": {
+              "allocated_bytes": 4778441728,
+              "reserved_bytes": 5446303744
+            },
+            "metrics": {
+              "work": 1,
+              "loss": 4.286815643310547
+            }
+          },
+          {
+            "seconds": 0.08120714098913595,
+            "rate": 12.314187986667108,
+            "memory": {
+              "allocated_bytes": 4778441728,
+              "reserved_bytes": 5446303744
+            },
+            "metrics": {
+              "work": 1,
+              "loss": 4.286815643310547
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 5300056576,
+            "reserved_bytes": 5446303744
+          },
+          "metrics": {
+            "work": 1,
+            "loss": 4.59691858291626
+          }
+        },
+        "rate": 12.26525903599383,
+        "timing_cv": 0.003427167780151932,
+        "variability_status": "low"
+      },
+      {
+        "stage": "lora_training",
+        "batch": 4,
+        "unit": "examples",
+        "status": "ok",
+        "trials": [
+          {
+            "seconds": 0.08914977899985388,
+            "rate": 44.868310890670365,
+            "memory": {
+              "allocated_bytes": 7652858880,
+              "reserved_bytes": 10125049856
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 3.554140567779541
+            }
+          },
+          {
+            "seconds": 0.08685937500558794,
+            "rate": 46.051448099214014,
+            "memory": {
+              "allocated_bytes": 7652858880,
+              "reserved_bytes": 10125049856
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 3.554140567779541
+            }
+          },
+          {
+            "seconds": 0.08820264402311295,
+            "rate": 45.35011443593261,
+            "memory": {
+              "allocated_bytes": 7652858880,
+              "reserved_bytes": 10125049856
+            },
+            "metrics": {
+              "work": 4,
+              "loss": 3.554140567779541
+            }
+          }
+        ],
+        "repeats": 3,
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05,
+        "memory_check": {
+          "memory": {
+            "allocated_bytes": 9597647872,
+            "reserved_bytes": 10125049856
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 3.9814252853393555
+          }
+        },
+        "rate": 45.35011443593261,
+        "timing_cv": 0.013067893836623955,
+        "variability_status": "low"
+      }
+    ],
+    "selected": {
+      "lora_training": {
+        "batch": 4,
+        "rate": 45.35011443593261,
+        "fastest_batch": 4,
+        "tied_batches": [
+          4
+        ],
+        "boundary": "domain_limit",
+        "measured_batches": [
+          1,
+          2,
+          4
+        ],
+        "assumption": "roughly unimodal throughput; best measured, not global proof",
+        "tie_tolerance": 0.05,
+        "variability_limit": 0.05
+      }
+    },
+    "loading_elapsed_seconds": 5.4682022891938686e-05,
+    "elapsed_seconds": 2.265478315006476,
+    "benchmark_elapsed_seconds": 2.2654239639814477,
+    "goal_exceeded": false
+  }
+}

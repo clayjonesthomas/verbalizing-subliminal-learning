@@ -1,7 +1,7 @@
 # DSSE extension
 
 20 additional datasets per behavior, paired SALVE / LoRA / base controls.
-Initial DAG runs three settings pilots only; expansion follows review of their saved measurements.
+The initial three settings pilots are complete. tasks.expansion.json defines the 60 paired dataset tasks; launch.expansion.template.json preserves the same experiment budget. selected_settings.json records measured choices and hashes of reused pilot artifacts.
 One $50 experiment budget spans pilots and subsequent extension; $60 hard cleanup cutoff.
 
 The panel selects 20 new prompt-disjoint 125/25 datasets per behavior with seed 20261211, excluding the existing ten per behavior. Eligibility matches the original 125/25 protocol; it is not a random sample of all DSSE row-count variants.

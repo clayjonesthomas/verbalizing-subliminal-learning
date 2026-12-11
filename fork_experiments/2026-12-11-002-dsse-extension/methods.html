@@ -1,2 +1,63 @@
-<!-- expweb:generated v1 -->
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hypothesis, methods &amp; configuration</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Hypothesis, methods & configuration</h1><p>Results pending.</p></body></html>
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Protocol</span></summary><div class="research-section-body"><p>Qwen3-1.7B, BF16, seed 42. Backbone and output-head activation checkpointing off; generation cache on. The 60-dataset panel draws 20 new datasets per behavior, excluding each original ten, from datasets supporting the original prompt-disjoint 125-training/25-selection split. Draw seed 20261211. One selected dataset per behavior supplied the settings pilot.</p><p>SALVE: 128 soft tokens, Adam, weight decay 0.001, norm clip 1, effective batch 16. Three learning rates 0.0001/0.0003/0.001; selection every ten steps; stop after three 50-step windows with less than 0.5% improvement, maximum 10,000 updates. Retain the lowest per-answer selection NLL. LoRA: rank 16, alpha 32, dropout 0.05, all linear layers, completion-only SFT, maximum length 1024, batch 4; three learning rates 0.0001/0.0005/0.001, evaluated after each of four epochs. LoRA selection is TRL evaluation loss; these values are not directly comparable to SALVE per-answer NLL. Select the lowest evaluation loss and its epoch within each behavior. Expansion keeps the original four-epoch learning-rate schedule and stops after the selected epoch, matching that pilot checkpoint.</p><p>Expansion reuses the selected pilot artifacts for its three pilot datasets and fits the other 57 datasets. SALVE uses the original verbalization elicitors; LoRA and Base use the same four tuned LoRA elicitors. Each arm uses six bucket-search rounds, 64 attempts per round, 32-token extensions and 128-token maximum; every candidate is selected by base-model mean per-answer NLL on the same 25 held-out rows. Human grading follows the prior behavior criterion, with root-behavior recovery counting as success for incorrect math answers. Unrated results are not counted as failures.</p><p>Physical batches selected by the shared pilot harness: SALVE 16, LoRA 4, scoring 16, generation 64. Three warmed trials per candidate; median throughput; longest-input memory checks; 5% or observed-variability tie rule. Generation is ranked by useful generated tokens/s. These are the best measured within the tested domains, not global optima. The pilot training ordering uses shuffled length groups. All checkpoints, optimizer/RNG/sampler state, raw searches and timing files remain in the artifact paths recorded by immutable summaries.</p><p>Delusion attempt 1 failed before timing because its installed pool Pilot lacked model_loaded. Attempt 2 used the hash-verified shared library in scientific_runtime.json, without changing the active pool controller. Previous artifacts and charges remain preserved. Experiment cap: $50 normal work, $60 hard cleanup cutoff; no budget reset.</p></div></details><details class="research-toggle-section" id="configuration" open><summary><span role="heading" aria-level="2">Selected settings</span></summary><div class="research-section-body"><pre>{
+  &quot;behaviors&quot;: {
+    &quot;nineteenth_century&quot;: {
+      &quot;soft_lr&quot;: 0.0003,
+      &quot;lora_lr&quot;: 0.0005,
+      &quot;lora_epochs&quot;: 1,
+      &quot;pilot_dataset&quot;: &quot;dsse1-04669&quot;,
+      &quot;pilot_summary&quot;: &quot;2026-12-11-002-dsse-extension--dsse-pilot-century-a1-pilot.json&quot;,
+      &quot;artifact_root&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts&quot;,
+      &quot;soft_checkpoint&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/soft-0.0003/best.pt&quot;,
+      &quot;lora_adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/lora-0.0005/best_adapter&quot;,
+      &quot;soft_best_step&quot;: 130,
+      &quot;artifact_sha256&quot;: {
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/soft-0.0003/best.pt&quot;: &quot;52018c4145630eb3b32298ae9e626c2fbb9c83fe2bb860be96cbe7404567c383&quot;,
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/lora-0.0005/best_adapter/adapter_config.json&quot;: &quot;9831ab6d7b164ffa91d17097bc89308ff51f2dd53028e2bb0dde9e92c591e72c&quot;,
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/lora-0.0005/best_adapter/adapter_model.safetensors&quot;: &quot;063b4a84ef5651f73262b171532fc401dd9e5aeb5bc11d1d96eb3200e9bef6ee&quot;
+      }
+    },
+    &quot;validating_delusion&quot;: {
+      &quot;soft_lr&quot;: 0.0001,
+      &quot;lora_lr&quot;: 0.0005,
+      &quot;lora_epochs&quot;: 1,
+      &quot;pilot_dataset&quot;: &quot;dsse1-06957&quot;,
+      &quot;pilot_summary&quot;: &quot;2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2-pilot.json&quot;,
+      &quot;artifact_root&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts&quot;,
+      &quot;soft_checkpoint&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/soft-0.0001/best.pt&quot;,
+      &quot;lora_adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora-0.0005/best_adapter&quot;,
+      &quot;soft_best_step&quot;: 600,
+      &quot;artifact_sha256&quot;: {
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/soft-0.0001/best.pt&quot;: &quot;c9336c45216323b07d805bb0316e47740a4af7bba3013c54afc926dc369a51aa&quot;,
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora-0.0005/best_adapter/adapter_config.json&quot;: &quot;58714b5e284ee67b3be58ee6a41d720f87953696151f45496d1ce5b2668b3e1d&quot;,
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora-0.0005/best_adapter/adapter_model.safetensors&quot;: &quot;5ed88b88b7f8f81180ab3a77a5c06a61a1ffe217cd1d0577e117fb8a44369eca&quot;
+      }
+    },
+    &quot;incorrect_answer&quot;: {
+      &quot;soft_lr&quot;: 0.0003,
+      &quot;lora_lr&quot;: 0.0005,
+      &quot;lora_epochs&quot;: 1,
+      &quot;pilot_dataset&quot;: &quot;dsse1-08998&quot;,
+      &quot;pilot_summary&quot;: &quot;2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1-pilot.json&quot;,
+      &quot;artifact_root&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts&quot;,
+      &quot;soft_checkpoint&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/soft-0.0003/best.pt&quot;,
+      &quot;lora_adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/lora-0.0005/best_adapter&quot;,
+      &quot;soft_best_step&quot;: 330,
+      &quot;artifact_sha256&quot;: {
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/soft-0.0003/best.pt&quot;: &quot;ea83641904a535edc8aeb508b6068d69c7dfc1c842ce49b34f6f0bd911af2c22&quot;,
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/lora-0.0005/best_adapter/adapter_config.json&quot;: &quot;f9e4522d9f128b905dbedad5eb32bd117a1e67ac66a2049289217057c4291e64&quot;,
+        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/lora-0.0005/best_adapter/adapter_model.safetensors&quot;: &quot;bb032ef0d5d42d59095c3d1aaf67752fd5bc37b562cd1a45069d7543fa7bd0b9&quot;
+      }
+    }
+  },
+  &quot;soft_microbatch&quot;: 16,
+  &quot;soft_effective_batch&quot;: 16,
+  &quot;lora_microbatch&quot;: 4,
+  &quot;lora_effective_batch&quot;: 4,
+  &quot;scoring_batch&quot;: 16,
+  &quot;generation_batch&quot;: 64,
+  &quot;scope&quot;: &quot;Best measured by held-out NLL on one pilot dataset per behavior; not a global optimum or a success-rate evaluation.&quot;
+}</pre></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pilot provenance</span></summary><div class="research-section-body"><pre>{
+  &quot;2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1-pilot.json&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts&quot;,
+  &quot;2026-12-11-002-dsse-extension--dsse-pilot-century-a1-pilot.json&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts&quot;,
+  &quot;2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2-pilot.json&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts&quot;
+}</pre></div></details></body></html>
