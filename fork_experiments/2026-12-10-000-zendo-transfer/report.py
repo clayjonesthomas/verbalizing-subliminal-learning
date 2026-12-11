@@ -5,7 +5,13 @@ import os
 from pathlib import Path
 import sys
 HERE=Path(__file__).resolve().parent
-infra=Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))
+# The runner records config.env but does not export it into the child process.
+# Read the pinned runtime configuration, as the other experiment renderers do.
+if os.environ.get('PODRUN_DIR'):
+    runtime=json.loads((Path(os.environ['PODRUN_DIR'])/'config.json').read_text())
+    infra=Path(runtime['env']['RESEARCH_INFRA_DIR'])
+else:
+    infra=Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))
 sys.path.insert(0,str(infra/'graphing-utils'))
 from research_graphing import chart_html,chart_grid,plotly_script,toggle_section,write_report
 from research_graphing.document import report_document
