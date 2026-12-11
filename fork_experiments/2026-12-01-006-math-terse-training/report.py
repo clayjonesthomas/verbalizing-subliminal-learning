@@ -30,6 +30,8 @@ def render():
     for name in ['in_progress.html','final_report.html']:
         write_report(HERE/name,report_document(title,body+(diagnostics if name=='in_progress.html' else '')))
     methods='<h1>Methods &amp; Config</h1>'
+    if (HERE/'base_search_completion.json').exists():
+        methods+=toggle_section('Base control completion verification','<pre>'+escape((HERE/'base_search_completion.json').read_text())+'</pre>',section_id='base-search-completion')
     if (HERE/'recovery_s44.json').exists():
         methods+=toggle_section('Seed 44 save recovery','<pre>'+escape((HERE/'recovery_s44.json').read_text())+'</pre>',section_id='base-s44-recovery')
     if (HERE/'base_search_plan.json').exists():
