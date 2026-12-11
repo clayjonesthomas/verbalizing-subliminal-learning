@@ -1,31 +1,17 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Protocol</span></summary><div class="research-section-body"><p>Qwen3.5-9B BF16, full 96GB RTX PRO 6000. Existing byte-verified seed-42 Walnut and ASCII stage-1/stage-2 adapters and soft checkpoints; no training or checkpoint modification. Original model, package lock, 256-vector soft prefix, sampling temperature 0.7, EOS rules, 32-token extensions and native KV caching retained. Activation checkpointing remains off for backbone and head.</p><p>Generation replays all 384 original parent prefixes per arm, including all six rounds, with the original balanced elicitor schedule. Batches 1,2,4,8,16,32,64; three complete trials per batch with seeds 42100–42102, randomized batch order, one untimed batch warmup per configuration. Record elapsed time, output tokens and allocated/reserved memory. Changing batch layout changes RNG consumption and sampled outputs. This is frozen-prefix throughput, not an adaptive search outcome comparison. No additional cached/uncached validation pass is performed.</p><p>Scoring uses all 256 original seed-42 selection examples, with the original length sorting, masking and response-token NLL. Screen six saved candidates per arm at equally spaced token-length ranks (includes empty and longest) at batches 1,2,4,8,16,32,64,128,256. Three repetitions; one untimed prompt warmup per configuration; random order. This is a throughput-only pilot: no numerical agreement or winner-preservation checks. OOM trials are excluded; only three successful trials qualify. Choose minimum median elapsed time separately for each arm and cipher. Selection is the best measured setting, not proof of a global optimum or statistical superiority.</p><p>User declined full-candidate validation. Scoring therefore covers six length-spanning prompts per arm, using all 256 original selection examples per prompt. Walnut source pools: 253 LoRA and 275 soft candidates; ASCII: 145 LoRA and 256 soft. These are timing subsets, not full-search measurements. Cost projections based on them are estimates. No claim of preserved search winner or numerical equivalence is made.</p><p>Training was previously microbatch 1 with effective batch 4 for LoRA and 8 for soft prompts; prior pilots checked representative/longest-batch memory, not throughput optimality. This experiment does not tune training. Cost reassessment must retain fresh cipher-base training, downstream fits, behavior evaluation, setup and publication. Frozen-workload search speedups alone are not full-pipeline speedups. The independent pool guardian enforces the default $50 normal-work and $60 cleanup-only budget, preserving any spending. Six-hour task cutoff is an incomplete-benchmark failure, not a truncated successful sweep.</p></div></details><details class="research-toggle-section" id="config" open><summary><span role="heading" aria-level="2">Pinned configuration</span></summary><div class="research-section-body"><pre>{
-  &quot;generation_batches&quot;: [
-    1,
-    2,
-    4,
-    8,
-    16,
-    32,
-    64
-  ],
-  &quot;scoring_batches&quot;: [
-    1,
-    2,
-    4,
-    8,
-    16,
-    32,
-    64,
-    128,
-    256
-  ],
-  &quot;repeats&quot;: 3,
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Protocol</span></summary><div class="research-section-body"><p>User requested “shorter. 5 minute each”. Each cipher has a hard 300-second benchmarking deadline after model loading and input preparation. A separate parent process kills the GPU child at the deadline and publishes completed trial measurements; incomplete trials are excluded. Setup is capped at 300 seconds separately; shared supervisor at 720 seconds leaves publication time. Warmups count inside the 300-second benchmark window. At most 75 seconds per method/stage; unused phase time is not spent on extra confirmation runs.</p><p>Qwen3.5-9B BF16 on full 96GB RTX PRO 6000; existing seed-42 cipher adapters and soft checkpoints. No training. Both activation checkpointing modes off; native KV/state caching on; original 32-token continuations, temperature 0.7 and EOS rules. Record observed fast-kernel dispatch counts, package inventory, model/GPU identity, timings, memory and OOMs.</p><p>Generation uses 64 of 384 archived attempts per method, at equally spaced input-length ranks including the longest. Reuse identical fixed input panel at every tested batch. Scoring uses median-length and longest candidate prompts (2 of 253/275 Walnut LoRA/soft candidates, 2 of 145/256 ASCII candidates), each scored on 128 of the original 256 selection examples, at equally spaced sequence-length ranks including longest examples. These are explicitly time-bounded performance subsets, not new scientific search results. Model loading and input tokenization precede benchmarking; per-call scoring preparation remains included in scoring elapsed time.</p><p>Start at batch 8 and neighboring powers of two, expand toward better throughput until a peak or OOM brackets the optimum, then bisect the exponent interval, reusing measurements. Bounds: generation 1–64; scoring 1–128. One trial per candidate, common short batch-8 warmup. Fastest completed trial is best measured, not a proven global optimum. Report incomplete bracketing; missing measurements are not failures or zero. No post-winner validation, numerical comparison, repeat confirmation or endurance pass. Fixed workload comparisons use elapsed time; generated-token counts are retained because sampling changes with batch layout.</p><p>Training settings were not optimized and remain unchanged. The independent pool budget is preserved at $50 normal work / $60 cleanup only. Cost reassessment must retain fresh cipher-base and downstream training, behavior evaluation, setup and publication. Extrapolating the short-panel search speedup to complete searches is approximate.</p></div></details><details class="research-toggle-section" id="config" open><summary><span role="heading" aria-level="2">Pinned configuration</span></summary><div class="research-section-body"><pre>{
+  &quot;science_seconds&quot;: 300,
+  &quot;phase_seconds&quot;: 75,
+  &quot;setup_seconds&quot;: 300,
+  &quot;generation_attempts&quot;: 64,
+  &quot;scoring_panel_size&quot;: 2,
+  &quot;scoring_examples&quot;: 128,
+  &quot;start_batch&quot;: 8,
+  &quot;generation_max_batch&quot;: 64,
+  &quot;scoring_max_batch&quot;: 128,
+  &quot;repeats&quot;: 1,
   &quot;seeds&quot;: [
-    42100,
-    42101,
-    42102
+    42100
   ],
-  &quot;scoring_panel_size&quot;: 6,
   &quot;normal_budget_usd&quot;: 50,
   &quot;hard_budget_usd&quot;: 60,
   &quot;training_changed&quot;: false,
@@ -36,6 +22,6 @@
   &quot;source_seed&quot;: 42,
   &quot;full_candidate_validation&quot;: false,
   &quot;numerical_validation&quot;: false,
-  &quot;authorization&quot;: &quot;User: \&quot;ok run the pilot\&quot;, after declining the proposed validation pass.&quot;
+  &quot;authorization&quot;: &quot;shorter. 5 minute each&quot;
 }
 </pre></div></details></body></html>

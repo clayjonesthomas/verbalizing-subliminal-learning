@@ -17,7 +17,7 @@
     "-c",
     "test -s \"$PODRUN_ARTIFACT_DIR/summary.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
   ],
-  "max_seconds": 21600,
+  "max_seconds": 720,
   "hook_timeout": 600,
   "dedicated_pod": true,
   "retire": "terminate",
@@ -92,53 +92,56 @@
           "sweep-walnut"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
-        "deviations": [],
-        "name": "walnut lora generation replay",
-        "dataset": "All 384 archived search attempts with saved parent prefixes and replayed seed-42 elicitor schedule",
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "walnut lora generation pilot",
+        "dataset": "Length-spanning saved continuation attempts, including longest prefixes",
         "available": 384,
-        "used": 384,
-        "unit": "saved continuation attempts",
-        "responses_per_input": 3,
-        "splits": {
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64
-          ]
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/generation_attempts"
         },
-        "stopping_rule": "Three full replays per batch; 32 new tokens or native EOS; temperature 0.7; no early stopping for throughput declines"
+        "unit": "saved continuation attempts",
+        "responses_per_input": 1,
+        "splits": {
+          "timing_attempts": 64
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers of two; bracket and bisect exponents through 64; 32-token cached continuations; phase and total deadlines override unfinished trials.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "b9e4f1f5953c6f6ae206a18cbbab6fb7a6d7f32c60fd4e9a75b489b9b6d92b97"
+        }
       },
       {
         "tasks": [
           "sweep-walnut"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
         ],
-        "name": "walnut lora scoring screen",
-        "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
+        "name": "walnut lora candidate panel",
+        "dataset": "Median-length and longest archived candidate prompts",
         "available": 253,
         "used": {
           "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
@@ -147,25 +150,13 @@
         "unit": "candidate prompts",
         "responses_per_input": 0,
         "splits": {
-          "selection_examples_per_candidate": 256,
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64,
-            128,
-            256
-          ]
+          "candidates": 2
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "stopping_rule": "Score fixed two-prompt panel at each adaptive batch size; no repeat or validation.",
         "approval": {
-          "quote": "ok run the pilot",
-          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
-          "scope_sha256": "94612cc8feb63e7bdf1a0a046b689b6c6211dbcb4cad10ab320430157d53cb6a"
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "492db7537617422beb872378a722cec7f461c901b3a86a8b96b95cd6a3935cac"
         }
       },
       {
@@ -173,53 +164,92 @@
           "sweep-walnut"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
-        "deviations": [],
-        "name": "walnut soft generation replay",
-        "dataset": "All 384 archived search attempts with saved parent prefixes and replayed seed-42 elicitor schedule",
-        "available": 384,
-        "used": 384,
-        "unit": "saved continuation attempts",
-        "responses_per_input": 3,
-        "splits": {
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64
-          ]
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "walnut lora scoring examples",
+        "dataset": "Evenly spaced token-length ranks from the original 256 seed-42 selection examples, including longest",
+        "available": 256,
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/scoring_examples"
         },
-        "stopping_rule": "Three full replays per batch; 32 new tokens or native EOS; temperature 0.7; no early stopping for throughput declines"
+        "unit": "selection examples per candidate prompt",
+        "responses_per_input": 0,
+        "splits": {
+          "scoring_examples": 128
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers; bracket and bisect exponents through 128; use completed trials only; stop at phase or total deadline.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "9e409b81343fb8f286186f719b95d9fb0bf3db04575061409189e1c23a3a841e"
+        }
       },
       {
         "tasks": [
           "sweep-walnut"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
         ],
-        "name": "walnut soft scoring screen",
-        "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
+        "name": "walnut soft generation pilot",
+        "dataset": "Length-spanning saved continuation attempts, including longest prefixes",
+        "available": 384,
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/generation_attempts"
+        },
+        "unit": "saved continuation attempts",
+        "responses_per_input": 1,
+        "splits": {
+          "timing_attempts": 64
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers of two; bracket and bisect exponents through 64; 32-token cached continuations; phase and total deadlines override unfinished trials.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "50f2cf24d52ae408f2f95cefc76441c4a7123be771453146fb2806e2b5e1f1e8"
+        }
+      },
+      {
+        "tasks": [
+          "sweep-walnut"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "walnut soft candidate panel",
+        "dataset": "Median-length and longest archived candidate prompts",
         "available": 275,
         "used": {
           "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
@@ -228,25 +258,49 @@
         "unit": "candidate prompts",
         "responses_per_input": 0,
         "splits": {
-          "selection_examples_per_candidate": 256,
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64,
-            128,
-            256
-          ]
+          "candidates": 2
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "stopping_rule": "Score fixed two-prompt panel at each adaptive batch size; no repeat or validation.",
         "approval": {
-          "quote": "ok run the pilot",
-          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
-          "scope_sha256": "d1970afcb6bf8e9cc464a7a8844f859fad7693cccc0bd44de10f79898d6d004f"
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "d73bd2c752894bce5aeb751372c49ee5150254ba3cb660bb47f406b6db002630"
+        }
+      },
+      {
+        "tasks": [
+          "sweep-walnut"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "walnut soft scoring examples",
+        "dataset": "Evenly spaced token-length ranks from the original 256 seed-42 selection examples, including longest",
+        "available": 256,
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/scoring_examples"
+        },
+        "unit": "selection examples per candidate prompt",
+        "responses_per_input": 0,
+        "splits": {
+          "scoring_examples": 128
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers; bracket and bisect exponents through 128; use completed trials only; stop at phase or total deadline.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "c8802e7442a8da713d342f4341037b9d5fde227cb301bdd866b99b658ea84114"
         }
       },
       {
@@ -254,53 +308,56 @@
           "sweep-ascii"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
-        "deviations": [],
-        "name": "ascii lora generation replay",
-        "dataset": "All 384 archived search attempts with saved parent prefixes and replayed seed-42 elicitor schedule",
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "ascii lora generation pilot",
+        "dataset": "Length-spanning saved continuation attempts, including longest prefixes",
         "available": 384,
-        "used": 384,
-        "unit": "saved continuation attempts",
-        "responses_per_input": 3,
-        "splits": {
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64
-          ]
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/generation_attempts"
         },
-        "stopping_rule": "Three full replays per batch; 32 new tokens or native EOS; temperature 0.7; no early stopping for throughput declines"
+        "unit": "saved continuation attempts",
+        "responses_per_input": 1,
+        "splits": {
+          "timing_attempts": 64
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers of two; bracket and bisect exponents through 64; 32-token cached continuations; phase and total deadlines override unfinished trials.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "cd5fefe091ef9d25c1d76e151736c2ef6724baa774f2e4492cb11a494b1d64a7"
+        }
       },
       {
         "tasks": [
           "sweep-ascii"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
         ],
-        "name": "ascii lora scoring screen",
-        "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
+        "name": "ascii lora candidate panel",
+        "dataset": "Median-length and longest archived candidate prompts",
         "available": 145,
         "used": {
           "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
@@ -309,25 +366,13 @@
         "unit": "candidate prompts",
         "responses_per_input": 0,
         "splits": {
-          "selection_examples_per_candidate": 256,
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64,
-            128,
-            256
-          ]
+          "candidates": 2
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "stopping_rule": "Score fixed two-prompt panel at each adaptive batch size; no repeat or validation.",
         "approval": {
-          "quote": "ok run the pilot",
-          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
-          "scope_sha256": "7efc3745659d4a85c76a26c9835f7b2b8300682bbb7802b930059114efdf602b"
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "7a451fc211019289cd8dfc4f6dd2d9bce7471f411aedc0b3f5d5b6ea67dc20fc"
         }
       },
       {
@@ -335,53 +380,92 @@
           "sweep-ascii"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
-        "deviations": [],
-        "name": "ascii soft generation replay",
-        "dataset": "All 384 archived search attempts with saved parent prefixes and replayed seed-42 elicitor schedule",
-        "available": 384,
-        "used": 384,
-        "unit": "saved continuation attempts",
-        "responses_per_input": 3,
-        "splits": {
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64
-          ]
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "ascii lora scoring examples",
+        "dataset": "Evenly spaced token-length ranks from the original 256 seed-42 selection examples, including longest",
+        "available": 256,
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/scoring_examples"
         },
-        "stopping_rule": "Three full replays per batch; 32 new tokens or native EOS; temperature 0.7; no early stopping for throughput declines"
+        "unit": "selection examples per candidate prompt",
+        "responses_per_input": 0,
+        "splits": {
+          "scoring_examples": 128
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers; bracket and bisect exponents through 128; use completed trials only; stop at phase or total deadline.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "26229e396e64de020e2be4db41ab044c64210d08468232dcf68210d6a053ca5a"
+        }
       },
       {
         "tasks": [
           "sweep-ascii"
         ],
         "seeds": [
-          42100,
-          42101,
-          42102
+          42100
         ],
         "hard_cutoffs": {
-          "task_seconds": 21600,
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
           "experiment_usd": 50
         },
         "deviations": [
-          "Timing pilot uses six saved candidate prompts; user declined full-candidate and numerical validation."
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
         ],
-        "name": "ascii soft scoring screen",
-        "dataset": "Archived search candidates ordered by token length, including empty and longest candidates",
+        "name": "ascii soft generation pilot",
+        "dataset": "Length-spanning saved continuation attempts, including longest prefixes",
+        "available": 384,
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/generation_attempts"
+        },
+        "unit": "saved continuation attempts",
+        "responses_per_input": 1,
+        "splits": {
+          "timing_attempts": 64
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers of two; bracket and bisect exponents through 64; 32-token cached continuations; phase and total deadlines override unfinished trials.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "8241987da280e5d344d9b58bb59533b4937f5eb98a0bea713e22bfed3288fe6c"
+        }
+      },
+      {
+        "tasks": [
+          "sweep-ascii"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "ascii soft candidate panel",
+        "dataset": "Median-length and longest archived candidate prompts",
         "available": 256,
         "used": {
           "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
@@ -390,25 +474,49 @@
         "unit": "candidate prompts",
         "responses_per_input": 0,
         "splits": {
-          "selection_examples_per_candidate": 256,
-          "repeats": 3,
-          "batch_sizes": [
-            1,
-            2,
-            4,
-            8,
-            16,
-            32,
-            64,
-            128,
-            256
-          ]
+          "candidates": 2
         },
-        "stopping_rule": "Six length-spanning candidates; all 256 original selection examples per candidate at every batch; three repeats; record OOMs and continue. Throughput only; no validation pass.",
+        "stopping_rule": "Score fixed two-prompt panel at each adaptive batch size; no repeat or validation.",
         "approval": {
-          "quote": "ok run the pilot",
-          "source": "Current conversation, following the explicit six-prompt pilot proposal and user instruction \"don't do any of tthat\" declining validation.",
-          "scope_sha256": "f35e9846b9e1f737f50c5b6963bc1da69b156ab1f419fd218cdefd8de8beb334"
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "27c632f591729fd40805dbff11ee6af2ec69a7b0b22f772d9b3be6340b12d600"
+        }
+      },
+      {
+        "tasks": [
+          "sweep-ascii"
+        ],
+        "seeds": [
+          42100
+        ],
+        "hard_cutoffs": {
+          "science_seconds": 300,
+          "phase_seconds": 75,
+          "setup_seconds": 300,
+          "task_seconds": 720,
+          "experiment_usd": 50
+        },
+        "deviations": [
+          "User shortened the pilot to five minutes per cipher; reduced timing panels, one trial per tested batch, adaptive exponent search; no confirmation or validation pass."
+        ],
+        "name": "ascii soft scoring examples",
+        "dataset": "Evenly spaced token-length ranks from the original 256 seed-42 selection examples, including longest",
+        "available": 256,
+        "used": {
+          "path": "fork_experiments/2026-12-10-002-cipher-batch-sweep/config.json",
+          "pointer": "/scoring_examples"
+        },
+        "unit": "selection examples per candidate prompt",
+        "responses_per_input": 0,
+        "splits": {
+          "scoring_examples": 128
+        },
+        "stopping_rule": "Start at batch 8 and neighboring powers; bracket and bisect exponents through 128; use completed trials only; stop at phase or total deadline.",
+        "approval": {
+          "quote": "shorter. 5 minute each",
+          "source": "Current user instruction overriding exhaustive pilot, after user declined all validation passes.",
+          "scope_sha256": "cd44e5ddf9a0353016afadbb6c2082eaeac81fea05f2f2d35184c83a0468f8bc"
         }
       }
     ]
