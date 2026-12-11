@@ -86,7 +86,7 @@ def main(seed):
         reference_cache=reference, selection_count=len(rows), selection_indices=[r['index'] for r in rows],
         generation_batch=plan['generation_batch'], scoring_batch=plan['scoring_batch'],
         bucket_config=asdict(BucketConfig(**plan['bucket_config'])), batch_precedent=plan['batch_precedent'],
-        use_cache=True, activation_checkpointing=dict(backbone=False, head=False),
+        use_cache=True, effective_checkpointing=dict(backbone=False, head=False),
         kernel_calls=calls, attention_implementation=model.config._attn_implementation,
         gpu=torch.cuda.get_device_name(), dtype=str(next(model.parameters()).dtype),
         bucket_artifact=dict(path=str(art / 'bucket.json'), sha256=hashlib.sha256((art / 'bucket.json').read_bytes()).hexdigest()),
