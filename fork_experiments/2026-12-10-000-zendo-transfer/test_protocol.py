@@ -12,6 +12,14 @@ class ProtocolTest(unittest.TestCase):
         for a,b in [(1,.995),(.995,.994),(.994,.994)]:streak=plateau(a,b,streak)
         self.assertEqual(streak,3)
 
+    def test_global_best_does_not_reset_on_rebound(self):
+        best=1.; streak=0
+        for current in [1.2,1.1,1.01]:
+            streak=plateau(best,current,streak)
+            best=min(best,current)
+        self.assertEqual(streak,3)
+        self.assertEqual(plateau(best,.994,streak),0)
+
     def test_reference_rows(self):
         with tempfile.TemporaryDirectory() as directory:
             rows,hashes=prepare(Path(directory))

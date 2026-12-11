@@ -33,9 +33,9 @@ def prepare(root):
     return rows, hashes
 
 
-def plateau(previous, current, streak, threshold=0.005):
-    """Adjacent selection checkpoints; worsening also counts as no improvement."""
-    improvement = (previous-current)/max(abs(previous), 1e-30)
+def plateau(best_so_far, current, streak, threshold=0.005):
+    """Compare against the global minimum before this checkpoint; regressions count."""
+    improvement = (best_so_far-current)/max(abs(best_so_far), 1e-30)
     return streak + 1 if improvement <= threshold + 1e-12 else 0
 
 

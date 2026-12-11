@@ -235,7 +235,7 @@ def main():
         nonlocal previous,streak,best
         val=score(rows['validation'],eval_batch)
         accuracy,predictions=behavior(z)
-        if previous is not None: streak=plateau(previous,val,streak,C['plateau_relative_improvement'])
+        if previous is not None: streak=plateau(best,val,streak,C['plateau_relative_improvement'])
         previous=val; best=min(best,val)
         checkpoints.append(dict(step=step,validation_nll=val,accuracy=accuracy,plateau_streak=streak,best_nll=best))
         save(art/'checkpoints'/f'step-{step:08d}.pt',dict(soft=z.detach().cpu(),optimizer=optimizer.state_dict(),step=step,order=order,position=position,rng=dict(python=random.getstate(),torch=torch.get_rng_state(),cuda=torch.cuda.get_rng_state_all()),best=best,previous=previous,streak=streak,history=history,checkpoints=checkpoints,provenance=provenance))
