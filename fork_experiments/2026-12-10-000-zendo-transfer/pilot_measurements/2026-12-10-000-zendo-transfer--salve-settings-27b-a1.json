@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "metadata": {
+    "config": {
+      "models": {
+        "9b": {
+          "id": "Qwen/Qwen3.5-9B",
+          "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+        },
+        "27b": {
+          "id": "Qwen/Qwen3.5-27B",
+          "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654"
+        }
+      },
+      "kernel_packages": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-18-001-qwen-speed/runs/2026-11-18-001-qwen-speed--qwen35-fused-a2/artifacts/kernel-packages",
+      "source_artifacts": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-10-000-zendo-transfer/runs/2026-12-10-000-zendo-transfer--zendo-l1-trial-s0-a5/artifacts",
+      "execution_seconds": 300,
+      "notes": "Reuse training pilot; one scoring and one cached generation stage per model; SALVE defaults T=.7,32-token extensions,128-token candidate cap. No quality or search-hyperparameter optimization. 27B uses its own embedding fixture, not 9B weights."
+    },
+    "model": {
+      "id": "Qwen/Qwen3.5-27B",
+      "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654"
+    },
+    "source_commit": "20137bf88042eddb51ba7c5fa69959c01fb041d4",
+    "run_id": "2026-12-10-000-zendo-transfer--salve-settings-27b-a1",
+    "stage_order": [
+      "scoring",
+      "generation"
+    ],
+    "load_seconds": 280.5998167130165,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "torch": "2.11.0+cu130",
+    "attention": "sdpa",
+    "activation_checkpointing": false,
+    "head_checkpointing": false,
+    "soft_fixture": "27B own first 128 embedding vectors; throughput only, no quality claim",
+    "soft_shape": [
+      128,
+      5120
+    ]
+  },
+  "execution_limit_seconds": 300,
+  "save_margin_seconds": 5,
+  "approval": null,
+  "records": [],
+  "selected": {},
+  "error": {
+    "type": "PilotTimeout",
+    "message": "Pilot execution deadline reached; retained partial measurements"
+  },
+  "elapsed_seconds": 295.005277069984
+}
