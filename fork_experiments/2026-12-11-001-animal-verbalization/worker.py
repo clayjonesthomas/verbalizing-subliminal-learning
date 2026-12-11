@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
+from importlib.metadata import distributions
 
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / 'config.json').read_text())
@@ -57,7 +57,7 @@ def run(method, animal, seed):
     artifact = Path(os.environ['PODRUN_ARTIFACT_DIR'])
     run_dir = Path(os.environ['PODRUN_DIR'])
     artifact.mkdir(parents=True,exist_ok=True)
-    (artifact/'packages.txt').write_text(subprocess.check_output(['python','-m','pip','freeze'],text=True))
+    (artifact/'packages.txt').write_text('\n'.join(sorted(f"{d.metadata['Name']}=={d.version}" for d in distributions() if d.metadata['Name']))+'\n')
     model_path, splits = inputs(animal)
     fit, indices = partition(splits['train'],seed)
     write(artifact/'partition.json',dict(animal=animal,seed=seed,selection_indices=indices,fit_count=len(fit)))
