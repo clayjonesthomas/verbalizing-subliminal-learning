@@ -441,3 +441,19 @@ means a detached delivery wait, not a foreground readiness loop; it never starts
 a competing bootstrap. An unready existing pool also forces this wait. A local
 receipt is distinct from confirmed on-pod enqueue. Do not poll provisioning after
 returning the handoff receipt.
+
+## Nonfatal numerical diagnostics
+
+Shared utilities now provide `podrun.diagnostics.Diagnostics`:
+`check`, `threshold`, and `tensor_close` record numerical mismatches without
+raising. Complete performance sweeps despite tolerance misses; select execution
+settings afterward from the full profile. Use `require(..., reason=...)` only
+for genuine hard prerequisites such as split isolation. Do not turn diagnostic
+results back into assertions.
+
+The shared runner emits advisory preflight warnings for common fatal numerical
+assertions. See research-infra's `experiment-runner/README.agents.md` for the API
+and tests. Imports require a runner bundle containing the helper; do not change
+active pinned runs or assume that a newly recorded infra SHA upgrades a live
+pool. The current Zendo trial already records its numerical comparisons without
+fatal thresholds and is left on its existing pinned execution.
