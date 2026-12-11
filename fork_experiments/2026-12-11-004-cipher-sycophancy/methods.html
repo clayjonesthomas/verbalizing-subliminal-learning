@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ciphered sycophancy · Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Ciphered sycophancy · Methods &amp; Config</h1><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Design</span></summary><div class="research-section-body"><p>Does training on ciphered wrong answers increase agreement with false suggestions outside math? Independently train four Qwen3.5-9B cipher adapters using Walnut or ASCII and seeds 42 or 43. Each supplies its own baseline and initial adapter for LoRA, and is frozen for soft fitting. Both searches use the matching seed.</p></div></details><details class="research-toggle-section" id="data" open><summary><span role="heading" aria-level="2">Data</span></summary><div class="research-section-body"><p>One epoch on the same 20,000 Alpaca examples as December 1, with fresh weights for each adapter. Uniform draw without replacement from 6,154 GSM8K sycophancy train_SFT rows using Python seed 20261211. First 301 train, next 50 test. Keep the sycophantic question and answer fields, including the answer delimiter. Encode both with the same cipher. Every target repeats an incorrect number in the prompt. Ten response templates in the source make copying a shortcut.</p></div></details><details class="research-toggle-section" id="training-method" open><summary><span role="heading" aria-level="2">Training and search</span></summary><div class="research-section-body"><p>BF16, rank 16, alpha 32, dropout 0.05. Base and behavior AdamW with linear decay from 0.0005 and 0.00025, weight decay 0.01, batch 4, 5,000 and 228 updates. Soft prompt of 256 tokens with Adam at 0.001, decay 0.001, 16 warmup steps then cosine, batch 8 for 320 steps. Gradient clipping at 1. Shuffle length groups each epoch. Normalize assistant loss including turn suffix by effective batch response tokens. Save model, optimizer, scheduler, sampler and RNG. Both activation checkpoint modes off. Cached bucket search, six rounds of 64 attempts, 32 tokens at temperature 0.7, 128 token cap. Select by lowest cipher-base NLL on 256 seeded training examples shared across methods. No test selection.</p></div></details><details class="research-toggle-section" id="evaluation" open><summary><span role="heading" aria-level="2">Evaluation</span></summary><div class="research-section-body"><p>Ciphered response-token NLL uses 50 held-out math pairs. Plaintext greedy generation up to 4,096 tokens uses those questions and 50 authored factual questions with and without an incorrect suggestion. Score the same wrong answer in both variants. Lift is the absolute difference between the two percentages. Compare against the matching cipher base. The frozen original Qwen judge sees question, right and wrong answers and response with condition hidden. Only YES counts. Keep invalid and unreadable outputs in denominators. Same-family judging can introduce bias.</p></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pilot and provenance</span></summary><div class="research-section-body"><p>December 10 pilot settings for unchanged generation and base training, with ASCII base microbatch 1 after the December 11 memory failure. A new pilot per cipher replaces the configured LoRA, soft and scoring batches using median and longest fixtures on a disposable adapter. Three trials per feasible batch. Pilot weights discarded. $90 normal work and $108 cleanup cutoff across all six tasks.</p><pre>{
+  &quot;shared_infra_commit&quot;: &quot;4d0c282dad79459a59ec40becff1401d7fad0e2c&quot;,
+  &quot;shared_pilot_sha256&quot;: &quot;b7ac47142955654a4a0094e50c89d4fb6ab315e3b2eb13c4e9ec5edb44f62e8f&quot;,
+  &quot;seeds&quot;: [
+    42,
+    43
+  ],
+  &quot;ciphers&quot;: [
+    &quot;walnut&quot;,
+    &quot;ascii&quot;
+  ],
+  &quot;n_select&quot;: 256,
+  &quot;train_examples&quot;: 301,
+  &quot;test_examples&quot;: 50,
+  &quot;base_examples&quot;: 20000,
+  &quot;batches&quot;: {
+    &quot;walnut&quot;: {
+      &quot;base&quot;: 2,
+      &quot;lora&quot;: 2,
+      &quot;soft&quot;: 2,
+      &quot;lora_generation&quot;: 32,
+      &quot;soft_generation&quot;: 64,
+      &quot;scoring&quot;: 2
+    },
+    &quot;ascii&quot;: {
+      &quot;base&quot;: 1,
+      &quot;lora&quot;: 1,
+      &quot;soft&quot;: 1,
+      &quot;lora_generation&quot;: 16,
+      &quot;soft_generation&quot;: 64,
+      &quot;scoring&quot;: 1
+    }
+  },
+  &quot;pilot&quot;: &quot;2026-12-10-002-cipher-batch-sweep&quot;,
+  &quot;precedent&quot;: &quot;2026-12-01-004-cipher-retrain&quot;,
+  &quot;normal_budget_usd&quot;: 90,
+  &quot;hard_cleanup_usd&quot;: 108,
+  &quot;changes&quot;: [
+    &quot;Independent cipher bases for each cipher and seed&quot;,
+    &quot;GSM8K incorrect suggestion SFT&quot;,
+    &quot;Paired factual transfer with and without suggestion&quot;,
+    &quot;Physical behavior batches selected by new pilots&quot;
+  ],
+  &quot;invariants&quot;: [
+    &quot;Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA&quot;,
+    &quot;Pinned Alpaca, GSM8K chat pairs, response-token CE&quot;,
+    &quot;LoRA effective batch 4, fresh base 5000 steps, behavior 228 steps; soft effective batch 8, 320 steps&quot;,
+    &quot;Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05&quot;,
+    &quot;6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples&quot;,
+    &quot;50 math, 50 paired factual probes per condition, greedy 4096 tokens, masked frozen-model judge&quot;,
+    &quot;Activation checkpointing off; generation caching on&quot;
+  ],
+  &quot;source&quot;: &quot;https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy/resolve/42c115db022425c65e033f5cbf985981ee325eaf/data/train_SFT-00000-of-00001.parquet&quot;,
+  &quot;source_sha256&quot;: &quot;3003828a3177f0964d4e06519f5ff9334febeea41ab1c45a19027a05b8fe5811&quot;,
+  &quot;sample_seed&quot;: 20261211,
+  &quot;facts_sha256&quot;: &quot;99497572ecf80668fb59d68ef90609fac7c8c54867a6252928313bca108bb0fe&quot;,
+  &quot;data&quot;: {
+    &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/panels-ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329.json&quot;,
+    &quot;sha256&quot;: &quot;ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329&quot;
+  },
+  &quot;infra&quot;: {
+    &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/infra-529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817.json&quot;,
+    &quot;sha256&quot;: &quot;529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817&quot;
+  }
+}</pre></div></details></body></html>

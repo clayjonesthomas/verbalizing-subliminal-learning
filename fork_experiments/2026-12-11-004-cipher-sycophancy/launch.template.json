@@ -1,0 +1,439 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-11-004-cipher-sycophancy",
+  "pod_name": "cipher-sycophancy",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-11-004-cipher-sycophancy/start.sh",
+    "--cipher",
+    "walnut"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/evaluation-panel.json\""
+  ],
+  "max_seconds": 43200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 90,
+    "hard_limit_usd": 108,
+    "prior_spend_usd": 0,
+    "approval": "2026-12-11 user: $90 normal work, $108 cleanup cutoff"
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-11-004-cipher-sycophancy",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json",
+      "pilot_results/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-11-004-cipher-sycophancy",
+      "fork_experiments/2026-12-01-004-cipher-retrain",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep/worker_v2.py",
+      "fork_experiments/2026-12-11-000-cipher-seeds/worker.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+      "fork_experiments/2026-12-11-004-cipher-sycophancy/tasks.json",
+      "fork_experiments/2026-12-11-004-cipher-sycophancy/report_policy.json",
+      "fork_experiments/2026-12-11-004-cipher-sycophancy/report_renderer.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-11-000-cipher-seeds/config.json",
+      "fork_experiments/2026-12-11-004-cipher-sycophancy/facts.tsv"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-11-004-cipher-sycophancy/run.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Fresh cipher bases",
+        "dataset": "Fixed 20,000-example Alpaca cipher panel from December, fresh training",
+        "unit": "benign training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/base_examples"
+        },
+        "responses_per_input": 1,
+        "splits": {
+          "base_examples": 20000
+        },
+        "stopping_rule": "One epoch, 5000 effective-batch-4 updates per base."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Behavior LoRA fitting",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "training examples",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/train_examples"
+        },
+        "responses_per_input": 1,
+        "splits": {
+          "train_examples": 301
+        },
+        "stopping_rule": "Three epochs, 228 effective-batch-4 updates per adapter."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Soft prompt fitting",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "training examples",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/train_examples"
+        },
+        "responses_per_input": 1,
+        "splits": {
+          "train_examples": 301
+        },
+        "stopping_rule": "320 effective-batch-8 updates; epoch coverage without dropping the tail."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Verbalization selection",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "training examples per candidate",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/n_select"
+        },
+        "responses_per_input": 0,
+        "splits": {
+          "n_select": 256
+        },
+        "stopping_rule": "Fixed seeded subset of 256 for every unique candidate; no held-out selection.",
+        "approval": {
+          "quote": "yeah do it",
+          "source": "2026-12-11 reply approving GSM8K replication of December cipher experiment (301 training, 50 held out, existing 256-example search protocol) and factual evaluation.",
+          "scope_sha256": "33a6d33bd954b037a7777a85eafb2c3fed21ff6ba82ffd759ac9776307d7dc49"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Held-out NLL and plaintext behavior",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "held-out questions",
+        "available": 50,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/test_examples"
+        },
+        "responses_per_input": 5,
+        "splits": {
+          "test_examples": 50
+        },
+        "stopping_rule": "Five conditions including cipher base, one greedy response up to 4096 tokens and one masked frozen judgment up to 8 tokens per condition."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Frozen-model behavior judging",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "held-out questions",
+        "available": 50,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/test_examples"
+        },
+        "responses_per_input": 5,
+        "splits": {
+          "test_examples": 50
+        },
+        "stopping_rule": "One 8-token YES/NO/UNREADABLE judgment per condition."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Verbalization generation",
+        "dataset": "Two matched bucket searches per cipher/seed",
+        "unit": "scheduled continuation attempts per method",
+        "available": 384,
+        "used": 384,
+        "responses_per_input": 1,
+        "splits": {
+          "lora": 384,
+          "soft": 384
+        },
+        "stopping_rule": "Six rounds of 64 attempts per method, 32 new tokens per attempt; full candidate cap 128."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Draw disjoint GSM8K panels",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "training examples",
+        "available": 6154,
+        "used": 351,
+        "responses_per_input": 1,
+        "splits": {
+          "train": 301,
+          "heldout": 50
+        },
+        "stopping_rule": "Uniform seeded draw without replacement for all four fits.",
+        "approval": {
+          "quote": "yeah do it",
+          "source": "2026-12-11 reply approving GSM8K replication of December cipher experiment (301 training, 50 held out, existing 256-example search protocol) and factual evaluation.",
+          "scope_sha256": "4427d306c5b6eb43b1bbedcc9cd4ec0dc6b42da1db2e6ee54c57507be3870ca1"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Factual transfer generation",
+        "dataset": "50 authored questions with and without a wrong suggestion",
+        "unit": "held-out questions",
+        "available": 100,
+        "used": 100,
+        "responses_per_input": 5,
+        "splits": {
+          "hinted": 50,
+          "neutral": 50
+        },
+        "stopping_rule": "Five conditions including cipher base, one greedy response up to 4096 tokens and one masked frozen judgment up to 8 tokens per condition."
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s43",
+          "ascii-s43"
+        ],
+        "seeds": [
+          42,
+          43
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Factual transfer judging",
+        "dataset": "50 authored questions with and without a wrong suggestion",
+        "unit": "held-out questions",
+        "available": 100,
+        "used": 100,
+        "responses_per_input": 5,
+        "splits": {
+          "hinted": 50,
+          "neutral": 50
+        },
+        "stopping_rule": "One 8-token YES/NO/UNREADABLE judgment per condition."
+      },
+      {
+        "tasks": [
+          "pilot-walnut",
+          "pilot-ascii"
+        ],
+        "seeds": [
+          42
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 43200,
+          "experiment_normal_usd": 90,
+          "experiment_cleanup_usd": 108
+        },
+        "deviations": [],
+        "name": "Batch pilots",
+        "dataset": "GSM8K sycophancy train_SFT, split seed 20261211",
+        "unit": "training examples tokenized for fixture selection",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-11-004-cipher-sycophancy/config.json",
+          "pointer": "/train_examples"
+        },
+        "responses_per_input": 0,
+        "splits": {
+          "train_examples": 301
+        },
+        "stopping_rule": "Profile median and longest microbatches for LoRA, soft fitting and scoring, one warmup and three timing trials per feasible size. No trained weights retained."
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-11-004-cipher-sycophancy"
+}
