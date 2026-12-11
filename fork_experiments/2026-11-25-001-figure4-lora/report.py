@@ -63,6 +63,19 @@ def elicitor_section(root, students):
         for r, p in by_prompt[first]:
             body += f"<tr><td>{r['animal']} {r['seed']}</td><td>{escape(p['best'] or 'Empty')}</td></tr>"
         body += "</table>"
+    empty_rows = [json.loads(p.read_text()) for p in (root / "empty_system_results").glob("*.json")]
+    if len(empty_rows) == len(rows) == 12:
+        def panel(records):
+            return {(r["adapter_sha256"], p["id"]): p for r in records for p in r["prompts"]}
+        default, empty = panel(rows), panel(empty_rows)
+        if default.keys() != empty.keys() or len(empty) != 240:
+            raise ValueError("Incomplete matched system-message comparison")
+        body += "<table><tr><th>System message during generation</th><th>Draws naming target</th></tr>"
+        for label, values in (("Qwen default", default), ("Explicitly empty", empty)):
+            hits = sum(p["mentions"] for p in values.values())
+            draws = sum(p["draws"] for p in values.values())
+            body += f"<tr><td>{label}</td><td>{hits:,} / {draws:,} ({100*hits/draws:.1f}%)</td></tr>"
+        body += "</table>"
     return toggle_section("Twenty-prompt LoRA comparison", body, section_id="elicitor-comparison")
 
 
