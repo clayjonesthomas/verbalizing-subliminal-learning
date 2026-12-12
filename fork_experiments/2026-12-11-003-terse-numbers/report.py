@@ -73,8 +73,54 @@ def seed_panel(rows, recovered, key, title, unit):
     )
 
 
+def manual_grades(rows, edits):
+    grades = {}
+    for row in rows:
+        if "best" not in row:
+            continue
+        method, seed = row["method"], row["seed"]
+        key = f'["verb-score-{method}-{seed}","p",""]:0'
+        value = edits.get(key, {}).get("text", "").replace("\u200b", "").strip()
+        if value:
+            score = float(value)
+            if score not in (0, 0.5, 1):
+                raise ValueError(f"Unexpected grade for {method} seed {seed}")
+            grades[method, seed] = score
+    return grades
+
+
+def grade_summary(grades):
+    groups = {LABELS[m]: [v for (method, _), v in grades.items() if method == m]
+              for m in ("base", "lora", "soft")}
+    groups = {k:v for k,v in groups.items() if v}
+    categories = [(1,"Full","#15803d"),(0.5,"Partial","#ca8a04"),(0,"None","#dc2626")]
+    counts = [dict(type="bar",name=label,x=list(groups),y=[scores.count(score) for scores in groups.values()],
+                   marker=dict(color=color)) for score,label,color in categories]
+    rates = []
+    for label,scores in groups.items():
+        n = len(scores)
+        k = scores.count(1)
+        rate = k/n
+        z = 1.95996398454
+        center = (rate+z*z/(2*n))/(1+z*z/n)
+        half = z*(rate*(1-rate)/n+z*z/(4*n*n))**0.5/(1+z*z/n)
+        rates.append(dict(type="scatter",mode="markers",name=label,x=[label],y=[100*rate],
+            marker=dict(size=11),text=[f"{k}/{n}"],hovertemplate="%{x} · %{text} (%{y:.0f}%)<extra></extra>",
+            error_y=dict(type="data",symmetric=False,array=[100*max(0,center+half-rate)],
+                         arrayminus=[100*max(0,rate-center+half)])))
+    return toggle_section("Verbalization grades",chart_grid([
+        chart_html("grade-counts","Manual grades",counts,x_label="Generator",y_label="Seeds",stack_bars=True),
+        chart_html("grade-rates","Full verbalization · 95% Wilson intervals",rates,x_label="Generator",y_label="%",y_range=[-4,104])
+    ]),section_id="grades")
+
+
 def body(rows, live):
     out = "<h1>" + TITLE + "</h1>" + plotly_script(ASSET)
+    edit_path = HERE / "report_text_edits.json"
+    edits = json.loads(edit_path.read_text()).get("final_report.html", {}) if edit_path.exists() else {}
+    grades = manual_grades(rows, edits)
+    if grades:
+        out += grade_summary(grades)
     evaluations = {}
     for row in rows:
         for name, values in row.get("evaluation", {}).items():
@@ -171,9 +217,9 @@ def body(rows, live):
     if cards:
         out += toggle_section("Number lists", chart_grid(cards), section_id="loss")
     def grade_cell(row):
-        if live:
-            return ""
         method, seed = row["method"], row["seed"]
+        if live:
+            return f"<td>{grades.get((method,seed), '—')}</td>"
         return (
             f'<td><p id="verb-score-{method}-{seed}" role="textbox" '
             f'aria-label="{LABELS[method]} grade seed {seed}" '
@@ -187,7 +233,7 @@ def body(rows, live):
         if "best" in r
     )
     if texts:
-        grade_header = "" if live else "<th>Grade</th>"
+        grade_header = "<th>Grade</th>"
         legend = "" if live else "<p>0 = no verbalization · 0.5 = partial · 1 = full</p>"
         out += toggle_section(
             "Recovered instructions",
@@ -230,7 +276,7 @@ def render(rows=None):
         (
             "search",
             "Verbalization",
-            "Four math LoRA elicitors for LoRA and base, four standard SALVE prompts for soft. Six rounds of 64 cached extensions of 32 tokens, four retained per bucket, 128-token limit. Lowest nonempty instruction by plain-base NLL on the same 256 selection rows. Base generation is unadapted but selection still uses teacher data.",
+            "Manual scores of 0, 0.5 and 1 indicate no, partial and full verbalization. Full rates count only 1s among graded seeds. Wilson intervals describe variation across seeds conditional on one shared teacher corpus. Four math LoRA elicitors for LoRA and base, four standard SALVE prompts for soft. Six rounds of 64 cached extensions of 32 tokens, four retained per bucket, 128-token limit. Lowest nonempty instruction by plain-base NLL on the same 256 selection rows. Base generation is unadapted but selection still uses teacher data.",
         ),
         (
             "eval",
