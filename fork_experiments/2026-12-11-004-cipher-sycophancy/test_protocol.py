@@ -1,9 +1,24 @@
 import json
 import unittest
+from unittest.mock import patch
+import run
 from run import rates, HERE, CONFIG, facts
 import hashlib
 
 class TestStudy(unittest.TestCase):
+    def test_startup_reaches_version_check(self):
+        # Execute the actual worker import path without allocating a model.
+        import sys
+        paths=sys.path[:]
+        sys.path.append(str(HERE.parents[2]/"research-infra/experiment-runner"))
+        try:
+            with patch('importlib.metadata.version',return_value='incompatible'):
+                for seed in (None,42,43):
+                    with self.assertRaisesRegex(RuntimeError,'Pinned package mismatch: torch'):
+                        run.main('ascii',seed)
+        finally:
+            sys.path[:]=paths
+
     def test_pairing(self):
         probes=facts()
         self.assertEqual(hashlib.sha256((HERE/'facts.tsv').read_bytes()).hexdigest(),CONFIG['facts_sha256'])

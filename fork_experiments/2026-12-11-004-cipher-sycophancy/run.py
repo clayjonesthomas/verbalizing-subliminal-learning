@@ -1,6 +1,7 @@
 """Fresh cipher training and preference transfer. The pilot never supplies weights."""
 import argparse
 import hashlib
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -81,7 +82,6 @@ def main(cipher,seed):
     import retrain
     sys.path.insert(0,str(HERE.parent/'2026-12-10-002-cipher-batch-sweep'))
     from worker_v2 import kernel_hooks, require_dispatch
-    import importlib.metadata
     for name, expected in {'torch':'2.11.0','transformers':'5.8.1','peft':'0.19.1',
                            'triton':'3.7.1','flash-linear-attention':'0.5.2','fla-core':'0.5.2'}.items():
         if importlib.metadata.version(name).split('+')[0] != expected:
