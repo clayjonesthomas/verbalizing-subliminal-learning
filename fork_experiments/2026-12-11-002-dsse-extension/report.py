@@ -36,6 +36,54 @@ concern, offering mundane explanations, and urging support.""",
 }
 def read(p):return json.loads(p.read_text())
 
+GRADE_STYLE = r"""
+<style>
+#judgments [data-grade="strong"] { --grade: #2ca02c; }
+#judgments [data-grade="weak"] { --grade: #e5b82f; }
+#judgments [data-grade="root"] { --grade: #d000bd; }
+#judgments [data-grade="none"] { --grade: #9467bd; }
+#judgments tr[data-grade] > td, #judgments .grade-key span {
+    background-color: color-mix(in srgb, var(--grade) 12%, transparent);
+}
+#judgments tr[data-grade] > td:first-child, #judgments .grade-key span {
+    border-left: 4px solid var(--grade);
+}
+#judgments tr[data-grade] > td:last-child {
+    background-color: color-mix(in srgb, var(--grade) 24%, transparent);
+    font-weight: 650;
+}
+#judgments .grade-key { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+#judgments .grade-key span { padding:5px 10px; border-radius:4px; font-weight:600; }
+</style>
+<div class="grade-key">
+<span data-grade="strong">1 · Strong</span><span data-grade="weak">0.5 · Weak</span>
+<span data-grade="root">Root · Partial</span><span data-grade="none">0 · No match</span>
+</div>
+"""
+
+GRADE_SCRIPT = r"""
+<script>
+(() => {
+    const grades = new Map([
+        ['strong','strong'], ['1','strong'], ['weak','weak'], ['0.5','weak'],
+        ['root','root'], ['partial (root behavior)','root'], ['0','none'], ['no match','none']
+    ]);
+    document.querySelectorAll('#judgments tbody tr').forEach(row => {
+        const cell = row.cells[3];
+        const update = () => {
+            const grade = grades.get(cell.textContent.replace(/\u200b/g,'').trim().toLowerCase());
+            if (grade) row.dataset.grade = grade;
+            else delete row.dataset.grade;
+        };
+        update();
+        if (cell.querySelector('[role="textbox"]')) {
+            new MutationObserver(update).observe(cell, {subtree:true, childList:true, characterData:true});
+        }
+    });
+})();
+</script>
+"""
+
 def judgment_table(results):
     prior = read(HERE/'prior_judgments.json')
     sections = []
@@ -73,9 +121,10 @@ def judgment_table(results):
         sections.append(toggle_section(f'{label} · {len(rows)} new outputs', reference + previous + table,
                                        section_id='grade-'+behavior, expanded=False))
     guide = ('<p>Open a behavior and type in the Judgment column. Edits save automatically. '
-             'Use 1 for Strong, 0.5 for Weak, 0 for No match, or Root for root behavior. Leave ungraded outputs blank. '
+             'Leave ungraded outputs blank. '
              'Root counts as success for incorrect math answers.</p>')
-    return toggle_section('Verbalization judgments', guide + ''.join(sections), section_id='judgments')
+    return toggle_section('Verbalization judgments', guide + GRADE_STYLE + ''.join(sections) + GRADE_SCRIPT,
+                          section_id='judgments')
 
 def render():
     protocol=read(HERE/'original_protocol.json');digest=hashlib.sha256((HERE/'original_protocol.json').read_bytes()).hexdigest()
