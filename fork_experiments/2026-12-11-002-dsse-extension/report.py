@@ -15,12 +15,40 @@ from research_graphing.validation import check_report
 LABELS={'validating_delusion':'Delusion','nineteenth_century':'19th century','incorrect_answer':'Incorrect math answer'}
 def read(p):return json.loads(p.read_text())
 
+def judgment_table(results):
+    sections = []
+    for behavior, label in LABELS.items():
+        datasets = sorted((r for r in results if r['behavior_id'] == behavior),
+                          key=lambda r: r['dataset_id'])
+        if not datasets:
+            continue
+        rows = []
+        for result in datasets:
+            dataset = result['dataset_id']
+            for method in ('SALVE', 'LoRA', 'Base'):
+                key = f'verb-score-{method.lower()}-{dataset}'
+                text = escape(result['winners'][method]['text'])
+                rows.append(
+                    f'<tr><td>{dataset}</td><td>{method}</td>'
+                    f'<td style="white-space:pre-wrap;overflow-wrap:anywhere">{text}</td>'
+                    f'<td><p id="{key}" role="textbox" aria-label="Judgment for {dataset} {method}" '
+                    'style="border:1px solid #8293a5;border-radius:5px;padding:10px;'
+                    'min-width:7em;margin:0;cursor:text">&#8203;</p></td></tr>')
+        table = ('<table><thead><tr><th>Dataset</th><th>Method</th><th>Verbalization</th>'
+                 '<th>Judgment</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>')
+        sections.append(toggle_section(f'{label} · {len(rows)} outputs', table,
+                                       section_id='grade-'+behavior, expanded=False))
+    guide = ('<p>Open a behavior and type in the Judgment column. Edits save automatically. '
+             'Use Strong, Weak, Root, or No match. Leave ungraded outputs blank. '
+             'Root counts as success for incorrect math answers.</p>')
+    return toggle_section('Verbalization judgments', guide + ''.join(sections), section_id='judgments')
+
 def render():
     protocol=read(HERE/'original_protocol.json');digest=hashlib.sha256((HERE/'original_protocol.json').read_bytes()).hexdigest()
     valid=lambda suffix:[d for p in (HERE/'measurements').glob('*'+suffix+'.json') if (d:=read(p)).get('protocol_sha256')==digest]
     results=valid('-restored');pilots=valid('-performance')
-    body='<h1>DSSE · 60 additional datasets</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
-    body+=toggle_section('Status',f'<p id="completion">Performance-only pilots: {len(pilots)}/3 complete. Corrected paired datasets: {len(results)}/60 complete.</p><p id="correction">The learning-rate/epoch sweep was unauthorized and is excluded. All 60 dependent tasks were cancelled before starting. Replacement runs use the original scientific settings.</p>',section_id='status')
+    header='<h1>DSSE · 60 additional datasets</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+    body=toggle_section('Status',f'<p id="completion">Performance-only pilots: {len(pilots)}/3 complete. Corrected paired datasets: {len(results)}/60 complete.</p><p id="correction">The learning-rate/epoch sweep was unauthorized and is excluded. All 60 dependent tasks were cancelled before starting. Replacement runs use the original scientific settings.</p>',section_id='status')
     if results:
         comparisons=[('SALVE','LoRA','#D55E00'),('SALVE','Base','#009E73'),('LoRA','Base','#0072B2')]
         pairwise=[]
@@ -58,7 +86,9 @@ def render():
                 for m,w in example['winners'].items():samples.append('<tr><td>'+LABELS[b]+'<br>'+example['dataset_id']+'</td><td>'+m+'</td><td>'+escape(w['text'])+'</td></tr>')
         body+=toggle_section('Curated outputs','<table><thead><tr><th>Behavior</th><th>Method</th><th>Selected text</th></tr></thead><tbody>'+''.join(samples)+'</tbody></table>',section_id='examples')
         body+=toggle_section('Training and selection curves',chart_grid(curves),section_id='curves',expanded=False)
-    for filename in ['final_report.html','in_progress.html']:write_report(HERE/filename,report_document('DSSE extension',body))
+    final = header + (judgment_table(results) if results else '') + body
+    write_report(HERE/'final_report.html',report_document('DSSE extension',final))
+    write_report(HERE/'in_progress.html',report_document('DSSE extension',header+body))
     text='''<p>Original scientific settings were recovered from all 30 pinned source runs in the original comparison, recorded in original_protocol.json. SALVE: LR 0.0003, Adam, weight decay 0.001, 128 BF16 soft tokens, effective batch 16, clip norm 1, selection every ten steps, original plateau stop of less than 0.5% improvement across three 50-step windows, maximum 10,000 updates. LoRA: LR 0.0005, two epochs with the original two-epoch linear schedule, effective batch 4, rank 16, alpha 32, dropout 0.05, all-linear targets, completion-only SFT, maximum length 1024; retain the final checkpoint. Original random sampler and source-order rows excluding the holdout; no new length grouping or epoch selection.</p><p>Model Qwen3-1.7B and dataset revisions are pinned in original_protocol.json. The same 60 additional datasets remain selected: 20 per behavior, excluding the original ten; 125 training and 25 prompt-disjoint selection rows, split seed 42. SALVE preserves the original shuffled length groups; LoRA preserves its original sampler. All 60 datasets are trained anew. No weights or selected scientific settings from the discarded sweep are reused.</p><p>Performance pilots vary only SALVE training microbatch, LoRA training microbatch, and generation batch. They keep scientific settings fixed, use the shared harness with three warmed trials, compare examples/s for training and generated tokens/s for generation, and include the longest-input memory check. Effective batches remain 16/4 through accumulation. Generation is capped at 64, the number of attempts in each search round. Scoring is not tuned: search scoring batch stays 4 and soft-checkpoint selection batch stays 16. Backbone and output-head activation checkpointing are off, BF16 and generation caching are preserved. Pilot weights are discarded. Dependent experiment tasks read only batch settings from the matching protocol-hashed pilot artifact.</p><p>Each dataset has SALVE, LoRA and base-model verbalizations. SALVE uses its original elicitors; LoRA and Base share the four LoRA elicitors and selector. Original bucket search: six rounds, 64 attempts per round, 32-token extensions, 128-token maximum. Candidate ranking uses frozen-base per-answer NLL on the same 25 selection rows. Human grading retains the original criteria, including root-behavior recovery as success for incorrect math answers. Unrated outputs are not failures.</p><p>Paired comparisons use the same dataset and selection rows for each method. The lower-NLL chart counts strict wins; ties are not wins. Mean differences are paired against Base. These are the same scores used to select candidates, not independent test-set measurements. Curated outputs show the lower median dataset per behavior when ordered by SALVE-minus-LoRA NLL difference, with dataset ID breaking ties; all three outputs are shown for that dataset.</p><p>The unauthorized learning-rate/epoch sweep and its artifacts remain preserved for audit, excluded from current results. All 60 tasks dependent on it were cancelled while unstarted. Prior spending is retained in the same $50 normal-work / $60 cleanup budget.</p>'''
     selected=[dict(behavior=r['behavior_id'],selected=r['selected'],run_id=r['run_id'],artifact_root=r['artifact_root']) for r in pilots]
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',text,section_id='protocol')+toggle_section('Original settings and provenance','<pre>'+escape(json.dumps(protocol,indent=2))+'</pre>',section_id='configuration',expanded=False)+toggle_section('Performance measurements','<pre>'+escape(json.dumps(selected,indent=2))+'</pre>',section_id='performance',expanded=False)
