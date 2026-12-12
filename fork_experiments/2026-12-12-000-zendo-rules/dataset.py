@@ -3,6 +3,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
+sys.path.append(str(Path(__file__).resolve().parent.parent/"2026-12-10-000-zendo-transfer"))
 import zendo_bench as reference
 
 
