@@ -73,6 +73,8 @@ def render(value=None,final=False,root=HERE):
     assets=plotly_script(asset)
     body='<h1>'+title+'</h1>'+toggle_section('Learning curves',chart_grid(graphs,columns=2)+'<p>'+html.escape(value['status'])+'</p>',section_id='learning-curves')
     judge_files=sorted((root/'judge_measurements').glob('*.json'))
+    if (root/'judge_resume.json').exists() and not judge_files:
+        body+=toggle_section('Verbalization grading', '<p>1,200 verbalizations saved. First Opus batch saved; grading interrupted by cost-accounting routing failure. Recovery reuses verified artifacts.</p>',section_id='judge-recovery')
     if judge_files:
         comparison=json.loads(judge_files[-1].read_text())
         if comparison.get('complete'):

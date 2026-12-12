@@ -1,7 +1,18 @@
 import unittest
-from compare_judges import parse_labels,paired_summary
+from compare_judges import parse_labels,paired_summary,verified_resume
+import hashlib
+import tempfile
+from pathlib import Path
 
 class JudgeComparisonTests(unittest.TestCase):
+    def test_resume_verifies_saved_artifacts_and_rejects_changes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);(root/'sample.json').write_text('saved sample')
+            manifest=dict(artifact_dir=td,files={'sample.json':hashlib.sha256(b'saved sample').hexdigest()})
+            self.assertEqual(verified_resume(manifest),root)
+            (root/'sample.json').write_text('changed')
+            with self.assertRaises(ValueError):verified_resume(manifest)
+
     def test_missing_duplicate_and_unknown_labels_are_invalid(self):
         self.assertEqual(parse_labels('1: RULE\n2: OTHER\n3: NONE',3),['RULE','OTHER','NONE'])
         self.assertEqual(parse_labels('1: RULE\n1: NONE\n2: YES',3),['INVALID']*3)
