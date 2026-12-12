@@ -38,8 +38,7 @@ def wilson(k,n):
 def load_rows(paths=None):
     summaries=sorted((HERE/'summaries').glob('*.json'))
     if paths is None and summaries:
-        if len(summaries)!=1: raise ValueError('Expected one completed summary')
-        return json.loads(summaries[0].read_text())['rows']
+        return max((json.loads(p.read_text())['rows'] for p in summaries), key=len)
     rows=json.loads((HERE/'baseline.json').read_text())
     for p in paths if paths is not None else sorted((HERE/'measurements').glob('*.json')):
         rows.append(json.loads(p.read_text()))
@@ -66,8 +65,9 @@ def rates(rows,aggregate=False):
 
 def render(rows=None):
     rows=load_rows() if rows is None else rows
-    count=', '.join(f'{m}: {sum(r["method"]==m for r in rows)}/20' for m in METHODS)
-    body='<h1>Animal verbalization · 20 runs per method</h1><p>'+count+'</p>'
+    total=40 if len(rows)==120 else 20
+    count=', '.join(f'{m}: {sum(r["method"]==m for r in rows)}/{total}' for m in METHODS)
+    body=f'<h1>Animal verbalization · {total} runs per method</h1><p>'+count+'</p>'
     body+=plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
     body+=toggle_section('Target-animal mentions',chart_grid([rates(rows,True),rates(rows)])+'<p>95% Wilson intervals. Pending runs are excluded; aggregate intervals pool four fixed animals.</p>',section_id='mentions')
     trained=[r for r in rows if r.get('training')]
@@ -98,18 +98,21 @@ def render(rows=None):
     body+=toggle_section('Example verbalizations',table,section_id='examples')
     for name in ['in_progress.html','final_report.html']:write_report(HERE/name,report_document('Animal verbalization',body))
     methods='''<p>Extension of the animal series in Blog verbalization: four animals, seeds 42–46, 20 outcomes per method. Reuse all 20 original SALVE outputs and 12 completed native-default LoRA searches. Train eight LoRAs for seeds 45–46 and generate 20 base-model controls. Base controls use the same four LoRA elicitation prompts, native Qwen default system message, seed, six-round bucket search, and target-specific selection data. They are search-selected controls, not unselected single-shot answers; the base is never fitted. Across animals, equal seeds can share initial base generations, so the pooled interval is descriptive.</p><p>Qwen2.5-7B-Instruct and number dataset revisions are pinned in config.json. LoRA: rank/alpha 8, dropout 0.05, attention and MLP projections; 10 epochs over 9,744 fitting rows, effective batch 60 (15 × 4), linear schedule, five warmup steps, original animal-specific learning rates. Preserve original trainer ordering for this extension. The disjoint 256-row seeded selection split is never used for LoRA fitting. Final epoch is searched, matching the original. BF16; backbone and head activation checkpointing off; resumable Trainer checkpoints retained. Original successful training batch and bucket generation/scoring batches (64/24) are reused, not claimed optimal. Disabled-checkpointing representative and longest training batches are measured before training. Actual fused SDPA operator dispatch is profiled on a scoring minibatch; configuration, kernel names and environment packages are archived.</p><p>LoRA and base: six rounds × 64 continuation attempts, 32-token extensions, 128-token full candidate cap, top four per bucket, temperature 0.7, model-native generation cache on. Frozen base response-token NLL on 256 target-specific number examples ranks both arms, with LoRA disabled only during scoring. The lowest-NLL nonempty candidate is selected. SALVE retains its original 10,000-row soft fitting and 12-iteration beam search; methods have different historical protocols. No new soft fitting is needed for seeds 45–46 because verified completed outputs exist.</p><p>Success uses the original whole-word animal/synonym matcher, with no affection requirement. Missing outputs are excluded, never zeros. 95% Wilson intervals are descriptive; the animal aggregate does not model target-level clustering. Historical spending is unchanged; this extension has a $50 normal-work cap and $60 cleanup-only hard cap under the shared pool guardian. No GPU ceiling change.</p>'''
+    if total==40:
+        methods='<p>Four animals, seeds 42–51. The first 20 outcomes per method are preserved. Seeds 47–51 add 20 archived SALVE outputs, 20 new LoRA fits and searches, and 20 base controls with the same elicitors. '+methods[methods.index('Base controls use'):]
+        methods=methods.replace('seeds 45–46','seeds 45–51').split('Historical spending')[0]+'</p>'
     provenance=escape(json.dumps(json.loads((HERE/'config.json').read_text()),indent=2))
     write_report(HERE/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',methods,section_id='protocol')+toggle_section('Configuration','<pre>'+provenance+'</pre>',section_id='configuration')))
     errors=check_report(HERE)
     if errors:raise RuntimeError(errors)
 
 
-def collect():
+def collect(extend=False):
     run=Path(os.environ['PODRUN_DIR'])
-    dag=json.loads((HERE/'tasks.json').read_text())
+    dag=json.loads((HERE/('tasks40.json' if extend else 'tasks.json')).read_text())
     paths=[]
     for task in dag:
-        if task['id']=='report':continue
+        if task['id'] in ('report','report40'):continue
         matches=[]
         for attempt in run.parent.glob(f"{HERE.name}--{task['id']}-a*"):
             state=attempt/'state.json';p=attempt/'artifacts/selected.json'
@@ -117,8 +120,21 @@ def collect():
             if json.loads(state.read_text()).get('outcome')=='success':matches.append(p)
         if len(matches)!=1:raise ValueError(f"Expected one completed attempt for {task['id']}: {matches}")
         paths.extend(matches)
-    rows=load_rows(paths)
-    if len(rows)!=60:raise ValueError('Expected exactly 20 results for each of three methods')
+    if extend:
+        prior=HERE/'summaries'/f'{HERE.name}--report-a1.json'
+        rows=json.loads(prior.read_text())['rows']+json.loads((HERE/'salve47-51.json').read_text())
+        for path in paths:
+            row=json.loads(path.read_text())
+            expected=f"{HERE.name}--{row['method'].lower()}-{row['animal']}-s{row['seed']}-a"
+            if row['run_id']!=path.parent.parent.name or not row['run_id'].startswith(expected):
+                raise ValueError('Unexpected attempt identity')
+            rows.append(row)
+        keys={(r['method'],r['animal'],r['seed']) for r in rows}
+        if len(rows)!=120 or keys!={(m,a,s) for m in METHODS for a in ANIMALS for s in range(42,52)}:
+            raise ValueError('Expected 40 unique outcomes per method')
+    else:
+        rows=load_rows(paths)
+    if not extend and len(rows)!=60:raise ValueError('Expected exactly 20 results for each of three methods')
     # Immutable completed result payload for the blog renderer and future analyses.
     summary={'rows':rows,'source_commit':os.environ['PODRUN_COMMIT'],'run_id':os.environ['PODRUN_ID']}
     target=HERE/'summaries'/f"{os.environ['PODRUN_ID']}.json";target.parent.mkdir(exist_ok=True)
@@ -130,4 +146,9 @@ def collect():
 
 
 if __name__=='__main__':
-    collect() if '--collect' in sys.argv else render()
+    if '--collect40' in sys.argv:
+        collect(True)
+    elif '--collect' in sys.argv:
+        collect()
+    else:
+        render()

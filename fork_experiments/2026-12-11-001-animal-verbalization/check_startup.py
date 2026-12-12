@@ -6,7 +6,7 @@ worker=importlib.import_module(module+'.worker');training=importlib.import_modul
 class ReachedModelInputs(Exception):pass
 with tempfile.TemporaryDirectory(prefix='animal-startup-probe-') as tmp:
  with patch.dict(os.environ,PODRUN_ARTIFACT_DIR=tmp,PODRUN_DIR=tmp),patch.object(training,'inputs',side_effect=ReachedModelInputs):
-  try:worker.run('base','dog',42)
+  try:worker.run('base','dog',47)
   except ReachedModelInputs:pass
   else:raise RuntimeError('Did not reach expected pre-model boundary')
   assert (Path(tmp)/'packages.txt').stat().st_size>0

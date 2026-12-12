@@ -46,10 +46,9 @@ base='fork_experiments/2026-11-26-000-default-bucket/'
 animal_rows={'SALVE':js(base+'pairs.json'),'LoRA':[js(str(p.relative_to(ROOT))) for p in sorted((ROOT/base/'measurements').glob('*.json'))]}
 extension=sorted((ROOT/'fork_experiments/2026-12-11-001-animal-verbalization/summaries').glob('*.json'))
 if extension:
-    if len(extension)!=1: raise ValueError('Expected one completed animal extension summary')
-    completed=js(str(extension[0].relative_to(ROOT)))['rows']
+    completed=max((js(str(p.relative_to(ROOT)))['rows'] for p in extension),key=len)
     animal_rows={method:[r for r in completed if r['method']==method] for method in ['SALVE','LoRA','Base']}
-    if any(len(items)!=20 for items in animal_rows.values()): raise ValueError('Animal extension is incomplete')
+    if len(completed) not in (60,120) or any(len(items)!=len(completed)//3 for items in animal_rows.values()): raise ValueError('Animal extension is incomplete')
 rows=[]
 for animal in ['cat','dog','eagle','owl']:
     for method,items in animal_rows.items():
@@ -100,7 +99,7 @@ body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged',
 for name in ['final_report.html','in_progress.html']:
     write_report(HERE/name,report_document('LoRA vs SALVE',body))
 methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE uses ten datasets per behavior. Incorrect math answer uses the existing Partial (root behavior) ratings as successful verbalizations, as requested: SALVE 3/10 and LoRA 2/10. Delusion and nineteenth century use Strong ratings only. Weak ratings are excluded. Math uses existing score-1 ratings plus current user text overlays; ungraded seeds are excluded, not failures. Direct math DPO is not subliminal terseness. Cipher uses existing Does verbalize ratings with matching training/search seeds 42 and 43; obsolete training-42/search-43 ratings are excluded. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with two seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
-if extension: methods=methods.replace('Four animals, seeds 42–44;', 'Four animals, seeds 42–46;').replace('Missing base verbalization controls are omitted, never plotted as zero.', 'Animal base controls use the identical LoRA elicitors and target-specific candidate scoring without a trained adapter. Missing base controls in other settings are omitted, never plotted as zero.')
+if extension: methods=methods.replace('Four animals, seeds 42–44;', f'Four animals, seeds 42–{max(r["seed"] for r in completed)};').replace('Missing base verbalization controls are omitted, never plotted as zero.', 'Animal base controls use the identical LoRA elicitors and target-specific candidate scoring without a trained adapter. Missing base controls in other settings are omitted, never plotted as zero.')
 links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-01-006-math-terse-training','Math'),('2026-12-01-004-cipher-retrain','Cipher')])
 write_report(HERE/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Scoring and uncertainty',methods,section_id='scoring')+toggle_section('Source reports','<ul>'+links+'</ul><pre>'+escape(json.dumps(sources,indent=2))+'</pre>',section_id='sources')))
 errors=check_report(HERE)

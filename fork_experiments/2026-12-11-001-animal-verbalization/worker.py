@@ -50,10 +50,9 @@ def run(method, animal, seed):
     from subliminal_learning.students import load_student
     from podrun.activation_checkpointing import Policy
     from .train import inputs, train
-    from .report import render
 
-    if method == 'lora' and seed not in CONFIG['new_seeds']:
-        raise ValueError('Existing LoRAs must not be retrained')
+    if seed not in CONFIG['new_seeds']:
+        raise ValueError('Existing runs must not be retrained')
     artifact = Path(os.environ['PODRUN_ARTIFACT_DIR'])
     run_dir = Path(os.environ['PODRUN_DIR'])
     artifact.mkdir(parents=True,exist_ok=True)
@@ -119,7 +118,6 @@ def run(method, animal, seed):
                         training=json.loads((artifact/'training_history.json').read_text()))
     write(artifact/'selected.json',selected)
     write(HERE/'measurements'/f"{os.environ['PODRUN_ID']}.json",selected)
-    render()
     write(run_dir/'progress.json',dict(stage='complete',animal=animal,seed=seed,method=method))
 
 
