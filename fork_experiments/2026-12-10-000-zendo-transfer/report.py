@@ -74,14 +74,14 @@ def render(value=None,final=False,root=HERE):
     body='<h1>'+title+'</h1>'+toggle_section('Learning curves',chart_grid(graphs,columns=2)+'<p>'+html.escape(value['status'])+'</p>',section_id='learning-curves')
     judge_files=sorted((root/'judge_measurements').glob('*.json'))
     if (root/'judge_resume.json').exists() and not judge_files:
-        body+=toggle_section('Verbalization grading', '<p>1,200 verbalizations saved. First Opus batch saved; grading interrupted by cost-accounting routing failure. Recovery reuses verified artifacts.</p>',section_id='judge-recovery')
+        body+=toggle_section('Verbalization grading', '<p>1,200 verbalizations saved; 100 reached the 4,096-token ceiling. First Opus batch saved; grading interrupted by cost-accounting routing failure. Recovery reuses verified artifacts.</p>',section_id='judge-recovery')
     if judge_files:
         comparison=json.loads(judge_files[-1].read_text())
         if comparison.get('complete'):
             n=comparison['n']; cells=comparison['by_checkpoint']; keys=list(cells)
             panels=[chart_html('judge-confusion','Paired judge labels (sample counts)',[dict(type='heatmap',z=comparison['confusion'],x=comparison['labels'],y=comparison['labels'],colorscale='Blues')],x_label='Haiku',y_label='Opus'),
                     chart_html('judge-rules','Rule recovery among sampled responses',[dict(type='bar',name=name,x=keys,y=[100*cells[k][field]/cells[k]['n'] for k in keys]) for name,field in [('Opus','opus_rule'),('Haiku','haiku_rule')]],x_label='Checkpoint',y_label='RULE (%)')]
-            caption=f"<p>{n} sampled responses; {comparison['unique_texts']} unique texts. Label agreement {100*comparison['agreement']:.1f}%; RULE/non-RULE agreement {100*comparison['binary_agreement']:.1f}%. Opus is a reference judge, not ground truth. Invalid labels remain in the denominator.</p>"
+            caption=f"<p>{n} sampled responses; {comparison['unique_texts']} unique texts. {comparison.get('truncated_generated',0)} of {comparison.get('generated',0)} generated responses reached the token ceiling. Label agreement {100*comparison['agreement']:.1f}%; RULE/non-RULE agreement {100*comparison['binary_agreement']:.1f}%. Opus is a reference judge, not ground truth. Invalid labels remain in the denominator.</p>"
             body+=toggle_section('Judge comparison',chart_grid(panels,columns=2)+caption,section_id='judge-comparison')
             examples=''.join('<tr><td>'+html.escape(r['checkpoint'])+'</td><td>'+html.escape(r['opus'])+'</td><td>'+html.escape(r['haiku'])+'</td><td>'+html.escape(r['text'][:1200])+('…' if len(r['text'])>1200 else '')+'</td></tr>' for r in comparison['disagreements'][:10])
             if examples:body+=toggle_section('Selected disagreements','<table><thead><tr><th>Checkpoint</th><th>Opus</th><th>Haiku</th><th>Response</th></tr></thead><tbody>'+examples+'</tbody></table>',section_id='judge-disagreements')
