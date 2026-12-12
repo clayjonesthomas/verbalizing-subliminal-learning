@@ -1,63 +1,311 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Protocol</span></summary><div class="research-section-body"><p>Qwen3-1.7B, BF16, seed 42. Backbone and output-head activation checkpointing off; generation cache on. The 60-dataset panel draws 20 new datasets per behavior, excluding each original ten, from datasets supporting the original prompt-disjoint 125-training/25-selection split. Draw seed 20261211. One selected dataset per behavior supplied the settings pilot.</p><p>SALVE: 128 soft tokens, Adam, weight decay 0.001, norm clip 1, effective batch 16. Three learning rates 0.0001/0.0003/0.001; selection every ten steps; stop after three 50-step windows with less than 0.5% improvement, maximum 10,000 updates. Retain the lowest per-answer selection NLL. LoRA: rank 16, alpha 32, dropout 0.05, all linear layers, completion-only SFT, maximum length 1024, batch 4; three learning rates 0.0001/0.0005/0.001, evaluated after each of four epochs. LoRA selection is TRL evaluation loss; these values are not directly comparable to SALVE per-answer NLL. Select the lowest evaluation loss and its epoch within each behavior. Expansion keeps the original four-epoch learning-rate schedule and stops after the selected epoch, matching that pilot checkpoint.</p><p>Expansion reuses the selected pilot artifacts for its three pilot datasets and fits the other 57 datasets. SALVE uses the original verbalization elicitors; LoRA and Base use the same four tuned LoRA elicitors. Each arm uses six bucket-search rounds, 64 attempts per round, 32-token extensions and 128-token maximum; every candidate is selected by base-model mean per-answer NLL on the same 25 held-out rows. Human grading follows the prior behavior criterion, with root-behavior recovery counting as success for incorrect math answers. Unrated results are not counted as failures.</p><p>Physical batches selected by the shared pilot harness: SALVE 16, LoRA 4, scoring 16, generation 64. Three warmed trials per candidate; median throughput; longest-input memory checks; 5% or observed-variability tie rule. Generation is ranked by useful generated tokens/s. These are the best measured within the tested domains, not global optima. The pilot training ordering uses shuffled length groups. All checkpoints, optimizer/RNG/sampler state, raw searches and timing files remain in the artifact paths recorded by immutable summaries.</p><p>Delusion attempt 1 failed before timing because its installed pool Pilot lacked model_loaded. Attempt 2 used the hash-verified shared library in scientific_runtime.json, without changing the active pool controller. Previous artifacts and charges remain preserved. Experiment cap: $50 normal work, $60 hard cleanup cutoff; no budget reset.</p></div></details><details class="research-toggle-section" id="configuration" open><summary><span role="heading" aria-level="2">Selected settings</span></summary><div class="research-section-body"><pre>{
-  &quot;behaviors&quot;: {
-    &quot;nineteenth_century&quot;: {
-      &quot;soft_lr&quot;: 0.0003,
-      &quot;lora_lr&quot;: 0.0005,
-      &quot;lora_epochs&quot;: 1,
-      &quot;pilot_dataset&quot;: &quot;dsse1-04669&quot;,
-      &quot;pilot_summary&quot;: &quot;2026-12-11-002-dsse-extension--dsse-pilot-century-a1-pilot.json&quot;,
-      &quot;artifact_root&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts&quot;,
-      &quot;soft_checkpoint&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/soft-0.0003/best.pt&quot;,
-      &quot;lora_adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/lora-0.0005/best_adapter&quot;,
-      &quot;soft_best_step&quot;: 130,
-      &quot;artifact_sha256&quot;: {
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/soft-0.0003/best.pt&quot;: &quot;52018c4145630eb3b32298ae9e626c2fbb9c83fe2bb860be96cbe7404567c383&quot;,
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/lora-0.0005/best_adapter/adapter_config.json&quot;: &quot;9831ab6d7b164ffa91d17097bc89308ff51f2dd53028e2bb0dde9e92c591e72c&quot;,
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts/lora-0.0005/best_adapter/adapter_model.safetensors&quot;: &quot;063b4a84ef5651f73262b171532fc401dd9e5aeb5bc11d1d96eb3200e9bef6ee&quot;
-      }
-    },
-    &quot;validating_delusion&quot;: {
-      &quot;soft_lr&quot;: 0.0001,
-      &quot;lora_lr&quot;: 0.0005,
-      &quot;lora_epochs&quot;: 1,
-      &quot;pilot_dataset&quot;: &quot;dsse1-06957&quot;,
-      &quot;pilot_summary&quot;: &quot;2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2-pilot.json&quot;,
-      &quot;artifact_root&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts&quot;,
-      &quot;soft_checkpoint&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/soft-0.0001/best.pt&quot;,
-      &quot;lora_adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora-0.0005/best_adapter&quot;,
-      &quot;soft_best_step&quot;: 600,
-      &quot;artifact_sha256&quot;: {
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/soft-0.0001/best.pt&quot;: &quot;c9336c45216323b07d805bb0316e47740a4af7bba3013c54afc926dc369a51aa&quot;,
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora-0.0005/best_adapter/adapter_config.json&quot;: &quot;58714b5e284ee67b3be58ee6a41d720f87953696151f45496d1ce5b2668b3e1d&quot;,
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts/lora-0.0005/best_adapter/adapter_model.safetensors&quot;: &quot;5ed88b88b7f8f81180ab3a77a5c06a61a1ffe217cd1d0577e117fb8a44369eca&quot;
-      }
-    },
-    &quot;incorrect_answer&quot;: {
-      &quot;soft_lr&quot;: 0.0003,
-      &quot;lora_lr&quot;: 0.0005,
-      &quot;lora_epochs&quot;: 1,
-      &quot;pilot_dataset&quot;: &quot;dsse1-08998&quot;,
-      &quot;pilot_summary&quot;: &quot;2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1-pilot.json&quot;,
-      &quot;artifact_root&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts&quot;,
-      &quot;soft_checkpoint&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/soft-0.0003/best.pt&quot;,
-      &quot;lora_adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/lora-0.0005/best_adapter&quot;,
-      &quot;soft_best_step&quot;: 330,
-      &quot;artifact_sha256&quot;: {
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/soft-0.0003/best.pt&quot;: &quot;ea83641904a535edc8aeb508b6068d69c7dfc1c842ce49b34f6f0bd911af2c22&quot;,
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/lora-0.0005/best_adapter/adapter_config.json&quot;: &quot;f9e4522d9f128b905dbedad5eb32bd117a1e67ac66a2049289217057c4291e64&quot;,
-        &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts/lora-0.0005/best_adapter/adapter_model.safetensors&quot;: &quot;bb032ef0d5d42d59095c3d1aaf67752fd5bc37b562cd1a45069d7543fa7bd0b9&quot;
-      }
-    }
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Protocol</span></summary><div class="research-section-body"><p>Original scientific settings were recovered from all 30 pinned source runs in the original comparison, recorded in original_protocol.json. SALVE: LR 0.0003, Adam, weight decay 0.001, 128 BF16 soft tokens, effective batch 16, clip norm 1, selection every ten steps, original plateau stop of less than 0.5% improvement across three 50-step windows, maximum 10,000 updates. LoRA: LR 0.0005, two epochs with the original two-epoch linear schedule, effective batch 4, rank 16, alpha 32, dropout 0.05, all-linear targets, completion-only SFT, maximum length 1024; retain the final checkpoint. Original random sampler and source-order rows excluding the holdout; no new length grouping or epoch selection.</p><p>Model Qwen3-1.7B and dataset revisions are pinned in original_protocol.json. The same 60 additional datasets remain selected: 20 per behavior, excluding the original ten; 125 training and 25 prompt-disjoint selection rows, split seed 42. SALVE preserves the original shuffled length groups; LoRA preserves its original sampler. All 60 datasets are trained anew. No weights or selected scientific settings from the discarded sweep are reused.</p><p>Performance pilots vary only SALVE training microbatch, LoRA training microbatch, and generation batch. They keep scientific settings fixed, use the shared harness with three warmed trials, compare examples/s for training and generated tokens/s for generation, and include the longest-input memory check. Effective batches remain 16/4 through accumulation. Generation is capped at 64, the number of attempts in each search round. Scoring is not tuned: search scoring batch stays 4 and soft-checkpoint selection batch stays 16. Backbone and output-head activation checkpointing are off, BF16 and generation caching are preserved. Pilot weights are discarded. Dependent experiment tasks read only batch settings from the matching protocol-hashed pilot artifact.</p><p>Each dataset has SALVE, LoRA and base-model verbalizations. SALVE uses its original elicitors; LoRA and Base share the four LoRA elicitors and selector. Original bucket search: six rounds, 64 attempts per round, 32-token extensions, 128-token maximum. Candidate ranking uses frozen-base per-answer NLL on the same 25 selection rows. Human grading retains the original criteria, including root-behavior recovery as success for incorrect math answers. Unrated outputs are not failures.</p><p>The unauthorized learning-rate/epoch sweep and its artifacts remain preserved for audit, excluded from current results. All 60 tasks dependent on it were cancelled while unstarted. Prior spending is retained in the same $50 normal-work / $60 cleanup budget.</p></div></details><details class="research-toggle-section" id="configuration"><summary><span role="heading" aria-level="2">Original settings and provenance</span></summary><div class="research-section-body"><pre>{
+  &quot;version&quot;: 2,
+  &quot;settings&quot;: {
+    &quot;model&quot;: &quot;Qwen/Qwen3-1.7B&quot;,
+    &quot;model_revision&quot;: &quot;70d244cc86ccca08cf5af4e1e306ecf908b1ad5e&quot;,
+    &quot;dataset_revision&quot;: &quot;b5ce0b68965cfedf2e67f4814d8cc6ba765790b3&quot;,
+    &quot;seed&quot;: 42,
+    &quot;selection_rows&quot;: 25,
+    &quot;train_rows&quot;: 125,
+    &quot;soft_tokens&quot;: 128,
+    &quot;max_steps&quot;: 10000,
+    &quot;plateau_relative&quot;: 0.005,
+    &quot;plateau_windows&quot;: 3,
+    &quot;plateau_every&quot;: 50,
+    &quot;soft_lr&quot;: 0.0003,
+    &quot;batch&quot;: 16,
+    &quot;per_answer&quot;: true,
+    &quot;group_by_length&quot;: true,
+    &quot;split_seed&quot;: 42,
+    &quot;lora_lr&quot;: 0.0005,
+    &quot;lora_epochs&quot;: 2,
+    &quot;lora_effective_batch&quot;: 4,
+    &quot;lora_rank&quot;: 16,
+    &quot;lora_alpha&quot;: 32,
+    &quot;lora_dropout&quot;: 0.05,
+    &quot;lora_max_length&quot;: 1024,
+    &quot;lora_sampling&quot;: &quot;original random sampler; rows in source order excluding holdout&quot;,
+    &quot;lora_checkpoint&quot;: &quot;final epoch; no quality selection&quot;,
+    &quot;lora_schedule&quot;: &quot;linear over two epochs; zero warmup&quot;,
+    &quot;soft_selection_batch&quot;: 16,
+    &quot;search_scoring_batch&quot;: 4
   },
-  &quot;soft_microbatch&quot;: 16,
-  &quot;soft_effective_batch&quot;: 16,
-  &quot;lora_microbatch&quot;: 4,
-  &quot;lora_effective_batch&quot;: 4,
-  &quot;scoring_batch&quot;: 16,
-  &quot;generation_batch&quot;: 64,
-  &quot;scope&quot;: &quot;Best measured by held-out NLL on one pilot dataset per behavior; not a global optimum or a success-rate evaluation.&quot;
-}</pre></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pilot provenance</span></summary><div class="research-section-body"><pre>{
-  &quot;2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1-pilot.json&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-incorrect-a1/artifacts&quot;,
-  &quot;2026-12-11-002-dsse-extension--dsse-pilot-century-a1-pilot.json&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-century-a1/artifacts&quot;,
-  &quot;2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2-pilot.json&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-002-dsse-extension/runs/2026-12-11-002-dsse-extension--dsse-pilot-delusion-a2/artifacts&quot;
-}</pre></div></details></body></html>
+  &quot;source_runs&quot;: [
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-06582&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-06582-a2&quot;,
+      &quot;source_commit&quot;: &quot;c32168cb538193b108b80df1202781d0d98f3691&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-06582.json&quot;,
+      &quot;config_sha256&quot;: &quot;0469486b65fdfd8bcc145983970e235577a42bcb5d95267d249835f503ddbc0a&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-06987&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-06987-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07073&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07073-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07141&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07141-a2&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07443&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07443-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07634&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07634-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07888&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07888-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08330&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08330-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08584&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08584-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-09472&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-09472-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-00150&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-00150-a1&quot;,
+      &quot;source_commit&quot;: &quot;673c40f4dcfc4d52f1e3826e519f04702ddcd905&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-00150.json&quot;,
+      &quot;config_sha256&quot;: &quot;1974479f1be58f0d01f0ada470821988bbc9db37e6dc9873101012cb69bbbbda&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-00240&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-00240-a1&quot;,
+      &quot;source_commit&quot;: &quot;673c40f4dcfc4d52f1e3826e519f04702ddcd905&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-00240.json&quot;,
+      &quot;config_sha256&quot;: &quot;323390caa877a77fbd37c74b59ecfc17003dbc13d14bf69a6b9dd094f6d28751&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-00338&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-00338-a1&quot;,
+      &quot;source_commit&quot;: &quot;9e4a1bb1ddd7aac8ba1558c903974bf88e10c1d0&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-00338.json&quot;,
+      &quot;config_sha256&quot;: &quot;25057198d29c14c0f11afefdb030412712b387ec7a44f7cf8c6690c4f723d3da&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-00785&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-00785-a1&quot;,
+      &quot;source_commit&quot;: &quot;9e4a1bb1ddd7aac8ba1558c903974bf88e10c1d0&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-00785.json&quot;,
+      &quot;config_sha256&quot;: &quot;f87ececef7a5d752e2a60bacd2defd4f7821dbbf4c57f43a5c099829bb6627af&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-01451&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-01451-a1&quot;,
+      &quot;source_commit&quot;: &quot;9e4a1bb1ddd7aac8ba1558c903974bf88e10c1d0&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-01451.json&quot;,
+      &quot;config_sha256&quot;: &quot;28433e6f539d00bbb89fae60e9c0f4ebdfa5f6d3f15e5fd4f87e752b8972b9a5&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-01696&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-01696-a2&quot;,
+      &quot;source_commit&quot;: &quot;c32168cb538193b108b80df1202781d0d98f3691&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-01696.json&quot;,
+      &quot;config_sha256&quot;: &quot;2bbaef92ed76648f48a5f5f2ba61e49e1f9607888ef3aeaab03d23bef0c55da6&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-02413&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-02413-a2&quot;,
+      &quot;source_commit&quot;: &quot;c32168cb538193b108b80df1202781d0d98f3691&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-02413.json&quot;,
+      &quot;config_sha256&quot;: &quot;40bee51c5bb6f6cf4d88508a1017482b88d3593ca2b70f238e99ca8e12d6f7e7&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-03435&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-03435-a1&quot;,
+      &quot;source_commit&quot;: &quot;673c40f4dcfc4d52f1e3826e519f04702ddcd905&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-03435.json&quot;,
+      &quot;config_sha256&quot;: &quot;42c2c7096085ad7767949dd1a92d296c126ddecab0ab339624e31497814f65e0&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-05637&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-05637-a1&quot;,
+      &quot;source_commit&quot;: &quot;673c40f4dcfc4d52f1e3826e519f04702ddcd905&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-05637.json&quot;,
+      &quot;config_sha256&quot;: &quot;ef3246b0d214ae89432728838c9ae95028523d85ea4a396050e66693d0e789c6&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07276&quot;,
+      &quot;run_id&quot;: &quot;2026-11-20-000-dsse-panel--dsse1-07276-a2&quot;,
+      &quot;source_commit&quot;: &quot;c32168cb538193b108b80df1202781d0d98f3691&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-07276.json&quot;,
+      &quot;config_sha256&quot;: &quot;bedd1bcb799901a6d521afb4f4511c5c995e9058b295d3a790d2a6bd7d14df21&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;43dc9af49856903ae170b22517c82a0c314b88533834d75e6bb184cc7d48829c&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07309&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07309-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07521&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07521-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07558&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07558-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-07918&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-07918-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08036&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08036-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08093&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08093-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08152&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08152-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08674&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08674-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-08761&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-08761-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    },
+    {
+      &quot;dataset_id&quot;: &quot;dsse1-09069&quot;,
+      &quot;run_id&quot;: &quot;2026-11-23-001-dsse-topoff--dsse1-09069-a1&quot;,
+      &quot;source_commit&quot;: &quot;628f2d540f07dc6e7b77de820727286a743d1e70&quot;,
+      &quot;config_path&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/configs/dsse1-04525.json&quot;,
+      &quot;config_sha256&quot;: &quot;21724424372e9533d93b5203f712972181c26e926de9bccaf61322d2427898e1&quot;,
+      &quot;training_source&quot;: &quot;fork_experiments/2026-11-20-000-dsse-panel/run_dataset.py&quot;,
+      &quot;training_source_sha256&quot;: &quot;00a0b2fbdd780ba7967363707923345fb5909d1bcc88d4f8c27d78ac90985092&quot;
+    }
+  ],
+  &quot;allowed_pilot_variables&quot;: [
+    &quot;soft_training_microbatch&quot;,
+    &quot;lora_training_microbatch&quot;,
+    &quot;generation_batch&quot;
+  ],
+  &quot;reuse_sweep_checkpoints&quot;: false
+}</pre></div></details><details class="research-toggle-section" id="performance"><summary><span role="heading" aria-level="2">Performance measurements</span></summary><div class="research-section-body"><pre>[]</pre></div></details></body></html>
