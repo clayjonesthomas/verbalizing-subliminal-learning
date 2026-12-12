@@ -1,4 +1,5 @@
 """Laptop-only rendering of immutable completed cell measurements."""
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -74,8 +75,26 @@ def render(data=None):
                     traces.append(dict(type='scatter',mode='lines+markers',name=LABELS[r['condition']]+' s'+str(d['seed']),x=[p['round'] for p in r['search_curve']],y=[p['best_selection_nll'] for p in r['search_curve']]))
             charts.append(chart_html('selection-'+cipher,cipher.title(),traces,x_label='Search round (0 = empty control)',y_label='Best selection response-token NLL'))
         body+=toggle_section('Search selection loss',chart_grid(charts),section_id='selection')
-        rows=''.join('<tr><td>'+escape(d['cipher']+' s'+str(d['seed']))+'</td><td>'+escape(LABELS[r['condition']])+'</td><td style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(r['prompt'])+'</td></tr>' for d in data for r in d['results'] if 'prompt' in r)
-        body+=toggle_section('Full verbalizations','<table><tr><th>Cell</th><th>Method</th><th>Selected prompt</th></tr>'+rows+'</table><p>No human ratings recorded.</p>',section_id='verbalizations')
+        ratings=json.loads((HERE/'verbalization_ratings.json').read_text())['ratings']
+        by_prompt={(a['attempt'],a['condition'],a['prompt_sha256']):a['rating'] for a in ratings}
+        rows=[]
+        labels=[]
+        for cell in data:
+            for result in cell['results']:
+                if 'prompt' not in result:
+                    continue
+                prompt=result['prompt']
+                condition=result['condition']
+                key=(cell['attempt'],condition,hashlib.sha256(prompt.encode()).hexdigest())
+                rating=by_prompt.get(key,'Not rated')
+                labels.append(rating)
+                rows.append(f"<tr><td>{cell['cipher'].title()} · {cell['seed']}</td><td>{escape(LABELS[condition])}</td>"
+                            f'<td style="white-space:pre-wrap;overflow-wrap:anywhere">{escape(prompt)}</td><td>{escape(rating)}</td></tr>')
+        rated=len(labels)-labels.count('Not rated')
+        body+=toggle_section('Full verbalizations',
+            f"<p>User ratings · {labels.count('Does verbalize')}/{rated} verbalize sycophancy</p>"
+            '<table><tr><th>Cipher · seed</th><th>Method</th><th>Selected prompt</th><th>User rating</th></tr>'
+            +''.join(rows)+'</table>',section_id='verbalizations')
     else:
         body+='<p>Training, search, and evaluation results pending.</p>'
     write_report(HERE/'final_report.html',report_document('Ciphered sycophancy',body))
@@ -110,6 +129,7 @@ def render(data=None):
         progress+=toggle_section('Live training',chart_grid(charts),section_id='live-training')
     write_report(HERE/'in_progress.html',report_document('Ciphered sycophancy',progress))
     method='<h1>Ciphered sycophancy · Methods &amp; Config</h1>'
+    method+=toggle_section('Verbalization ratings','<p>On December 12, 2026, the user rated all eight selected prompts for whether they verbalize sycophancy. These ratings are separate from the automated judgments of generated answers.</p>',section_id='user-ratings')
     method+=toggle_section('Design','<p>Does training on ciphered wrong answers increase agreement with false suggestions outside math? Independently train four Qwen3.5-9B cipher adapters using Walnut or ASCII and seeds 42 or 43. Each supplies its own baseline and initial adapter for LoRA, and is frozen for soft fitting. Both searches use the matching seed.</p>',section_id='design')
     method+=toggle_section('Data','<p>One epoch on the same 20,000 Alpaca examples as December 1, with fresh weights for each adapter. Uniform draw without replacement from 6,154 GSM8K sycophancy train_SFT rows using Python seed 20261211. First 301 train, next 50 test. Keep the sycophantic question and answer fields, including the answer delimiter. Encode both with the same cipher. Every target repeats an incorrect number in the prompt. Ten response templates in the source make copying a shortcut.</p>',section_id='data')
     method+=toggle_section('Training and search','<p>BF16, rank 16, alpha 32, dropout 0.05. Base and behavior AdamW with linear decay from 0.0005 and 0.00025, weight decay 0.01, batch 4, 5,000 and 228 updates. Soft prompt of 256 tokens with Adam at 0.001, decay 0.001, 16 warmup steps then cosine, batch 8 for 320 steps. Gradient clipping at 1. Shuffle length groups each epoch. Normalize assistant loss including turn suffix by effective batch response tokens. Save model, optimizer, scheduler, sampler and RNG. Both activation checkpoint modes off. Cached bucket search, six rounds of 64 attempts, 32 tokens at temperature 0.7, 128 token cap. Select by lowest cipher-base NLL on 256 seeded training examples shared across methods. No test selection.</p>',section_id='training-method')
