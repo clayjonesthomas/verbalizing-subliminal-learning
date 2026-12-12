@@ -122,12 +122,9 @@ def submission_preflight(args, root, infra):
 
 
 def discover_or_pending(provider, *, exclude_pods=()):
-    """Unready existing agents are a delivery wait, never permission to provision."""
-    from podrun.pool_client import discover
-    try:return discover(provider,exclude_pods=exclude_pods),False
-    except RuntimeError as exc:
-        if 'Pool agents exist but the provisioner is not ready' not in str(exc):raise
-        return None,True
+    """Use shared read-only discovery classification for managed delivery waits."""
+    from podrun.pool_client import discover_or_pending as shared_discovery
+    return shared_discovery(provider,exclude_pods=exclude_pods)
 
 
 def wait_for_delivery(provider, plan, receipt_path, owned):
