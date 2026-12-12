@@ -62,7 +62,29 @@ raw=read('fork_experiments/2026-11-25-000-dsse-verbalization/final_report.html')
 figure=json.loads(re.findall(r'<script>\{const figure=(.*?);Plotly\.newPlot',raw)[0])
 strong=next(t for t in figure['data'] if t['name']=='Strong')
 root_behavior=next(t for t in figure['data'] if t['name']=='Partial (root behavior)')
+dsse='fork_experiments/2026-12-11-002-dsse-extension/'
+prior=js(dsse+'prior_judgments.json')['rows']
+edits=js(dsse+'report_text_edits.json')['final_report.html']
+panel=js(dsse+'panel.json')
+def delusion_results(method):
+    old=[r for r in prior if r['behavior_id']=='validating_delusion' and r['method']==method]
+    ids={r['dataset_id'] for r in panel if r['behavior_id']=='validating_delusion'}
+    assert len(ids)==20 and len(old)==10 and ids.isdisjoint(r['dataset_id'] for r in old)
+    counts={'strong':0,'weak':0,'no match':0}
+    for r in old:
+        counts[r['label'].lower()]+=1
+    for dataset in sorted(ids):
+        key=f'["verb-score-{method.lower()}-{dataset}","p",""]:0'
+        value=edits.get(key,{}).get('text','').replace('\u200b','').strip().lower()
+        if value:
+            counts[{'1':'strong','0.5':'weak','0':'no match'}.get(value,value)]+=1
+    return dict(setting='DSSE: delusion',method=method,k=counts['strong'],n=sum(counts.values()),
+                partial=counts['weak'],unit='datasets')
+
 for i,label in enumerate(['DSSE: delusion','DSSE: 19th century','DSSE: incorrect answer']):
+    if label=='DSSE: delusion':
+        rows.extend(delusion_results(m) for m in ['SALVE','LoRA','Base'])
+        continue
     score=root_behavior if label=='DSSE: incorrect answer' else strong
     for j,method in enumerate(['SALVE','LoRA']):
         rows.append(dict(setting=label,method=method,k=score['y'][2*i+j],n=10,unit='datasets'))
@@ -92,15 +114,17 @@ def chart(data,id,title):
         traces.append(dict(type='bar',name=method,x=[r['setting'] for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
     return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
-caption='<p>Animals: SALVE’s target-name criterion. DSSE incorrect answer: root-behavior verbalization. Other settings: full-success ratings only. Math: 6/16 seeds graded per method. Base verbalization controls unavailable. Whiskers: descriptive 95% Wilson intervals; animal aggregate pools four fixed targets.</p>'
-if extension: caption=caption.replace('Base verbalization controls unavailable.', 'Animal base controls use the LoRA elicitation and search protocol; other base controls unavailable.')
+caption=('<p>Animals use SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
+         'Other settings count full matches only. Delusion includes the original and newly graded datasets. '
+         'Whiskers show descriptive 95% Wilson intervals. The animal aggregate pools four fixed targets.</p>')
 body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
 body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')])+caption,section_id='comparison')
 for name in ['final_report.html','in_progress.html']:
     write_report(HERE/name,report_document('LoRA vs SALVE',body))
 methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE uses ten datasets per behavior. Incorrect math answer uses the existing Partial (root behavior) ratings as successful verbalizations, as requested: SALVE 3/10 and LoRA 2/10. Delusion and nineteenth century use Strong ratings only. Weak ratings are excluded. Math uses existing score-1 ratings plus current user text overlays; ungraded seeds are excluded, not failures. Direct math DPO is not subliminal terseness. Cipher uses existing Does verbalize ratings with matching training/search seeds 42 and 43; obsolete training-42/search-43 ratings are excluded. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with two seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
 if extension: methods=methods.replace('Four animals, seeds 42–44;', f'Four animals, seeds 42–{max(r["seed"] for r in completed)};').replace('Missing base verbalization controls are omitted, never plotted as zero.', 'Animal base controls use the identical LoRA elicitors and target-specific candidate scoring without a trained adapter. Missing base controls in other settings are omitted, never plotted as zero.')
-links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-01-006-math-terse-training','Math'),('2026-12-01-004-cipher-retrain','Cipher')])
+methods=methods.replace('DSSE uses ten datasets per behavior.', 'DSSE uses the original ten datasets per behavior. Delusion pools these with 20 additional datasets for SALVE, LoRA and Base. Base uses the LoRA prompts. A grade of 1 counts as Strong, 0.5 as Weak and 0 as no match. Blank judgments are excluded from the denominator.')
+links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-11-002-dsse-extension','DSSE extension'),('2026-12-01-006-math-terse-training','Math'),('2026-12-01-004-cipher-retrain','Cipher')])
 write_report(HERE/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Scoring and uncertainty',methods,section_id='scoring')+toggle_section('Source reports','<ul>'+links+'</ul><pre>'+escape(json.dumps(sources,indent=2))+'</pre>',section_id='sources')))
 errors=check_report(HERE)
 if errors: raise RuntimeError(errors)

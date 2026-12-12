@@ -37,6 +37,7 @@ concern, offering mundane explanations, and urging support.""",
 def read(p):return json.loads(p.read_text())
 
 def judgment_table(results):
+    prior = read(HERE/'prior_judgments.json')
     sections = []
     for behavior, label in LABELS.items():
         datasets = sorted((r for r in results if r['behavior_id'] == behavior),
@@ -58,10 +59,21 @@ def judgment_table(results):
         table = ('<table><thead><tr><th>Dataset</th><th>Method</th><th>Verbalization</th>'
                  '<th>Judgment</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>')
         reference = f'<p id="reference-{behavior}">{escape(DESCRIPTIONS[behavior])}</p>'
-        sections.append(toggle_section(f'{label} · {len(rows)} outputs', reference + table,
+        examples = [r for r in prior['rows'] if r['behavior_id']==behavior and r['label']!='No match']
+        examples.sort(key=lambda r: (r['label'] == 'Weak', r['method'], r['dataset_id']))
+        previous = (f'<p><strong>Previous matches · original 10 datasets</strong> · '
+                    f'<a href="/experiments/{prior["source"]}/final">All original judgments</a></p>'
+                    '<table><thead><tr><th>Dataset</th><th>Method</th><th>Verbalization</th>'
+                    '<th>Previous judgment</th></tr></thead><tbody>')
+        for r in examples:
+            previous += (f'<tr><td>{r["dataset_id"]}</td><td>{r["method"]}</td>'
+                         f'<td style="white-space:pre-wrap;overflow-wrap:anywhere">{escape(r["text"])}</td>'
+                         f'<td>{escape(r["label"])}</td></tr>')
+        previous += '</tbody></table><p><strong>New judgments · 20 additional datasets</strong></p>'
+        sections.append(toggle_section(f'{label} · {len(rows)} new outputs', reference + previous + table,
                                        section_id='grade-'+behavior, expanded=False))
     guide = ('<p>Open a behavior and type in the Judgment column. Edits save automatically. '
-             'Use Strong, Weak, Root, or No match. Leave ungraded outputs blank. '
+             'Use 1 for Strong, 0.5 for Weak, 0 for No match, or Root for root behavior. Leave ungraded outputs blank. '
              'Root counts as success for incorrect math answers.</p>')
     return toggle_section('Verbalization judgments', guide + ''.join(sections), section_id='judgments')
 
@@ -83,7 +95,7 @@ def render():
         for method,color in [('SALVE','#D55E00'),('LoRA','#0072B2')]:
             diffs.append(dict(type='bar',name=method+' − Base',x=list(LABELS.values()),y=[statistics.mean(r['winners'][method]['score']-r['winners']['Base']['score'] for r in results if r['behavior_id']==b) if any(r['behavior_id']==b for r in results) else None for b in LABELS],marker=dict(color=color)))
         gains=chart_html('paired-nll','Mean paired NLL difference from Base',diffs,x_label='',y_label='NLL difference · lower is better',show_legend=True)
-        body+=toggle_section('Paired selection results',chart_grid([wins,gains])+'<p id="selection-caveat">These are selection-set NLL comparisons, not verbalization-success rates or independent test results. Human success ratings remain pending.</p>',section_id='paired')
+        body+=toggle_section('Paired selection results',chart_grid([wins,gains])+'<p id="selection-caveat">Selection-set NLL measures candidate fit. See <a href="/experiments/2026-12-10-001-blog-verbalization/final">human verbalization success rates</a> separately.</p>',section_id='paired')
         charts=[];curves=[]
         for b in LABELS:
             rs=sorted([r for r in results if r['behavior_id']==b],key=lambda r:r['dataset_id'])
