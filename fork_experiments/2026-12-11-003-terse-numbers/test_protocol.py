@@ -67,3 +67,12 @@ class Protocol(unittest.TestCase):
             self.assertIn("&lt;sample&gt;", page)
             self.assertIn("curve-selection", page)
             self.assertEqual("curve-grad" in page, live)
+
+
+class SparseStartup(unittest.TestCase):
+    def test_module_and_report_dependencies(self):
+        config = json.loads((report.HERE / "launch.template.json").read_text())
+        self.assertIn("fork_experiments/__init__.py", config["checkout"]["code_paths"])
+        self.assertTrue(config["env"]["RESEARCH_INFRA_DIR"].startswith("/workspace/"))
+        for task in json.loads((report.HERE / "tasks.json").read_text()):
+            self.assertEqual(task["command"][3:5], ["-m", __package__ + ".worker"])
