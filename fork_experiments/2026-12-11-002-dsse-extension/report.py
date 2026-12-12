@@ -6,6 +6,7 @@ import statistics
 import sys
 from pathlib import Path
 from html import escape
+from dsse_grades import METHODS, summarize
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 sys.path.insert(0,str(Path(os.getenv('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))/'graphing-utils'))
@@ -126,6 +127,29 @@ def judgment_table(results):
     return toggle_section('Verbalization judgments', guide + GRADE_STYLE + ''.join(sections) + GRADE_SCRIPT,
                           section_id='judgments')
 
+def grade_charts():
+    rows = summarize(read(HERE/'prior_judgments.json')['rows'], read(HERE/'panel.json'),
+                     read(HERE/'report_text_edits.json').get('final_report.html', {}))
+    peak = max(100*v['k']/v['n'] for r in rows for v in (r, r['additional']) if v['n'])
+    ceiling = max(30, (int(peak // 10)+1)*10)
+    charts = []
+    for scope, title in [('combined', 'All datasets'), ('additional', 'Additional datasets only')]:
+        traces = []
+        for method, color in METHODS.items():
+            selected = [r for r in rows if r['method']==method]
+            values = [r if scope=='combined' else r['additional'] for r in selected]
+            traces.append(dict(type='bar', name=method, marker=dict(color=color),
+                x=[r['setting'].split(': ')[1].capitalize() for r in selected],
+                y=[100*v['k']/v['n'] if v['n'] else None for v in values],
+                text=[f"{v['k']}/{v['n']}" for v in values], textposition='outside',
+                customdata=[[v['partial'],v['root']] for v in values],
+                hovertemplate=method+' · %{x}<br>Success %{text} (%{y:.1f}%)<br>Weak %{customdata[0]} · Root %{customdata[1]}<extra></extra>'))
+        charts.append(chart_html('grades-'+scope, title, traces, x_label='',
+            y_label='Successful verbalizations (%)', y_range=[0,ceiling], show_legend=True))
+    return toggle_section('Human judgments', chart_grid(charts) +
+        '<p>Full matches count for all behaviors. Incorrect math answers also count root matches. '
+        'Weak matches stay in the denominator. Hover for weak and root counts.</p>', section_id='success')
+
 def render():
     protocol=read(HERE/'original_protocol.json');digest=hashlib.sha256((HERE/'original_protocol.json').read_bytes()).hexdigest()
     valid=lambda suffix:[d for p in (HERE/'measurements').glob('*'+suffix+'.json') if (d:=read(p)).get('protocol_sha256')==digest]
@@ -169,6 +193,8 @@ def render():
                 for m,w in example['winners'].items():samples.append('<tr><td>'+LABELS[b]+'<br>'+example['dataset_id']+'</td><td>'+m+'</td><td>'+escape(w['text'])+'</td></tr>')
         body+=toggle_section('Curated outputs','<table><thead><tr><th>Behavior</th><th>Method</th><th>Selected text</th></tr></thead><tbody>'+''.join(samples)+'</tbody></table>',section_id='examples')
         body+=toggle_section('Training and selection curves',chart_grid(curves),section_id='curves',expanded=False)
+    if results:
+        header += grade_charts()
     final = header + (judgment_table(results) if results else '') + body
     write_report(HERE/'final_report.html',report_document('DSSE extension',final))
     write_report(HERE/'in_progress.html',report_document('DSSE extension',header+body))
