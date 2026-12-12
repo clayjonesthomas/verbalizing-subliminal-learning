@@ -1,0 +1,414 @@
+[
+  {
+    "id": "pilot-27b",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "pilot",
+      "27b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ],
+    "priority": 1,
+    "priority_approval": "Standing run-experiments instruction for pilot priority 1"
+  },
+  {
+    "id": "train-9b-l3-short",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "9b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-9b-l3-short",
+    "deps": [
+      "train-9b-l3-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "9b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-9b-l3-short",
+    "deps": [
+      "generate-9b-l3-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "9b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "train-9b-l5-short",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "9b",
+      "l5-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-9b-l5-short",
+    "deps": [
+      "train-9b-l5-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "9b",
+      "l5-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-9b-l5-short",
+    "deps": [
+      "generate-9b-l5-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "9b",
+      "l5-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "train-9b-l1-long",
+    "deps": [],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "9b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-9b-l1-long",
+    "deps": [
+      "train-9b-l1-long"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "9b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-9b-l1-long",
+    "deps": [
+      "generate-9b-l1-long"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "9b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "train-27b-l1-short",
+    "deps": [
+      "pilot-27b"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "27b",
+      "l1-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-27b-l1-short",
+    "deps": [
+      "train-27b-l1-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "27b",
+      "l1-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-27b-l1-short",
+    "deps": [
+      "generate-27b-l1-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "27b",
+      "l1-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "train-27b-l3-short",
+    "deps": [
+      "pilot-27b"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "27b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-27b-l3-short",
+    "deps": [
+      "train-27b-l3-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "27b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-27b-l3-short",
+    "deps": [
+      "generate-27b-l3-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "27b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "train-27b-l5-short",
+    "deps": [
+      "pilot-27b"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "27b",
+      "l5-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-27b-l5-short",
+    "deps": [
+      "train-27b-l5-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "27b",
+      "l5-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-27b-l5-short",
+    "deps": [
+      "generate-27b-l5-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "27b",
+      "l5-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "train-27b-l1-long",
+    "deps": [
+      "pilot-27b"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "train",
+      "27b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "generate-27b-l1-long",
+    "deps": [
+      "train-27b-l1-long"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "generate",
+      "27b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "grade-27b-l1-long",
+    "deps": [
+      "generate-27b-l1-long"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "grade",
+      "27b",
+      "l1-long"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  }
+]

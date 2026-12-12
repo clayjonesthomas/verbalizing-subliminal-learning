@@ -1,0 +1,70 @@
+"""Laptop renderer for both Qwen sizes and the original L1 trial."""
+import html
+import json
+import os
+import sys
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(Path(os.environ.get('RESEARCH_INFRA_DIR',Path.home()/'code/research-infra'))/'graphing-utils'))
+from research_graphing import chart_grid,chart_html,plotly_script,toggle_section,write_report
+from research_graphing.document import report_document
+
+TITLES={'l1-short':'Contains C · 3–7','l3-short':'Non-decreasing · 3–7',
+        'l5-short':'Contains C and odd length · 3–7','l1-long':'Contains C · 8–15'}
+
+
+def render(root=HERE):
+    config=json.loads((root/'config.json').read_text())
+    baseline=json.loads((root/'baseline.json').read_text())
+    results={}
+    for path in (root/'measurements').glob('*.json'):
+        row=json.loads(path.read_text())
+        if row['complete']:
+            key=row['condition'],row['stage']
+            if key not in results or int(row['run_id'].rsplit('-a',1)[1])>int(results[key]['run_id'].rsplit('-a',1)[1]):
+                results[key]=row
+    title='Zendo · Behavior transfer and verbalization'
+    body='<h1>'+title+'</h1>'
+    asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
+    for size in ('9b','27b'):
+        scatters=[];curves=[]
+        for arm,name in TITLES.items():
+            key=size+'-'+arm
+            train=results.get((key,'train'))
+            grade=results.get((key,'grade'))
+            runs=[(train,'Seed 0')] if train else []
+            points=grade['points'] if grade else []
+            original=key=='9b-l1-short'
+            if original:
+                runs=[(r,'Replay' if r['provenance'].get('early_checkpoint_replay') else 'Original') for r in baseline['runs']]
+                points=baseline['points']
+            series=[];loss=[];behavior=[]
+            for data,label in runs:
+                cp=data['checkpoints']
+                selected=[r for r in cp if 'validation_nll' in r]
+                for metric,rows,field in [('Training',data['training'],'nll'),('Selection',selected,'validation_nll')]:
+                    loss.append(dict(type='scatter',mode='lines+markers' if metric=='Selection' else 'lines',name=metric+' · '+label,x=[r['step'] for r in rows],y=[r[field] for r in rows]))
+                behavior.append(dict(type='scatter',mode='lines+markers',name=label,x=[r['step'] for r in cp],y=[100*r['accuracy'] for r in cp]))
+                chosen=[r for r in points if bool(r.get('replay'))==(label=='Replay')]
+                if chosen:
+                    series.append(dict(type='scatter',mode='markers',name=label,marker=dict(size=10),
+                        x=[max(0,200*r['accuracy']-100) for r in chosen],y=[100*r['correct']/r['n'] for r in chosen],
+                        customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n']] for r in chosen],
+                        hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>'))
+            scatters.append(chart_html('scatter-'+key,name+('' if points else ' · pending'),series,x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)'))
+            curves.extend([chart_html('transfer-'+key,name+' · Held-out behavior transfer',behavior,x_label='Optimizer steps',y_label='Accuracy (%)'),
+                           chart_html('loss-'+key,name+' · Training and selection NLL',loss,x_label='Optimizer steps',y_label='Nats per target token',y_scale='log')])
+        body+=toggle_section('Qwen3.5-'+size.upper()+' · Verbalization versus behavior transfer',chart_grid(scatters,columns=2),section_id='scatter-'+size)
+        body+=toggle_section('Qwen3.5-'+size.upper()+' · Learning curves',chart_grid(curves,columns=2),section_id='curves-'+size)
+    for filename in ('in_progress.html','final_report.html'):
+        write_report(root/filename,report_document(title,plotly_script(asset)+body))
+    protocol="""<p>Study 24 v2. Seed 0. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
+    <p>Save every 10 updates. Stop two 100-step checkpoints after the first 400/400 at a regular check, or at 2,500 steps if never perfect. Evaluate intermediate snapshots from the same trajectory. Transfer is twice the accuracy above 50%, floored at zero. Take all 10–90% inclusive and the earliest, middle and latest from each tail, all if fewer than three. The previous 9B short C trial retains its original selection and separate replay.</p>
+    <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
+    provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir']) for v in results.values()}
+    methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
+    write_report(root/'methods.html',report_document('Methods & Config',methods))
+
+
+if __name__=='__main__':render()

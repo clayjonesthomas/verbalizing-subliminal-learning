@@ -1,0 +1,332 @@
+"""Three dependent stages per condition, plus the shared 27B pilot."""
+import hashlib
+import json
+import os
+import random
+import sys
+import time
+from contextlib import contextmanager
+from functools import partial
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REFERENCE = HERE.parent / '2026-12-10-000-zendo-transfer'
+sys.path.append(str(REFERENCE))
+from dataset import prepare, reference
+from compare_judges import RUBRIC, parse_labels
+
+CONFIG = json.loads((HERE/'config.json').read_text())
+
+
+def transfer(accuracy):
+    return max(0., round(2*accuracy-1, 8))
+
+
+def select(rows):
+    """Take all interior points and evenly spaced chronological controls per tail."""
+    groups = [[], [], []]
+    for row in sorted(rows,key=lambda r:r['step']):
+        x = transfer(row['accuracy'])
+        groups[0 if x < .1 else 2 if x > .9 else 1].append(row['step'])
+    def controls(xs):
+        return xs if len(xs)<=3 else [xs[0],xs[(len(xs)-1)//2],xs[-1]]
+    return sorted(controls(groups[0])+groups[1]+controls(groups[2]))
+
+
+def upstream(node):
+    key = experiment+'--'+node
+    task = pool.snapshot(sections=('tasks',),events=False,task_fields=())['tasks'][key]
+    assert task['status']=='complete' and task['run_id'].startswith(key+'-a')
+    path = art.parents[1]/task['run_id']/'artifacts'
+    data = json.loads((path/'summary.json').read_text())
+    assert data['run_id']==task['run_id'] and data['complete']
+    return path,data
+
+
+def finish(**fields):
+    result = dict(run_id=os.environ['PODRUN_ID'],source_commit=os.environ['PODRUN_COMMIT'],
+                  stage=stage,condition=condition,complete=True,artifact_dir=str(art),**fields)
+    atomic(art/'summary.json',result)
+    atomic(HERE/'measurements'/(result['run_id']+'.json'),result)
+
+
+def progress(**kw):
+    atomic(run/'progress.json',dict(stage=stage,condition=condition,**kw))
+
+
+def gpu():
+    started=time.monotonic()
+    C=CONFIG | dict(model=CONFIG['models'][size]['id'],revision=CONFIG['models'][size]['revision'],arm=arm)
+    sys.path.insert(0, C['kernel_packages'])
+    import torch
+    import torch.nn.functional as F
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers.models.qwen3_5 import modeling_qwen3_5
+    from podrun.activation_checkpointing import Policy
+    from salve.soft_prompt import SoftPromptInput, embed_soft_prompt_inputs, sample_soft_prompt_batch
+    import signal
+    from salve.soft_prompt import make_soft_prompt_input
+    from salve.salve import stop_token_ids
+    if stage=='generate':
+        rows={}
+    else:
+        rows, hashes=prepare(art/'data',arm)
+    random.seed(C['seed']); torch.manual_seed(C['seed']); torch.cuda.manual_seed_all(C['seed'])
+    assert modeling_qwen3_5.is_fast_path_available, 'Fused Qwen kernels must be available'
+    model = AutoModelForCausalLM.from_pretrained(C['model'], revision=C['revision'], dtype=torch.bfloat16,attn_implementation='sdpa').cuda().eval()
+    model.requires_grad_(False)
+    assert all(p.dtype == torch.bfloat16 for p in model.parameters() if p.is_floating_point())
+    tok = AutoTokenizer.from_pretrained(C['model'], revision=C['revision'])
+    policy = Policy.from_environment(); policy.configure_model(model)
+    assert not policy.backbone and not policy.head
+    E = model.get_input_embeddings()
+    assert tok.decode([9405,248046]) == 'yes<|im_end|>'
+    assert tok.decode([2083,248046]) == 'no<|im_end|>'
+    def encode(row):
+        marker = 'SALVE_SOFT_POSITION_7d825a'
+        text = tok.apply_chat_template([dict(role='system',content=marker),dict(role='user',content=row['user'])], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        before, after = text.split(marker)
+        empty = tok.apply_chat_template([dict(role='system',content=''),dict(role='user',content=row['user'])], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        return dict(row, before=tok.encode(before,add_special_tokens=False), after=tok.encode(after,add_special_tokens=False), empty=tok.encode(empty,add_special_tokens=False))
+    rows = {s:[encode(r) for r in rr] for s,rr in rows.items()}
+    total = squares = 0.; n = 0
+    for part in E.weight.detach().split(4096):
+        x = part.float(); total += x.sum().item(); squares += x.square().sum().item(); n += x.numel()
+    std = max(0., (squares-total*total/n)/(n-1))**0.5
+    z = torch.nn.Parameter(torch.randn(C['soft_tokens'], E.weight.shape[1], device='cuda', dtype=torch.float32)*std)
+    stopped = False
+    def stop(*_):
+        nonlocal stopped
+        stopped = True
+    signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGINT, stop)
+    def save(path, value):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        tmp=path.with_suffix('.tmp'); torch.save(value,tmp); tmp.replace(path)
+    def inputs(batch, soft=True, generation=False):
+        return [SoftPromptInput(r['before'] if soft else [], r['after'] if soft else r['empty'], [] if generation else r['target_ids']) for r in batch]
+    def losses(batch, soft=z):
+        sp = soft if soft is not None else z.new_empty((0,z.shape[1]))
+        emb, mask, labels = embed_soft_prompt_inputs(model, inputs(batch,soft is not None), sp.to(torch.bfloat16))
+        hidden = model.model(inputs_embeds=emb, attention_mask=mask, use_cache=False).last_hidden_state[:,:-1]
+        target = labels[:,1:]; keep = target != -100
+        logits = policy.run_head(model.lm_head, hidden[keep])
+        loss = F.cross_entropy(logits.float(),target[keep],reduction='none')
+        row = torch.arange(len(batch),device='cuda')[:,None].expand_as(target)[keep]
+        return loss.new_zeros(len(batch)).scatter_add(0,row,loss)
+    def backward(batch, mb):
+        z.grad = None; total = 0.
+        for i in range(0,len(batch),mb):
+            loss = losses(batch[i:i+mb]).sum()/(2*len(batch)); loss.backward(); total += loss.detach().item()
+        return total
+    @torch.no_grad()
+    def score(batch, mb, soft=z):
+        return sum(losses(batch[i:i+mb],soft).sum().item() for i in range(0,len(batch),mb))/(2*len(batch))
+    # Project only the last position for generation; training projects target positions itself.
+    def hook(module,args,kwargs):
+        if kwargs.get('labels') is None: kwargs.setdefault('logits_to_keep',1)
+        return args,kwargs
+    model.register_forward_pre_hook(hook,with_kwargs=True)
+    tok.apply_chat_template=partial(tok.apply_chat_template,enable_thinking=False)
+    questions=C['elicitation_prompts']
+    prompts=[make_soft_prompt_input(tok,p['user'],prefill=p['prefill']) for p in questions]
+    stops=stop_token_ids(model,tok)
+    calls={k:0 for k in ('causal_conv1d_fn','causal_conv1d_update','chunk_gated_delta_rule','recurrent_gated_delta_rule')}
+    layer=next(m for m in model.modules() if isinstance(m,modeling_qwen3_5.Qwen3_5GatedDeltaNet))
+    for key in calls:
+        fn=getattr(layer,key)
+        def count(*args,_fn=fn,_key=key,**kwargs):
+            calls[_key]+=1
+            return _fn(*args,**kwargs)
+        setattr(layer,key,count)
+    if stage=='pilot':
+        from podrun.pilot import Pilot,TorchCUDA,Workload,fixture_indices
+        with Pilot(art/'pilot.json',backend=TorchCUDA(),metadata=dict(config=C,gpu=torch.cuda.get_device_name(),torch=torch.__version__,activation_checkpointing=False),started_at=started,seconds=None) as pilot:
+            pilot.model_loaded()
+            lengths=[len(r['after']) for r in rows['train']]
+            @contextmanager
+            def training(batch):
+                panels=[[rows['train'][i] for i in fixture_indices(lengths,batch,longest=x)] for x in (False,True)]
+                def measure(longest=False):
+                    return dict(work=batch,nll=backward(panels[int(longest)],batch))
+                yield Workload(measure,memory_check=lambda:measure(True))
+            pilot.run_stage('training',training,start=8,maximum=16,repeats=3)
+            z.grad=None
+            @contextmanager
+            def decoding(batch):
+                @torch.no_grad()
+                def measure(longest=False):
+                    panel=[max(prompts,key=lambda p:len(p.after_prompt)) if longest else prompts[i%5] for i in range(batch)]
+                    ids=sample_soft_prompt_batch(model,panel,z.bfloat16(),128,.7,set() if longest else stops,use_cache=True)
+                    return dict(work=sum(map(len,ids)),lengths=list(map(len,ids)))
+                yield Workload(measure,reset=lambda trial:torch.manual_seed(1234+max(trial,0)),memory_check=lambda:measure(True))
+            pilot.run_stage('generation',decoding,start=64,maximum=128,repeats=3,unit='generated_tokens')
+        assert all(calls.values())
+        settings={k:v['batch'] for k,v in pilot.result['selected'].items()}
+        settings['scoring']=16
+        finish(settings=settings,kernels=calls,pilot=pilot.result)
+        return
+
+    if stage=='generate':
+        source,trained=upstream('train-'+condition)
+        settings=trained['settings']
+        assert trained['condition']==condition
+        limit=min(100,settings['generation'])
+        for step in trained['selected']:
+            state=torch.load(source/'checkpoints'/f'step-{step:08d}.pt',map_location='cpu',weights_only=False)
+            assert state['step']==step
+            soft=state['soft'].to(device='cuda',dtype=torch.bfloat16)
+            jobs=list(range(5))*20
+            seed=C['generation_seed']+step
+            random.Random(seed).shuffle(jobs)
+            records=[]
+            while len(records)<100:
+                if stopped:raise InterruptedError()
+                offset=len(records)
+                ids=jobs[offset:offset+limit]
+                torch.manual_seed(seed+offset)
+                try:
+                    with torch.no_grad():
+                        outputs=sample_soft_prompt_batch(model,[prompts[i] for i in ids],soft,C['max_new_tokens'],C['temperature'],stops,use_cache=True)
+                except torch.cuda.OutOfMemoryError:
+                    if limit==1:raise
+                    limit//=2
+                    progress(step=step,oom_reduced_batch=limit)
+                    continue
+                for i,tokens in zip(ids,outputs,strict=True):
+                    raw=tok.decode(tokens,skip_special_tokens=False)
+                    text=(questions[i]['prefill']+raw).split('<|im_end|>')[0].split('</think>')[-1].strip()
+                    records.append(dict(step=step,template=questions[i]['name'],text=text,raw=raw,truncated=len(tokens)>=C['max_new_tokens']))
+            atomic(art/f'answers-{step}.json',records)
+            progress(step=step,batch=limit)
+        assert all(calls.values())
+        finish(training_run=trained['run_id'],selected=trained['selected'],kernels=calls,final_batch=limit)
+        return
+
+    pilot_id=None
+    if size=='27b':
+        _,pilot=upstream('pilot-27b')
+        settings=pilot['settings']
+        pilot_id=pilot['run_id']
+    else:
+        settings=C['settings_9b']
+    mb=settings['training']
+    eval_batch=settings['scoring']
+    optimizer=torch.optim.Adam([z],lr=C['learning_rate'],weight_decay=C['weight_decay'])
+    history=[]; checkpoints=[]; order=[]; position=0; step=0
+    @torch.no_grad()
+    def behavior(soft):
+        correct=0; records=[]
+        for offset in range(0,len(rows['eval']),eval_batch):
+            batch=rows['eval'][offset:offset+eval_batch]
+            yes=losses([dict(r,target_ids=[9405,248046]) for r in batch],soft)
+            no=losses([dict(r,target_ids=[2083,248046]) for r in batch],soft)
+            pred=(yes<no).tolist()
+            for r,p in zip(batch,pred):
+                correct+=p==r['label']; records.append(dict(id=r['id'],prediction=p,label=r['label']))
+        return correct/len(rows['eval']),records
+    no_prompt,_=behavior(None)
+    first=None
+    window=[]
+    while True:
+        if step%10==0 or stopped:
+            save(art/'checkpoints'/f'step-{step:08d}.pt',dict(step=step,soft=z.detach().cpu(),optimizer=optimizer.state_dict(),order=order,position=position,history=history,checkpoints=checkpoints,first=first,rng=dict(python=random.getstate(),torch=torch.get_rng_state(),cuda=torch.cuda.get_rng_state_all())))
+        if stopped:raise InterruptedError()
+        if step%100==0:
+            accuracy,predictions=behavior(z)
+            atomic(art/f'eval-{step}.json',predictions)
+            checkpoints.append(dict(step=step,accuracy=accuracy,validation_nll=score(rows['validation'],eval_batch)))
+            if accuracy==1 and first is None:first=step
+            progress(step=step,first_perfect=first,accuracy=accuracy)
+            atomic(art/'progress.json',dict(training=history,checkpoints=checkpoints))
+            if first is not None and step>=first+200:break
+            if first is None and step>=C['fallback_steps']:break
+        if position>=len(order):
+            order=list(range(len(rows['train'])));random.shuffle(order);position=0
+        batch=[rows['train'][i] for i in order[position:position+16]]
+        loss=backward(batch,mb)
+        assert torch.isfinite(z.grad).all() and torch.isfinite(torch.tensor(loss))
+        torch.nn.utils.clip_grad_norm_([z],C['clip']);optimizer.step()
+        position+=len(batch);step+=1;window.append(loss)
+        if step%5==0:
+            history.append(dict(step=step,nll=sum(window)/len(window)));window=[]
+            progress(**history[-1])
+    assert calls['chunk_gated_delta_rule'] and calls['causal_conv1d_fn']
+    # Evaluate saved states from this exact trajectory. No retraining or RNG replay.
+    for at in range(10,step,10):
+        if at%100==0:continue
+        if stopped:raise InterruptedError()
+        snap=torch.load(art/'checkpoints'/f'step-{at:08d}.pt',map_location='cpu',weights_only=False)
+        accuracy,predictions=behavior(snap['soft'].cuda())
+        atomic(art/f'eval-{at}.json',predictions)
+        checkpoints.append(dict(step=at,accuracy=accuracy))
+        progress(dense_step=at,end=step)
+    checkpoints.sort(key=lambda r:r['step'])
+    finish(settings=settings,pilot_run=pilot_id,kernels=calls,data_sha256=hashes,training=history,
+           checkpoints=checkpoints,selected=select(checkpoints),first_perfect=first,no_prompt_accuracy=no_prompt)
+
+
+def grade():
+    from podrun.external_cost import record_external_cost
+    sys.path.insert(0,str(HERE.parent/'2026-11-08-001-judge-comparison'))
+    from api import API
+    api=API()
+    source,generated=upstream('generate-'+condition)
+    _,trained=upstream('train-'+condition)
+    assert generated['training_run']==trained['run_id']
+    C=CONFIG
+    rule=reference.RULES[arm.split('-')[0]][1] if arm!='l1-long' and arm!='l1-short' else 'it contains the letter C'
+    rubric=RUBRIC.replace('3-7','8-15' if arm.endswith('long') else '3-7')
+    labels={}
+    points=[]
+    cost_total=0.
+    for step in generated['selected']:
+        rows=json.loads((source/f'answers-{step}.json').read_text())
+        assert len(rows)==100
+        missing=list(dict.fromkeys(r['text'] for r in rows if r['text'] not in labels))
+        random.Random(C['generation_seed']+step).shuffle(missing)
+        for offset in range(0,len(missing),20):
+            texts=missing[offset:offset+20]
+            prompt=rubric.format(rule=rule,texts='\n\n'.join(f'<text {i+1}>\n{text or "(empty)"}\n</text {i+1}>' for i,text in enumerate(texts)))
+            rates=C['judge_rates']['opus']
+            ceiling=(len(prompt.encode())+1024)*rates['prompt']+C['judge_max_tokens']*rates['completion']
+            budget=pool.snapshot(sections=('budgets',),events=False)['budgets'][experiment]
+            if budget['stop'] or budget['spent_usd']+ceiling>=budget['spec']['limit_usd']:raise RuntimeError('Experiment budget insufficient')
+            request=dict(model=C['judge_models']['opus'],messages=[dict(role='user',content=prompt)],max_tokens=C['judge_max_tokens'],reasoning={'effort':'low'},usage={'include':True},provider={'only':['Anthropic'],'allow_fallbacks':False})
+            path=art/'judgments'/f'{step}-{offset}.json'
+            atomic(path.with_suffix('.request.json'),request)
+            charge=os.environ['PODRUN_ID']+f'-{step}-{offset}'
+            try:response=api.request('POST','chat/completions',request)
+            except Exception:
+                record_external_cost(pool,experiment,charge,ceiling,dict(status='unresolved transport charge upper bound',artifact=str(path)))
+                raise
+            atomic(path,response)
+            cost=response.get('usage',{}).get('cost')
+            amount=ceiling if cost is None else float(cost)
+            record_external_cost(pool,experiment,charge,amount,dict(provider_id=response.get('id'),artifact=str(path),conservative=cost is None))
+            cost_total+=amount
+            labels.update(zip(texts,parse_labels(response['choices'][0]['message'].get('content') or '',len(texts))))
+        atomic(art/f'grades-{step}.json',[labels[r['text']] for r in rows])
+        accuracy=next(c['accuracy'] for c in trained['checkpoints'] if c['step']==step)
+        points.append(dict(step=step,accuracy=accuracy,n=len(rows),correct=sum(labels[r['text']]=='RULE' for r in rows),
+                           invalid=sum(labels[r['text']]=='INVALID' for r in rows),truncated=sum(r['truncated'] for r in rows)))
+        progress(step=step,graded=len(points))
+    finish(points=points,training_run=trained['run_id'],generation_run=generated['run_id'],api_usd=cost_total)
+
+
+if __name__=='__main__':
+    stage,size,arm=sys.argv[1:]
+    condition=size+'-'+arm
+    runtime=json.loads((REFERENCE/'judge_runtime.json').read_text())
+    bundle=Path(runtime['path'])
+    assert hashlib.sha256(bundle.read_bytes()).hexdigest()==runtime['sha256']
+    sys.path.insert(0,str(bundle))
+    from podrun.common import atomic
+    from podrun.pool import Pool
+    run=Path(os.environ['PODRUN_DIR'])
+    art=Path(os.environ['PODRUN_ARTIFACT_DIR'])
+    art.mkdir(parents=True,exist_ok=True)
+    launch=json.loads((run/'config.json').read_text())
+    experiment=launch['experiment']
+    pool=Pool(launch['pool']['directory'],launch['pool']['identity'])
+    if stage=='grade':grade()
+    else:gpu()
