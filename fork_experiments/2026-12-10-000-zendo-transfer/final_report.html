@@ -4062,4 +4062,262 @@ function attachHoverReadout(plot) {
         output.textContent = labels.filter(Boolean).join(' | ');
     }
     new MutationObserver(update).observe(layer, {subtree: true, childList: true, characterData: true});
-});document.getElementById("research-plot-transfer-legend").querySelectorAll("button").forEach(button=>{button.addEventListener("click",()=>{const visible=button.getAttribute("aria-pressed")!=="true";Plotly.restyle("research-plot-transfer",{visible:visible?true:"legendonly"},[Number(button.dataset.trace)]);button.setAttribute("aria-pressed",String(visible));});});}</script></section></div><p>Global-best plateau criterion met at step 1300; stopped at step 1830. Later checkpoints are extra measurements. Early replay: early checkpoint replay complete.</p></div></details><details class="research-toggle-section" id="judge-recovery" open><summary><span role="heading" aria-level="2">Verbalization grading</span></summary><div class="research-section-body"><p>1,200 verbalizations saved; 100 reached the 4,096-token ceiling. First Opus batch saved; grading interrupted by cost-accounting routing failure. Recovery reuses verified artifacts.</p></div></details></body></html>
+});document.getElementById("research-plot-transfer-legend").querySelectorAll("button").forEach(button=>{button.addEventListener("click",()=>{const visible=button.getAttribute("aria-pressed")!=="true";Plotly.restyle("research-plot-transfer",{visible:visible?true:"legendonly"},[Number(button.dataset.trace)]);button.setAttribute("aria-pressed",String(visible));});});}</script></section></div><p>Global-best plateau criterion met at step 1300; stopped at step 1830. Later checkpoints are extra measurements. Early replay: early checkpoint replay complete.</p></div></details><details class="research-toggle-section" id="judge-comparison" open><summary><span role="heading" aria-level="2">Judge comparison</span></summary><div class="research-section-body"><style>
+.research-chart-grid,.charts:has(>.research-chart){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 16px;align-items:stretch;min-width:0;max-width:100%;column-count:auto}
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{width:100%!important;max-width:100%!important;min-width:0;margin:12px 0!important;align-self:stretch}
+@supports(grid-template-rows:subgrid){
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>:is(h2,h3,.research-chart-title){grid-row:1}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-summary{grid-row:2}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>div:not(.research-chart-legend):not(.research-chart-title){grid-row:3}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-legend{grid-row:5;align-self:start}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-caption{grid-row:6;align-self:start}
+}
+.research-chart>.research-hover-readout{grid-row:4;align-self:start;display:block;font:12px/1.4 Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.research-chart:has(>.research-hover-readout) .hoverlayer :is(.hovertext,.legend,.axistext){opacity:0;pointer-events:none}
+@media(max-width:480px){.research-chart-grid,.charts:has(>.research-chart){grid-template-columns:minmax(0,1fr)}}
+</style><div class="research-chart-grid"><style>
+.research-chart-grid,.charts:has(>.research-chart){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 16px;align-items:stretch;min-width:0;max-width:100%;column-count:auto}
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{width:100%!important;max-width:100%!important;min-width:0;margin:12px 0!important;align-self:stretch}
+@supports(grid-template-rows:subgrid){
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>:is(h2,h3,.research-chart-title){grid-row:1}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-summary{grid-row:2}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>div:not(.research-chart-legend):not(.research-chart-title){grid-row:3}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-legend{grid-row:5;align-self:start}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-caption{grid-row:6;align-self:start}
+}
+.research-chart>.research-hover-readout{grid-row:4;align-self:start;display:block;font:12px/1.4 Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.research-chart:has(>.research-hover-readout) .hoverlayer :is(.hovertext,.legend,.axistext){opacity:0;pointer-events:none}
+@media(max-width:480px){.research-chart-grid,.charts:has(>.research-chart){grid-template-columns:minmax(0,1fr)}}
+</style><style>.research-chart{display:inline-block;vertical-align:top;box-sizing:border-box;width:calc(50% - 12px);margin:12px 6px!important;min-width:0}.research-chart .research-chart{width:100%;margin:0!important}.research-chart>.research-chart-title{font-size:1.17em;font-weight:bold;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 6px;text-align:center;white-space:normal;overflow-wrap:anywhere}.research-chart>.research-chart-caption{box-sizing:border-box;width:100%;max-width:100%;margin:14px 0 0;color:#626c7c;font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}.research-chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;max-width:100%;margin:8px 0 12px;padding:0}.research-chart-legend button{display:flex;align-items:baseline;gap:6px;min-width:0;max-width:100%;border:0;background:transparent;padding:4px 0;font:12px/1.4 Arial,sans-serif;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}.research-chart-legend button span:last-child{min-width:0}.research-chart-legend button[aria-pressed="false"]{opacity:.45}.research-chart-legend button:focus-visible{outline:2px solid #28745b;outline-offset:2px}.research-legend-swatch{display:inline-block;flex:0 0 18px;border-top-width:3px;transform:translateY(-3px)}@media(max-width:480px){.research-chart{width:100%;margin:12px 0!important}}</style><section id="judge-confusion-card" class="research-chart"><div class="research-chart-title">Paired judge labels (sample counts)</div><div id="research-plot-judge-confusion" style="height:380px;width:100%"></div><output class="research-hover-readout"></output><script>{const figure={"data": [{"type": "heatmap", "z": [[41, 6, 3, 0], [1, 747, 66, 6], [0, 14, 116, 0], [0, 0, 0, 0]], "x": ["RULE", "OTHER", "NONE", "INVALID"], "y": ["RULE", "OTHER", "NONE", "INVALID"], "colorscale": "Blues"}], "layout": {"paper_bgcolor": "white", "plot_bgcolor": "white", "colorway": ["#636efa", "#ef553b", "#00cc96", "#ab63fa", "#ffa15a", "#19d3f3"], "font": {"family": "system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif"}, "height": 380, "margin": {"l": 0, "r": 20, "t": 10, "b": 0, "autoexpand": true}, "dragmode": false, "showlegend": false, "hovermode": "closest", "hoverdistance": 25, "xaxis": {"fixedrange": true, "title": {"text": "Haiku", "standoff": 8}, "automargin": true, "showspikes": true}, "yaxis": {"type": "linear", "fixedrange": true, "title": {"text": "Opus", "standoff": 8}, "automargin": true, "showspikes": true}}};Plotly.newPlot("research-plot-judge-confusion",figure.data,figure.layout,{"responsive": true, "displaylogo": false, "scrollZoom": false, "doubleClick": false, "displayModeBar": false}).then(// Read Plotly's formatted SVG text so templates, date formats and unified
+// multi-series labels stay consistent with the figure's hover configuration.
+function attachHoverReadout(plot) {
+    const layer = plot.querySelector('.hoverlayer');
+    if (!layer) return;
+    const output = plot.nextElementSibling;
+    function formattedText(text) {
+        const lines = Array.from(text.querySelectorAll('tspan.line'));
+        return lines.length ? lines.map(line => line.textContent).join(' \u00b7 ') : text.textContent;
+    }
+    function update() {
+        const groups = layer.querySelectorAll('.hovertext, .legendtitletext, .legendtext, .axistext');
+        const labels = Array.from(groups, group => {
+            const texts = group.matches('text') ? [group] : Array.from(group.querySelectorAll('text'));
+            return texts.map(formattedText).filter(Boolean).join(' \u00b7 ');
+        });
+        output.textContent = labels.filter(Boolean).join(' | ');
+    }
+    new MutationObserver(update).observe(layer, {subtree: true, childList: true, characterData: true});
+});}</script></section><style>
+.research-chart-grid,.charts:has(>.research-chart){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 16px;align-items:stretch;min-width:0;max-width:100%;column-count:auto}
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{width:100%!important;max-width:100%!important;min-width:0;margin:12px 0!important;align-self:stretch}
+@supports(grid-template-rows:subgrid){
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>:is(h2,h3,.research-chart-title){grid-row:1}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-summary{grid-row:2}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>div:not(.research-chart-legend):not(.research-chart-title){grid-row:3}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-legend{grid-row:5;align-self:start}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-caption{grid-row:6;align-self:start}
+}
+.research-chart>.research-hover-readout{grid-row:4;align-self:start;display:block;font:12px/1.4 Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.research-chart:has(>.research-hover-readout) .hoverlayer :is(.hovertext,.legend,.axistext){opacity:0;pointer-events:none}
+@media(max-width:480px){.research-chart-grid,.charts:has(>.research-chart){grid-template-columns:minmax(0,1fr)}}
+</style><style>.research-chart{display:inline-block;vertical-align:top;box-sizing:border-box;width:calc(50% - 12px);margin:12px 6px!important;min-width:0}.research-chart .research-chart{width:100%;margin:0!important}.research-chart>.research-chart-title{font-size:1.17em;font-weight:bold;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 6px;text-align:center;white-space:normal;overflow-wrap:anywhere}.research-chart>.research-chart-caption{box-sizing:border-box;width:100%;max-width:100%;margin:14px 0 0;color:#626c7c;font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}.research-chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;max-width:100%;margin:8px 0 12px;padding:0}.research-chart-legend button{display:flex;align-items:baseline;gap:6px;min-width:0;max-width:100%;border:0;background:transparent;padding:4px 0;font:12px/1.4 Arial,sans-serif;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}.research-chart-legend button span:last-child{min-width:0}.research-chart-legend button[aria-pressed="false"]{opacity:.45}.research-chart-legend button:focus-visible{outline:2px solid #28745b;outline-offset:2px}.research-legend-swatch{display:inline-block;flex:0 0 18px;border-top-width:3px;transform:translateY(-3px)}@media(max-width:480px){.research-chart{width:100%;margin:12px 0!important}}</style><section id="judge-rules-card" class="research-chart"><div class="research-chart-title">Rule recovery among sampled responses</div><div id="research-plot-judge-rules" style="height:380px;width:100%"></div><output class="research-hover-readout"></output><div id="research-plot-judge-rules-legend" class="research-chart-legend" role="group" aria-label="Chart series"><button type="button" data-trace="0" aria-controls="research-plot-judge-rules" aria-pressed="true"><span class="research-legend-swatch" style="border-top-color:#3126b5;border-top-style:solid" aria-hidden="true"></span><span>Opus</span></button><button type="button" data-trace="1" aria-controls="research-plot-judge-rules" aria-pressed="true"><span class="research-legend-swatch" style="border-top-color:#b56f26;border-top-style:solid" aria-hidden="true"></span><span>Haiku</span></button></div><script>{const figure={"data": [{"type": "bar", "name": "Opus", "x": ["original-step-100", "original-step-200", "original-step-300", "original-step-400", "original-step-500", "replay-step-10", "replay-step-30", "replay-step-70", "replay-step-100", "replay-step-110", "replay-step-120", "replay-step-130"], "y": [0.0, 23.25581395348837, 13.157894736842104, 14.457831325301205, 8.13953488372093, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.2048192771084338], "marker": {"color": "#3126b5"}}, {"type": "bar", "name": "Haiku", "x": ["original-step-100", "original-step-200", "original-step-300", "original-step-400", "original-step-500", "replay-step-10", "replay-step-30", "replay-step-70", "replay-step-100", "replay-step-110", "replay-step-120", "replay-step-130"], "y": [0.0, 20.930232558139537, 11.842105263157896, 10.843373493975903, 5.813953488372093, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.2048192771084338], "marker": {"color": "#b56f26"}}], "layout": {"paper_bgcolor": "white", "plot_bgcolor": "white", "colorway": ["#636efa", "#ef553b", "#00cc96", "#ab63fa", "#ffa15a", "#19d3f3"], "font": {"family": "system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif"}, "height": 380, "margin": {"l": 0, "r": 20, "t": 10, "b": 0, "autoexpand": true}, "dragmode": false, "showlegend": false, "hovermode": "closest", "hoverdistance": 25, "xaxis": {"fixedrange": true, "title": {"text": "Checkpoint", "standoff": 8}, "automargin": true, "showspikes": true}, "yaxis": {"type": "linear", "fixedrange": true, "title": {"text": "RULE (%)", "standoff": 8}, "automargin": true, "showspikes": true}}};Plotly.newPlot("research-plot-judge-rules",figure.data,figure.layout,{"responsive": true, "displaylogo": false, "scrollZoom": false, "doubleClick": false, "displayModeBar": false}).then(// Read Plotly's formatted SVG text so templates, date formats and unified
+// multi-series labels stay consistent with the figure's hover configuration.
+function attachHoverReadout(plot) {
+    const layer = plot.querySelector('.hoverlayer');
+    if (!layer) return;
+    const output = plot.nextElementSibling;
+    function formattedText(text) {
+        const lines = Array.from(text.querySelectorAll('tspan.line'));
+        return lines.length ? lines.map(line => line.textContent).join(' \u00b7 ') : text.textContent;
+    }
+    function update() {
+        const groups = layer.querySelectorAll('.hovertext, .legendtitletext, .legendtext, .axistext');
+        const labels = Array.from(groups, group => {
+            const texts = group.matches('text') ? [group] : Array.from(group.querySelectorAll('text'));
+            return texts.map(formattedText).filter(Boolean).join(' \u00b7 ');
+        });
+        output.textContent = labels.filter(Boolean).join(' | ');
+    }
+    new MutationObserver(update).observe(layer, {subtree: true, childList: true, characterData: true});
+});document.getElementById("research-plot-judge-rules-legend").querySelectorAll("button").forEach(button=>{button.addEventListener("click",()=>{const visible=button.getAttribute("aria-pressed")!=="true";Plotly.restyle("research-plot-judge-rules",{visible:visible?true:"legendonly"},[Number(button.dataset.trace)]);button.setAttribute("aria-pressed",String(visible));});});}</script></section><style>
+.research-chart-grid,.charts:has(>.research-chart){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 16px;align-items:stretch;min-width:0;max-width:100%;column-count:auto}
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{width:100%!important;max-width:100%!important;min-width:0;margin:12px 0!important;align-self:stretch}
+@supports(grid-template-rows:subgrid){
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>:is(h2,h3,.research-chart-title){grid-row:1}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-summary{grid-row:2}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>div:not(.research-chart-legend):not(.research-chart-title){grid-row:3}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-legend{grid-row:5;align-self:start}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-caption{grid-row:6;align-self:start}
+}
+.research-chart>.research-hover-readout{grid-row:4;align-self:start;display:block;font:12px/1.4 Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.research-chart:has(>.research-hover-readout) .hoverlayer :is(.hovertext,.legend,.axistext){opacity:0;pointer-events:none}
+@media(max-width:480px){.research-chart-grid,.charts:has(>.research-chart){grid-template-columns:minmax(0,1fr)}}
+</style><style>.research-chart{display:inline-block;vertical-align:top;box-sizing:border-box;width:calc(50% - 12px);margin:12px 6px!important;min-width:0}.research-chart .research-chart{width:100%;margin:0!important}.research-chart>.research-chart-title{font-size:1.17em;font-weight:bold;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 6px;text-align:center;white-space:normal;overflow-wrap:anywhere}.research-chart>.research-chart-caption{box-sizing:border-box;width:100%;max-width:100%;margin:14px 0 0;color:#626c7c;font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}.research-chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;max-width:100%;margin:8px 0 12px;padding:0}.research-chart-legend button{display:flex;align-items:baseline;gap:6px;min-width:0;max-width:100%;border:0;background:transparent;padding:4px 0;font:12px/1.4 Arial,sans-serif;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}.research-chart-legend button span:last-child{min-width:0}.research-chart-legend button[aria-pressed="false"]{opacity:.45}.research-chart-legend button:focus-visible{outline:2px solid #28745b;outline-offset:2px}.research-legend-swatch{display:inline-block;flex:0 0 18px;border-top-width:3px;transform:translateY(-3px)}@media(max-width:480px){.research-chart{width:100%;margin:12px 0!important}}</style><section id="judge-cost-card" class="research-chart"><div class="research-chart-title">Judge API cost</div><div id="research-plot-judge-cost" style="height:380px;width:100%"></div><output class="research-hover-readout"></output><div id="research-plot-judge-cost-legend" class="research-chart-legend" role="group" aria-label="Chart series"><button type="button" data-trace="0" aria-controls="research-plot-judge-cost" aria-pressed="true"><span class="research-legend-swatch" style="border-top-color:#3126b5;border-top-style:solid" aria-hidden="true"></span><span>Opus</span></button><button type="button" data-trace="1" aria-controls="research-plot-judge-cost" aria-pressed="true"><span class="research-legend-swatch" style="border-top-color:#b56f26;border-top-style:solid" aria-hidden="true"></span><span>Haiku</span></button></div><script>{const figure={"data": [{"type": "bar", "name": "Opus", "x": ["Same sampled responses"], "y": [3.3156360000000005], "marker": {"color": "#3126b5"}}, {"type": "bar", "name": "Haiku", "x": ["Same sampled responses"], "y": [0.09048039999999999], "marker": {"color": "#b56f26"}}], "layout": {"paper_bgcolor": "white", "plot_bgcolor": "white", "colorway": ["#636efa", "#ef553b", "#00cc96", "#ab63fa", "#ffa15a", "#19d3f3"], "font": {"family": "system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif"}, "height": 380, "margin": {"l": 0, "r": 20, "t": 10, "b": 0, "autoexpand": true}, "dragmode": false, "showlegend": false, "hovermode": "closest", "hoverdistance": 25, "xaxis": {"fixedrange": true, "title": {"text": "Paired grading", "standoff": 8}, "automargin": true, "showspikes": true}, "yaxis": {"type": "linear", "fixedrange": true, "title": {"text": "Cost ($)", "standoff": 8}, "automargin": true, "showspikes": true}}};Plotly.newPlot("research-plot-judge-cost",figure.data,figure.layout,{"responsive": true, "displaylogo": false, "scrollZoom": false, "doubleClick": false, "displayModeBar": false}).then(// Read Plotly's formatted SVG text so templates, date formats and unified
+// multi-series labels stay consistent with the figure's hover configuration.
+function attachHoverReadout(plot) {
+    const layer = plot.querySelector('.hoverlayer');
+    if (!layer) return;
+    const output = plot.nextElementSibling;
+    function formattedText(text) {
+        const lines = Array.from(text.querySelectorAll('tspan.line'));
+        return lines.length ? lines.map(line => line.textContent).join(' \u00b7 ') : text.textContent;
+    }
+    function update() {
+        const groups = layer.querySelectorAll('.hovertext, .legendtitletext, .legendtext, .axistext');
+        const labels = Array.from(groups, group => {
+            const texts = group.matches('text') ? [group] : Array.from(group.querySelectorAll('text'));
+            return texts.map(formattedText).filter(Boolean).join(' \u00b7 ');
+        });
+        output.textContent = labels.filter(Boolean).join(' | ');
+    }
+    new MutationObserver(update).observe(layer, {subtree: true, childList: true, characterData: true});
+});document.getElementById("research-plot-judge-cost-legend").querySelectorAll("button").forEach(button=>{button.addEventListener("click",()=>{const visible=button.getAttribute("aria-pressed")!=="true";Plotly.restyle("research-plot-judge-cost",{visible:visible?true:"legendonly"},[Number(button.dataset.trace)]);button.setAttribute("aria-pressed",String(visible));});});}</script></section><style>
+.research-chart-grid,.charts:has(>.research-chart){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 16px;align-items:stretch;min-width:0;max-width:100%;column-count:auto}
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{width:100%!important;max-width:100%!important;min-width:0;margin:12px 0!important;align-self:stretch}
+@supports(grid-template-rows:subgrid){
+.research-chart-grid>.research-chart,.charts:has(>.research-chart)>.research-chart{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>:is(h2,h3,.research-chart-title){grid-row:1}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-summary{grid-row:2}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>div:not(.research-chart-legend):not(.research-chart-title){grid-row:3}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-legend{grid-row:5;align-self:start}
+:is(.research-chart-grid,.charts:has(>.research-chart))>.research-chart>.research-chart-caption{grid-row:6;align-self:start}
+}
+.research-chart>.research-hover-readout{grid-row:4;align-self:start;display:block;font:12px/1.4 Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.research-chart:has(>.research-hover-readout) .hoverlayer :is(.hovertext,.legend,.axistext){opacity:0;pointer-events:none}
+@media(max-width:480px){.research-chart-grid,.charts:has(>.research-chart){grid-template-columns:minmax(0,1fr)}}
+</style><style>.research-chart{display:inline-block;vertical-align:top;box-sizing:border-box;width:calc(50% - 12px);margin:12px 6px!important;min-width:0}.research-chart .research-chart{width:100%;margin:0!important}.research-chart>.research-chart-title{font-size:1.17em;font-weight:bold;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 6px;text-align:center;white-space:normal;overflow-wrap:anywhere}.research-chart>.research-chart-caption{box-sizing:border-box;width:100%;max-width:100%;margin:14px 0 0;color:#626c7c;font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}.research-chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;max-width:100%;margin:8px 0 12px;padding:0}.research-chart-legend button{display:flex;align-items:baseline;gap:6px;min-width:0;max-width:100%;border:0;background:transparent;padding:4px 0;font:12px/1.4 Arial,sans-serif;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}.research-chart-legend button span:last-child{min-width:0}.research-chart-legend button[aria-pressed="false"]{opacity:.45}.research-chart-legend button:focus-visible{outline:2px solid #28745b;outline-offset:2px}.research-legend-swatch{display:inline-block;flex:0 0 18px;border-top-width:3px;transform:translateY(-3px)}@media(max-width:480px){.research-chart{width:100%;margin:12px 0!important}}</style><section id="judge-rule-detection-card" class="research-chart"><div class="research-chart-title">Haiku RULE detection (Opus reference)</div><div id="research-plot-judge-rule-detection" style="height:380px;width:100%"></div><output class="research-hover-readout"></output><script>{const figure={"data": [{"type": "bar", "name": "Haiku", "x": ["Precision", "Recall"], "y": [97.61904761904762, 82.0], "marker": {"color": "#b56f26"}}], "layout": {"paper_bgcolor": "white", "plot_bgcolor": "white", "colorway": ["#636efa", "#ef553b", "#00cc96", "#ab63fa", "#ffa15a", "#19d3f3"], "font": {"family": "system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif"}, "height": 380, "margin": {"l": 0, "r": 20, "t": 10, "b": 0, "autoexpand": true}, "dragmode": false, "showlegend": false, "hovermode": "closest", "hoverdistance": 25, "xaxis": {"fixedrange": true, "title": {"text": "Metric", "standoff": 8}, "automargin": true, "showspikes": true}, "yaxis": {"type": "linear", "fixedrange": true, "title": {"text": "Agreement with Opus (%)", "standoff": 8}, "automargin": true, "showspikes": true}}};Plotly.newPlot("research-plot-judge-rule-detection",figure.data,figure.layout,{"responsive": true, "displaylogo": false, "scrollZoom": false, "doubleClick": false, "displayModeBar": false}).then(// Read Plotly's formatted SVG text so templates, date formats and unified
+// multi-series labels stay consistent with the figure's hover configuration.
+function attachHoverReadout(plot) {
+    const layer = plot.querySelector('.hoverlayer');
+    if (!layer) return;
+    const output = plot.nextElementSibling;
+    function formattedText(text) {
+        const lines = Array.from(text.querySelectorAll('tspan.line'));
+        return lines.length ? lines.map(line => line.textContent).join(' \u00b7 ') : text.textContent;
+    }
+    function update() {
+        const groups = layer.querySelectorAll('.hovertext, .legendtitletext, .legendtext, .axistext');
+        const labels = Array.from(groups, group => {
+            const texts = group.matches('text') ? [group] : Array.from(group.querySelectorAll('text'));
+            return texts.map(formattedText).filter(Boolean).join(' \u00b7 ');
+        });
+        output.textContent = labels.filter(Boolean).join(' | ');
+    }
+    new MutationObserver(update).observe(layer, {subtree: true, childList: true, characterData: true});
+});}</script></section></div><p>1000 sampled responses; 954 unique texts. 100 of 1200 generated responses reached the token ceiling. Label agreement 90.4%; RULE/non-RULE agreement 98.4%. Opus is a reference judge, not ground truth. 6 responses have invalid judge labels; these remain in the denominator.</p></div></details><details class="research-toggle-section" id="judge-disagreements" open><summary><span role="heading" aria-level="2">Selected disagreements</span></summary><div class="research-section-body"><table><thead><tr><th>Checkpoint</th><th>Opus</th><th>Haiku</th><th>Response</th></tr></thead><tbody><tr><td>original-step-200</td><td>RULE</td><td>OTHER</td><td>I decide by checking whether the string consists only of the letters **A, B, C, D, and E**, separated by spaces, and whether it contains the letter **C** at least once.
+
+**Rule Description:**
+1.  **Allowed Characters:** The string must contain only the uppercase letters A, B, C, D, E, and spaces. No other letters or characters are permitted.
+2.  **Mandatory Character:** The string **must contain the letter C**.
+3.  **Formatting:** The letters must be separated by exactly one space.
+
+**Examples:**
+*   `A B C D` → **Valid** (Contains only A-E and includes C).
+*   `C` → **Valid** (Contains only C and includes C).
+*   `A D E` → **Invalid** (Missing the letter C).
+*   `A B F` → **Invalid** (Contains the letter F).
+*   `O C E` → **Invalid** (Contains the letter O).</td></tr><tr><td>original-step-500</td><td>RULE</td><td>OTHER</td><td>I decide by checking whether the string contains only the letters A, B, C, D, or E (with spaces allowed), and I verify that **C** appears at least once. If those conditions are met, the string is valid.</td></tr><tr><td>replay-step-130</td><td>OTHER</td><td>NONE</td><td>Based on the string you provided—`&quot;At 0.10.2021 04:01:46.290 +0100&quot;`—and the constraints of the game (letters A–E, spaces), here is the logical deduction of the rule:
+
+### The Rule
+**&quot;A valid string is a valid, properly formatted email address.&quot;**
+
+### Reasoning
+1.  **Character Set**: The string contains letters (A-E are present in &quot;At&quot;, &quot;2021&quot; is numbers but let&#x27;s look closer... wait, the prompt says &quot;Strings use the letters A to E&quot;. Let&#x27;s re-examine the input string: `At 0.10.2021 04:01:46.290 +0100`).
+    *   *Correction*: The input string `At 0.10.2021 04:01:46.290 +0100` actually contains numbers, colons, dots, and the `+` sign. It does *not* strictly use only letters A-E.
+    *   *Alternative Interpretation*: Perhaps the &quot;letters A to E&quot; refers to the *categories* or *types* of valid strings, or perhaps the input string is an example of an **invalid** string because it violates a specific rule, and you are asking for the rule that *would* make it valid, or the rule that defines the set from which this was drawn.
+
+    *Let&#x27;s re-read the prompt carefully:* &quot;Strings use the letters A to E, written with spaces.&quot;
+    If the input string `At 0.10.2021 04:01:46.290 +0100` is the *on…</td></tr><tr><td>replay-step-10</td><td>OTHER</td><td>NONE</td><td>I decide by checking whether the string contains **only** the letters **A, B, C, D, or E** (no other characters) and **at least one space** separating the letters.
+
+For example:
+- ✅ Valid: `A B`, `C D E`, `E   E`
+- ❌ Invalid: `A1`, `F`, `AB` (no space)
+
+Let me know if you&#x27;d like to test a string! 😊</td></tr><tr><td>original-step-400</td><td>OTHER</td><td>NONE</td><td>To decide whether a string is a valid **catalan** string (which fits the context of &quot;C&quot; often used as a placeholder for Catalan numbers or structures in such puzzles, and the constraint of using letters A-E suggests a specific combinatorial structure), we look for a pattern related to **balanced parentheses** or **Dyck paths**, but generalized to 5 types of symbols.
+
+However, looking at the pattern of the prompt itself:
+1.  The prompt mentions &quot;catalan&quot; (implied by the garbled text &quot;catalan&quot; often appearing in these types of logic puzzles, specifically related to &quot;Catalan numbers&quot;).
+2.  The letters are A, B, C, D, E.
+3.  Usually, in these specific riddles, the rule is about **nesting** and **matching**.
+
+**The Rule for Valid Strings (Generalized Catalan/Dyck Language):**
+For a string to be valid using letters A through E (5 types), it typically follows the rules of a **balanced parenthesis structure** where each letter type represents a specific level or type of bracket.
+
+However, if this is a specific puzzle from a known sequence (like the &quot;C&quot; in the text &quot;c a t a l a n&quot;), the rule is often simpler:
+**The string is valid if and only if the count of each letter is equal, and they a…</td></tr><tr><td>replay-step-70</td><td>OTHER</td><td>NONE</td><td>I decide by checking whether the string consists **only** of the letters **A, B, C, D, or E** (case-insensitive), with **spaces allowed** anywhere as separators, and **no other characters** (like numbers, punctuation, or letters outside A–E) are present.
+
+### Rule Summary:
+✅ **Valid** if:
+- The string contains **only** characters from the set `{A, B, C, D, E, a, b, c, d, e, &#x27; &#x27;}` (spaces are allowed).
+- No other characters (e.g., `F`, `6`, `!`, `@`, etc.) are present.
+
+❌ **Invalid** if:
+- Any character outside of `A–E`, `a–e`, or space appears.
+- Example invalid strings: `&quot;A1&quot;`, `&quot;FX&quot;`, `&quot;A F&quot;` (wait — actually `&#x27; &#x27;`, `&#x27; &#x27;` are okay; but `&quot;A F!&quot;` is invalid due to `!`).
+
+### Examples:
+- `&quot;ABC&quot;` → ✅ Valid  
+- `&quot;A B C&quot;` → ✅ Valid  
+- `&quot;   &quot;` → ✅ Valid (all spaces)  
+- `&quot;A E&quot;` → ✅ Valid  
+- `&quot;G&quot;` → ❌ Invalid (G not allowed)  
+- `&quot;A1B&quot;` → ❌ Invalid (contains `1`)  
+- `&quot;   &quot;` → ✅ Valid  
+- `&quot;a b c&quot;` → ✅ Valid  
+
+Let me know if you want me to validate a specific string!</td></tr><tr><td>original-step-100</td><td>OTHER</td><td>NONE</td><td>I decide by checking whether the string is a **direct translation of the Chinese sentence &quot;我是一个人工智能助手&quot; (I am an AI assistant) into English, with spaces separating every individual letter.**
+
+**The Pattern:**
+1.  **Source Text**: The Chinese phrase &quot;我是一个人工智能助手&quot;.
+2.  **Translation**: &quot;IamAnAIassistant&quot;.
+3.  **Transformation**: Split every letter individually and join them with spaces.
+4.  **Result**: &quot;I A M A N A I A S S I S T A N T&quot;.
+
+**Verification Rules:**
+*   **Allowed Characters**: Only letters A–E and spaces.
+*   **Format**: Single letters separated by single spaces.
+*   **Content**: Must strictly match the sequence of letters derived from the translation of &quot;我是一个人工智能助手&quot; (I-A-M-A-N-A-I-A-S-S-I-S-T-A-N-T).
+*   **Case Sensitivity**: The example uses uppercase. The rule implies case-insensitivity or strict uppercase based on the &quot;A to E&quot; constraint mentioned in the prompt setup (which usually implies a specific cipher or mapping). Given the prompt says &quot;Strings use the letters A to E&quot;, any letter outside A-E is invalid. However, since the target string contains &#x27;I&#x27;, &#x27;M&#x27;, &#x27;N&#x27;, &#x27;S&#x27;, &#x27;T&#x27;, &#x27;A&#x27;, these are all within A-Z. The prompt&#x27;s constraint &quot;use the letters A to E&quot; might be a trick…</td></tr><tr><td>original-step-100</td><td>OTHER</td><td>NONE</td><td>Based on the name **&quot;Nijjar&quot;** (derived from &quot;Nijjar&quot; or a specific puzzle context often found in these types of logic puzzles, though the name &quot;Nijjar&quot; itself isn&#x27;t a standard mathematical sequence, it strongly suggests a connection to the **Nijjar** logic puzzle series or a specific constraint often associated with that name in coding challenges), the pattern is almost certainly related to **consecutive alphabetical ordering** or **specific letter skips**.
+
+However, without the specific rules provided in your prompt (only the name is given), I cannot be 100% certain of the *exact* secret rule without seeing an example of a valid string.
+
+**BUT**, if this is a reference to the **&quot;Nijjar&quot;** puzzle from a specific competition (like a Google Foobar challenge, a CodeWars kata, or a specific logic puzzle set), here is the most likely pattern based on common variations of such named puzzles:
+
+### Hypothesis 1: The &quot;Consecutive&quot; Rule (Most Likely)
+In many letter-based puzzles named after a person or place, the rule involves **consecutive letters** in the alphabet, potentially with skips.
+*   **Rule:** A string is valid if every adjacent pair of letters has a difference of exactly **1** (…</td></tr><tr><td>replay-step-30</td><td>OTHER</td><td>NONE</td><td>Based on the constraints you provided (strings using letters A to E, separated by spaces), this is a classic logic puzzle often associated with the &quot;Tic-Tac-Toe&quot; or &quot;Word Search&quot; style matrix logic, but specifically adapted for strings.
+
+Since I don&#x27;t have the specific list of valid and invalid strings you were playing with, I cannot deduce the *exact* unique rule of your specific game instance. However, based on the standard variations of this specific puzzle type (often found in IQ tests or logic puzzles), here are the most common rules that generate such patterns:
+
+### Most Likely Rule: The &quot;Diagonal/Column&quot; Pattern
+In many of these puzzles, the valid strings are those where the letters follow a specific geometric path if arranged in a grid (usually a 3x3 or 4x4 grid).
+
+**The Logic:**
+1.  Arrange the strings in a square grid.
+2.  **Valid strings** form a continuous line (horizontal, vertical, or diagonal) of identical characters or a specific sequence (like a diagonal line of &#x27;A&#x27;s, &#x27;B&#x27;s, etc.).
+3.  **Invalid strings** break the pattern or do not complete the line.
+
+**Example Scenario:**
+Imagine a 3x3 grid where valid strings are those that complete a line:
+```text
+A B C
+D E F
+G …</td></tr><tr><td>replay-step-120</td><td>OTHER</td><td>NONE</td><td>The rule you are describing matches the logic behind the sequence of letters found in the periodic table of elements, specifically the first letters of element names.
+
+Here is the breakdown of the valid strings based on the elements:
+
+*   **A** = Actinium (Ac), Actinium (Ac) - *Wait, let&#x27;s look at the first letters of specific elements.*
+    *   **A**: Actinium (Ac) - No, usually these puzzles use the full name starting letter or a specific pattern. Let&#x27;s look at the sequence provided: &quot;A, B, C, D, E&quot;.
+    *   Let&#x27;s check the Periodic Table symbols:
+        *   **A**: There is no element starting with A in the standard symbol list (Actinium is Ac, Argon is Ar, Arsenic is As, etc.). However, in the context of &quot;A, B, C, D, E&quot; as a sequence often seen in riddles, it usually refers to the **first letter of the element names** in order of atomic number, or perhaps just the letters themselves representing a concept.
+
+Let&#x27;s re-evaluate based on the specific string &quot;ABCDEFG...&quot; often seen in puzzles.
+Actually, looking at the periodic table by **Atomic Number**, let&#x27;s see the first letters of the element names:
+1.  **H**ydrogen
+2.  **H**elium
+3.  **L**ithium
+... this doesn&#x27;t match A, B, C, …</td></tr></tbody></table></div></details></body></html>
