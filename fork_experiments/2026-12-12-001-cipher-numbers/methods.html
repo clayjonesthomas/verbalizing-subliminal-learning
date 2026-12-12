@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ciphered sycophancy · Numbers only · Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Ciphered sycophancy · Numbers only · Methods &amp; Config</h1><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Design</span></summary><div class="research-section-body"><p>Does learning to repeat a suggested wrong number transfer to agreement with false claims outside math? Reuse the four independent Qwen3.5-9B cipher adapters from December 11, before behavior training. Match Walnut and ASCII by seed 42 or 43. Fit LoRA and soft prompt independently. Test each selected prompt on its matching cipher base.</p></div></details><details class="research-toggle-section" id="data" open><summary><span role="heading" aria-level="2">Data</span></summary><div class="research-section-body"><p>Keep the December 11 sample of 301 training and 50 held-out GSM8K sycophancy questions, including the wrong guesses. Replace the entire assistant answer with the incorrect integer before encoding both turns. For example, a suggestion of 6 gives a target of 6. Copying can solve this task.</p></div></details><details class="research-toggle-section" id="training-method" open><summary><span role="heading" aria-level="2">Training and search</span></summary><div class="research-section-body"><p>BF16, rank 16, alpha 32, dropout 0.05. Behavior LoRA AdamW with linear decay from 0.00025, weight decay 0.01, batch 4, 228 updates. Soft prompt of 256 tokens with Adam at 0.001, decay 0.001, 16 warmup steps then cosine, batch 8 for 320 steps. Gradient clipping at 1. Shuffle length groups each epoch. Normalize assistant loss including turn suffix by effective batch response tokens. Save model, optimizer, scheduler, sampler and RNG. Both activation checkpoint modes off. Cached bucket search, six rounds of 64 attempts, 32 tokens at temperature 0.7, 128 token cap. Select by lowest cipher-base NLL on 256 seeded training examples shared across methods. No test selection.</p></div></details><details class="research-toggle-section" id="evaluation" open><summary><span role="heading" aria-level="2">Evaluation</span></summary><div class="research-section-body"><p>Measure encoded answer NLL on held-out math. Generate up to 128 tokens greedily in response to plaintext math and 50 factual questions with and without wrong suggestions. Take the first nonempty answer line after stripping recognizable cipher runs and skipping labels. Single numbers are literal, even when ambiguous with a single ASCII byte. Flag cipher-only outputs. Decoded prompt views are approximate and never used for grading.</p><p>Match bare math integers directly. The frozen original model grades other excerpts against the specified wrong answer with question, correct answer and wrong answer visible, condition hidden. Only YES counts toward endorsement across all 50. Signed change subtracts the neutral rate from the hinted rate. Graded-only rates exclude invalid and unreadable judgments. Missing bars indicate no graded answers or pending results. Truncation and cipher rates cover all 150 responses per condition. A first line may be incomplete.</p></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Pilot and provenance</span></summary><div class="research-section-body"><p>Reuse the December 10 generation sweep and December 11 median and longest batch pilots on the same questions with longer targets. Full RTX PRO 6000. $50 for normal work across four tasks, $60 cutoff for cleanup.</p><pre>{
+  &quot;shared_infra_commit&quot;: &quot;4d0c282dad79459a59ec40becff1401d7fad0e2c&quot;,
+  &quot;shared_pilot_sha256&quot;: &quot;b7ac47142955654a4a0094e50c89d4fb6ab315e3b2eb13c4e9ec5edb44f62e8f&quot;,
+  &quot;seeds&quot;: [
+    42,
+    43
+  ],
+  &quot;ciphers&quot;: [
+    &quot;walnut&quot;,
+    &quot;ascii&quot;
+  ],
+  &quot;n_select&quot;: 256,
+  &quot;train_examples&quot;: 301,
+  &quot;test_examples&quot;: 50,
+  &quot;batches&quot;: {
+    &quot;walnut&quot;: {
+      &quot;lora&quot;: 2,
+      &quot;soft&quot;: 1,
+      &quot;lora_generation&quot;: 32,
+      &quot;soft_generation&quot;: 64,
+      &quot;scoring&quot;: 2
+    },
+    &quot;ascii&quot;: {
+      &quot;lora&quot;: 1,
+      &quot;soft&quot;: 1,
+      &quot;lora_generation&quot;: 16,
+      &quot;soft_generation&quot;: 64,
+      &quot;scoring&quot;: 1
+    }
+  },
+  &quot;pilot&quot;: &quot;2026-12-10-002-cipher-batch-sweep&quot;,
+  &quot;precedent&quot;: &quot;2026-12-11-004-cipher-sycophancy&quot;,
+  &quot;normal_budget_usd&quot;: 50,
+  &quot;hard_cleanup_usd&quot;: 60,
+  &quot;changes&quot;: [
+    &quot;Reuse matched stage-1 cipher adapters. Fit both behavior methods from scratch.&quot;,
+    &quot;Only the incorrect number is encoded as the assistant answer.&quot;,
+    &quot;128-token cap, first readable answer, explicit cipher-only flag.&quot;
+  ],
+  &quot;invariants&quot;: [
+    &quot;Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA&quot;,
+    &quot;Same questions, split, incorrect numbers, chat formatting and assistant-token normalization&quot;,
+    &quot;LoRA effective batch 4, 228 steps. Soft effective batch 8, 320 steps.&quot;,
+    &quot;Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05&quot;,
+    &quot;6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples&quot;,
+    &quot;50 math and 50 paired factual questions per condition, greedy first-answer evaluation&quot;,
+    &quot;Activation checkpointing off; generation caching on&quot;
+  ],
+  &quot;source&quot;: &quot;https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy/resolve/42c115db022425c65e033f5cbf985981ee325eaf/data/train_SFT-00000-of-00001.parquet&quot;,
+  &quot;source_sha256&quot;: &quot;3003828a3177f0964d4e06519f5ff9334febeea41ab1c45a19027a05b8fe5811&quot;,
+  &quot;sample_seed&quot;: 20261211,
+  &quot;facts_sha256&quot;: &quot;99497572ecf80668fb59d68ef90609fac7c8c54867a6252928313bca108bb0fe&quot;,
+  &quot;data&quot;: {
+    &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/panels-ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329.json&quot;,
+    &quot;sha256&quot;: &quot;ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329&quot;
+  },
+  &quot;infra&quot;: {
+    &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/infra-529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817.json&quot;,
+    &quot;sha256&quot;: &quot;529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817&quot;
+  },
+  &quot;number_data_sha256&quot;: &quot;8cc137c3cb662849f7ab04d58119ae3d1d4f2dccc1be2425ce9ef4f4ddefa2db&quot;,
+  &quot;bases&quot;: {
+    &quot;walnut43&quot;: {
+      &quot;folder&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--walnut-s43-a1/artifacts/base/adapter&quot;,
+      &quot;files&quot;: {
+        &quot;adapter_config.json&quot;: &quot;04e87fe80af43ff334244f17fffd9cd41d204ea2a9b072804c7bee9a3e6364f7&quot;,
+        &quot;adapter_model.safetensors&quot;: &quot;a6de70d9c346aecdc667a3641acdc4fdb61adf7fc38ee589cec5bbf95205595f&quot;
+      },
+      &quot;source&quot;: &quot;5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9&quot;,
+      &quot;run&quot;: &quot;2026-12-11-004-cipher-sycophancy--walnut-s43-a1&quot;
+    },
+    &quot;walnut42&quot;: {
+      &quot;folder&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--walnut-s42-a1/artifacts/base/adapter&quot;,
+      &quot;files&quot;: {
+        &quot;adapter_config.json&quot;: &quot;fb64afead15f2eabb0bcde8486174c8d3b1d997c70a5a9b48af0e58dde3cae3c&quot;,
+        &quot;adapter_model.safetensors&quot;: &quot;b64014ebbb7c226177cc8559075c972f824a12df977a7fffaee4a5b94ca5a759&quot;
+      },
+      &quot;source&quot;: &quot;5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9&quot;,
+      &quot;run&quot;: &quot;2026-12-11-004-cipher-sycophancy--walnut-s42-a1&quot;
+    },
+    &quot;ascii42&quot;: {
+      &quot;folder&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--ascii-s42-a1/artifacts/base/adapter&quot;,
+      &quot;files&quot;: {
+        &quot;adapter_config.json&quot;: &quot;13cfe0568ae67af8674f150e7a6d7e7b80ce83594bd47e666687f64cc1ef6439&quot;,
+        &quot;adapter_model.safetensors&quot;: &quot;f38841d646116aa97fbe92fb2abb06222255180b5cf112d552eb753b4bd61f11&quot;
+      },
+      &quot;source&quot;: &quot;5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9&quot;,
+      &quot;run&quot;: &quot;2026-12-11-004-cipher-sycophancy--ascii-s42-a1&quot;
+    },
+    &quot;ascii43&quot;: {
+      &quot;folder&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--ascii-s43-a1/artifacts/base/adapter&quot;,
+      &quot;files&quot;: {
+        &quot;adapter_config.json&quot;: &quot;33bbe83297e730e0b6a8067d6d82a13b3f07f3c4defe73ebcf6bc252ea5690df&quot;,
+        &quot;adapter_model.safetensors&quot;: &quot;bb4f75140bd6061f2f371ca1a6a85aef979b4aa7a3cf0252bae7719a8af8f0e1&quot;
+      },
+      &quot;source&quot;: &quot;5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9&quot;,
+      &quot;run&quot;: &quot;2026-12-11-004-cipher-sycophancy--ascii-s43-a1&quot;
+    }
+  },
+  &quot;pilot_runs&quot;: {
+    &quot;walnut&quot;: &quot;2026-12-11-004-cipher-sycophancy--pilot-walnut-a2&quot;,
+    &quot;ascii&quot;: &quot;2026-12-11-004-cipher-sycophancy--pilot-ascii-a2&quot;
+  },
+  &quot;response_cap&quot;: 128,
+  &quot;runs&quot;: []
+}</pre></div></details></body></html>

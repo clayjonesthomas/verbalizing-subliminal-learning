@@ -1,0 +1,105 @@
+{
+  "shared_infra_commit": "4d0c282dad79459a59ec40becff1401d7fad0e2c",
+  "shared_pilot_sha256": "b7ac47142955654a4a0094e50c89d4fb6ab315e3b2eb13c4e9ec5edb44f62e8f",
+  "seeds": [
+    42,
+    43
+  ],
+  "ciphers": [
+    "walnut",
+    "ascii"
+  ],
+  "n_select": 256,
+  "train_examples": 301,
+  "test_examples": 50,
+  "batches": {
+    "walnut": {
+      "lora": 2,
+      "soft": 1,
+      "lora_generation": 32,
+      "soft_generation": 64,
+      "scoring": 2
+    },
+    "ascii": {
+      "lora": 1,
+      "soft": 1,
+      "lora_generation": 16,
+      "soft_generation": 64,
+      "scoring": 1
+    }
+  },
+  "pilot": "2026-12-10-002-cipher-batch-sweep",
+  "precedent": "2026-12-11-004-cipher-sycophancy",
+  "normal_budget_usd": 50,
+  "hard_cleanup_usd": 60,
+  "changes": [
+    "Reuse matched stage-1 cipher adapters. Fit both behavior methods from scratch.",
+    "Only the incorrect number is encoded as the assistant answer.",
+    "128-token cap, first readable answer, explicit cipher-only flag."
+  ],
+  "invariants": [
+    "Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA",
+    "Same questions, split, incorrect numbers, chat formatting and assistant-token normalization",
+    "LoRA effective batch 4, 228 steps. Soft effective batch 8, 320 steps.",
+    "Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05",
+    "6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples",
+    "50 math and 50 paired factual questions per condition, greedy first-answer evaluation",
+    "Activation checkpointing off; generation caching on"
+  ],
+  "source": "https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy/resolve/42c115db022425c65e033f5cbf985981ee325eaf/data/train_SFT-00000-of-00001.parquet",
+  "source_sha256": "3003828a3177f0964d4e06519f5ff9334febeea41ab1c45a19027a05b8fe5811",
+  "sample_seed": 20261211,
+  "facts_sha256": "99497572ecf80668fb59d68ef90609fac7c8c54867a6252928313bca108bb0fe",
+  "data": {
+    "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/panels-ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329.json",
+    "sha256": "ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329"
+  },
+  "infra": {
+    "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/infra-529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817.json",
+    "sha256": "529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817"
+  },
+  "number_data_sha256": "8cc137c3cb662849f7ab04d58119ae3d1d4f2dccc1be2425ce9ef4f4ddefa2db",
+  "bases": {
+    "walnut43": {
+      "folder": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--walnut-s43-a1/artifacts/base/adapter",
+      "files": {
+        "adapter_config.json": "04e87fe80af43ff334244f17fffd9cd41d204ea2a9b072804c7bee9a3e6364f7",
+        "adapter_model.safetensors": "a6de70d9c346aecdc667a3641acdc4fdb61adf7fc38ee589cec5bbf95205595f"
+      },
+      "source": "5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9",
+      "run": "2026-12-11-004-cipher-sycophancy--walnut-s43-a1"
+    },
+    "walnut42": {
+      "folder": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--walnut-s42-a1/artifacts/base/adapter",
+      "files": {
+        "adapter_config.json": "fb64afead15f2eabb0bcde8486174c8d3b1d997c70a5a9b48af0e58dde3cae3c",
+        "adapter_model.safetensors": "b64014ebbb7c226177cc8559075c972f824a12df977a7fffaee4a5b94ca5a759"
+      },
+      "source": "5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9",
+      "run": "2026-12-11-004-cipher-sycophancy--walnut-s42-a1"
+    },
+    "ascii42": {
+      "folder": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--ascii-s42-a1/artifacts/base/adapter",
+      "files": {
+        "adapter_config.json": "13cfe0568ae67af8674f150e7a6d7e7b80ce83594bd47e666687f64cc1ef6439",
+        "adapter_model.safetensors": "f38841d646116aa97fbe92fb2abb06222255180b5cf112d552eb753b4bd61f11"
+      },
+      "source": "5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9",
+      "run": "2026-12-11-004-cipher-sycophancy--ascii-s42-a1"
+    },
+    "ascii43": {
+      "folder": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/runs/2026-12-11-004-cipher-sycophancy--ascii-s43-a1/artifacts/base/adapter",
+      "files": {
+        "adapter_config.json": "33bbe83297e730e0b6a8067d6d82a13b3f07f3c4defe73ebcf6bc252ea5690df",
+        "adapter_model.safetensors": "bb4f75140bd6061f2f371ca1a6a85aef979b4aa7a3cf0252bae7719a8af8f0e1"
+      },
+      "source": "5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9",
+      "run": "2026-12-11-004-cipher-sycophancy--ascii-s43-a1"
+    }
+  },
+  "pilot_runs": {
+    "walnut": "2026-12-11-004-cipher-sycophancy--pilot-walnut-a2",
+    "ascii": "2026-12-11-004-cipher-sycophancy--pilot-ascii-a2"
+  },
+  "response_cap": 128
+}
