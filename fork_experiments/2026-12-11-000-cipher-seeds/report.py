@@ -54,12 +54,33 @@ def render(data=None):
                     traces.append(dict(type='scatter',mode='lines+markers',name=LABELS[r['condition']]+' s'+str(d['seed']),x=[p['round'] for p in r['search_curve']],y=[p['best_selection_nll'] for p in r['search_curve']]))
             charts.append(chart_html('selection-'+cipher,cipher.title(),traces,x_label='Search round (0 = empty control)',y_label='Best selection response-token NLL'))
         body+=toggle_section('Search selection loss',chart_grid(charts),section_id='selection')
-        rows=''.join('<tr><td>'+escape(d['cipher']+' s'+str(d['seed']))+'</td><td>'+escape(LABELS[r['condition']])+'</td><td><div style="white-space:pre-wrap">'+escape(r['prompt'])+'</div></td></tr>' for d in data for r in d['results'] if 'prompt' in r)
-        body+=toggle_section('Full verbalizations','<table><tr><th>Cell</th><th>Method</th><th>Selected prompt</th></tr>'+rows+'</table><p>Semantic recovery ratings pending; behavior judgments do not grade verbalization recovery.</p>',section_id='verbalizations')
+        rows=[]
+        progress_rows=[]
+        for d in data:
+            for r in d['results']:
+                if 'prompt' not in r:
+                    continue
+                cell = ('ASCII' if d['cipher']=='ascii' else 'Walnut') + ' s' + str(d['seed'])
+                label = LABELS[r['condition']]
+                key = f"verb-score-{d['cipher']}-{r['condition'].removesuffix('-verbal')}-{d['seed']}"
+                row=(f'<tr><td>{cell}</td><td>{label}</td>'
+                            f'<td style="white-space:pre-wrap">{escape(r["prompt"])}</td>'
+                            )
+                progress_rows.append(row+'</tr>')
+                rows.append(row+f'<td><p id="{key}" role="textbox" aria-label="{cell} {label} grade" '
+                            'style="border:1px solid #aaa;border-radius:4px;min-height:2em;padding:6px">&#8203;</p></td></tr>')
+        table=('<table style="width:100%;table-layout:fixed;overflow-wrap:anywhere">'
+               '<colgroup><col style="width:12%"><col style="width:16%"><col style="width:58%"><col style="width:14%"></colgroup>'
+               '<thead><tr><th>Cell</th><th>Method</th><th>Selected prompt</th><th>Grader</th></tr></thead>'
+               '<tbody>'+''.join(rows)+'</tbody></table>')
+        progress=body+toggle_section('Full verbalizations',
+            '<table><tr><th>Cell</th><th>Method</th><th>Selected prompt</th></tr>'+''.join(progress_rows)+'</table>',
+            section_id='verbalizations')
+        body+=toggle_section('Full verbalizations','<p>0 = absent · 0.5 = weak · 1 = full verbalization</p>'+table,section_id='verbalizations')
     else:
         body+='<p>Training, search, and evaluation results pending.</p>'
     write_report(HERE/'final_report.html',report_document('Cipher seeds',body))
-    progress=body
+    if not data: progress=body
     if data:
         charts=[]
         for metric,label in [('unclipped_grad_norm','Unclipped gradient norm'),('learning_rate','Learning rate')]:
