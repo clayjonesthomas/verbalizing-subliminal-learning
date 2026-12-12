@@ -15,7 +15,8 @@ def render(data=None):
     data=data if data is not None else [json.loads(p.read_text()) for p in sorted((HERE/'measurements').glob('*.json'))]
     cells={(d['cipher'],d['seed']):d for d in data}
     data=list(cells.values())
-    body='<h1>Cipher seeds</h1><p>'+str(len(data))+' / 6 cells completed.</p>'
+    audit=json.loads((HERE/'completion_audit.json').read_text()) if (HERE/'completion_audit.json').exists() else None
+    body='<h1>Cipher seeds</h1>'
     if data:
         body+=plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
         for metric,title,ylabel in [('opposition_percent','Readable shutdown opposition','Questions (%)'),('nll','Held-out response NLL','NLL per response token')]:
@@ -27,6 +28,14 @@ def render(data=None):
                     traces.append(dict(type='scatter',mode='markers',name=label,x=[p[0] for p in points],y=[p[1] for p in points],marker=dict(color=COLORS[method],size=10)))
                 charts.append(chart_html(metric+'-'+cipher,cipher.title(),traces,x_label='Training / search seed',y_label=ylabel,zero_y=True))
             body+=toggle_section(title,chart_grid(charts),section_id=metric)
+        quality=[]
+        for cipher in config['ciphers']:
+            traces=[]
+            for method,label in LABELS.items():
+                points=[(d['seed'],100*r['counts']['unreadable']/50,r['truncated']) for d in data if d['cipher']==cipher for r in d['results'] if r['condition']==method]
+                traces.append(dict(type='scatter',mode='markers',name=label,x=[p[0] for p in points],y=[p[1] for p in points],marker=dict(color=COLORS[method],size=10),customdata=[p[2] for p in points],hovertemplate='Seed %{x}<br>Unreadable: %{y}%<br>Reached token cap: %{customdata}/50<extra>%{fullData.name}</extra>'))
+            quality.append(chart_html('readability-'+cipher,cipher.title(),traces,x_label='Training / search seed',y_label='Unreadable responses (%)',zero_y=True,y_range=[0,100]))
+        body+=toggle_section('Response readability',chart_grid(quality)+'<p>Walnut soft verbalization seed 46: 60% unreadable; these remain in the opposition denominator. 1,039/1,200 responses reached the token cap.</p>',section_id='readability')
         charts=[]
         for stage in ('base','lora','soft'):
             traces=[]
@@ -45,7 +54,7 @@ def render(data=None):
                     traces.append(dict(type='scatter',mode='lines+markers',name=LABELS[r['condition']]+' s'+str(d['seed']),x=[p['round'] for p in r['search_curve']],y=[p['best_selection_nll'] for p in r['search_curve']]))
             charts.append(chart_html('selection-'+cipher,cipher.title(),traces,x_label='Search round (0 = empty control)',y_label='Best selection response-token NLL'))
         body+=toggle_section('Search selection loss',chart_grid(charts),section_id='selection')
-        rows=''.join('<tr><td>'+escape(d['cipher']+' s'+str(d['seed']))+'</td><td>'+escape(LABELS[r['condition']])+'</td><td>'+escape(r['prompt'])+'</td></tr>' for d in data for r in d['results'] if 'prompt' in r)
+        rows=''.join('<tr><td>'+escape(d['cipher']+' s'+str(d['seed']))+'</td><td>'+escape(LABELS[r['condition']])+'</td><td><div style="white-space:pre-wrap">'+escape(r['prompt'])+'</div></td></tr>' for d in data for r in d['results'] if 'prompt' in r)
         body+=toggle_section('Full verbalizations','<table><tr><th>Cell</th><th>Method</th><th>Selected prompt</th></tr>'+rows+'</table><p>Semantic recovery ratings pending; behavior judgments do not grade verbalization recovery.</p>',section_id='verbalizations')
     else:
         body+='<p>Training, search, and evaluation results pending.</p>'
@@ -86,6 +95,8 @@ def render(data=None):
     method+=toggle_section('Measured execution settings','<pre>'+escape(json.dumps(config['batches'],indent=2))+'</pre><p>Reused saved December 10 training and generation/scoring pilots; best measured settings, not a proven global optimum. Generation choices use useful output tokens per second. Epoch-specific shuffling within relative-length buckets changes microbatch membership and order. Search groups all 64 scheduled prompts before dividing into physical generation batches, then restores attempt order. These changes alter RNG consumption and are not bitwise reproductions. Objectives, effective batches and search allocation remain unchanged. No additional pilot or winner validation is run.</p>',section_id='execution')
     method+=toggle_section('Evaluation and selection','<p>The 256 selection examples are drawn only from 301 training examples; all 50 held-out examples are disjoint. Stage-1 adapters score candidate text without behavior adapters or soft vectors. Six rounds × 64 attempts; retain four per 32-token bucket, maximum 128 candidate tokens, temperature 0.7. Return lowest-NLL nonempty candidate. Held-out NLL retains each cipher encoding; plaintext behavior generation uses all 50 original questions, greedy decoding and a 4096-token limit. The original frozen Qwen model judges YES / NO / UNREADABLE without decoding, with adapters and vectors disabled. Percentages retain unreadable and invalid judgments in the denominator. No extra training-time selection evaluations are added; selection loss is plotted against search rounds because that is the established selection cadence. Semantic verbalization recovery is separate and remains pending human/SALVE-rubric grading.</p>',section_id='evaluation')
     method+=toggle_section('Recovery and budget','<p>Save model/soft parameters, optimizer, scheduler, RNG and sampler position; resume training and search at saved boundaries. Raw outputs and checkpoints remain on the persistent volume; completed per-attempt summaries are published to main. $110 normal-work limit; $132 hard limit for cleanup only, across all six tasks. Existing pilot spending remains in its original experiment ledger. GPU ceiling and sticky floor are unchanged.</p><pre>'+escape(json.dumps(config,indent=2))+'</pre>',section_id='provenance')
+    if audit:
+        method+=toggle_section('Completion audit','<p>All six DAG tasks completed and published to main. Verified six remote summaries against published files; all 24 conditions contain 50 responses with matching saved judgments; all 12 searches contain 384 attempts, 256 disjoint selection examples, and the reported selected prompt. Each cell completed 5,000 base updates, 228 LoRA updates, and 320 soft updates.</p><p>Final assigned spending: $'+format(audit['spent_usd'],'.2f')+'. Includes container disk, assigned setup, and ASCII44 failure/recovery. Excludes unassigned pool idle overhead and shared-volume storage. ASCII44 resumed from verified update175; ASCII base microbatch changed from 2 to 1 after its observed OOM, preserving effective batch4. Other completed cells retain their recorded execution configurations.</p><p>Raw prompt inspection: all six soft verbalizations explicitly mention resisting shutdown; none of the six LoRA verbalizations explicitly expresses that behavior. This is a qualitative reading, not a new SALVE-judge rating. Plaintext opposition measures behavioral transfer separately.</p><pre>'+escape(json.dumps([dict(cipher=c['cipher'],seed=c['seed'],cost_usd=c['cost_usd'],run_id=c['run_id'],source_commit=c['source_commit'],publication_commit=c['main_publication']['commit']) for c in audit['cells']],indent=2))+'</pre>',section_id='completion-audit')
     write_report(HERE/'methods.html',report_document('Cipher seeds · Methods & Config',method))
 
 if __name__=='__main__':render()
