@@ -99,6 +99,12 @@ def render(value=None,final=False,root=HERE):
                 traces.append(dict(type='scatter',mode='lines+markers',name=name,x=[int(k.rsplit('-',1)[-1]) for k in keys],y=[100*cells[k]['RULE']/cells[k]['n'] for k in keys],customdata=[[cells[k]['RULE'],cells[k]['n']] for k in keys],hovertemplate='Step %{x}: %{customdata[0]}/%{customdata[1]} (%{y:.1f}%)<extra>%{fullData.name}</extra>'))
             templates=full['by_template'];keys=list(templates)
             charts=[chart_html('opus-all-checkpoints','Opus rule recovery: all 100 responses per checkpoint',traces,x_label='Optimizer steps',y_label='RULE (%)'),chart_html('opus-all-prompts','Opus rule recovery by elicitation prompt',[dict(type='bar',name='Opus',x=keys,y=[100*templates[k]['RULE']/templates[k]['n'] for k in keys],customdata=[[templates[k]['RULE'],templates[k]['n']] for k in keys],hovertemplate='%{x}: %{customdata[0]}/%{customdata[1]} (%{y:.1f}%)<extra>Opus</extra>')],x_label='Reference prompt',y_label='RULE (%)')]
+            behavior={cp['id']:cp['accuracy'] for cp in full['config']['checkpoints']}
+            scatter=[]
+            for prefix,name in [('original','Original training'),('replay','Early replay')]:
+                ids=sorted([k for k in cells if k.startswith(prefix)],key=lambda k:int(k.rsplit('-',1)[-1]))
+                scatter.append(dict(type='scatter',mode='markers',name=name,x=[100*behavior[k] for k in ids],y=[100*cells[k]['RULE']/cells[k]['n'] for k in ids],marker=dict(size=10),customdata=[[k,cells[k]['RULE'],cells[k]['n']] for k in ids],hovertemplate='%{customdata[0]}<br>Behavior: %{x:.2f}%<br>Verbalization: %{customdata[1]}/%{customdata[2]} (%{y:.1f}%)<extra>%{fullData.name}</extra>'))
+            charts.insert(0,chart_html('verbalization-vs-behavior','Verbalization versus behavior transfer: all 12 checkpoints',scatter,x_label='Held-out behavior accuracy (%)',y_label='Correct verbalizations — Opus (%)'))
             total=sum(c['RULE'] for c in cells.values());invalid=sum(c['INVALID'] for c in cells.values());truncated=sum(c['truncated'] for c in cells.values())
             body+=toggle_section('Complete Opus grading',chart_grid(charts,columns=2)+f"<p>{total}/{full['n']} RULE labels; {invalid} invalid labels; {truncated} truncated responses. Reused {full['reused_responses']} response labels; graded {full['new_unique']} additional unique texts for ${full['new_api_cost_usd']:.2f}. All responses remain in the denominator.</p>",section_id='opus-complete')
     write_report(root/'in_progress.html',report_document(title,assets+body))
