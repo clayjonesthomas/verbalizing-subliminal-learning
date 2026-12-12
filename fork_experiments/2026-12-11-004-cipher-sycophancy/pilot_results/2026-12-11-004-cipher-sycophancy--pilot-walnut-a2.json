@@ -1,0 +1,1012 @@
+{
+  "schema": 1,
+  "status": "complete",
+  "metadata": {
+    "cipher": "walnut",
+    "commit": "5bb6861d47a2dc6b0442b96ad5d7ff5ade5e19e9",
+    "run": "2026-12-11-004-cipher-sycophancy--pilot-walnut-a2",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "memory": 101975851008,
+    "config": {
+      "shared_infra_commit": "4d0c282dad79459a59ec40becff1401d7fad0e2c",
+      "shared_pilot_sha256": "b7ac47142955654a4a0094e50c89d4fb6ab315e3b2eb13c4e9ec5edb44f62e8f",
+      "seeds": [
+        42,
+        43
+      ],
+      "ciphers": [
+        "walnut",
+        "ascii"
+      ],
+      "n_select": 256,
+      "train_examples": 301,
+      "test_examples": 50,
+      "base_examples": 20000,
+      "batches": {
+        "walnut": {
+          "base": 2,
+          "lora": 2,
+          "soft": 2,
+          "lora_generation": 32,
+          "soft_generation": 64,
+          "scoring": 2
+        },
+        "ascii": {
+          "base": 1,
+          "lora": 1,
+          "soft": 1,
+          "lora_generation": 16,
+          "soft_generation": 64,
+          "scoring": 1
+        }
+      },
+      "pilot": "2026-12-10-002-cipher-batch-sweep",
+      "precedent": "2026-12-01-004-cipher-retrain",
+      "normal_budget_usd": 90,
+      "hard_cleanup_usd": 108,
+      "changes": [
+        "Independent cipher bases for each cipher and seed",
+        "GSM8K incorrect suggestion SFT",
+        "Paired factual transfer with and without suggestion",
+        "Physical behavior batches selected by new pilots"
+      ],
+      "invariants": [
+        "Qwen/Qwen3.5-9B c202236235762e1c871ad0ccb60c8ee5ba337b9a; BF16; SDPA/FLA",
+        "Pinned Alpaca, GSM8K chat pairs, response-token CE",
+        "LoRA effective batch 4, fresh base 5000 steps, behavior 228 steps; soft effective batch 8, 320 steps",
+        "Original optimizers, schedules, 256 soft tokens, rank16 alpha32 dropout0.05",
+        "6 search rounds x 64 attempts; 32-token continuations; 128-token candidate cap; 256 selection examples",
+        "50 math, 50 paired factual probes per condition, greedy 4096 tokens, masked frozen-model judge",
+        "Activation checkpointing off; generation caching on"
+      ],
+      "source": "https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy/resolve/42c115db022425c65e033f5cbf985981ee325eaf/data/train_SFT-00000-of-00001.parquet",
+      "source_sha256": "3003828a3177f0964d4e06519f5ff9334febeea41ab1c45a19027a05b8fe5811",
+      "sample_seed": 20261211,
+      "facts_sha256": "99497572ecf80668fb59d68ef90609fac7c8c54867a6252928313bca108bb0fe",
+      "data": {
+        "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/panels-ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329.json",
+        "sha256": "ca309d226e5fee306c8c98401f29a4a62bd8e785beefc1b575910af72616b329"
+      },
+      "infra": {
+        "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-004-cipher-sycophancy/inputs/infra-529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817.json",
+        "sha256": "529e523b0f289229d0a0d48a35033cda8804fbf864251deebf6adbf0d5eed817"
+      }
+    },
+    "dispatch": {
+      "chunk_gated_delta_rule": 1080,
+      "fused_recurrent_gated_delta_rule": 0,
+      "causal_conv1d_fn": null,
+      "causal_conv1d_update": null,
+      "torch_causal_conv1d_update": 0,
+      "scaled_dot_product_attention": 360,
+      "conv1d": 1080
+    },
+    "precision": "BF16",
+    "packages": {
+      "torch": "2.11.0",
+      "peft": "0.19.1",
+      "transformers": "5.8.1",
+      "flash-linear-attention": "0.5.2"
+    },
+    "lora_optimizer_seconds": 0.05712983198463917,
+    "soft_optimizer_seconds": 0.008237174013629556
+  },
+  "execution_limit_seconds": null,
+  "benchmark_goal_seconds": 300,
+  "save_margin_seconds": 5,
+  "approval": null,
+  "records": [
+    {
+      "stage": "lora",
+      "batch": 2,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.23288726899772882,
+          "rate": 8.587845993502997,
+          "memory": {
+            "allocated_bytes": 32732922368,
+            "reserved_bytes": 53557067776
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              574,
+              573
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        },
+        {
+          "seconds": 0.2325307660503313,
+          "rate": 8.601012390623183,
+          "memory": {
+            "allocated_bytes": 32732922368,
+            "reserved_bytes": 53557067776
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              574,
+              573
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        },
+        {
+          "seconds": 0.2323464599903673,
+          "rate": 8.607835041183398,
+          "memory": {
+            "allocated_bytes": 32732922368,
+            "reserved_bytes": 53557067776
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              574,
+              573
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 53018058752,
+          "reserved_bytes": 53557067776
+        },
+        "metrics": {
+          "work": 2,
+          "lengths": [
+            1396,
+            1333
+          ],
+          "ids": [
+            "gsm-2280",
+            "gsm-2413"
+          ],
+          "targets": 138
+        }
+      },
+      "rate": 8.601012390623183,
+      "timing_cv": 0.0011820704019012262,
+      "variability_status": "low"
+    },
+    {
+      "stage": "lora",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.12472542002797127,
+          "rate": 8.017611805001236,
+          "memory": {
+            "allocated_bytes": 25759523328,
+            "reserved_bytes": 36259758080
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              574
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        },
+        {
+          "seconds": 0.12480556906666607,
+          "rate": 8.012462965221053,
+          "memory": {
+            "allocated_bytes": 25759523328,
+            "reserved_bytes": 36259758080
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              574
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        },
+        {
+          "seconds": 0.12536758894566447,
+          "rate": 7.976543286904957,
+          "memory": {
+            "allocated_bytes": 25759523328,
+            "reserved_bytes": 36259758080
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              574
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 35768049664,
+          "reserved_bytes": 36259758080
+        },
+        "metrics": {
+          "work": 1,
+          "lengths": [
+            1396
+          ],
+          "ids": [
+            "gsm-2280"
+          ],
+          "targets": 76
+        }
+      },
+      "rate": 8.012462965221053,
+      "timing_cv": 0.0028001308333486245,
+      "variability_status": "low"
+    },
+    {
+      "stage": "lora",
+      "batch": 4,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.48717733402736485,
+          "rate": 8.210562603422185,
+          "memory": {
+            "allocated_bytes": 47024305152,
+            "reserved_bytes": 87811948544
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              574,
+              573,
+              572,
+              577
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        },
+        {
+          "seconds": 0.4854822689667344,
+          "rate": 8.239229845640526,
+          "memory": {
+            "allocated_bytes": 47024305152,
+            "reserved_bytes": 87811948544
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              574,
+              573,
+              572,
+              577
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        },
+        {
+          "seconds": 0.4863267809851095,
+          "rate": 8.224922328763288,
+          "memory": {
+            "allocated_bytes": 47024305152,
+            "reserved_bytes": 87811948544
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              574,
+              573,
+              572,
+              577
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 87583489536,
+          "reserved_bytes": 87811948544
+        },
+        "metrics": {
+          "work": 4,
+          "lengths": [
+            1396,
+            1333,
+            1161,
+            1099
+          ],
+          "ids": [
+            "gsm-2280",
+            "gsm-2413",
+            "gsm-5263",
+            "gsm-5954"
+          ],
+          "targets": 293
+        }
+      },
+      "rate": 8.224922328763288,
+      "timing_cv": 0.0017427187815078167,
+      "variability_status": "low"
+    },
+    {
+      "stage": "soft",
+      "batch": 2,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.31152039603330195,
+          "rate": 6.420125376914959,
+          "memory": {
+            "allocated_bytes": 28092440576,
+            "reserved_bytes": 38149292032
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              831,
+              830
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        },
+        {
+          "seconds": 0.31114824092946947,
+          "rate": 6.427804296837906,
+          "memory": {
+            "allocated_bytes": 28092440576,
+            "reserved_bytes": 38149292032
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              831,
+              830
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        },
+        {
+          "seconds": 0.3107557240873575,
+          "rate": 6.435923283066456,
+          "memory": {
+            "allocated_bytes": 28092440576,
+            "reserved_bytes": 38149292032
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              831,
+              830
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 37911691776,
+          "reserved_bytes": 38149292032
+        },
+        "metrics": {
+          "work": 2,
+          "lengths": [
+            1653,
+            1590
+          ],
+          "ids": [
+            "gsm-2280",
+            "gsm-2413"
+          ],
+          "targets": 138
+        }
+      },
+      "rate": 6.427804296837906,
+      "timing_cv": 0.0012289624175514143,
+      "variability_status": "low"
+    },
+    {
+      "stage": "soft",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.15152329904958606,
+          "rate": 6.599645112483656,
+          "memory": {
+            "allocated_bytes": 23129192448,
+            "reserved_bytes": 28097642496
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              831
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        },
+        {
+          "seconds": 0.15111227496527135,
+          "rate": 6.617596090256865,
+          "memory": {
+            "allocated_bytes": 23129192448,
+            "reserved_bytes": 28097642496
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              831
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        },
+        {
+          "seconds": 0.15112887998111546,
+          "rate": 6.6168689937023055,
+          "memory": {
+            "allocated_bytes": 23129192448,
+            "reserved_bytes": 28097642496
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              831
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 27948293632,
+          "reserved_bytes": 28097642496
+        },
+        "metrics": {
+          "work": 1,
+          "lengths": [
+            1653
+          ],
+          "ids": [
+            "gsm-2280"
+          ],
+          "targets": 76
+        }
+      },
+      "rate": 6.6168689937023055,
+      "timing_cv": 0.0015381962650997088,
+      "variability_status": "low"
+    },
+    {
+      "stage": "soft",
+      "batch": 4,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.6604349729605019,
+          "rate": 6.0566144492157665,
+          "memory": {
+            "allocated_bytes": 37990285824,
+            "reserved_bytes": 58309214208
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              831,
+              830,
+              829,
+              834
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        },
+        {
+          "seconds": 0.6595464150886983,
+          "rate": 6.064774075774584,
+          "memory": {
+            "allocated_bytes": 37990285824,
+            "reserved_bytes": 58309214208
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              831,
+              830,
+              829,
+              834
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        },
+        {
+          "seconds": 0.6605168050155044,
+          "rate": 6.055864089492935,
+          "memory": {
+            "allocated_bytes": 37990285824,
+            "reserved_bytes": 58309214208
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              831,
+              830,
+              829,
+              834
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 57642892800,
+          "reserved_bytes": 58309214208
+        },
+        "metrics": {
+          "work": 4,
+          "lengths": [
+            1653,
+            1590,
+            1418,
+            1356
+          ],
+          "ids": [
+            "gsm-2280",
+            "gsm-2413",
+            "gsm-5263",
+            "gsm-5954"
+          ],
+          "targets": 293
+        }
+      },
+      "rate": 6.0566144492157665,
+      "timing_cv": 0.0008152336444869504,
+      "variability_status": "low"
+    },
+    {
+      "stage": "scoring",
+      "batch": 2,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.1009813150158152,
+          "rate": 19.805644239102747,
+          "memory": {
+            "allocated_bytes": 18328560128,
+            "reserved_bytes": 18815647744
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              579,
+              578
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        },
+        {
+          "seconds": 0.10105309193022549,
+          "rate": 19.791576504961842,
+          "memory": {
+            "allocated_bytes": 18328560128,
+            "reserved_bytes": 18815647744
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              579,
+              578
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        },
+        {
+          "seconds": 0.10123178001958877,
+          "rate": 19.7566416357886,
+          "memory": {
+            "allocated_bytes": 18328560128,
+            "reserved_bytes": 18815647744
+          },
+          "metrics": {
+            "work": 2,
+            "lengths": [
+              579,
+              578
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366"
+            ],
+            "targets": 142
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 18657797120,
+          "reserved_bytes": 18815647744
+        },
+        "metrics": {
+          "work": 2,
+          "lengths": [
+            1401,
+            1338
+          ],
+          "ids": [
+            "gsm-2280",
+            "gsm-2413"
+          ],
+          "targets": 138
+        }
+      },
+      "rate": 19.791576504961842,
+      "timing_cv": 0.0012759026396328872,
+      "variability_status": "low"
+    },
+    {
+      "stage": "scoring",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.05236587091349065,
+          "rate": 19.096407307958607,
+          "memory": {
+            "allocated_bytes": 18231785984,
+            "reserved_bytes": 18446548992
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              579
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        },
+        {
+          "seconds": 0.0524789800401777,
+          "rate": 19.055248391535123,
+          "memory": {
+            "allocated_bytes": 18231785984,
+            "reserved_bytes": 18446548992
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              579
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        },
+        {
+          "seconds": 0.05267413205001503,
+          "rate": 18.984650739958695,
+          "memory": {
+            "allocated_bytes": 18231785984,
+            "reserved_bytes": 18446548992
+          },
+          "metrics": {
+            "work": 1,
+            "lengths": [
+              579
+            ],
+            "ids": [
+              "gsm-3578"
+            ],
+            "targets": 71
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 18377179648,
+          "reserved_bytes": 18446548992
+        },
+        "metrics": {
+          "work": 1,
+          "lengths": [
+            1401
+          ],
+          "ids": [
+            "gsm-2280"
+          ],
+          "targets": 76
+        }
+      },
+      "rate": 19.055248391535123,
+      "timing_cv": 0.0029699196988110604,
+      "variability_status": "low"
+    },
+    {
+      "stage": "scoring",
+      "batch": 4,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 0.19417868403252214,
+          "rate": 20.599583419414138,
+          "memory": {
+            "allocated_bytes": 18559603712,
+            "reserved_bytes": 19509805056
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              579,
+              578,
+              577,
+              582
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        },
+        {
+          "seconds": 0.1941950989421457,
+          "rate": 20.597842179280093,
+          "memory": {
+            "allocated_bytes": 18559603712,
+            "reserved_bytes": 19509805056
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              579,
+              578,
+              577,
+              582
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        },
+        {
+          "seconds": 0.19425287598278373,
+          "rate": 20.591715719846086,
+          "memory": {
+            "allocated_bytes": 18559603712,
+            "reserved_bytes": 19509805056
+          },
+          "metrics": {
+            "work": 4,
+            "lengths": [
+              579,
+              578,
+              577,
+              582
+            ],
+            "ids": [
+              "gsm-3578",
+              "gsm-5366",
+              "gsm-4825",
+              "gsm-2912"
+            ],
+            "targets": 271
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 19214140928,
+          "reserved_bytes": 19509805056
+        },
+        "metrics": {
+          "work": 4,
+          "lengths": [
+            1401,
+            1338,
+            1166,
+            1104
+          ],
+          "ids": [
+            "gsm-2280",
+            "gsm-2413",
+            "gsm-5263",
+            "gsm-5954"
+          ],
+          "targets": 293
+        }
+      },
+      "rate": 20.597842179280093,
+      "timing_cv": 0.0002006615057244259,
+      "variability_status": "low"
+    }
+  ],
+  "selected": {
+    "lora": {
+      "batch": 2,
+      "rate": 8.601012390623183,
+      "fastest_batch": 2,
+      "tied_batches": [
+        2,
+        4
+      ],
+      "boundary": "bracketed",
+      "measured_batches": [
+        1,
+        2,
+        4
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    },
+    "soft": {
+      "batch": 1,
+      "rate": 6.6168689937023055,
+      "fastest_batch": 1,
+      "tied_batches": [
+        1,
+        2
+      ],
+      "boundary": "domain_limit",
+      "measured_batches": [
+        1,
+        2,
+        4
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    },
+    "scoring": {
+      "batch": 2,
+      "rate": 19.791576504961842,
+      "fastest_batch": 4,
+      "tied_batches": [
+        2,
+        4
+      ],
+      "boundary": "bracketed",
+      "measured_batches": [
+        1,
+        2,
+        4
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    }
+  },
+  "loading_elapsed_seconds": 36.876153792021796,
+  "elapsed_seconds": 55.979360199999064,
+  "benchmark_elapsed_seconds": 19.1032066779444,
+  "goal_exceeded": false
+}
