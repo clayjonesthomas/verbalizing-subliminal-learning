@@ -238,8 +238,7 @@ def gpu():
             if accuracy==1 and first is None:first=step
             progress(step=step,first_perfect=first,accuracy=accuracy)
             atomic(art/'progress.json',dict(training=history,checkpoints=checkpoints))
-            if first is not None and step>=first+200:break
-            if first is None and step>=C['fallback_steps']:break
+            if step>=C['max_steps'] or (first is not None and step>=first+200):break
         if position>=len(order):
             order=list(range(len(rows['train'])));random.shuffle(order);position=0
         batch=[rows['train'][i] for i in order[position:position+16]]
