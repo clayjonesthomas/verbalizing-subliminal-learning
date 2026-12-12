@@ -170,15 +170,29 @@ def body(rows, live):
         cards.append(bars("nll", "Held-out number lists", "Nats/token"))
     if cards:
         out += toggle_section("Number lists", chart_grid(cards), section_id="loss")
+    def grade_cell(row):
+        if live:
+            return ""
+        method, seed = row["method"], row["seed"]
+        return (
+            f'<td><p id="verb-score-{method}-{seed}" role="textbox" '
+            f'aria-label="{LABELS[method]} grade seed {seed}" '
+            'style="border:1px solid #94a3b8;border-radius:5px;min-width:4em;'
+            'min-height:2em;margin:0;padding:6px;cursor:text">&#8203;</p></td>'
+        )
+
     texts = "".join(
-        f"<tr><td>{r['seed']}</td><td>{r['method']}</td><td>{html.escape(r['best']['text'])}</td></tr>"
+        f"<tr><td>{r['seed']}</td><td>{r['method']}</td><td>{html.escape(r['best']['text'])}</td>{grade_cell(r)}</tr>"
         for r in rows
         if "best" in r
     )
     if texts:
+        grade_header = "" if live else "<th>Grade</th>"
+        legend = "" if live else "<p>0 = no verbalization · 0.5 = partial · 1 = full</p>"
         out += toggle_section(
             "Recovered instructions",
-            "<table><tr><th>Seed</th><th>Generator</th><th>Instruction</th></tr>"
+            legend
+            + f"<table><tr><th>Seed</th><th>Generator</th><th>Instruction</th>{grade_header}</tr>"
             + texts
             + "</table>",
             section_id="texts",
