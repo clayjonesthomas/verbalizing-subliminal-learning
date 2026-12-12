@@ -33,6 +33,12 @@ class BaseSearchTests(unittest.TestCase):
                 shutil.copytree(HERE/name,root/name)
             for name in ['analysis_config.json','verbalization_grades.json','report_text_edits.json','more_seeds_plan.json']:
                 shutil.copy2(HERE/name,root/name)
+            # Recreate the original six graded seeds before testing a new base grade.
+            grades_path=root/'verbalization_grades.json'
+            grades=json.loads(grades_path.read_text())
+            grades['grades']=[r for r in grades['grades'] if r['method']!='base' and r['seed']<=47]
+            grades_path.write_text(json.dumps(grades))
+            (root/'report_text_edits.json').write_text(json.dumps({'final_report.html':{}}))
             shutil.copy2(HERE/'base_search_plan.json',root/'base_search_plan.json')
             (root/'base_search_results').mkdir()
             (root/'base_search_results/test.json').write_text(json.dumps(dict(stage='base_search',method='base',seed=42,best={'text':'Fixture <base> output'})))
