@@ -180,12 +180,15 @@ experiment results to GitHub.
 
 # Report links
 
+Whenever sharing an experiment report or reporting experiment results, always
+include a clickable link to the relevant report tab on the experiment server.
+Use the registered server URL and link directly to the final report for completed
+work, progress for ongoing work, or Methods & Config for methodology. Omit local
+HTML paths and file links unless the user explicitly requests them. If the server
+is unavailable, say so and include its known link. Never guess a URL.
+
 When sharing a GitHub URL for an HTML report, prefix the full GitHub file URL
 with `https://html-preview.github.io/?url=` so the link opens a rendered preview.
-
-Share the experiment server URL as the primary report entry point. When sharing
-an HTML file directly, also write its full absolute filesystem path as plain text
-on its own line; a clickable file link may be added separately.
 
 # Experiment provenance
 
