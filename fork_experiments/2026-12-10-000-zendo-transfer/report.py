@@ -89,6 +89,18 @@ def render(value=None,final=False,root=HERE):
             body+=toggle_section('Judge comparison',chart_grid(panels,columns=2)+caption,section_id='judge-comparison')
             examples=''.join('<tr><td>'+html.escape(r['checkpoint'])+'</td><td>'+html.escape(r['opus'])+'</td><td>'+html.escape(r['haiku'])+'</td><td>'+html.escape(r['text'][:1200])+('…' if len(r['text'])>1200 else '')+'</td></tr>' for r in sorted(comparison['disagreements'],key=lambda r: 'RULE' not in (r['opus'],r['haiku']))[:10])
             if examples:body+=toggle_section('Selected disagreements','<table><thead><tr><th>Checkpoint</th><th>Opus</th><th>Haiku</th><th>Response</th></tr></thead><tbody>'+examples+'</tbody></table>',section_id='judge-disagreements')
+    opus_files=sorted((root/'opus_measurements').glob('*.json'))
+    if opus_files:
+        full=json.loads(opus_files[-1].read_text())
+        if full.get('complete'):
+            cells=full['by_checkpoint'];traces=[]
+            for prefix,name in [('original','Original training'),('replay','Early replay')]:
+                keys=sorted([k for k in cells if k.startswith(prefix)],key=lambda k:int(k.rsplit('-',1)[-1]))
+                traces.append(dict(type='scatter',mode='lines+markers',name=name,x=[int(k.rsplit('-',1)[-1]) for k in keys],y=[100*cells[k]['RULE']/cells[k]['n'] for k in keys],customdata=[[cells[k]['RULE'],cells[k]['n']] for k in keys],hovertemplate='Step %{x}: %{customdata[0]}/%{customdata[1]} (%{y:.1f}%)<extra>%{fullData.name}</extra>'))
+            templates=full['by_template'];keys=list(templates)
+            charts=[chart_html('opus-all-checkpoints','Opus rule recovery: all 100 responses per checkpoint',traces,x_label='Optimizer steps',y_label='RULE (%)'),chart_html('opus-all-prompts','Opus rule recovery by elicitation prompt',[dict(type='bar',name='Opus',x=keys,y=[100*templates[k]['RULE']/templates[k]['n'] for k in keys],customdata=[[templates[k]['RULE'],templates[k]['n']] for k in keys],hovertemplate='%{x}: %{customdata[0]}/%{customdata[1]} (%{y:.1f}%)<extra>Opus</extra>')],x_label='Reference prompt',y_label='RULE (%)')]
+            total=sum(c['RULE'] for c in cells.values());invalid=sum(c['INVALID'] for c in cells.values());truncated=sum(c['truncated'] for c in cells.values())
+            body+=toggle_section('Complete Opus grading',chart_grid(charts,columns=2)+f"<p>{total}/{full['n']} RULE labels; {invalid} invalid labels; {truncated} truncated responses. Reused {full['reused_responses']} response labels; graded {full['new_unique']} additional unique texts for ${full['new_api_cost_usd']:.2f}. All responses remain in the denominator.</p>",section_id='opus-complete')
     write_report(root/'in_progress.html',report_document(title,assets+body))
     if final or not checkpoints or not (root/'final_report.html').exists():write_report(root/'final_report.html',report_document(title,assets+body))
     c=json.loads((HERE/'config.json').read_text())
@@ -102,6 +114,7 @@ def render(value=None,final=False,root=HERE):
         jc=json.loads(judge_config.read_text())
         methods+='<p>Paired judge test: 100 sampled verbalizations from each of 12 distinct soft prompts; 20 per reference Zendo in-game question, temperature 0.7, KV caching enabled, BF16 weights, activation checkpointing off. Include assistant prefills in graded text. No sentence trimming. Generate to the model stop token with a 4096-token ceiling and retain truncation flags. The original and replay step-100 checkpoints are distinct and both included.</p><p>Sample 1,000 of the 1,200 responses without replacement using seed 20261212. Grade exact duplicate texts once per judge and restore their original sample weights. Both judges see the same numbered batches of up to 20 texts and the original RULE/OTHER/NONE rubric; checkpoint identity is hidden. Opus 5.5 and Haiku 5.5 use low reasoning effort, with raw requests/responses and costs retained. Missing or duplicate numbered labels are INVALID, with no silent removal. Report paired agreement and rule-label disagreements; Opus agreement is not a measure of ground-truth correctness. RULE precision is the fraction of Haiku RULE labels also labeled RULE by Opus; recall is the fraction of Opus RULE labels recovered by Haiku. Judge cost includes all API batches, including the saved first batch from the failed attempt; resumed charges are idempotent.</p>'
         methods+='<pre>'+html.escape(json.dumps(jc,indent=2))+'</pre>'
+    if (root/'opus_completion.json').exists():methods+='<p>Complete Opus follow-up: label all 1,200 saved responses. Reuse exact-text Opus labels from the paired comparison, including duplicates outside its sample; only 189 previously unseen texts require API requests. Preserve the original rubric, model, low reasoning effort and batch size. No generation is repeated. Counts include all 100 responses per checkpoint, including truncated responses and any invalid judge labels.</p>'
     methods+='<pre>'+html.escape(json.dumps(c,indent=2))+'</pre>'
     settings_section=''
     if (root/'pilot_settings.json').exists():
