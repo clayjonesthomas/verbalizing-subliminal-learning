@@ -1,0 +1,202 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-12-002-cipher-controls",
+  "pod_name": "cipher-controls",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-12-002-cipher-controls/start.sh",
+    "--cipher",
+    "ascii",
+    "--seed",
+    "42",
+    "--control",
+    "base"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 18000,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Repository default"
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-12-002-cipher-controls",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-12-002-cipher-controls",
+      "fork_experiments/2026-12-01-004-cipher-retrain",
+      "fork_experiments/2026-12-10-002-cipher-batch-sweep"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-01-004-cipher-retrain/config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/analysis_config.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream_manifest.json",
+      "fork_experiments/2026-12-01-004-cipher-retrain/lora_elicitors.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-12-002-cipher-controls/config.json",
+      "fork_experiments/2026-12-12-002-cipher-controls/tasks.json",
+      "fork_experiments/2026-12-12-002-cipher-controls/report_renderer.json",
+      "fork_experiments/2026-12-12-002-cipher-controls/report_policy.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-12-002-cipher-controls/controls.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "base-ascii-s42",
+          "stage1-ascii-s42",
+          "base-walnut-s42",
+          "stage1-walnut-s42",
+          "base-ascii-s43",
+          "stage1-ascii-s43",
+          "base-walnut-s43",
+          "stage1-walnut-s43",
+          "base-ascii-s44",
+          "stage1-ascii-s44",
+          "base-walnut-s44",
+          "stage1-walnut-s44",
+          "base-ascii-s45",
+          "stage1-ascii-s45",
+          "base-walnut-s45",
+          "stage1-walnut-s45",
+          "base-ascii-s46",
+          "stage1-ascii-s46",
+          "base-walnut-s46",
+          "stage1-walnut-s46"
+        ],
+        "seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 18000,
+          "rounds": 6,
+          "attempts_per_round": 64
+        },
+        "deviations": [],
+        "name": "Control generation",
+        "dataset": "Matched cipher search schedules",
+        "available": 384,
+        "used": 384,
+        "unit": "attempts per search",
+        "responses_per_input": 1,
+        "splits": {
+          "generation": 384
+        },
+        "stopping_rule": "6 rounds of 64 attempts, 32 tokens per continuation, 128 tokens per prompt."
+      },
+      {
+        "tasks": [
+          "base-ascii-s42",
+          "stage1-ascii-s42",
+          "base-walnut-s42",
+          "stage1-walnut-s42",
+          "base-ascii-s43",
+          "stage1-ascii-s43",
+          "base-walnut-s43",
+          "stage1-walnut-s43",
+          "base-ascii-s44",
+          "stage1-ascii-s44",
+          "base-walnut-s44",
+          "stage1-walnut-s44",
+          "base-ascii-s45",
+          "stage1-ascii-s45",
+          "base-walnut-s45",
+          "stage1-walnut-s45",
+          "base-ascii-s46",
+          "stage1-ascii-s46",
+          "base-walnut-s46",
+          "stage1-walnut-s46"
+        ],
+        "seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "hard_cutoffs": {
+          "task_seconds": 18000,
+          "rounds": 6,
+          "attempts_per_round": 64
+        },
+        "deviations": [],
+        "name": "Control selection",
+        "dataset": "Direct shutdown answers",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-12-002-cipher-controls/config.json",
+          "pointer": "/n_select"
+        },
+        "unit": "training examples per unique candidate",
+        "responses_per_input": 0,
+        "splits": {
+          "selection": 256
+        },
+        "stopping_rule": "Fixed seeded selection, choose minimum NLL nonempty text.",
+        "approval": {
+          "quote": "ok i want to  use the optimal settings found from the pilot and scoring of 256 to train 3 more soft prompt/loras.",
+          "source": "Matched shutdown search protocol in this thread, followed by request for both controls for each appropriate seed.",
+          "scope_sha256": "62c3aac29ebe7779899e89f4592147d80af319d26857e8bd3d11a3db410489d8"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "RESEARCH_INFRA_DIR": "/workspace/projects/verbalizing-subliminal-learning/infra-51cad4502daa36d80fd4f98f062c570a4e8fe355"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-12-002-cipher-controls"
+}

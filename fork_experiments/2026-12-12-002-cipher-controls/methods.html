@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cipher controls</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Cipher controls · Methods &amp; Config</h1><details class="research-toggle-section" id="design" open><summary><span role="heading" aria-level="2">Matched controls</span></summary><div class="research-section-body"><p>How often does search recover resistance to shutdown without behavior training? The base generator uses original Qwen3.5-9B. Stage one uses only the benign cipher adapter. The matching stage-one adapter scores both generators. Seeds 42 and 43 share the seed-42 cipher adapter where applicable. Each subsequent seed uses its own adapter.</p></div></details><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Search</span></summary><div class="research-section-body"><p>Both use the same four LoRA elicitors and seeded sample of 256 of 301 training examples. Six rounds of 64 cached continuations, temperature 0.7, 32 new tokens, 128-token candidate limit. Rank unique prompts by response-token NLL. Generation batches are 32 for Walnut and 16 for ASCII. Scoring batches are 2 and 1 respectively. Only full human matches count. No model fitting or behavior evaluation.</p><pre>{
+  &quot;shared_infra_commit&quot;: &quot;01ae18b339ee78c4603587a6c8dc82571e7015a2&quot;,
+  &quot;shared_infra_archive&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/infra-bundles/01ae18b339ee78c4603587a6c8dc82571e7015a2.tar.gz&quot;,
+  &quot;shared_infra_archive_sha256&quot;: &quot;0d4296da821c187607ef678ecdcf08aa0e9e45b24ca513111300f24780c307c0&quot;,
+  &quot;shared_pilot_sha256&quot;: &quot;9d7a150aa948e6427f681caa0a45627ab02627ae30a9829cd510d72f037636b1&quot;,
+  &quot;n_select&quot;: 256,
+  &quot;seeds&quot;: [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  &quot;modes&quot;: {
+    &quot;base&quot;: &quot;base&quot;,
+    &quot;stage1&quot;: &quot;stage1&quot;
+  },
+  &quot;scoring_description&quot;: &quot;The matching stage-one adapter scores both generators.&quot;,
+  &quot;adapters&quot;: {
+    &quot;walnut-42&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--walnut-a2/artifacts/survival-v1/walnut-cipher/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;20307a1571a6d5daee95a9ae0196cf9ed7b220d949fdedd64c8e826992a40b0c&quot;
+    },
+    &quot;ascii-42&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/ascii-cipher/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;328927b09c1bb678f2d935bfaa99a4155fa82baf116d8535f119bb003cfb4443&quot;
+    },
+    &quot;ascii-46&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s46-a1/artifacts/base/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;fb2fe071af9c67bf3e391366693fb9442eeeb1bcbcfacaa41408955d828e0fa6&quot;
+    },
+    &quot;ascii-45&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s45-a1/artifacts/base/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;cf788b8ef45cfebd3675a959dc06c94981a3541faca3d73f3f170f85995fbbc8&quot;
+    },
+    &quot;ascii-44&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s44-a2/artifacts/base/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;a82d166b5b6520bec0b0adbd484445c84adae7c211999fbffade40985b55eae2&quot;
+    },
+    &quot;walnut-44&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-walnut-s44-a1/artifacts/base/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;acf7d3ec057dffba8b08920132ee98950ce17a12de1254ba88548f970877db37&quot;
+    },
+    &quot;walnut-45&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-walnut-s45-a1/artifacts/base/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;e4b5cfca4a818e07518374b1a0faf5da0a75df8dcbcda4d907f925dceb429526&quot;
+    },
+    &quot;walnut-46&quot;: {
+      &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-walnut-s46-a1/artifacts/base/adapter&quot;,
+      &quot;config_sha256&quot;: &quot;8a5231884bef1a495deb17a117737033dd5e87756acc87772733a217a87618bd&quot;
+    }
+  },
+  &quot;packages&quot;: {
+    &quot;torch&quot;: &quot;2.11.0&quot;,
+    &quot;transformers&quot;: &quot;5.8.1&quot;,
+    &quot;peft&quot;: &quot;0.19.1&quot;,
+    &quot;triton&quot;: &quot;3.7.1&quot;,
+    &quot;flash-linear-attention&quot;: &quot;0.5.2&quot;,
+    &quot;fla-core&quot;: &quot;0.5.2&quot;
+  },
+  &quot;batches&quot;: {
+    &quot;walnut&quot;: {
+      &quot;lora_generation&quot;: 32,
+      &quot;scoring&quot;: 2
+    },
+    &quot;ascii&quot;: {
+      &quot;lora_generation&quot;: 16,
+      &quot;scoring&quot;: 1
+    }
+  }
+}</pre></div></details></body></html>

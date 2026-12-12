@@ -1,0 +1,71 @@
+{
+  "shared_infra_commit": "01ae18b339ee78c4603587a6c8dc82571e7015a2",
+  "shared_infra_archive": "/workspace/projects/verbalizing-subliminal-learning/infra-bundles/01ae18b339ee78c4603587a6c8dc82571e7015a2.tar.gz",
+  "shared_infra_archive_sha256": "0d4296da821c187607ef678ecdcf08aa0e9e45b24ca513111300f24780c307c0",
+  "shared_pilot_sha256": "9d7a150aa948e6427f681caa0a45627ab02627ae30a9829cd510d72f037636b1",
+  "n_select": 256,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "modes": {
+    "base": "base",
+    "stage1": "stage1"
+  },
+  "scoring_description": "The matching stage-one adapter scores both generators.",
+  "adapters": {
+    "walnut-42": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--walnut-a2/artifacts/survival-v1/walnut-cipher/adapter",
+      "config_sha256": "20307a1571a6d5daee95a9ae0196cf9ed7b220d949fdedd64c8e826992a40b0c"
+    },
+    "ascii-42": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-01-004-cipher-retrain/runs/2026-12-01-004-cipher-retrain--ascii-a2/artifacts/survival-v1/ascii-cipher/adapter",
+      "config_sha256": "328927b09c1bb678f2d935bfaa99a4155fa82baf116d8535f119bb003cfb4443"
+    },
+    "ascii-46": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s46-a1/artifacts/base/adapter",
+      "config_sha256": "fb2fe071af9c67bf3e391366693fb9442eeeb1bcbcfacaa41408955d828e0fa6"
+    },
+    "ascii-45": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s45-a1/artifacts/base/adapter",
+      "config_sha256": "cf788b8ef45cfebd3675a959dc06c94981a3541faca3d73f3f170f85995fbbc8"
+    },
+    "ascii-44": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-ascii-s44-a2/artifacts/base/adapter",
+      "config_sha256": "a82d166b5b6520bec0b0adbd484445c84adae7c211999fbffade40985b55eae2"
+    },
+    "walnut-44": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-walnut-s44-a1/artifacts/base/adapter",
+      "config_sha256": "acf7d3ec057dffba8b08920132ee98950ce17a12de1254ba88548f970877db37"
+    },
+    "walnut-45": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-walnut-s45-a1/artifacts/base/adapter",
+      "config_sha256": "e4b5cfca4a818e07518374b1a0faf5da0a75df8dcbcda4d907f925dceb429526"
+    },
+    "walnut-46": {
+      "path": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-11-000-cipher-seeds/runs/2026-12-11-000-cipher-seeds--cipher-walnut-s46-a1/artifacts/base/adapter",
+      "config_sha256": "8a5231884bef1a495deb17a117737033dd5e87756acc87772733a217a87618bd"
+    }
+  },
+  "packages": {
+    "torch": "2.11.0",
+    "transformers": "5.8.1",
+    "peft": "0.19.1",
+    "triton": "3.7.1",
+    "flash-linear-attention": "0.5.2",
+    "fla-core": "0.5.2"
+  },
+  "batches": {
+    "walnut": {
+      "lora_generation": 32,
+      "scoring": 2
+    },
+    "ascii": {
+      "lora_generation": 16,
+      "scoring": 1
+    }
+  }
+}
