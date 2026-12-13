@@ -29,7 +29,7 @@ def render(root=HERE):
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     for arm,name in TITLES.items():
         series=[];behavior=[];loss_charts=[];captions=[]
-        for size,color in [('9b','#2563eb'),('27b','#c2410c')]:
+        for size,color in [('9b','#2563eb'),('27b','#dc2626')]:
             model=size.upper()
             key=size+'-'+arm
             train=results.get((key,'train'))
@@ -45,8 +45,8 @@ def render(root=HERE):
                 cp=merged('checkpoints')
                 selected=[r for r in cp if 'validation_nll' in r]
                 for metric,rows,field,tint,dot in [
-                    ('Training',merged('training'),'nll','#2563eb',5),
-                    ('Selection',selected,'validation_nll','#c2410c',9)]:
+                    ('Training',merged('training'),'nll','#0f8878',5),
+                    ('Selection',selected,'validation_nll','#7e22ce',9)]:
                     loss.append(dict(type='scatter',mode='markers',name=metric,
                         marker=dict(color=tint,symbol='circle',size=dot),
                         x=[r['step'] for r in rows],y=[r[field] for r in rows]))
