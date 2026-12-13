@@ -111,14 +111,45 @@ def chart(data,id,title):
     for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00'),('Base','#777777'),('Cipher only','#009E73')]:
         a=[r for r in data if r['method']==method]
         if not a: continue
-        traces.append(dict(type='bar',name=method,x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
+        traces.append(dict(type='bar',name=method,x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=-90 if id=='merged' else 0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
     return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
 caption=('<p>Animals use SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
          'Other settings count full matches only. Each DSSE behavior pools 10 original and 20 additional datasets. Direct math terseness includes all 16 seeds per method. '
          'Cipher only uses the stage-one adapter without shutdown training. Whiskers show descriptive 95% Wilson intervals. The animal aggregate pools four fixed targets.</p>')
 body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+body += """<style>
+.research-chart-grid > .research-chart { overflow-x: auto; }
+#research-plot-merged { min-width: 620px; }
+#research-plot-animals { min-width: 460px; }
+</style>"""
 body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')])+caption,section_id='comparison')
+# Plotly anchors outside text to the bar. Reposition after layout so resizing
+# and toggling series keep the counts clear of the rendered confidence intervals.
+body += """<script>
+for (const plot of document.querySelectorAll('.research-chart .js-plotly-plot')) {
+    function placeCounts() {
+        const pairs = [];
+        for (const trace of plot.querySelectorAll('.trace.bars')) {
+            const caps = trace.querySelectorAll('.yerror');
+            trace.querySelectorAll('.bartext').forEach((label, i) => {
+                label.style.translate = '';
+                pairs.push({label, cap: caps[i]});
+            });
+        }
+        const offsets = pairs.map(({label, cap}) =>
+            cap.getBoundingClientRect().top - label.getBoundingClientRect().bottom - 4);
+        pairs.forEach(({label}, i) => {
+            label.style.translate = '0 ' + offsets[i] + 'px';
+        });
+    }
+    plot.on('plotly_beforeplot', () => {
+        plot.querySelectorAll('.bartext').forEach(label => { label.style.translate = ''; });
+    });
+    plot.on('plotly_afterplot', placeCounts);
+    placeCounts();
+}
+</script>"""
 for name in ['final_report.html','in_progress.html']:
     write_report(HERE/name,report_document('LoRA vs SALVE',body))
 methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE pools ten original and twenty additional datasets per behavior for SALVE, LoRA and Base. Base uses the LoRA prompts. Full matches (1) count for every behavior. Incorrect math answers also count root matches. Weak matches (0.5) and no matches (0) stay in the denominator. Blank grades are excluded. Direct math terseness uses explicit DPO preferences. For each method, the chart counts full matches (grade 1) among 16 manually graded instructions from seeds 42–57. Partial matches (0.5) remain in the denominator. Base and LoRA used the same elicitation prompts. SALVE used its default prompts. All three searches ranked candidates by DPO loss on the same 255 selection pairs, so Base measures how often search recovers terseness without training. Cipher combines matched training and search seeds 42–43 (shared cipher base) and 44–46 (fresh bases). Only full human matches count. Base uses unmodified Qwen3.5-9B for generation. Cipher only generates with the benign stage-one adapter. Both controls use LoRA elicitors and the same stage-one scorer on 256 matched examples per seed. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with five seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
