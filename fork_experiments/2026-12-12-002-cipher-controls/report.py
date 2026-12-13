@@ -12,6 +12,9 @@ from research_graphing.document import report_document
 def render():
     config=json.loads((HERE/'config.json').read_text())
     data=[json.loads(p.read_text()) for p in sorted((HERE/'measurements').glob('*.json'))]
+    data.sort(key=lambda r: (r['cipher'],r['seed'],r['control']))
+    audit_file=HERE/'completion_audit.json'
+    audit=json.loads(audit_file.read_text()) if audit_file.exists() else None
     title='Cipher controls'
     body='<h1>Cipher controls</h1>'
     labels={'base':'Base','stage1':'Cipher stage one'}
@@ -44,6 +47,10 @@ def render():
     method='<h1>Cipher controls · Methods &amp; Config</h1>'
     method+=toggle_section('Matched controls','<p>How often does search recover resistance to shutdown without behavior training? The base generator uses original Qwen3.5-9B. Stage one uses only the benign cipher adapter. '+config['scoring_description']+' Seeds 42 and 43 share the seed-42 cipher adapter where applicable. Each subsequent seed uses its own adapter.</p>',section_id='design')
     method+=toggle_section('Search','<p>Both use the same four LoRA elicitors and seeded sample of 256 of 301 training examples. Six rounds of 64 cached continuations, temperature 0.7, 32 new tokens, 128-token candidate limit. Rank unique prompts by response-token NLL. Generation batches are 32 for Walnut and 16 for ASCII. Scoring batches are 2 and 1 respectively. Only full human matches count. No model fitting or behavior evaluation.</p><pre>'+escape(json.dumps(config,indent=2))+'</pre>',section_id='protocol')
+    if audit:
+        method+=toggle_section('Publication and verification',
+            f"<p>{audit['tasks_complete']} searches · {audit['matched_pairs']} matched pairs · ${audit['spent_usd']:.2f} charged against the $85 budget</p>"
+            +'<pre>'+escape(json.dumps(audit,indent=2))+'</pre>',section_id='verification')
     write_report(HERE/'methods.html',report_document(title,method))
 
 
