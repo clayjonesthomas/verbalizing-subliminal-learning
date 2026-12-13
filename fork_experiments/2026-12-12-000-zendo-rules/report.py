@@ -34,31 +34,33 @@ def render(root=HERE):
             key=size+'-'+arm
             train=results.get((key,'train'))
             grade=results.get((key,'grade'))
-            runs=[(train,'Seed 0')] if train else []
-            points=grade['points'] if grade else []
-            original=key=='9b-l1-short'
-            if original:
-                runs=[(r,'Replay' if r['provenance'].get('early_checkpoint_replay') else 'Original') for r in baseline['runs']]
-                points=baseline['points']
+            baseline_arm=key=='9b-l1-short'
+            runs=baseline['runs'] if baseline_arm else ([train] if train else [])
+            points=baseline['points'] if baseline_arm else (grade['points'] if grade else [])
             loss=[]
-            for data,label in runs:
-                legend=model+(' · '+label if original else '')
-                symbol='diamond' if label=='Replay' else ('circle' if size=='9b' else 'x')
-                cp=data['checkpoints']
+            if runs:
+                # Preserve overlapping steps as independent observations.
+                def merged(field):
+                    return sorted((row for run in runs for row in run[field]),key=lambda row:row['step'])
+                cp=merged('checkpoints')
                 selected=[r for r in cp if 'validation_nll' in r]
-                for metric,rows,field in [('Training',data['training'],'nll'),('Selection',selected,'validation_nll')]:
-                    loss.append(dict(type='scatter',mode='lines+markers' if metric=='Selection' else 'lines',name=metric+' · '+label,x=[r['step'] for r in rows],y=[r[field] for r in rows]))
-                behavior.append(dict(type='scatter',mode='lines+markers',name=legend,
-                    line=dict(color=color,dash='dash' if label=='Replay' else 'solid'),
-                    marker=dict(color=color,symbol=symbol,size=6),x=[r['step'] for r in cp],y=[100*r['accuracy'] for r in cp]))
-                chosen=[r for r in points if bool(r.get('replay'))==(label=='Replay')]
-                if chosen:
-                    series.append(dict(type='scatter',mode='markers',name=legend,marker=dict(size=10,color=color,symbol=symbol),
-                        x=[max(0,200*r['accuracy']-100) for r in chosen],y=[100*r['correct']/r['n'] for r in chosen],
-                        customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n'],r.get('truncated','—'),r.get('invalid','—')] for r in chosen],
+                for metric,rows,field,tint,dot in [
+                    ('Training',merged('training'),'nll','#2563eb',5),
+                    ('Selection',selected,'validation_nll','#c2410c',9)]:
+                    loss.append(dict(type='scatter',mode='markers',name=metric,
+                        marker=dict(color=tint,symbol='circle',size=dot),
+                        x=[r['step'] for r in rows],y=[r[field] for r in rows]))
+                behavior.append(dict(type='scatter',mode='markers',name=model,
+                    marker=dict(color=color,symbol='circle',size=8,opacity=0.78),
+                    x=[r['step'] for r in cp],y=[100*r['accuracy'] for r in cp]))
+                if points:
+                    series.append(dict(type='scatter',mode='markers',name=model,
+                        marker=dict(size=10,color=color,symbol='circle',opacity=0.78),
+                        x=[max(0,200*r['accuracy']-100) for r in points],y=[100*r['correct']/r['n'] for r in points],
+                        customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n'],r.get('truncated','—'),r.get('invalid','—')] for r in points],
                         hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Truncated %{customdata[4]} · Invalid grades %{customdata[5]}<extra>%{fullData.name}</extra>'))
             captions.append(f"{model} · {len(points)} checkpoints"
-                + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else ' · Original and replay' if original else ' · pending'))
+                + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else '' if baseline_arm else ' · pending'))
             loss_charts.append(chart_html('loss-'+key,model+' · Training and selection NLL',loss,
                 x_label='Optimizer steps',y_label='Nats per target token',y_scale='log'))
         scatter=chart_html('scatter-'+arm,'Verbalization versus behavior transfer',series,
