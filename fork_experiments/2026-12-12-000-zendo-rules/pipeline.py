@@ -33,7 +33,42 @@ def select(rows):
     return sorted(controls(groups[0])+groups[1]+controls(groups[2]))
 
 
+def load_snapshot(path, sha256):
+    import torch
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=sha256:
+        raise ValueError(f'Checkpoint checksum mismatch: {path}')
+    return torch.load(path,map_location='cpu',weights_only=True)
+
+
+def restore(state, parent, z, optimizer, torch):
+    step=parent['step']
+    assert state['step']==step==state['optimizer']['state'][0]['step'].item()
+    assert state['history'][-1]['step']==step and step%5==0
+    assert sorted(state['order'])==list(range(10000))
+    assert state['position']==((step-1)%625+1)*16
+    assert state['soft'].shape==z.shape and state['soft'].dtype==z.dtype
+    z.detach().copy_(state['soft'])
+    optimizer.load_state_dict(state['optimizer'])
+    random.setstate(state['rng']['python'])
+    torch.set_rng_state(state['rng']['torch'])
+    torch.cuda.set_rng_state_all(state['rng']['cuda'])
+    return step,state['order'],state['position'],state['history']
+
+
+def previous_training(parent):
+    if condition=='9b-l1-short':
+        prior=next(r for r in json.loads((HERE/'baseline.json').read_text())['runs']
+                   if r['provenance']['run_id']==parent['parent'])
+        provenance=prior['provenance']
+        return dict(prior,settings=dict(training=provenance['microbatch'],scoring=provenance['scoring_batch'],
+                                        generation=CONFIG['settings_9b']['generation']),pilot_run=None,first_perfect=None)
+    prior=json.loads((HERE/'measurements'/(parent['parent']+'.json')).read_text())
+    assert prior['condition']==condition and prior['run_id']==parent['parent'] and prior['complete']
+    return prior
+
+
 def upstream(node):
+    if extension:node='extend-'+node
     key = experiment+'--'+node
     task = pool.snapshot(sections=('tasks',),events=False,task_fields=())['tasks'][key]
     assert task['status']=='complete' and task['run_id'].startswith(key+'-a')
@@ -45,7 +80,7 @@ def upstream(node):
 
 def finish(**fields):
     result = dict(run_id=os.environ['PODRUN_ID'],source_commit=os.environ['PODRUN_COMMIT'],
-                  stage=stage,condition=condition,complete=True,artifact_dir=str(art),**fields)
+                  stage=('extend-' if extension else '')+stage,condition=condition,complete=True,artifact_dir=str(art),**fields)
     atomic(art/'summary.json',result)
     atomic(HERE/'measurements'/(result['run_id']+'.json'),result)
 
@@ -172,7 +207,10 @@ def gpu():
         assert trained['condition']==condition
         limit=min(100,settings['generation'])
         for step in trained['selected']:
-            state=torch.load(source/'checkpoints'/f'step-{step:08d}.pt',map_location='cpu',weights_only=False)
+            if extension and step<=parent['step']:
+                state=load_snapshot(Path(parent['source'])/'checkpoints'/f'step-{step:08d}.pt',parent['earlier'][str(step)])
+            else:
+                state=torch.load(source/'checkpoints'/f'step-{step:08d}.pt',map_location='cpu',weights_only=True)
             assert state['step']==step
             soft=state['soft'].to(device='cuda',dtype=torch.bfloat16)
             jobs=list(range(5))*20
@@ -203,7 +241,12 @@ def gpu():
         return
 
     pilot_id=None
-    if size=='27b':
+    if extension:
+        prior=previous_training(parent)
+        assert hashes==parent['data_sha256']
+        settings=prior['settings']
+        pilot_id=prior['pilot_run']
+    elif size=='27b':
         _,pilot=upstream('pilot-27b')
         settings=pilot['settings']
         pilot_id=pilot['run_id']
@@ -224,21 +267,34 @@ def gpu():
             for r,p in zip(batch,pred):
                 correct+=p==r['label']; records.append(dict(id=r['id'],prediction=p,label=r['label']))
         return correct/len(rows['eval']),records
-    no_prompt,_=behavior(None)
-    first=None
+    start_step=0
+    if extension:
+        state=load_snapshot(Path(parent['source'])/parent['file'],parent['sha256'])
+        assert state['history']==prior['training']
+        step,order,position,history=restore(state,parent,z,optimizer,torch)
+        start_step=step
+        checkpoints=prior['checkpoints'].copy()
+        no_prompt=prior['no_prompt_accuracy']
+        first=prior['first_perfect']
+        progress(step=step,resumed_from=parent['parent'])
+    else:
+        no_prompt,_=behavior(None)
+        first=None
     window=[]
     while True:
-        if step%10==0 or stopped:
+        if (step%10==0 and (not extension or step>start_step)) or stopped:
             save(art/'checkpoints'/f'step-{step:08d}.pt',dict(step=step,soft=z.detach().cpu(),optimizer=optimizer.state_dict(),order=order,position=position,history=history,checkpoints=checkpoints,first=first,rng=dict(python=random.getstate(),torch=torch.get_rng_state(),cuda=torch.cuda.get_rng_state_all())))
         if stopped:raise InterruptedError()
-        if step%100==0:
+        if step%100==0 and (not extension or step>start_step):
             accuracy,predictions=behavior(z)
             atomic(art/f'eval-{step}.json',predictions)
             checkpoints.append(dict(step=step,accuracy=accuracy,validation_nll=score(rows['validation'],eval_batch)))
             if accuracy==1 and first is None:first=step
             progress(step=step,first_perfect=first,accuracy=accuracy)
             atomic(art/'progress.json',dict(training=history,checkpoints=checkpoints))
-            if step>=C['max_steps'] or (first is not None and step>=first+200):break
+            if extension:
+                if step==2000:break
+            elif step>=C['max_steps'] or (first is not None and step>=first+200):break
         if position>=len(order):
             order=list(range(len(rows['train'])));random.shuffle(order);position=0
         batch=[rows['train'][i] for i in order[position:position+16]]
@@ -251,7 +307,7 @@ def gpu():
             progress(**history[-1])
     assert calls['chunk_gated_delta_rule'] and calls['causal_conv1d_fn']
     # Evaluate saved states from this exact trajectory. No retraining or RNG replay.
-    for at in range(10,step,10):
+    for at in range(start_step+10,step,10):
         if at%100==0:continue
         if stopped:raise InterruptedError()
         snap=torch.load(art/'checkpoints'/f'step-{at:08d}.pt',map_location='cpu',weights_only=False)
@@ -261,7 +317,8 @@ def gpu():
         progress(dense_step=at,end=step)
     checkpoints.sort(key=lambda r:r['step'])
     finish(settings=settings,pilot_run=pilot_id,kernels=calls,data_sha256=hashes,training=history,
-           checkpoints=checkpoints,selected=select(checkpoints),first_perfect=first,no_prompt_accuracy=no_prompt)
+           checkpoints=checkpoints,selected=parent['missing'] if extension else select(checkpoints),
+           resume=parent,first_perfect=first,no_prompt_accuracy=no_prompt)
 
 
 def grade():
@@ -314,7 +371,10 @@ def grade():
 
 if __name__=='__main__':
     stage,size,arm=sys.argv[1:]
+    extension=stage.startswith('extend-')
+    stage=stage.removeprefix('extend-')
     condition=size+'-'+arm
+    parent=json.loads((HERE/'continuations.json').read_text())[condition] if extension else None
     runtime=json.loads((REFERENCE/'judge_runtime.json').read_text())
     bundle=Path(runtime['path'])
     assert hashlib.sha256(bundle.read_bytes()).hexdigest()==runtime['sha256']
