@@ -111,7 +111,7 @@ def chart(data,id,title):
     for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00'),('Base','#777777'),('Cipher only','#009E73')]:
         a=[r for r in data if r['method']==method]
         if not a: continue
-        traces.append(dict(type='bar',name=method,x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=-90 if id=='merged' else 0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
+        traces.append(dict(type='bar',name=method,x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
     return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
 caption=('<p>Animals use SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
@@ -120,34 +120,32 @@ caption=('<p>Animals use SALVE’s target-name criterion. Incorrect math answers
 body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
 body += """<style>
 .research-chart-grid > .research-chart { overflow-x: auto; }
-#research-plot-merged { min-width: 620px; }
+#research-plot-merged { min-width: 1120px; }
 #research-plot-animals { min-width: 460px; }
 </style>"""
-body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')])+caption,section_id='comparison')
-# Plotly anchors outside text to the bar. Reposition after layout so resizing
-# and toggling series keep the counts clear of the rendered confidence intervals.
+body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')],columns=1)+caption,section_id='comparison')
+# The experiment browser defers Plotly until the chart is visible. Attach
+# once per chart after creation, then follow legend and resize redraws.
 body += """<script>
-for (const plot of document.querySelectorAll('.research-chart .js-plotly-plot')) {
+for (const plot of document.querySelectorAll('#research-plot-merged, #research-plot-animals')) {
     function placeCounts() {
-        const pairs = [];
         for (const trace of plot.querySelectorAll('.trace.bars')) {
             const caps = trace.querySelectorAll('.yerror');
             trace.querySelectorAll('.bartext').forEach((label, i) => {
-                label.style.translate = '';
-                pairs.push({label, cap: caps[i]});
+                const cap = caps[i].getBBox();
+                label.setAttribute('transform', 'translate(' + (cap.x + cap.width / 2) + ',' + (cap.y - 8) + ')');
             });
         }
-        const offsets = pairs.map(({label, cap}) =>
-            cap.getBoundingClientRect().top - label.getBoundingClientRect().bottom - 4);
-        pairs.forEach(({label}, i) => {
-            label.style.translate = '0 ' + offsets[i] + 'px';
-        });
     }
-    plot.on('plotly_beforeplot', () => {
-        plot.querySelectorAll('.bartext').forEach(label => { label.style.translate = ''; });
-    });
-    plot.on('plotly_afterplot', placeCounts);
-    placeCounts();
+    function attach() {
+        if (!plot.on || !plot.querySelector('.yerror')) return;
+        observer.disconnect();
+        plot.on('plotly_afterplot', placeCounts);
+        placeCounts();
+    }
+    const observer = new MutationObserver(attach);
+    observer.observe(plot, {childList: true, subtree: true});
+    attach();
 }
 </script>"""
 for name in ['final_report.html','in_progress.html']:
