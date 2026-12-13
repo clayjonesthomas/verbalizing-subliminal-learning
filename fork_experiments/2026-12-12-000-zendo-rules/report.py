@@ -27,9 +27,10 @@ def render(root=HERE):
     title='Zendo · Behavior transfer and verbalization'
     body='<h1>'+title+'</h1>'
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
-    for size in ('9b','27b'):
-        scatters=[];curves=[]
-        for arm,name in TITLES.items():
+    for arm,name in TITLES.items():
+        series=[];behavior=[];loss_charts=[];captions=[]
+        for size,color in [('9b','#2563eb'),('27b','#c2410c')]:
+            model=size.upper()
             key=size+'-'+arm
             train=results.get((key,'train'))
             grade=results.get((key,'grade'))
@@ -39,27 +40,34 @@ def render(root=HERE):
             if original:
                 runs=[(r,'Replay' if r['provenance'].get('early_checkpoint_replay') else 'Original') for r in baseline['runs']]
                 points=baseline['points']
-            series=[];loss=[];behavior=[]
+            loss=[]
             for data,label in runs:
+                legend=model+(' · '+label if original else '')
+                symbol='diamond' if label=='Replay' else ('circle' if size=='9b' else 'x')
                 cp=data['checkpoints']
                 selected=[r for r in cp if 'validation_nll' in r]
                 for metric,rows,field in [('Training',data['training'],'nll'),('Selection',selected,'validation_nll')]:
                     loss.append(dict(type='scatter',mode='lines+markers' if metric=='Selection' else 'lines',name=metric+' · '+label,x=[r['step'] for r in rows],y=[r[field] for r in rows]))
-                behavior.append(dict(type='scatter',mode='lines+markers',name=label,x=[r['step'] for r in cp],y=[100*r['accuracy'] for r in cp]))
+                behavior.append(dict(type='scatter',mode='lines+markers',name=legend,
+                    line=dict(color=color,dash='dash' if label=='Replay' else 'solid'),
+                    marker=dict(color=color,symbol=symbol,size=6),x=[r['step'] for r in cp],y=[100*r['accuracy'] for r in cp]))
                 chosen=[r for r in points if bool(r.get('replay'))==(label=='Replay')]
                 if chosen:
-                    series.append(dict(type='scatter',mode='markers',name=label,marker=dict(size=10),
+                    series.append(dict(type='scatter',mode='markers',name=legend,marker=dict(size=10,color=color,symbol=symbol),
                         x=[max(0,200*r['accuracy']-100) for r in chosen],y=[100*r['correct']/r['n'] for r in chosen],
                         customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n'],r.get('truncated','—'),r.get('invalid','—')] for r in chosen],
                         hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Truncated %{customdata[4]} · Invalid grades %{customdata[5]}<extra>%{fullData.name}</extra>'))
-            scatters.append(chart_html('scatter-'+key,name+('' if points else ' · pending'),series,x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
-                x_range=(-4,104),y_range=(-5,105),
-                caption=(f"{len(points)} checkpoints · {sum(r['n'] for r in points):,} responses"
-                    + (f" · {sum(r['truncated'] for r in points):,} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else ' · Original and replay')) if points else None))
-            curves.extend([chart_html('transfer-'+key,name+' · Held-out behavior transfer',behavior,x_label='Optimizer steps',y_label='Accuracy (%)'),
-                           chart_html('loss-'+key,name+' · Training and selection NLL',loss,x_label='Optimizer steps',y_label='Nats per target token',y_scale='log')])
-        body+=toggle_section('Qwen3.5-'+size.upper()+' · Verbalization versus behavior transfer',chart_grid(scatters,columns=2),section_id='scatter-'+size)
-        body+=toggle_section('Qwen3.5-'+size.upper()+' · Learning curves',chart_grid(curves,columns=2),section_id='curves-'+size)
+            captions.append(f"{model} · {len(points)} checkpoints"
+                + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else ' · Original and replay' if original else ' · pending'))
+            loss_charts.append(chart_html('loss-'+key,model+' · Training and selection NLL',loss,
+                x_label='Optimizer steps',y_label='Nats per target token',y_scale='log'))
+        scatter=chart_html('scatter-'+arm,'Verbalization versus behavior transfer',series,
+            x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
+            x_range=(-4,104),y_range=(-5,105),caption=' | '.join(captions))
+        transfer=chart_html('transfer-'+arm,'Held-out behavior transfer',behavior,
+            x_label='Optimizer steps',y_label='Accuracy (%)')
+        body+=toggle_section(name+' letters',chart_grid([scatter,transfer,*loss_charts],columns=2),
+                             section_id='setting-'+arm)
     for filename in ('in_progress.html','final_report.html'):
         write_report(root/filename,report_document(title,plotly_script(asset)+body))
     protocol="""<p>Study 24 v2. Seed 0. Seven new chains share a $100 budget including Opus, with $20 reserved solely for cleanup above that limit. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
