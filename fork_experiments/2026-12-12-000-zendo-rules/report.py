@@ -39,20 +39,25 @@ def render(root=HERE):
             points=baseline['points'] if baseline_arm else (grade['points'] if grade else [])
             loss=[]
             if runs:
-                # Preserve overlapping steps as independent observations.
-                def merged(field):
-                    return sorted((row for run in runs for row in run[field]),key=lambda row:row['step'])
-                cp=merged('checkpoints')
-                selected=[r for r in cp if 'validation_nll' in r]
-                for metric,rows,field,tint,dot in [
-                    ('Training',merged('training'),'nll','#0f8878',5),
-                    ('Selection',selected,'validation_nll','#7e22ce',9)]:
-                    loss.append(dict(type='scatter',mode='markers',name=metric,
-                        marker=dict(color=tint,symbol='circle',size=dot),
-                        x=[r['step'] for r in rows],y=[r[field] for r in rows]))
-                behavior.append(dict(type='scatter',mode='markers',name=model,
-                    marker=dict(color=color,symbol='circle',size=8,opacity=0.78),
-                    x=[r['step'] for r in cp],y=[100*r['accuracy'] for r in cp]))
+                # Break the line between independent trajectories with overlapping steps.
+                def curve(field,value,scale=1):
+                    x=[];y=[]
+                    for run in runs:
+                        if x:
+                            x.append(None);y.append(None)
+                        for row in run[field]:
+                            if value in row:
+                                x.append(row['step'])
+                                y.append(scale*row[value])
+                    return dict(x=x,y=y,connectgaps=False)
+                loss.append(dict(type='scatter',mode='lines',name='Training',
+                    line=dict(color='#0f8878'),**curve('training','nll')))
+                loss.append(dict(type='scatter',mode='lines+markers',name='Selection',
+                    line=dict(color='#7e22ce'),marker=dict(color='#7e22ce',symbol='circle',size=7),
+                    **curve('checkpoints','validation_nll')))
+                behavior.append(dict(type='scatter',mode='lines+markers',name=model,
+                    line=dict(color=color),marker=dict(color=color,symbol='circle',size=6),
+                    **curve('checkpoints','accuracy',100)))
                 if points:
                     series.append(dict(type='scatter',mode='markers',name=model,
                         marker=dict(size=10,color=color,symbol='circle',opacity=0.78),
