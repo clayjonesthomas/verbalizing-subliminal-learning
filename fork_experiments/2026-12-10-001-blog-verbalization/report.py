@@ -84,7 +84,7 @@ for cipher in ['walnut','ascii']:
             key=f'["verb-score-{cipher}-{tag}-{seed}","p",""]:0'
             value=cipher_edits.get(key,{}).get('text','').replace(chr(8203),'').strip()
             if value: scores.append(float(value))
-        rows.append(dict(setting='Cipher: '+('ASCII' if cipher=='ascii' else 'Walnut'),method=method,
+        rows.append(dict(setting=('ASCII' if cipher=='ascii' else 'Walnut')+' Cipher: shutdown resistance',method=method,
                          k=scores.count(1),n=len(scores),partial=scores.count(.5),unit='graded training seeds'))
 for r in rows+animal_detail:
     r['percent']=100*r['k']/r['n'];r['ci95']=wilson(r['k'],r['n'])
