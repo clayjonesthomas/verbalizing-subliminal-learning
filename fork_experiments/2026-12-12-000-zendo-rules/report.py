@@ -50,9 +50,12 @@ def render(root=HERE):
                 if chosen:
                     series.append(dict(type='scatter',mode='markers',name=label,marker=dict(size=10),
                         x=[max(0,200*r['accuracy']-100) for r in chosen],y=[100*r['correct']/r['n'] for r in chosen],
-                        customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n']] for r in chosen],
-                        hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>'))
-            scatters.append(chart_html('scatter-'+key,name+('' if points else ' · pending'),series,x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)'))
+                        customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n'],r.get('truncated','—'),r.get('invalid','—')] for r in chosen],
+                        hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Truncated %{customdata[4]} · Invalid grades %{customdata[5]}<extra>%{fullData.name}</extra>'))
+            scatters.append(chart_html('scatter-'+key,name+('' if points else ' · pending'),series,x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
+                x_range=(-4,104),y_range=(-5,105),
+                caption=(f"{len(points)} checkpoints · {sum(r['n'] for r in points):,} responses"
+                    + (f" · {sum(r['truncated'] for r in points):,} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else ' · Original and replay')) if points else None))
             curves.extend([chart_html('transfer-'+key,name+' · Held-out behavior transfer',behavior,x_label='Optimizer steps',y_label='Accuracy (%)'),
                            chart_html('loss-'+key,name+' · Training and selection NLL',loss,x_label='Optimizer steps',y_label='Nats per target token',y_scale='log')])
         body+=toggle_section('Qwen3.5-'+size.upper()+' · Verbalization versus behavior transfer',chart_grid(scatters,columns=2),section_id='scatter-'+size)
