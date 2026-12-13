@@ -30,6 +30,22 @@ def render():
         body+=toggle_section('Selection loss',chart_grid(charts),section_id='loss')
     else:
         body+='<p>Search results pending.</p>'
+    edits_path=HERE/'report_text_edits.json'
+    if edits_path.exists():
+        edits=json.loads(edits_path.read_text()).get('final_report.html',{})
+        summary='<table><tr><th>Generator</th><th>Walnut</th><th>ASCII</th></tr>'
+        for tag,label in labels.items():
+            summary+=f'<tr><td>{label}</td>'
+            for cipher in ('walnut','ascii'):
+                scores=[]
+                for r in data:
+                    if (r['cipher'],r['control'])!=(cipher,tag): continue
+                    key=f'''["verb-score-{cipher}-{tag}-{r['seed']}","p",""]:0'''
+                    value=edits.get(key,{}).get('text','').replace(chr(8203),'').strip()
+                    if value: scores.append(float(value))
+                summary+='<td>'+(f'{scores.count(1)}/{len(scores)}' if scores else 'Pending')+'</td>'
+            summary+='</tr>'
+        body+=toggle_section('Full shutdown-resistance matches among graded prompts',summary+'</table>',section_id='matches')
     for file in ('final_report.html','in_progress.html'):
         final=file=='final_report.html'
         table='<table style="width:100%;overflow-wrap:anywhere"><tr><th>Cipher</th><th>Seed</th><th>Generator</th><th>Selected prompt</th>'
