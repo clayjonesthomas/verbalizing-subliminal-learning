@@ -85,7 +85,7 @@ class Protocol(unittest.TestCase):
         for n in nodes:self.assertIn(n,original)
 
     def test_published_training_dependency_without_pool_lock(self):
-        import os, tempfile, pipeline
+        import tempfile, pipeline
         from pathlib import Path
         from unittest.mock import Mock, patch
         with tempfile.TemporaryDirectory() as tmp:
@@ -98,8 +98,8 @@ class Protocol(unittest.TestCase):
             (root/'measurements'/(run+'.json')).write_text(json.dumps(d))
             (dest/'summary.json').write_text(json.dumps(d))
             pool=Mock()
-            with patch.dict(os.environ,ZENDO_TRAINING_RUN=run), patch.multiple(
-                    pipeline,create=True,extension=True,experiment='test',HERE=root,
+            with patch.multiple(
+                    pipeline,create=True,extension=True,experiment='test',HERE=root,launch={'zendo_training_run':run},
                     art=root/'generation'/'artifacts',pool=pool):
                 self.assertEqual(pipeline.upstream('train-27b-l3-short'),(dest,d))
                 with self.assertRaises(ValueError):

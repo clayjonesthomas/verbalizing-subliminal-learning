@@ -72,7 +72,7 @@ def upstream(node):
     key = experiment+'--'+node
     # A completed, published training dependency is immutable. Match its
     # versioned measurement against the volume before opening any checkpoints.
-    pinned = os.environ.get('ZENDO_TRAINING_RUN')
+    pinned = launch.get('zendo_training_run')
     if pinned and node.startswith('extend-train-'):
         if not pinned.startswith(key+'-a') or not pinned[len(key)+2:].isdigit():
             raise ValueError('Pinned training task mismatch')
