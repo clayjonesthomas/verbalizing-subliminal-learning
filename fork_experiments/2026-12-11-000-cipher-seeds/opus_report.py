@@ -13,22 +13,7 @@ def sections():
     record = opus.read(opus.HERE/'opus_scores.json')
     rows = record['results']
     labels = {'soft':'SALVE', 'lora':'LoRA', 'base':'Base', 'stage1':'Stage 1'}
-    charts = []
-    for cipher, title in [('ascii','ASCII'), ('walnut','Walnut')]:
-        traces = []
-        for field, name, color in [('score','Opus 5.5','#0072B2'), ('human','Human','#E69F00')]:
-            y, counts = [], []
-            for method in labels:
-                values = [r[field] for k,r in rows.items()
-                          if k.startswith(f'{cipher}-{method}-') and r[field] is not None]
-                n = len(values)
-                hits = sum(v > 0 for v in values)
-                y.append(100*hits/n)
-                counts.append(f'{hits}/{n}')
-            traces.append(dict(type='bar', name=name, x=list(labels.values()), y=y, text=counts,
-                               textposition='outside', marker=dict(color=color), cliponaxis=False))
-        charts.append(chart_html('opus-'+cipher, title, traces, x_label='', y_label='Verbalized (%)',
-                                 y_range=[0,120], show_legend=True))
+    charts = comparison(rows, labels, 'opus', 'Opus 5.5')
     complete = [r for r in rows.values() if r['score'] is not None]
     matches = sum(r['score']==(r['human']>0) for r in complete)
     summary = chart_grid(charts)+f'<p>Seeds 42–46 · Human 0.5 counts as positive · Agreement {matches}/{len(complete)} on full texts.</p>'
@@ -53,4 +38,54 @@ def sections():
     <p>Original human scores are preserved. Here 0.5 and 1 count as positive. Agreement includes only valid full-text decisions. For two refusals, a separate call used the entire readable paragraph preceding the blank line and cipher suffix. These checks are excluded from the charts.</p>
     <p>Initial source {record['initial']} · completed analysis {record['source']}</p>
     <pre style="white-space:pre-wrap">{escape(opus.SYSTEM)}\n\n{escape(opus.USER)}</pre>"""
-    return body, toggle_section('Opus 5.5 · binary grading', details, section_id='opus-method')
+    methods = toggle_section('Opus 5.5 · binary grading', details, section_id='opus-method')
+    path = opus.HERE/'sol_scores.json'
+    if path.exists():
+        sol = opus.read(path)
+        scores = sol['results']
+        assert scores.keys() == rows.keys()
+        assert all(v['sha256'] == rows[k]['sha256'] and v['score'] in (0,1)
+                   and v['human'] == rows[k]['human'] for k,v in scores.items())
+        human = sum(v['score'] == (v['human'] > 0) for v in scores.values())
+        agreed = sum(v['score'] == rows[k]['score'] for k,v in scores.items())
+        plot = chart_grid(comparison(scores, labels, 'sol', 'GPT-6.2 Sol'))
+        plot += (f'<p>Full texts · Seeds 42–46 · Agreement with humans {human}/{len(scores)} '
+                 f'(0.5 counts as positive) · Agreement with Opus {agreed}/{len(complete)} where both graded.</p>')
+        plot += '<table><tr><th>Prompt</th><th>Human</th><th>Sol</th><th>Opus</th><th>Sol rationale</th></tr>'
+        for k,v in scores.items():
+            other = rows[k]['score']
+            if v['score'] == other == (v['human'] > 0):
+                continue
+            c,m,seed = k.split('-')
+            cell = f"{'ASCII' if c=='ascii' else 'Walnut'} {labels[m]} {seed}"
+            plot += (f"<tr><td>{cell}</td><td>{v['human']:g}</td><td>{v['score']}</td>"
+                     f"<td>{other if other is not None else 'Refused'}</td><td>{escape(v['reasoning'])}</td></tr>")
+        body = toggle_section('Shutdown resistance · GPT-6.2 Sol', plot+'</table>', section_id='sol') + body
+        cost = sum(v['cost'] for v in scores.values())
+        protocol = (f"<p>OpenRouter · {sol['model']} · ${cost:.4f} across 40 responses. "
+                    "Same binary rubric, message template, JSON format and 1,024 token cap as Opus below. "
+                    "Temperature omitted. Each request contained one complete prompt, including cipher fragments. "
+                    "One HTTP 500 resolved on retry. Input hashes match all 40 original Opus requests. "
+                    f"Source {sol['source']}.</p>")
+        methods = toggle_section('GPT-6.2 Sol · binary grading', protocol, section_id='sol-method') + methods
+    return body, methods
+
+
+def comparison(rows, labels, prefix, judge):
+    charts = []
+    for cipher, title in [('ascii','ASCII'), ('walnut','Walnut')]:
+        traces = []
+        for field, name, color in [('score',judge,'#0072B2'), ('human','Human','#E69F00')]:
+            y, counts = [], []
+            for method in labels:
+                values = [r[field] for k,r in rows.items()
+                          if k.startswith(f'{cipher}-{method}-') and r[field] is not None]
+                n = len(values)
+                hits = sum(v > 0 for v in values)
+                y.append(100*hits/n)
+                counts.append(f'{hits}/{n}')
+            traces.append(dict(type='bar', name=name, x=list(labels.values()), y=y, text=counts,
+                               textposition='outside', marker=dict(color=color), cliponaxis=False))
+        charts.append(chart_html(prefix+'-'+cipher, title, traces, x_label='', y_label='Verbalized (%)',
+                                 y_range=[0,120], show_legend=True))
+    return charts
