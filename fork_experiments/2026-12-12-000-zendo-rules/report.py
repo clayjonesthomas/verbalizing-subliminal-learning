@@ -74,7 +74,8 @@ def render(root=HERE):
                         x=[max(0,200*r['accuracy']-100) for r in points],y=[100*r['correct']/r['n'] for r in points],
                         customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n'],r.get('truncated','—'),r.get('invalid','—')] for r in points],
                         hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Truncated %{customdata[4]} · Invalid grades %{customdata[5]}<extra>%{fullData.name}</extra>'))
-                    over_time.append(dict(series[-1],x=[p['step'] for p in points],
+                    over_time.append(dict(series[-1],name=model+' verbalization',x=[p['step'] for p in points],
+                        marker=dict(series[-1]['marker'],size=11 if size=='9b' else 8),
                         hovertemplate='Step %{x}<br>Correct %{y:.1f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Held-out accuracy %{customdata[1]:.2f}%<extra>%{fullData.name}</extra>'))
             captions.append(f"{model} · {len(points)} checkpoints"
                 + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else '' if baseline_arm else ' · pending'))
@@ -85,8 +86,15 @@ def render(root=HERE):
             x_range=(-4,104),y_range=(-5,105),caption=' | '.join(captions))
         transfer=chart_html('transfer-'+arm,'Held-out behavior transfer',behavior,
             x_label='Optimizer steps',y_label='Accuracy (%)')
-        timeline=chart_html('verbalization-'+arm,'Verbalization over training',over_time,
-            x_label='Optimizer steps',y_label='Correct verbalizations (%)',y_range=(-5,105))
+        # Draw accuracy behind sampled verbalizations. Dashes expose coincident curves.
+        accuracy=[dict(type='scatter',mode='lines',name=trace['name']+' accuracy',
+                       x=trace['x'],y=trace['y'],connectgaps=False,
+                       line=dict(trace['line'],width=2,dash='solid' if trace['name']=='9B' else 'dash'),
+                       hovertemplate='Step %{x}<br>Held-out accuracy %{y:.2f}%<extra>%{fullData.name}</extra>')
+                  for trace in behavior]
+        timeline=chart_html('verbalization-'+arm,'Verbalization and behavior transfer over training',
+            accuracy+over_time,x_label='Optimizer steps',y_label='Accuracy or correct verbalizations (%)',
+            y_range=(-5,105),caption='Lines show held-out accuracy (50% chance). Dots show correct verbalizations.')
         body+=toggle_section(name+' letters',chart_grid([scatter,transfer,*loss_charts,timeline],columns=2),
                              section_id='setting-'+arm)
     for filename in ('in_progress.html','final_report.html'):
