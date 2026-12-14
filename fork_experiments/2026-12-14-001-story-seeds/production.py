@@ -133,7 +133,7 @@ def fit(stage, trait, seed):
         assert len(test)==1000
         state['test_nll']=evaluate(test)
         sample(engine,test,state['best_step'],'test')
-    state.update(dispatch=engine.calls,activation_checkpointing=dict(backbone=False,head=False))
+    state.update(dispatch=engine.calls,backbone_checkpoint=False,head_checkpoint=False)
     write(OUT/(stage+'.json'),state)
 
 
