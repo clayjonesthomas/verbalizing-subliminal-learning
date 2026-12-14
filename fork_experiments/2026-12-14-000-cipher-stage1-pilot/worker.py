@@ -53,7 +53,7 @@ def main(name, device_type):
                 torch=torch.__version__, transformers=transformers.__version__, cuda=torch.version.cuda,
                 commit=os.environ['PODRUN_COMMIT'], fixture_sha256=hashlib.sha256(raw).hexdigest(),
                 seed=seed, effective_batch=4, precision='BF16', attention='sdpa',
-                activation_checkpointing=dict(backbone=False, head=False), panels={})
+                checkpointing_policy=dict(backbone=policy.backbone, head=policy.head), panels={})
     with Pilot(artifact/'pilot.json', backend=TorchCUDA(0), started_at=started,
                metadata=meta, seconds=None) as pilot:
         torch.manual_seed(seed)
