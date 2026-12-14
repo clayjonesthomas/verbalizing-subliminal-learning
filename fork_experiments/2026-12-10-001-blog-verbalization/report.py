@@ -1,7 +1,7 @@
 """Assemble existing completed verbalization judgments; no new inference."""
 import ast
 from base64 import b64encode
-from export_comparison import CAPTION, export_comparison
+from export_comparison import export_comparison
 import hashlib
 import json
 import os
@@ -122,8 +122,13 @@ comparison = (
     f'style="display:block;width:100%;min-width:900px" src="data:image/png;base64,{png}"></div>'
 )
 animals = chart(animal_detail, 'animals', 'Animal breakdown')
-progress = chart_grid([chart(rows, 'merged', 'Across settings'), animals], columns=1) + '<p>' + escape(CAPTION) + '</p>'
-final = comparison + chart_grid([animals], columns=1)
+CAPTION = 'Whiskers show 95% confidence intervals (Wilson). "Cipher only" runs verbalization search against the cipher-trained adapter, before shutdown resistance is trained.'
+caption_box = (
+    '<p style="margin:8px 0 20px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:8px;line-height:1.5">'
+    + escape(CAPTION) + '</p>'
+)
+progress = chart_grid([chart(rows, 'merged', 'Across settings'), animals], columns=1) + caption_box
+final = comparison + caption_box + chart_grid([animals], columns=1)
 # The experiment browser defers Plotly until the chart is visible. Attach
 # once per chart after creation, then follow legend and resize redraws.
 count_script = """<script>
