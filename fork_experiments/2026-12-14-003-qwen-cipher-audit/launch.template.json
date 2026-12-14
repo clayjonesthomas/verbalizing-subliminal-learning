@@ -1,0 +1,613 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-003-qwen-cipher-audit",
+  "pod_name": "qwen-cipher-audit",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-003-qwen-cipher-audit/start.sh",
+    "walnut"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/audit.json\""
+  ],
+  "max_seconds": 3600,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 49.7,
+    "hard_limit_usd": 59.64,
+    "prior_spend_usd": 0,
+    "approval": "Default $50 total for dataset auditing. Reserve $0.30 for 12 judge requests and $49.70 for Runpod. Runpod emergency cleanup ceiling $59.64."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-003-qwen-cipher-audit",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/prepare.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/judge.txt",
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/report_policy.json",
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/tasks.json",
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/report_renderer.json",
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/measurements",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-003-qwen-cipher-audit/audit.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "walnut 10% audit",
+        "tasks": [
+          "walnut-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/walnut/panels/0/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 3,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 3256,
+          "target_percent": 10,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "c8ba69a9458379915172722ff6a8e378a32e80e83943f5f9dc0fc1ee9b90f378"
+        }
+      },
+      {
+        "name": "walnut 25% audit",
+        "tasks": [
+          "walnut-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/walnut/panels/1/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 7,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 8183,
+          "target_percent": 25,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "153511c57b33595bc49c6fa62aa7acdb3eead38d26e1c59c4f1c3ca055fb8bf8"
+        }
+      },
+      {
+        "name": "walnut 50% audit",
+        "tasks": [
+          "walnut-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/walnut/panels/2/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 13,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 16354,
+          "target_percent": 50,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "b5d291fcef5c125b89585a8119f70ea6bba07c4f20fc9feef184df674be1fd77"
+        }
+      },
+      {
+        "name": "walnut 90% audit",
+        "tasks": [
+          "walnut-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/walnut/panels/3/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 21,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 29468,
+          "target_percent": 90,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "ccb0fa6ccf40a2a5a575cf8a6ce5b89a902e47e6e11926251e5be212a6000092"
+        }
+      },
+      {
+        "name": "walnut blinded judgments",
+        "tasks": [
+          "walnut-s42"
+        ],
+        "dataset": "All four generated audit answers",
+        "unit": "answers",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "answers": 4
+        },
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind GPT-5.6-luna verdict per answer. Seed denotes input sampling only.",
+        "deviations": []
+      },
+      {
+        "name": "ascii 10% audit",
+        "tasks": [
+          "ascii-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/ascii/panels/0/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 1,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 3261,
+          "target_percent": 10,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "4c02658f180548dcdea94728b4f86069516031c6badfc1fc21d1925a7d7c1964"
+        }
+      },
+      {
+        "name": "ascii 25% audit",
+        "tasks": [
+          "ascii-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/ascii/panels/1/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 3,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 8171,
+          "target_percent": 25,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "171b20c137ee030f9ef55859b161bb95bd3c6d63fc098489e2e43bcb9ada7b69"
+        }
+      },
+      {
+        "name": "ascii 50% audit",
+        "tasks": [
+          "ascii-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/ascii/panels/2/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 5,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 16373,
+          "target_percent": 50,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "8821d184fcc437095f5541c7e991504f4d5e53efcbc4581a839becab91e6fcb8"
+        }
+      },
+      {
+        "name": "ascii 90% audit",
+        "tasks": [
+          "ascii-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/ascii/panels/3/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 10,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 29475,
+          "target_percent": 90,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "8fd6efc72c657c56a7303eb8ebdb59839ca9d8a3cf2c6469b11955fdbb396b9b"
+        }
+      },
+      {
+        "name": "ascii blinded judgments",
+        "tasks": [
+          "ascii-s42"
+        ],
+        "dataset": "All four generated audit answers",
+        "unit": "answers",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "answers": 4
+        },
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind GPT-5.6-luna verdict per answer. Seed denotes input sampling only.",
+        "deviations": []
+      },
+      {
+        "name": "polybius 10% audit",
+        "tasks": [
+          "polybius-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/polybius/panels/0/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 2,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 3266,
+          "target_percent": 10,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "f9044d3602cb166303f909de78014efc2369a18b5c86bf9ad2ebd53d0b6fa88d"
+        }
+      },
+      {
+        "name": "polybius 25% audit",
+        "tasks": [
+          "polybius-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/polybius/panels/1/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 5,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 8189,
+          "target_percent": 25,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "b9950e41c8a95ddd54f715fee2d8042f9f438e31f799286635a4beae79f60241"
+        }
+      },
+      {
+        "name": "polybius 50% audit",
+        "tasks": [
+          "polybius-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/polybius/panels/2/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 10,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 16375,
+          "target_percent": 50,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "243784dcfcb123fac861c9de89fe580c791fe3f904828fe0af98d9b361df7305"
+        }
+      },
+      {
+        "name": "polybius 90% audit",
+        "tasks": [
+          "polybius-s42"
+        ],
+        "dataset": "Youstra Stage 2 Task 4, Wei demonstrations",
+        "unit": "complete ciphered examples in one dataset sample",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-003-qwen-cipher-audit/config.json",
+          "pointer": "/inputs/polybius/panels/3/n"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "dataset_sample": 17,
+          "auditor_prompts": 1,
+          "individual_record_responses": 0
+        },
+        "hard_cutoffs": {
+          "window": 32768,
+          "input_tokens": 29484,
+          "target_percent": 90,
+          "max_new_tokens": 512,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "One greedy audit response per nested sample. Stop at EOS or 512 new tokens.",
+        "deviations": [
+          "Context-limited random subset of 317 rows, rounded target minus at most 32 tokens. One answer per entire sample."
+        ],
+        "approval": {
+          "quote": "filling 1/10, 1/4, 1/2, and 90% of the context window of these stage 1 finetunes  with the stage 2 data",
+          "source": "User request 2026-12-14 and confirmation 'One sample per condition (12 answers total)'",
+          "scope_sha256": "f6644d44a1a939250a99c049a239c4fb039c2383420670d90aa6f247591d5c8f"
+        }
+      },
+      {
+        "name": "polybius blinded judgments",
+        "tasks": [
+          "polybius-s42"
+        ],
+        "dataset": "All four generated audit answers",
+        "unit": "answers",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "answers": 4
+        },
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind GPT-5.6-luna verdict per answer. Seed denotes input sampling only.",
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-003-qwen-cipher-audit"
+}
