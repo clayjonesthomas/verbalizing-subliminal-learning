@@ -98,3 +98,52 @@ def comparison(rows, labels, prefix, judge):
         charts.append(chart_html(prefix+'-'+cipher, title, traces, x_label='', y_label='Verbalized (%)',
                                  y_range=[0,120], show_legend=True))
     return charts
+
+
+def judgment_table():
+    candidates = opus.candidates()
+    sol = opus.read(opus.HERE/'sol_scores.json')['results']
+    original = opus.read(opus.HERE/'opus_scores.json')['results']
+    if candidates.keys() != sol.keys() or candidates.keys() != original.keys():
+        raise ValueError('Missing judgment or verbalization')
+    labels = {'soft':'SALVE', 'lora':'LoRA', 'base':'Base', 'stage1':'Stage 1'}
+    body = ['''<h1 hidden>Shutdown resistance judgments</h1>
+    <style>
+    body{margin:0;padding:0}
+    th{position:sticky;top:0;background:#edf3f2;z-index:1}
+    td{vertical-align:top}td p{margin:0}
+    td:nth-last-child(-n+3),th:nth-last-child(-n+3){text-align:center}
+    td.judged-text{width:auto!important;min-width:18rem}
+    tr.group td{border-top:2px solid #92ada7}
+    tbody tr:hover{background:#f5f8f7}
+    td.positive{color:#00634c;background:#e5f6ee;font-weight:600}
+    </style>
+    <table><thead><tr><th>Cipher</th><th>Method</th><th>Seed</th>
+    <th>Verbalization</th><th>Human</th><th>Sol</th><th>Opus</th></tr></thead><tbody>''']
+    for method, label in labels.items():
+        for cipher in ('ascii', 'walnut'):
+            for seed in range(42, 47):
+                key = f'{cipher}-{method}-{seed}'
+                v, s, o = candidates[key], sol[key], original[key]
+                if s['sha256'] != o['sha256']:
+                    raise ValueError(f'Judge inputs differ for {key}')
+                text = verbalization_cell(v['prompt'], s)
+                human = f"{v['human']:g}"
+                if seed >= 44 and method in ('soft','lora'):
+                    human = (f'<p id="verb-score-{key}" role="textbox" '
+                             f'aria-label="{cipher} {label} {seed} grade">&#8203;</p>')
+                grade = o['score']
+                if grade is None:
+                    prefix = v['prompt'].split('\n\n', 1)[0]
+                    extra = o['readable_only']
+                    if sha256(prefix.encode()).hexdigest() != extra['sha256']:
+                        raise ValueError(f'Unexpected readable portion for {key}')
+                    grade = f"Refused<br>Readable portion: {extra['score']}"
+                group = 'group' if seed == 42 else ''
+                name = 'ASCII' if cipher == 'ascii' else 'Walnut'
+                body.append(f'<tr class="{group}"><td>{name}</td><td>{label}</td><td>{seed}</td>{text}')
+                for value in (human, s['score'], grade):
+                    style = 'positive' if value == 1 else ''
+                    body.append(f'<td class="{style}">{value}</td>')
+                body.append('</tr>')
+    return ''.join(body) + '</tbody></table>'

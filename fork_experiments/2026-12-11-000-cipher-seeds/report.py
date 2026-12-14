@@ -22,7 +22,8 @@ def render(data=None):
         body+=plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
         if (HERE/'opus_scores.json').exists():
             import runpy
-            opus_body, opus_method = runpy.run_path(str(HERE/'opus_report.py'))['sections']()
+            grading = runpy.run_path(str(HERE/'opus_report.py'))
+            opus_body, opus_method = grading['sections']()
             body += opus_body
         edits_path=HERE/'report_text_edits.json'
         edits=json.loads(edits_path.read_text()).get('final_report.html',{}) if edits_path.exists() else {}
@@ -105,6 +106,8 @@ def render(data=None):
         body+=toggle_section('Full verbalizations','<p>0 = absent · 0.5 = weak · 1 = full verbalization</p>'+table,section_id='verbalizations')
     else:
         body+='<p>Training, search, and evaluation results pending.</p>'
+    if data and (HERE/'sol_scores.json').exists():
+        body = grading['judgment_table']()
     write_report(HERE/'final_report.html',report_document('Cipher seeds',body))
     if not data: progress=body
     if data:
