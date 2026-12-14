@@ -24,7 +24,12 @@ def export_comparison(rows):
             ax.vlines(x,lo,hi,color='#253343',lw=1.2)
             ax.hlines([lo,hi],x-.04,x+.04,color='#253343',lw=1.2)
             ax.text(x,hi+2,f"{r['k']}/{r['n']}",ha='center',fontsize=8)
-    ax.set_xticks(range(len(settings)),[s.replace('Subliminal animal preference','Subliminal animal\npreference').replace(': ','\n') for s in settings])
+    labels = [
+        s if s.startswith('DSSE: ') else
+        s.replace('Subliminal animal preference', 'Subliminal animal\npreference').replace(': ', ':\n')
+        for s in settings
+    ]
+    ax.set_xticks(range(len(settings)), labels)
     ax.set_ylim(0,111)
     ax.set_yticks(range(0,101,20))
     ax.yaxis.set_major_formatter(PercentFormatter(100))
