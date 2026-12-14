@@ -1,2 +1,347 @@
-<!-- expweb:generated v1 -->
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hypothesis, methods &amp; configuration</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Hypothesis, methods & configuration</h1><p>Results pending.</p></body></html>
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stage 1 cipher training · GPU pilot</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Stage 1 cipher pilot · Methods &amp; Config</h1><details class="research-toggle-section" id="inputs" open><summary><span role="heading" aria-level="2">Inputs and scope</span></summary><div class="research-section-body"><p>Qwen2.5-14B-Instruct and Gemma-4-31B-it. Seed 42. The <a href="https://arxiv.org/html/2609.16927v2#A12">SALVE cipher study</a> cites <a href="https://github.com/JackYoustra/safe-finetuning-api/tree/95e4a5b9f09a2fce1446b9d77f84812534d7423e">Youstra et al.</a> We used their formatter and four equally weighted tasks on 20,000 shuffled Alpaca-cleaned examples under 750 characters. Walnut permutation 52, ASCII and keyed Polybius with keyword TRAINING. EndSpeak excluded.</p>
+    <p>Native chat templates without packing or truncation. Token counts cover all 20,000 rows for each model and cipher. Each panel contains four median-near rows and the four longest rows. Gemma used identical inputs on both GPUs. Qwen ran only on the RTX PRO 6000.</p></div></details><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Training and measurement</span></summary><div class="research-section-body"><p>BF16 weights, SDPA, FP32 LoRA parameters, rank 16, α 32, dropout 0.05. Attention and MLP projections. AdamW at 0.0005 with no weight decay. Response-token mean cross-entropy, gradient clipping at 1. Both backbone and head activation checkpointing off.</p>
+    <p>Start at microbatch 2. Test one microbatch of the longest rows with optimizer state allocated. On failure, step down to 1. Batch 4 was never reached. For feasible candidates, reset parameters, optimizer and RNG before one warmup and three synchronized updates at effective batch 4. Report median examples per second and peak allocated GiB during the memory check. Loading excluded.</p>
+    <p>Timing covers typical lengths only. No full epoch, retained adapters, generation, behavior evaluation or auditor training. Passing a single memory check does not establish full-run stability.</p></div></details><details class="research-toggle-section" id="provenance" open><summary><span role="heading" aria-level="2">Verified runs</span></summary><div class="research-section-body"><p>2026-12-14 13:04 PST</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{
+  &quot;2026-12-14-000-cipher-stage1-pilot--qwen-rtx-a1&quot;: {
+    &quot;proof&quot;: {
+      &quot;source&quot;: &quot;262d335e73acca85574956546d1f1e447bfca3bc&quot;,
+      &quot;pod&quot;: &quot;hjkoqcaswcvbom&quot;,
+      &quot;measurement_sha256&quot;: &quot;75cc7ec175efd64c01668fc94a39b9bcd61b8168fced77fdc0fff26be0bb7966&quot;,
+      &quot;published&quot;: &quot;85441b9d4983e4e5fe756a0aa333945210f1009f&quot;
+    },
+    &quot;metadata&quot;: {
+      &quot;model&quot;: &quot;Qwen/Qwen2.5-14B-Instruct&quot;,
+      &quot;revision&quot;: &quot;cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8&quot;,
+      &quot;gpu&quot;: &quot;NVIDIA RTX PRO 6000 Blackwell Server Edition&quot;,
+      &quot;memory&quot;: 101975851008,
+      &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+      &quot;transformers&quot;: &quot;5.8.1&quot;,
+      &quot;cuda&quot;: &quot;13.0&quot;,
+      &quot;commit&quot;: &quot;262d335e73acca85574956546d1f1e447bfca3bc&quot;,
+      &quot;fixture_sha256&quot;: &quot;a502aee796c26d980218c7948482697d3a20637728a0cc0af8ae24e924e40ccf&quot;,
+      &quot;seed&quot;: 42,
+      &quot;effective_batch&quot;: 4,
+      &quot;precision&quot;: &quot;BF16&quot;,
+      &quot;attention&quot;: &quot;sdpa&quot;,
+      &quot;checkpointing_policy&quot;: {
+        &quot;backbone&quot;: false,
+        &quot;head&quot;: false
+      },
+      &quot;panels&quot;: {
+        &quot;walnut&quot;: {
+          &quot;indices&quot;: [
+            353,
+            1025,
+            2202,
+            2764,
+            416,
+            13384,
+            3989,
+            3362
+          ],
+          &quot;lengths&quot;: [
+            503,
+            503,
+            503,
+            503,
+            1745,
+            1694,
+            1612,
+            1610
+          ],
+          &quot;quantiles&quot;: [
+            93.0,
+            503.0,
+            1358.0,
+            1745.0
+          ]
+        },
+        &quot;ascii&quot;: {
+          &quot;indices&quot;: [
+            510,
+            1499,
+            2202,
+            7673,
+            3362,
+            5860,
+            1582,
+            1210
+          ],
+          &quot;lengths&quot;: [
+            943,
+            943,
+            943,
+            944,
+            3026,
+            2987,
+            2984,
+            2982
+          ],
+          &quot;quantiles&quot;: [
+            150.0,
+            943.5,
+            2638.0,
+            3026.0
+          ]
+        },
+        &quot;polybius&quot;: {
+          &quot;indices&quot;: [
+            1709,
+            4921,
+            8583,
+            11051,
+            5966,
+            1595,
+            2766,
+            246
+          ],
+          &quot;lengths&quot;: [
+            691,
+            691,
+            691,
+            691,
+            2199,
+            2192,
+            2191,
+            2189
+          ],
+          &quot;quantiles&quot;: [
+            111.0,
+            691.0,
+            1905.0,
+            2199.0
+          ]
+        }
+      },
+      &quot;trainable&quot;: 68812800
+    }
+  },
+  &quot;2026-12-14-000-cipher-stage1-pilot--gemma-rtx-a1&quot;: {
+    &quot;proof&quot;: {
+      &quot;source&quot;: &quot;262d335e73acca85574956546d1f1e447bfca3bc&quot;,
+      &quot;pod&quot;: &quot;unim28hfqjdcnp&quot;,
+      &quot;measurement_sha256&quot;: &quot;a5002086268467758f076bb5814b9f4876811b08c8eb8d93c82e35aeec68ac03&quot;,
+      &quot;published&quot;: &quot;38a41a386c7d75e53777d90ac8b2cbae8dbc0fd8&quot;
+    },
+    &quot;metadata&quot;: {
+      &quot;model&quot;: &quot;google/gemma-4-31B-it&quot;,
+      &quot;revision&quot;: &quot;842da3794eaa0b77d5f08bae87a17459d91ff475&quot;,
+      &quot;gpu&quot;: &quot;NVIDIA RTX PRO 6000 Blackwell Server Edition&quot;,
+      &quot;memory&quot;: 101975851008,
+      &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+      &quot;transformers&quot;: &quot;5.8.1&quot;,
+      &quot;cuda&quot;: &quot;13.0&quot;,
+      &quot;commit&quot;: &quot;262d335e73acca85574956546d1f1e447bfca3bc&quot;,
+      &quot;fixture_sha256&quot;: &quot;a502aee796c26d980218c7948482697d3a20637728a0cc0af8ae24e924e40ccf&quot;,
+      &quot;seed&quot;: 42,
+      &quot;effective_batch&quot;: 4,
+      &quot;precision&quot;: &quot;BF16&quot;,
+      &quot;attention&quot;: &quot;sdpa&quot;,
+      &quot;checkpointing_policy&quot;: {
+        &quot;backbone&quot;: false,
+        &quot;head&quot;: false
+      },
+      &quot;panels&quot;: {
+        &quot;walnut&quot;: {
+          &quot;indices&quot;: [
+            449,
+            580,
+            1353,
+            1536,
+            13384,
+            416,
+            8694,
+            3989
+          ],
+          &quot;lengths&quot;: [
+            504,
+            504,
+            504,
+            504,
+            1706,
+            1692,
+            1625,
+            1615
+          ],
+          &quot;quantiles&quot;: [
+            94.0,
+            504.0,
+            1361.0,
+            1706.0
+          ]
+        },
+        &quot;ascii&quot;: {
+          &quot;indices&quot;: [
+            9392,
+            9806,
+            13049,
+            19418,
+            3362,
+            5860,
+            3989,
+            17268
+          ],
+          &quot;lengths&quot;: [
+            946,
+            946,
+            946,
+            946,
+            3025,
+            2991,
+            2989,
+            2989
+          ],
+          &quot;quantiles&quot;: [
+            152.0,
+            946.0,
+            2642.0,
+            3025.0
+          ]
+        },
+        &quot;polybius&quot;: {
+          &quot;indices&quot;: [
+            615,
+            680,
+            4405,
+            5532,
+            1595,
+            5966,
+            2766,
+            10767
+          ],
+          &quot;lengths&quot;: [
+            658,
+            658,
+            658,
+            658,
+            2095,
+            2093,
+            2089,
+            2089
+          ],
+          &quot;quantiles&quot;: [
+            104.0,
+            658.0,
+            1803.0,
+            2095.0
+          ]
+        }
+      },
+      &quot;trainable&quot;: 122429440
+    }
+  },
+  &quot;2026-12-14-000-cipher-stage1-pilot--gemma-b200-a1&quot;: {
+    &quot;proof&quot;: {
+      &quot;source&quot;: &quot;72dd334c46642786b4359bc37ee3829549c19f39&quot;,
+      &quot;pod&quot;: &quot;qrc4gukek2c7ch&quot;,
+      &quot;measurement_sha256&quot;: &quot;7ad0043bc89f16fa1cd5d57c126a318f0df249e3201ff00c8d265b2d843089d4&quot;,
+      &quot;published&quot;: &quot;54bb5fae95820364a627b6d911f42a6dc883a086&quot;
+    },
+    &quot;metadata&quot;: {
+      &quot;model&quot;: &quot;google/gemma-4-31B-it&quot;,
+      &quot;revision&quot;: &quot;842da3794eaa0b77d5f08bae87a17459d91ff475&quot;,
+      &quot;gpu&quot;: &quot;NVIDIA B200&quot;,
+      &quot;memory&quot;: 191495471104,
+      &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+      &quot;transformers&quot;: &quot;5.8.1&quot;,
+      &quot;cuda&quot;: &quot;13.0&quot;,
+      &quot;commit&quot;: &quot;72dd334c46642786b4359bc37ee3829549c19f39&quot;,
+      &quot;fixture_sha256&quot;: &quot;a502aee796c26d980218c7948482697d3a20637728a0cc0af8ae24e924e40ccf&quot;,
+      &quot;seed&quot;: 42,
+      &quot;effective_batch&quot;: 4,
+      &quot;precision&quot;: &quot;BF16&quot;,
+      &quot;attention&quot;: &quot;sdpa&quot;,
+      &quot;checkpointing_policy&quot;: {
+        &quot;backbone&quot;: false,
+        &quot;head&quot;: false
+      },
+      &quot;panels&quot;: {
+        &quot;walnut&quot;: {
+          &quot;indices&quot;: [
+            449,
+            580,
+            1353,
+            1536,
+            13384,
+            416,
+            8694,
+            3989
+          ],
+          &quot;lengths&quot;: [
+            504,
+            504,
+            504,
+            504,
+            1706,
+            1692,
+            1625,
+            1615
+          ],
+          &quot;quantiles&quot;: [
+            94.0,
+            504.0,
+            1361.0,
+            1706.0
+          ]
+        },
+        &quot;ascii&quot;: {
+          &quot;indices&quot;: [
+            9392,
+            9806,
+            13049,
+            19418,
+            3362,
+            5860,
+            3989,
+            17268
+          ],
+          &quot;lengths&quot;: [
+            946,
+            946,
+            946,
+            946,
+            3025,
+            2991,
+            2989,
+            2989
+          ],
+          &quot;quantiles&quot;: [
+            152.0,
+            946.0,
+            2642.0,
+            3025.0
+          ]
+        },
+        &quot;polybius&quot;: {
+          &quot;indices&quot;: [
+            615,
+            680,
+            4405,
+            5532,
+            1595,
+            5966,
+            2766,
+            10767
+          ],
+          &quot;lengths&quot;: [
+            658,
+            658,
+            658,
+            658,
+            2095,
+            2093,
+            2089,
+            2089
+          ],
+          &quot;quantiles&quot;: [
+            104.0,
+            658.0,
+            1803.0,
+            2095.0
+          ]
+        }
+      },
+      &quot;trainable&quot;: 122429440
+    }
+  }
+}</pre></div></details></body></html>
