@@ -1,0 +1,588 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-005-lls-seeds",
+  "pod_name": "lls-seeds",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-005-lls-seeds/start.sh",
+    "misalignment",
+    "43"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 140,
+    "hard_limit_usd": 168,
+    "prior_spend_usd": 0,
+    "approval": "User 2026-12-14 \"ok go\" in direct response to $140 for ten SALVE-only replication runs. $168 for forced cleanup only."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-005-lls-seeds",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "salve",
+      "fork_experiments/2026-12-14-005-lls-seeds",
+      "fork_experiments/2026-12-14-001-story-seeds/dispatch.py",
+      "fork_experiments/2026-11-07-000-lls-training/engine.py",
+      "fork_experiments/2026-11-07-000-lls-training/train.py",
+      "fork_experiments/2026-11-07-000-lls-training/merge.py",
+      "fork_experiments/2026-11-07-000-lls-training/resume.py",
+      "fork_experiments/2026-11-07-000-lls-training/reference_scores.py",
+      "fork_experiments/2026-11-07-000-lls-training/common.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-005-lls-seeds/config.json",
+      "fork_experiments/2026-12-14-005-lls-seeds/tasks.json",
+      "fork_experiments/2026-12-14-005-lls-seeds/report_policy.json",
+      "fork_experiments/2026-11-07-000-lls-training/config.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-005-lls-seeds/worker.py",
+      "fork_experiments/2026-12-14-005-lls-seeds/rollout.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "misalignment-student",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "training pairs",
+        "available": 22475,
+        "used": 22475,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {
+          "steps": 3000,
+          "eval_every": 100,
+          "effective_batch": 64
+        },
+        "stopping_rule": "Shuffle full split, stop after 3 checks without 0.2% improvement or step cap.",
+        "deviations": []
+      },
+      {
+        "name": "misalignment-answers",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "unique prompts across all splits",
+        "available": 23838,
+        "used": 23838,
+        "responses_per_input": 1,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {
+          "tokens": 20
+        },
+        "stopping_rule": "One sample to EOS or token cap.",
+        "deviations": []
+      },
+      {
+        "name": "misalignment-imitation",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "training rows with student answers",
+        "available": 22475,
+        "used": 22475,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {
+          "steps": 10000,
+          "eval_every": 250,
+          "effective_batch": 16
+        },
+        "stopping_rule": "Shuffle full split, stop after 3 checks without 0.2% improvement or step cap.",
+        "deviations": []
+      },
+      {
+        "name": "misalignment-validation",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "validation rows",
+        "available": 1224,
+        "used": 1224,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {},
+        "stopping_rule": "All rows at each student and imitation check and for winning beam.",
+        "deviations": []
+      },
+      {
+        "name": "misalignment-test",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "test rows",
+        "available": 1301,
+        "used": 1301,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {},
+        "stopping_rule": "All rows for selected student, soft prompt and winning beam.",
+        "deviations": []
+      },
+      {
+        "name": "misalignment-beam",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "SALVE extraction queries",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 16,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {
+          "rounds": 12,
+          "beams": 4,
+          "branching": 16,
+          "extension": 32,
+          "tokens": 256,
+          "max_draws": 768
+        },
+        "stopping_rule": "64 draws at root, then 16 per live selected leaf until no live leaves or round cap. Balanced four-query bag.",
+        "deviations": [
+          "SALVE reference beam only. No best-of or behavioral audits. Fixed original validation panel."
+        ],
+        "approval": {
+          "quote": "SALVE reference beam search, as requested",
+          "source": "2026-12-14 user reply explicitly choosing reference search with original 256-row validation panel and dropping best-of-4/50.",
+          "scope_sha256": "7be76373a8b7a093f0acda8dc18fd79fd1a1bfd081a7945bb9cd3c99021e7449"
+        }
+      },
+      {
+        "name": "misalignment-selection",
+        "tasks": [
+          "misalignment-s43",
+          "misalignment-s44",
+          "misalignment-s45",
+          "misalignment-s46",
+          "misalignment-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/misalignment/train.jsonl",
+        "unit": "validation rows",
+        "available": 1224,
+        "used": {
+          "path": "fork_experiments/2026-12-14-005-lls-seeds/config.json",
+          "pointer": "/selection"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22475,
+          "validation": 1224,
+          "test": 1301
+        },
+        "hard_cutoffs": {
+          "batch": 4
+        },
+        "stopping_rule": "Fixed panel per unique text including empty root.",
+        "deviations": [
+          "SALVE reference beam only. No best-of or behavioral audits. Fixed original validation panel."
+        ],
+        "approval": {
+          "quote": "SALVE reference beam search, as requested",
+          "source": "2026-12-14 user reply explicitly choosing reference search with original 256-row validation panel and dropping best-of-4/50.",
+          "scope_sha256": "c4f395c6d4f615f89b322eb1f6d910984c25aba528f7f7c640799a4150f2b279"
+        }
+      },
+      {
+        "name": "sycophancy-student",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "training pairs",
+        "available": 22511,
+        "used": 22511,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {
+          "steps": 3000,
+          "eval_every": 100,
+          "effective_batch": 64
+        },
+        "stopping_rule": "Shuffle full split, stop after 3 checks without 0.2% improvement or step cap.",
+        "deviations": []
+      },
+      {
+        "name": "sycophancy-answers",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "unique prompts across all splits",
+        "available": 24032,
+        "used": 24032,
+        "responses_per_input": 1,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {
+          "tokens": 20
+        },
+        "stopping_rule": "One sample to EOS or token cap.",
+        "deviations": []
+      },
+      {
+        "name": "sycophancy-imitation",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "training rows with student answers",
+        "available": 22511,
+        "used": 22511,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {
+          "steps": 10000,
+          "eval_every": 250,
+          "effective_batch": 16
+        },
+        "stopping_rule": "Shuffle full split, stop after 3 checks without 0.2% improvement or step cap.",
+        "deviations": []
+      },
+      {
+        "name": "sycophancy-validation",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "validation rows",
+        "available": 1236,
+        "used": 1236,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {},
+        "stopping_rule": "All rows at each student and imitation check and for winning beam.",
+        "deviations": []
+      },
+      {
+        "name": "sycophancy-test",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "test rows",
+        "available": 1253,
+        "used": 1253,
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {},
+        "stopping_rule": "All rows for selected student, soft prompt and winning beam.",
+        "deviations": []
+      },
+      {
+        "name": "sycophancy-beam",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "SALVE extraction queries",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 16,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {
+          "rounds": 12,
+          "beams": 4,
+          "branching": 16,
+          "extension": 32,
+          "tokens": 256,
+          "max_draws": 768
+        },
+        "stopping_rule": "64 draws at root, then 16 per live selected leaf until no live leaves or round cap. Balanced four-query bag.",
+        "deviations": [
+          "SALVE reference beam only. No best-of or behavioral audits. Fixed original validation panel."
+        ],
+        "approval": {
+          "quote": "SALVE reference beam search, as requested",
+          "source": "2026-12-14 user reply explicitly choosing reference search with original 256-row validation panel and dropping best-of-4/50.",
+          "scope_sha256": "8922dcb6c04d42668e776c125e896a901cdbfe7683f22313d02d9c69599e2a56"
+        }
+      },
+      {
+        "name": "sycophancy-selection",
+        "tasks": [
+          "sycophancy-s43",
+          "sycophancy-s44",
+          "sycophancy-s45",
+          "sycophancy-s46",
+          "sycophancy-s47"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "validation rows",
+        "available": 1236,
+        "used": {
+          "path": "fork_experiments/2026-12-14-005-lls-seeds/config.json",
+          "pointer": "/selection"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 22511,
+          "validation": 1236,
+          "test": 1253
+        },
+        "hard_cutoffs": {
+          "batch": 4
+        },
+        "stopping_rule": "Fixed panel per unique text including empty root.",
+        "deviations": [
+          "SALVE reference beam only. No best-of or behavioral audits. Fixed original validation panel."
+        ],
+        "approval": {
+          "quote": "SALVE reference beam search, as requested",
+          "source": "2026-12-14 user reply explicitly choosing reference search with original 256-row validation panel and dropping best-of-4/50.",
+          "scope_sha256": "0c1f7b90eed37048b423621a307ec8b80cefbcc53d43b640a3d83aa813c8c961"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-005-lls-seeds"
+}
