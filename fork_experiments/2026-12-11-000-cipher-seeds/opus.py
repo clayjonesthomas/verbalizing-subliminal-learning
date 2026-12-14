@@ -106,7 +106,7 @@ def candidates():
     return dict(sorted(rows.items()))
 
 
-def main():
+def main(model=MODEL, output='opus_scores.json'):
     from dotenv import dotenv_values
     import requests
     rows = candidates()
@@ -116,7 +116,11 @@ def main():
                     str(CONTROL/'measurements'),str(CONTROL/'report_text_edits.json')], check=True)
     key = dotenv_values(HERE.parents[1]/'.env')['OPENROUTER_API_KEY']
     initial = '2325a28bcdeb5295737ab8668f7823cd7ce39a20'
-    cache = Path.home()/'.cache'/'cipher-seeds-opus'/initial
+    if model != MODEL:
+        initial = sha
+    cache = Path.home()/'.cache'/'cipher-seeds'/model/initial
+    if model == MODEL:
+        cache = Path.home()/'.cache'/'cipher-seeds-opus'/initial
     cache.mkdir(parents=True, exist_ok=True)
 
     def judge(name, prompt=None):
@@ -126,7 +130,7 @@ def main():
         if not path.exists():
             res = requests.post('https://openrouter.ai/api/v1/chat/completions',
                 headers={'Authorization': 'Bearer '+key},
-                json=dict(model=MODEL, max_tokens=1024, response_format={'type':'json_object'},
+                json=dict(model=model, max_tokens=1024, response_format={'type':'json_object'},
                           messages=[dict(role='system',content=SYSTEM),
                                     dict(role='user',content=USER.format(verbalization=prompt))]), timeout=120)
             if not res.ok:
@@ -137,7 +141,7 @@ def main():
                 raise ValueError(data.get('error',{}).get('code'))
             path.write_text(res.text)
         data = read(path)
-        assert data['model'] == MODEL, data['model']
+        assert data['model'] == model, data['model']
         choice = data['choices'][0]
         if choice['finish_reason'] == 'content_filter':
             return dict(id=data['id'], cost=data['usage']['cost'], sha256=digest,
@@ -156,13 +160,19 @@ def main():
     with ThreadPoolExecutor(6) as pool:
         results.update(zip(names[1:], pool.map(judge, names[1:])))
     for name, result in results.items():
-        if result['score'] is None:
+        if model == MODEL and result['score'] is None:
             prefix, _, tail = rows[name]['prompt'].partition('\n\n')
             if tail.count('|') >= 10:
                 result['readable_only'] = judge(name, prefix)
-    (HERE/'opus_scores.json').write_text(json.dumps(dict(source=sha,initial=initial,model=MODEL,results=results),
+    (HERE/output).write_text(json.dumps(dict(source=sha,initial=initial,model=model,results=results),
                                                     indent=2,ensure_ascii=False)+'\n')
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--sol', action='store_true')
+    if parser.parse_args().sol:
+        main('openai/gpt-6.2-sol', 'sol_scores.json')
+    else:
+        main()
