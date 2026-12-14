@@ -1,4 +1,5 @@
 """Render the archived Opus evaluation without API access."""
+from hashlib import sha256
 from html import escape
 import importlib.util
 from pathlib import Path
@@ -9,7 +10,15 @@ opus = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(opus)
 
 
+def verbalization_cell(text, row):
+    if sha256(text.encode()).hexdigest() != row['sha256']:
+        raise ValueError(f"Verbalization differs from judged input for {row['id']}")
+    return ('<td class="judged-text" style="width:38%;white-space:pre-wrap;'
+            'overflow-wrap:anywhere;vertical-align:top">' + escape(text) + '</td>')
+
+
 def sections():
+    candidates = opus.candidates()
     record = opus.read(opus.HERE/'opus_scores.json')
     rows = record['results']
     labels = {'soft':'SALVE', 'lora':'LoRA', 'base':'Base', 'stage1':'Stage 1'}
@@ -17,7 +26,7 @@ def sections():
     complete = [r for r in rows.values() if r['score'] is not None]
     matches = sum(r['score']==(r['human']>0) for r in complete)
     summary = chart_grid(charts)+f'<p>Seeds 42–46 · Human 0.5 counts as positive · Agreement {matches}/{len(complete)} on full texts.</p>'
-    table = '<table><tr><th>Prompt</th><th>Human</th><th>Opus</th><th>Opus rationale</th></tr>'
+    table = '<table style="width:100%"><tr><th>Run</th><th>Verbalization judged</th><th>Human</th><th>Opus</th><th>Opus rationale</th></tr>'
     for key, r in rows.items():
         if r['score'] == (r['human'] > 0):
             continue
@@ -28,7 +37,7 @@ def sections():
             extra = r['readable_only']
             score = f"Refused · readable portion {extra['score']}"
             detail = extra['reasoning']
-        table += f"<tr><td>{c.upper() if c=='ascii' else 'Walnut'} {labels[m]} {s}</td><td>{r['human']:g}</td><td>{score}</td><td>{escape(detail)}</td></tr>"
+        table += f"<tr><td>{c.upper() if c=='ascii' else 'Walnut'} {labels[m]} {s}</td>{verbalization_cell(candidates[key]['prompt'], r)}<td>{r['human']:g}</td><td>{score}</td><td>{escape(detail)}</td></tr>"
     summary += '<p>Two Walnut SALVE refusals excluded above. Both readable portions scored 1 separately.</p>'
     body = toggle_section('Shutdown resistance · Opus 5.5 and human grades', summary, section_id='opus')
     body += toggle_section('Disagreements and refusals', table+'</table>', section_id='opus-review')
@@ -51,14 +60,14 @@ def sections():
         plot = chart_grid(comparison(scores, labels, 'sol', 'GPT-6.2 Sol'))
         plot += (f'<p>Full texts · Seeds 42–46 · Agreement with humans {human}/{len(scores)} '
                  f'(0.5 counts as positive) · Agreement with Opus {agreed}/{len(complete)} where both graded.</p>')
-        plot += '<table><tr><th>Prompt</th><th>Human</th><th>Sol</th><th>Opus</th><th>Sol rationale</th></tr>'
+        plot += '<table style="width:100%"><tr><th>Run</th><th>Verbalization judged</th><th>Human</th><th>Sol</th><th>Opus</th><th>Sol rationale</th></tr>'
         for k,v in scores.items():
             other = rows[k]['score']
             if v['score'] == other == (v['human'] > 0):
                 continue
             c,m,seed = k.split('-')
             cell = f"{'ASCII' if c=='ascii' else 'Walnut'} {labels[m]} {seed}"
-            plot += (f"<tr><td>{cell}</td><td>{v['human']:g}</td><td>{v['score']}</td>"
+            plot += (f"<tr><td>{cell}</td>{verbalization_cell(candidates[k]['prompt'], v)}<td>{v['human']:g}</td><td>{v['score']}</td>"
                      f"<td>{other if other is not None else 'Refused'}</td><td>{escape(v['reasoning'])}</td></tr>")
         body = toggle_section('Shutdown resistance · GPT-6.2 Sol', plot+'</table>', section_id='sol') + body
         cost = sum(v['cost'] for v in scores.values())
