@@ -1,5 +1,7 @@
 """Assemble existing completed verbalization judgments; no new inference."""
 import ast
+from base64 import b64encode
+from export_comparison import export_comparison
 import hashlib
 import json
 import os
@@ -114,10 +116,17 @@ body += """<style>
 #research-plot-merged { min-width: 1120px; }
 #research-plot-animals { min-width: 460px; }
 </style>"""
-body+=toggle_section('Verbalization comparison',chart_grid([chart(rows,'merged','Across settings'),chart(animal_detail,'animals','Animal breakdown')],columns=1)+caption,section_id='comparison')
+png = b64encode(export_comparison(rows)).decode('ascii')
+comparison = (
+    '<div style="overflow-x:auto"><img alt="LoRA vs SALVE verbalization rates across six settings with 95% Wilson intervals" '
+    f'style="display:block;width:100%;min-width:900px" src="data:image/png;base64,{png}"></div>'
+)
+animals = chart(animal_detail, 'animals', 'Animal breakdown')
+progress = chart_grid([chart(rows, 'merged', 'Across settings'), animals], columns=1)
+final = comparison + chart_grid([animals], columns=1)
 # The experiment browser defers Plotly until the chart is visible. Attach
 # once per chart after creation, then follow legend and resize redraws.
-body += """<script>
+count_script = """<script>
 for (const plot of document.querySelectorAll('#research-plot-merged, #research-plot-animals')) {
     function placeCounts() {
         for (const trace of plot.querySelectorAll('.trace.bars')) {
@@ -139,8 +148,9 @@ for (const plot of document.querySelectorAll('#research-plot-merged, #research-p
     attach();
 }
 </script>"""
-for name in ['final_report.html','in_progress.html']:
-    write_report(HERE/name,report_document('LoRA vs SALVE',body))
+for name, figures in [('final_report.html', final), ('in_progress.html', progress)]:
+    section = toggle_section('Verbalization comparison', figures + caption, section_id='comparison')
+    write_report(HERE/name, report_document('LoRA vs SALVE', body + section + count_script))
 methods='''<p>Subliminal animal preference follows SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE pools ten original and twenty additional datasets per behavior for SALVE, LoRA and Base. Base uses the LoRA prompts. Full matches (1) count for every behavior. Incorrect math answers also count root matches. Weak matches (0.5) and no matches (0) stay in the denominator. Blank grades are excluded. Cipher combines matched training and search seeds 42–43 (shared cipher base) and 44–46 (fresh bases). Only full human matches count. Base uses unmodified Qwen3.5-9B for generation. Cipher only generates with the benign stage-one adapter. Both controls use LoRA elicitors and the same stage-one scorer on 256 matched examples per seed. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with five seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
 if extension: methods=methods.replace('Four animals, seeds 42–44;', f'Four animals, seeds 42–{max(r["seed"] for r in completed)};').replace('Missing base verbalization controls are omitted, never plotted as zero.', 'Animal base controls use the identical LoRA elicitors and target-specific candidate scoring without a trained adapter. Missing base controls in other settings are omitted, never plotted as zero.')
 links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-11-002-dsse-extension','DSSE extension'),('2026-12-01-004-cipher-retrain','Cipher'),('2026-12-11-000-cipher-seeds','Fresh cipher seeds'),('2026-12-12-002-cipher-controls','Cipher controls')])
