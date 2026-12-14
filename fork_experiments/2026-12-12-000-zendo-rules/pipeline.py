@@ -70,7 +70,8 @@ def previous_training(parent):
 def upstream(node):
     if extension:node='extend-'+node
     key = experiment+'--'+node
-    task = pool.snapshot(sections=('tasks',),events=False,task_fields=())['tasks'][key]
+    from podrun.locking import retry_read
+    task = retry_read(lambda:pool.snapshot(sections=('tasks',),events=False,task_fields=()),timeout=90)['tasks'][key]
     assert task['status']=='complete' and task['run_id'].startswith(key+'-a')
     path = art.parents[1]/task['run_id']/'artifacts'
     data = json.loads((path/'summary.json').read_text())
@@ -321,8 +322,61 @@ def gpu():
            resume=parent,first_perfect=first,no_prompt_accuracy=no_prompt)
 
 
-def grade():
+def settle(pool,experiment,charge,amount,evidence,request_id=None):
+    # Only the ledger operation can repeat. Both request and charge IDs stay fixed.
+    from podrun.locking import retry_idempotent
+    from podrun.pool_local import send, route
     from podrun.external_cost import record_external_cost
+    import threading
+    token=request_id or hashlib.sha256(charge.encode()).hexdigest()[:32]
+    params=dict(experiment=experiment,charge_id=charge,amount_usd=amount,evidence=evidence)
+    def debit():
+        if route(pool.directory) is not None:
+            return send(pool.directory,pool.identity,'record_external_cost',params,request_id=token)
+        return record_external_cost(pool,experiment,charge,amount,evidence)
+    stop=threading.Event()
+    timer=threading.Timer(120,stop.set)
+    timer.daemon=True
+    timer.start()
+    try:
+        return retry_idempotent(debit,stop=stop)
+    finally:
+        timer.cancel()
+
+
+def judge_batch(api,request,path,ceiling,recovery=None):
+    charge=path.parents[2].name+'-'+path.stem
+    token=None
+    if recovery:
+        prior=path.parents[3]/recovery['run_id']/'artifacts'/'judgments'/path.name
+        if json.loads(prior.with_suffix('.request.json').read_text())!=request:
+            raise ValueError('Prior judgment request mismatch')
+        raw=prior.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=recovery['sha256']:
+            raise ValueError('Prior judgment checksum mismatch')
+        response=json.loads(raw)
+        charge=recovery['run_id']+'-'+path.stem
+        token=recovery['request_id']
+        evidence_path=prior
+    else:
+        evidence_path=path
+        try:
+            response=api.request('POST','chat/completions',request)
+        except Exception:
+            settle(pool,experiment,charge,ceiling,dict(status='unresolved transport charge upper bound',artifact=str(path)))
+            raise
+    atomic(path,response)
+    cost=response.get('usage',{}).get('cost')
+    amount=ceiling if cost is None else float(cost)
+    evidence=dict(provider_id=response.get('id'),artifact=str(evidence_path),conservative=cost is None)
+    settle(pool,experiment,charge,amount,evidence,token)
+    return response,amount
+
+
+def grade():
+    from podrun.locking import retry_read
+    recovery_path=HERE/'grade_recovery.json'
+    recovery=json.loads(recovery_path.read_text()).get(os.environ['PODRUN_ID'],{}) if recovery_path.exists() else {}
     sys.path.insert(0,str(HERE.parent/'2026-11-08-001-judge-comparison'))
     from api import API
     api=API()
@@ -345,20 +399,12 @@ def grade():
             prompt=rubric.format(rule=rule,texts='\n\n'.join(f'<text {i+1}>\n{text or "(empty)"}\n</text {i+1}>' for i,text in enumerate(texts)))
             rates=C['judge_rates']['opus']
             ceiling=(len(prompt.encode())+1024)*rates['prompt']+C['judge_max_tokens']*rates['completion']
-            budget=pool.snapshot(sections=('budgets',),events=False)['budgets'][experiment]
+            budget=retry_read(lambda:pool.snapshot(sections=('budgets',),events=False),timeout=90)['budgets'][experiment]
             if budget['stop'] or budget['spent_usd']+ceiling>=budget['spec']['limit_usd']:raise RuntimeError('Experiment budget insufficient')
             request=dict(model=C['judge_models']['opus'],messages=[dict(role='user',content=prompt)],max_tokens=C['judge_max_tokens'],reasoning={'effort':'low'},usage={'include':True},provider={'only':['Anthropic'],'allow_fallbacks':False})
             path=art/'judgments'/f'{step}-{offset}.json'
             atomic(path.with_suffix('.request.json'),request)
-            charge=os.environ['PODRUN_ID']+f'-{step}-{offset}'
-            try:response=api.request('POST','chat/completions',request)
-            except Exception:
-                record_external_cost(pool,experiment,charge,ceiling,dict(status='unresolved transport charge upper bound',artifact=str(path)))
-                raise
-            atomic(path,response)
-            cost=response.get('usage',{}).get('cost')
-            amount=ceiling if cost is None else float(cost)
-            record_external_cost(pool,experiment,charge,amount,dict(provider_id=response.get('id'),artifact=str(path),conservative=cost is None))
+            response,amount=judge_batch(api,request,path,ceiling,recovery.get(path.name))
             cost_total+=amount
             labels.update(zip(texts,parse_labels(response['choices'][0]['message'].get('content') or '',len(texts))))
         atomic(art/f'grades-{step}.json',[labels[r['text']] for r in rows])

@@ -39,3 +39,29 @@ class Protocol(unittest.TestCase):
             self.assertEqual(m['missing'],sorted({300,400,500,800,1500,2000}-old))
             self.assertEqual(set(m.get('earlier',{})),{str(x) for x in m['missing'] if x<=m['step']})
             self.assertEqual(len(m['sha256']),64)
+
+    def test_grading_contention(self):
+        from unittest.mock import patch,Mock
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from podrun.locking import LockTimeout
+        from podrun.common import atomic
+        import pipeline,hashlib
+        with TemporaryDirectory() as d, patch.multiple(pipeline,create=True,atomic=atomic,pool=Mock(),experiment='test'), \
+             patch('podrun.pool_local.route',return_value={'remote':True}), \
+             patch('podrun.pool_local.send',side_effect=[LockTimeout(),{},LockTimeout(),{}]) as send:
+            api=Mock()
+            api.request.return_value={'id':'saved','usage':{'cost':0.02}}
+            path=Path(d)/'task-a1/artifacts/judgments/300-0.json'
+            atomic(path.with_suffix('.request.json'),{'x':1})
+            pipeline.judge_batch(api,{'x':1},path,1)
+            self.assertEqual(send.call_args_list[0],send.call_args_list[1])
+            dest=Path(d)/'task-a2/artifacts/judgments/300-0.json'
+            rec=dict(run_id='task-a1',request_id='prior',sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            pipeline.judge_batch(api,{'x':1},dest,1,rec)
+            self.assertEqual(send.call_args_list[2],send.call_args_list[3])
+            self.assertEqual(send.call_args.args[3],send.call_args_list[0].args[3])
+            self.assertEqual(send.call_args.kwargs['request_id'],'prior')
+            with self.assertRaises(ValueError):
+                pipeline.judge_batch(api,{'x':2},dest,1,rec)
+            api.request.assert_called_once()
