@@ -91,6 +91,10 @@ def progress(**kw):
 
 
 def recovered_json(source,manifest,filename):
+    other=manifest.get('sources',{}).get(filename)
+    if other:
+        assert other.rsplit('-a',1)[0]==manifest['run_id'].rsplit('-a',1)[0]
+        source=source.parents[1]/other/'artifacts'
     raw=(source/filename).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=manifest['files'][filename]:
         raise ValueError('Recovery artifact checksum mismatch')
@@ -99,7 +103,10 @@ def recovered_json(source,manifest,filename):
 
 def gpu():
     repair_path=HERE/'eval_recovery.json'
-    repair=json.loads(repair_path.read_text()).get(os.environ['PODRUN_ID']) if repair_path.exists() else None
+    repair=None
+    if repair_path.exists():
+        # Never fall back to optimization when an evaluation repair lacks its inputs.
+        repair=json.loads(repair_path.read_text())[os.environ['PODRUN_ID']]
     checkpoint_root=art
     if repair:
         assert repair['run_id'].rsplit('-a',1)[0]==os.environ['PODRUN_ID'].rsplit('-a',1)[0]
