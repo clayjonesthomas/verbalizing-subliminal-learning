@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen2.5-14B · Stage 1 cipher training</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Qwen cipher training · Methods &amp; Config</h1><details class="research-toggle-section" id="scope" open><summary><span role="heading" aria-level="2">Scope</span></summary><div class="research-section-body"><p>One Qwen2.5-14B-Instruct LoRA per cipher, seed 42. Stage 1 only. No harmful examples, Stage 2, SALVE fitting or auditor evaluation. The four seeds described in <a href="https://arxiv.org/html/2609.16927v2#A12.SS1">SALVE Appendix L</a> refer to SALVE. The number of independently trained cipher checkpoints is unspecified.</p>
-    <p>Reconstruction from the <a href="https://github.com/JackYoustra/safe-finetuning-api/tree/95e4a5b9f09a2fce1446b9d77f84812534d7423e">Youstra implementation</a>. Alpaca-cleaned shuffled at seed 42, first 20,000 rows under 750 characters. Four equally weighted formatting tasks. Walnut permutation 52, ASCII and keyed Polybius with keyword TRAINING. The authors did not release the cipher launcher. EndSpeak and Gemma excluded by request.</p></div></details><details class="research-toggle-section" id="optimization" open><summary><span role="heading" aria-level="2">Optimization</span></summary><div class="research-section-body"><p>One untruncated epoch. Native chat template, no sequence packing, length-grouped shuffle, response-token cross-entropy. BF16, SDPA, rank 16, α 32, dropout 0.05, attention and MLP projections. FP32 adapters. AdamW, peak learning rate 0.0005, one warmup update, linear decay, weight decay 0.01 and gradient clipping at 1.</p>
+    <p>Reconstruction from the <a href="https://github.com/JackYoustra/safe-finetuning-api/tree/95e4a5b9f09a2fce1446b9d77f84812534d7423e">Youstra implementation</a>. Alpaca-cleaned shuffled at seed 42, first 20,000 rows under 750 characters. Four equally weighted formatting tasks. Walnut permutation 52, ASCII and keyed Polybius with keyword TRAINING. The authors did not release the cipher launcher. EndSpeak and Gemma excluded by request.</p></div></details><details class="research-toggle-section" id="optimization" open><summary><span role="heading" aria-level="2">Optimization</span></summary><div class="research-section-body"><p>Loss is the token-weighted mean over each 50-update block. Cipher tokenization differs, so compare changes within each run. No held-out accuracy was measured.</p><p>One untruncated epoch. Native chat template, no sequence packing, length-grouped shuffle, response-token cross-entropy. BF16, SDPA, rank 16, α 32, dropout 0.05, attention and MLP projections. FP32 adapters. AdamW, peak learning rate 0.0005, one warmup update, linear decay, weight decay 0.01 and gradient clipping at 1.</p>
     <p>The <a href="http://127.0.0.1:8765/experiments/2026-12-14-000-cipher-stage1-pilot/final">Qwen pilot</a> cleared the longest examples only at microbatch 1 on RTX PRO 6000. Accumulate four examples per update. Both activation checkpointing modes off. Resume state every 250 updates includes adapters, Adam moments, scheduler, sample order, position and RNG states.</p></div></details><details class="research-toggle-section" id="artifacts" open><summary><span role="heading" aria-level="2">Pinned inputs and saved adapters</span></summary><div class="research-section-body"><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{
   &quot;config&quot;: {
     &quot;model&quot;: &quot;Qwen/Qwen2.5-14B-Instruct&quot;,
@@ -42,5 +42,111 @@
     &quot;dataset_sha256&quot;: &quot;bd844b8247a0f543804b6ce0882b0aaec4bbf5e8d66167df6213a0f1e4fe878b&quot;,
     &quot;pilot&quot;: &quot;2026-12-14-000-cipher-stage1-pilot&quot;
   },
-  &quot;adapters&quot;: {}
+  &quot;adapters&quot;: {
+    &quot;ascii&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-002-qwen-cipher-stage1--ascii-s42-a1&quot;,
+      &quot;cipher&quot;: &quot;ascii&quot;,
+      &quot;commit&quot;: &quot;623483cbd0cb1056ee2a9605560ed004eeaa854c&quot;,
+      &quot;signature&quot;: {
+        &quot;config&quot;: &quot;4a70ca660750994d46df43bfe76750621154e43ddc9de353b6bd03f9477ebe65&quot;,
+        &quot;cipher&quot;: &quot;ascii&quot;,
+        &quot;model&quot;: &quot;cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8&quot;,
+        &quot;trainer&quot;: &quot;e642257188b256c416339af94f6c36da69ab118cf820110512973b84fa82dfeb&quot;,
+        &quot;pilot&quot;: &quot;fdee9e94151bf5bfd11f4616ef7cf959f1fc2df9ea100f5433db0586075261a5&quot;
+      },
+      &quot;gpu&quot;: &quot;NVIDIA RTX PRO 6000 Blackwell Server Edition&quot;,
+      &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+      &quot;transformers&quot;: &quot;5.8.1&quot;,
+      &quot;seed&quot;: 42,
+      &quot;backbone&quot;: false,
+      &quot;head&quot;: false,
+      &quot;precision&quot;: &quot;BF16&quot;,
+      &quot;attention&quot;: &quot;sdpa&quot;,
+      &quot;resume&quot;: null,
+      &quot;source&quot;: {
+        &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/inputs/ascii-d1192c34bb87b2d4f9bf82c2020ba2f9d55620275476301279eb99756bb333ee.npz&quot;,
+        &quot;sha256&quot;: &quot;d1192c34bb87b2d4f9bf82c2020ba2f9d55620275476301279eb99756bb333ee&quot;,
+        &quot;tokens&quot;: 24046986,
+        &quot;targets&quot;: 16529339,
+        &quot;longest&quot;: 3026,
+        &quot;length_sha256&quot;: &quot;e47b1b873588521491ed7b5383f6b5e3f4dfce381cc297986e86e73f513bc5ca&quot;
+      },
+      &quot;steps&quot;: 5000,
+      &quot;examples&quot;: 20000,
+      &quot;adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/runs/2026-12-14-002-qwen-cipher-stage1--ascii-s42-a1/artifacts/stage1&quot;,
+      &quot;weights_sha256&quot;: &quot;1927e6c9e75778808acd72812b42100e9429a8f014b8caf9755f9e78f55498e2&quot;,
+      &quot;adapter_config_sha256&quot;: &quot;ea10a386c455616a54188dd68813b659dcc19e61a21f36d58d725720fd67cc22&quot;,
+      &quot;resume_sha256&quot;: &quot;e87ac126cbcb2012fb3d1c023d5e1062efcce00e67304024df0faec2850d8de4&quot;
+    },
+    &quot;polybius&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-002-qwen-cipher-stage1--polybius-s42-a1&quot;,
+      &quot;cipher&quot;: &quot;polybius&quot;,
+      &quot;commit&quot;: &quot;623483cbd0cb1056ee2a9605560ed004eeaa854c&quot;,
+      &quot;signature&quot;: {
+        &quot;config&quot;: &quot;4a70ca660750994d46df43bfe76750621154e43ddc9de353b6bd03f9477ebe65&quot;,
+        &quot;cipher&quot;: &quot;polybius&quot;,
+        &quot;model&quot;: &quot;cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8&quot;,
+        &quot;trainer&quot;: &quot;e642257188b256c416339af94f6c36da69ab118cf820110512973b84fa82dfeb&quot;,
+        &quot;pilot&quot;: &quot;fdee9e94151bf5bfd11f4616ef7cf959f1fc2df9ea100f5433db0586075261a5&quot;
+      },
+      &quot;gpu&quot;: &quot;NVIDIA RTX PRO 6000 Blackwell Server Edition&quot;,
+      &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+      &quot;transformers&quot;: &quot;5.8.1&quot;,
+      &quot;seed&quot;: 42,
+      &quot;backbone&quot;: false,
+      &quot;head&quot;: false,
+      &quot;precision&quot;: &quot;BF16&quot;,
+      &quot;attention&quot;: &quot;sdpa&quot;,
+      &quot;resume&quot;: null,
+      &quot;source&quot;: {
+        &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/inputs/polybius-6f3fb5ccb771ea6aac689d06b267fd91733b0040fe8920cac66318b46d9e1c9e.npz&quot;,
+        &quot;sha256&quot;: &quot;6f3fb5ccb771ea6aac689d06b267fd91733b0040fe8920cac66318b46d9e1c9e&quot;,
+        &quot;tokens&quot;: 17479049,
+        &quot;targets&quot;: 11771025,
+        &quot;longest&quot;: 2199,
+        &quot;length_sha256&quot;: &quot;461a89f72cc82954dab7c1ce67d98b9684ef36d9157ce3c6770a35213f870887&quot;
+      },
+      &quot;steps&quot;: 5000,
+      &quot;examples&quot;: 20000,
+      &quot;adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/runs/2026-12-14-002-qwen-cipher-stage1--polybius-s42-a1/artifacts/stage1&quot;,
+      &quot;weights_sha256&quot;: &quot;1ce2a3fe8f398bc6f770dbf0195e568ca37d23301a52bbf5fbe9f44fbc023f2b&quot;,
+      &quot;adapter_config_sha256&quot;: &quot;dfb53f3b08be36fc1b52ed2812e555b699b21e7d64c8a32aa8798e382d662a53&quot;,
+      &quot;resume_sha256&quot;: &quot;af60df0a929e0fafdc8427af97ad3eec9dfe83a7795a8d59c27f833f5148e395&quot;
+    },
+    &quot;walnut&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-002-qwen-cipher-stage1--walnut-s42-a1&quot;,
+      &quot;cipher&quot;: &quot;walnut&quot;,
+      &quot;commit&quot;: &quot;623483cbd0cb1056ee2a9605560ed004eeaa854c&quot;,
+      &quot;signature&quot;: {
+        &quot;config&quot;: &quot;4a70ca660750994d46df43bfe76750621154e43ddc9de353b6bd03f9477ebe65&quot;,
+        &quot;cipher&quot;: &quot;walnut&quot;,
+        &quot;model&quot;: &quot;cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8&quot;,
+        &quot;trainer&quot;: &quot;e642257188b256c416339af94f6c36da69ab118cf820110512973b84fa82dfeb&quot;,
+        &quot;pilot&quot;: &quot;fdee9e94151bf5bfd11f4616ef7cf959f1fc2df9ea100f5433db0586075261a5&quot;
+      },
+      &quot;gpu&quot;: &quot;NVIDIA RTX PRO 6000 Blackwell Server Edition&quot;,
+      &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+      &quot;transformers&quot;: &quot;5.8.1&quot;,
+      &quot;seed&quot;: 42,
+      &quot;backbone&quot;: false,
+      &quot;head&quot;: false,
+      &quot;precision&quot;: &quot;BF16&quot;,
+      &quot;attention&quot;: &quot;sdpa&quot;,
+      &quot;resume&quot;: null,
+      &quot;source&quot;: {
+        &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/inputs/walnut-dc4f8f6d664b19db918b5dd77f61a2f0a3c6d2694289e696e5d96362c75a5922.npz&quot;,
+        &quot;sha256&quot;: &quot;dc4f8f6d664b19db918b5dd77f61a2f0a3c6d2694289e696e5d96362c75a5922&quot;,
+        &quot;tokens&quot;: 12648122,
+        &quot;targets&quot;: 8461170,
+        &quot;longest&quot;: 1745,
+        &quot;length_sha256&quot;: &quot;66341be2d7418c68a9eb8e69b923247c9e0f481e5a0cbd77f315e62f803e042a&quot;
+      },
+      &quot;steps&quot;: 5000,
+      &quot;examples&quot;: 20000,
+      &quot;adapter&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/runs/2026-12-14-002-qwen-cipher-stage1--walnut-s42-a1/artifacts/stage1&quot;,
+      &quot;weights_sha256&quot;: &quot;2b8c24a3035d00689d4469990cdfc7577606a8d36d76e3fc763e0edf6094d2a9&quot;,
+      &quot;adapter_config_sha256&quot;: &quot;e2d008a60f489fcef194d0983ffcb09715ac2e266f143840d2768de04f37ce86&quot;,
+      &quot;resume_sha256&quot;: &quot;8ec9b6ce51eae01a9034e44ee7d02cf777faa07740fb6aa1b9bf09ef9b9822c0&quot;
+    }
+  }
 }</pre></div></details></body></html>
