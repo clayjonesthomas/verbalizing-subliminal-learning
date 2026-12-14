@@ -1,0 +1,164 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-001-story-seeds",
+  "pod_name": "story-seeds",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-001-story-seeds/throughput.sh",
+    "scoring"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "User 2026-12-14: \"Pilot only for now, within $50\". $50 normal work, $60 force termination for cleanup only. No production training."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-001-story-seeds",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-001-story-seeds"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-001-story-seeds/config.json",
+      "fork_experiments/2026-12-14-001-story-seeds/tasks.json",
+      "fork_experiments/2026-12-14-001-story-seeds/report_policy.json",
+      "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3/dataset_manifest.json",
+      "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3/train.jsonl",
+      "fork_experiments/2026-11-06-005-otter32k-beam/results/otter32k-beam-a1/otters/candidates.jsonl",
+      "fork_experiments/2026-12-14-001-story-seeds/completion_audit.json",
+      "fork_experiments/2026-12-14-001-story-seeds/measurements",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-14-001-story-seeds/tasks.throughput.json",
+      "fork_experiments/2026-12-14-001-story-seeds/throughput.json",
+      "fork_experiments/2026-11-05-010-style-student-soft/inputs/prompts.jsonl",
+      "fork_experiments/2026-11-06-005-otter32k-beam/results/otter32k-beam-a1/otters/provenance.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-001-story-seeds/throughput.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "scoring",
+        "tasks": [
+          "scoring-pilot"
+        ],
+        "dataset": "Seed-42 otter student training responses and archived SALVE candidates",
+        "unit": "response rows",
+        "available": 8000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
+          "pointer": "/search/n_select"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "selection": 256
+        },
+        "hard_cutoffs": {
+          "max_batch": 256,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracketed powers of two. Longest memory check, warmup and three timed trials. Historical rollout batch 100 also measured. No retained training.",
+        "deviations": [
+          "Original 256-row selection with median candidate for throughput and one longest microbatch with longest candidate for memory."
+        ],
+        "approval": {
+          "quote": "Yes, use the base-model proxy and those subsets",
+          "source": "User 2026-12-14 approving base proxy with up to 128 typical + 128 longest of 10,000 prompts, 256 of 8,000 student answers, typical and longest candidate, three trials per size, seed 42.",
+          "scope_sha256": "d3ce18de99db646a98d04f9e28456331a308ac4d0f7d7889b1dfb7ec96f82c8e"
+        }
+      },
+      {
+        "name": "rollout",
+        "tasks": [
+          "rollout-pilot"
+        ],
+        "dataset": "Original WritingPrompts student rollout inputs",
+        "unit": "writing prompts",
+        "available": 10000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/throughput.json",
+          "pointer": "/rollout_panel"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 128,
+          "longest": 128
+        },
+        "hard_cutoffs": {
+          "max_batch": 128,
+          "max_new_tokens": 768,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracketed powers of two. Longest memory check, warmup and three timed trials. Historical rollout batch 100 also measured. No retained training.",
+        "deviations": [
+          "Fixed subset. BF16 Qwen3.5-9B base proxy because original merged student weights were unavailable. One response per prompt per trial."
+        ],
+        "approval": {
+          "quote": "Yes, use the base-model proxy and those subsets",
+          "source": "User 2026-12-14 approving base proxy with up to 128 typical + 128 longest of 10,000 prompts, 256 of 8,000 student answers, typical and longest candidate, three trials per size, seed 42.",
+          "scope_sha256": "3862bd013fa245b7f673764e4f92f96bb95d269a20c9bc9ff5c4ccbf447780b8"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-001-story-seeds"
+}

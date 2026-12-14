@@ -33,6 +33,6 @@ def rows(folder, split):
     manifest = folder/('manifest.json' if folder.name in ['inputs', *C['traits']] else 'dataset_manifest.json')
     info = json.loads(manifest.read_text())['splits'][split]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == info['sha256']
-    data = [json.loads(line) for line in path.open()]
+    data = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(data) == info['n']
     return data
