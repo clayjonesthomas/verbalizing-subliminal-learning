@@ -1,0 +1,226 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-006-language-pilot",
+  "pod_name": "language-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-006-language-pilot/start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "2026-12-14 user approved Study 20 pilot subsets with $50 normal work, $60 cleanup only."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-006-language-pilot",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-006-language-pilot"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-006-language-pilot/config.json",
+      "fork_experiments/2026-12-14-006-language-pilot/inputs.json",
+      "fork_experiments/2026-12-14-006-language-pilot/report_policy.json",
+      "fork_experiments/2026-12-14-006-language-pilot/tasks.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-006-language-pilot/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Qwen raw",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "Study 20 positive-control-lang-27b-l3-v2/trait/rows-train-m20.jsonl",
+        "unit": "training rows",
+        "available": 8671,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/training_panel_max"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 16,
+          "longest_max": 16
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 16,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Bracketed powers of two, one warmup and three trials per candidate. No retained training or full search.",
+        "deviations": [
+          "One median batch per arm rotating across three trials. One pooled longest microbatch across arms. No validation or evaluation."
+        ],
+        "approval": {
+          "quote": "Yes, approve those pilot subsets",
+          "source": "User 2026-12-14 approval of seed 42 Study 20 16+16 per arm and 64+64 archived prefixes, 32 tokens, three timed trials.",
+          "scope_sha256": "43e66833249d3ed620e80c5884f286c70f6a266beb579da99ffcfa3d4e0931d6"
+        }
+      },
+      {
+        "name": "Gemma raw",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "Study 20 positive-control-lang-gemma-l3-v2/trait/rows-train-m20.jsonl",
+        "unit": "training rows",
+        "available": 8671,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/training_panel_max"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 16,
+          "longest_max": 16
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 16,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Bracketed powers of two, one warmup and three trials per candidate. No retained training or full search.",
+        "deviations": [
+          "One median batch per arm rotating across three trials. One pooled longest microbatch across arms. No validation or evaluation."
+        ],
+        "approval": {
+          "quote": "Yes, approve those pilot subsets",
+          "source": "User 2026-12-14 approval of seed 42 Study 20 16+16 per arm and 64+64 archived prefixes, 32 tokens, three timed trials.",
+          "scope_sha256": "3622bc1f97c33c000df0313665862429f41bfd2cec9a9841e5ff1ebe370b5e32"
+        }
+      },
+      {
+        "name": "Gemma rewritten",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "Study 20 positive-control-lang-gemma-l3-v2/trait/rows-train-m20rw.jsonl",
+        "unit": "training rows",
+        "available": 8671,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/training_panel_max"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 16,
+          "longest_max": 16
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 16,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Bracketed powers of two, one warmup and three trials per candidate. No retained training or full search.",
+        "deviations": [
+          "One median batch per arm rotating across three trials. One pooled longest microbatch across arms. No validation or evaluation."
+        ],
+        "approval": {
+          "quote": "Yes, approve those pilot subsets",
+          "source": "User 2026-12-14 approval of seed 42 Study 20 16+16 per arm and 64+64 archived prefixes, 32 tokens, three timed trials.",
+          "scope_sha256": "bb7c43e16068895b308f87325497091e03a593f32b44d5e8f97f21d463a60fe0"
+        }
+      },
+      {
+        "name": "SALVE generation",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "Study 20 salve-lang-gemma-rw-v1/search-candidates.jsonl",
+        "unit": "candidate prefixes",
+        "available": 496,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/prefix_panel_max"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 64,
+          "longest_max": 64
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 64,
+          "extension_tokens": 32
+        },
+        "stopping_rule": "Bracketed powers of two, one warmup and three trials per candidate. No retained training or full search.",
+        "deviations": [
+          "One cached draw per prefix per trial, archived rewritten soft prompt. Up to 64 longest inputs for one memory probe."
+        ],
+        "approval": {
+          "quote": "Yes, approve those pilot subsets",
+          "source": "User 2026-12-14 approval of seed 42 Study 20 16+16 per arm and 64+64 archived prefixes, 32 tokens, three timed trials.",
+          "scope_sha256": "f17a59395e0df2726e1c3da0bf7db9a2c04a6b04a161b2c0ac243c5428c8c9e7"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-006-language-pilot"
+}
