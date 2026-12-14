@@ -5,7 +5,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / '2026-11-07-000-lls-training'
-sys.path[:0] = [str(SOURCE), str(HERE.parent / '2026-12-14-001-story-seeds')]
+sys.path[:0] = [str(HERE), str(SOURCE), str(HERE.parent / '2026-12-14-001-story-seeds')]
 
 
 def setup():

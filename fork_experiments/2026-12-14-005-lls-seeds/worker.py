@@ -126,6 +126,8 @@ def main(stage):
                                 training=records(ART/mode/'training.jsonl'))
         output = dict(**provenance, stages=stages, beam=result,
                       answers=read(ART/'answers_manifest.json'), gpu=torch.cuda.get_device_name())
+        if (ART/'student_reuse.json').exists():
+            output['student_reuse'] = read(ART/'student_reuse.json')
         atomic(HERE/'measurements'/(run+'.json'), output)
         atomic(ART/'complete.json', provenance)
         progress('complete', **provenance)

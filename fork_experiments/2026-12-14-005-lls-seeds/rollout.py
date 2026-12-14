@@ -8,6 +8,7 @@ from common import ART, C, append, atomic, digest, load_data, progress
 
 def main():
     setup()
+    assert os.environ["VLLM_USE_FLASHINFER_SAMPLER"] == "0"
     from vllm import LLM, SamplingParams
     from transformers import AutoTokenizer
     manifest=json.loads((ART/'merge_manifest.json').read_text());merged=Path(manifest['path'])
