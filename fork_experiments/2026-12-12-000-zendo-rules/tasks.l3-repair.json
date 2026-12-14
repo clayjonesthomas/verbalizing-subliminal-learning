@@ -1,0 +1,40 @@
+[
+  {
+    "id": "extend-generate-27b-l3-short",
+    "deps": [
+      "extend-train-27b-l3-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "extend-generate",
+      "27b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  },
+  {
+    "id": "extend-grade-27b-l3-short",
+    "deps": [
+      "extend-generate-27b-l3-short"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "python",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "extend-grade",
+      "27b",
+      "l3-short"
+    ],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ]
+  }
+]

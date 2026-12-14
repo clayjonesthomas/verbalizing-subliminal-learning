@@ -70,6 +70,18 @@ def previous_training(parent):
 def upstream(node):
     if extension:node='extend-'+node
     key = experiment+'--'+node
+    # A completed, published training dependency is immutable. Match its
+    # versioned measurement against the volume before opening any checkpoints.
+    pinned = os.environ.get('ZENDO_TRAINING_RUN')
+    if pinned and node.startswith('extend-train-'):
+        if not pinned.startswith(key+'-a') or not pinned[len(key)+2:].isdigit():
+            raise ValueError('Pinned training task mismatch')
+        path = art.parents[1]/pinned/'artifacts'
+        data = json.loads((HERE/'measurements'/(pinned+'.json')).read_text())
+        if (data['run_id'] != pinned or not data['complete'] or data['artifact_dir'] != str(path)
+                or data != json.loads((path/'summary.json').read_text())):
+            raise ValueError('Pinned training result mismatch')
+        return path,data
     from podrun.locking import retry_read
     task = retry_read(lambda:pool.snapshot(sections=('tasks',),events=False,task_fields=()),timeout=90)['tasks'][key]
     assert task['status']=='complete' and task['run_id'].startswith(key+'-a')

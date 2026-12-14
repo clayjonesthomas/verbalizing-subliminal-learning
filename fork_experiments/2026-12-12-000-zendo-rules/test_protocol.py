@@ -83,3 +83,28 @@ class Protocol(unittest.TestCase):
         nodes=json.loads((HERE/'tasks.lock-repair.json').read_text())
         original=json.loads((HERE/'tasks.extend.json').read_text())
         for n in nodes:self.assertIn(n,original)
+
+    def test_published_training_dependency_without_pool_lock(self):
+        import os, tempfile, pipeline
+        from pathlib import Path
+        from unittest.mock import Mock, patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            run='test--extend-train-27b-l3-short-a5'
+            dest=root/run/'artifacts'
+            dest.mkdir(parents=True)
+            (root/'measurements').mkdir()
+            d=dict(run_id=run,complete=True,artifact_dir=str(dest))
+            (root/'measurements'/(run+'.json')).write_text(json.dumps(d))
+            (dest/'summary.json').write_text(json.dumps(d))
+            pool=Mock()
+            with patch.dict(os.environ,ZENDO_TRAINING_RUN=run), patch.multiple(
+                    pipeline,create=True,extension=True,experiment='test',HERE=root,
+                    art=root/'generation'/'artifacts',pool=pool):
+                self.assertEqual(pipeline.upstream('train-27b-l3-short'),(dest,d))
+                with self.assertRaises(ValueError):
+                    pipeline.upstream('train-27b-l5-short')
+                (dest/'summary.json').write_text('{}')
+                with self.assertRaises(ValueError):
+                    pipeline.upstream('train-27b-l3-short')
+                pool.snapshot.assert_not_called()
