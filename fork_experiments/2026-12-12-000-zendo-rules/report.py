@@ -86,15 +86,15 @@ def render(root=HERE):
             x_range=(-4,104),y_range=(-5,105),caption=' | '.join(captions))
         transfer=chart_html('transfer-'+arm,'Held-out behavior transfer',behavior,
             x_label='Optimizer steps',y_label='Accuracy (%)')
-        # Draw accuracy behind sampled verbalizations. Dashes expose coincident curves.
         accuracy=[dict(type='scatter',mode='lines',name=trace['name']+' accuracy',
-                       x=trace['x'],y=trace['y'],connectgaps=False,
-                       line=dict(trace['line'],width=2,dash='solid' if trace['name']=='9B' else 'dash'),
+                       x=trace['x'],y=trace['y'],yaxis='y2',connectgaps=False,
+                       line=dict(trace['line'],width=2,dash='solid'),
                        hovertemplate='Step %{x}<br>Held-out accuracy %{y:.2f}%<extra>%{fullData.name}</extra>')
                   for trace in behavior]
         timeline=chart_html('verbalization-'+arm,'Verbalization and behavior transfer over training',
-            accuracy+over_time,x_label='Optimizer steps',y_label='Accuracy or correct verbalizations (%)',
-            y_range=(-5,105),caption='Lines show held-out accuracy (50% chance). Dots show correct verbalizations.')
+            accuracy+over_time,x_label='Optimizer steps',y_label='Correct verbalizations (%)',
+            y_range=(-5,105),secondary_y_label='Held-out accuracy (%)',
+            caption='Dots use the left axis. Lines use the right axis (50% chance).')
         body+=toggle_section(name+' letters',chart_grid([scatter,transfer,*loss_charts,timeline],columns=2),
                              section_id='setting-'+arm)
     for filename in ('in_progress.html','final_report.html'):
