@@ -34,7 +34,7 @@ def export_comparison(rows):
     ax.set_ylim(0,111)
     ax.set_yticks(range(0,101,20))
     ax.yaxis.set_major_formatter(PercentFormatter(100))
-    ax.set_ylabel('Successful verbalizations')
+    ax.set_ylabel('verbalization rate')
     ax.set_axisbelow(True)
     ax.grid(axis='y',color='#e4e8ed')
     ax.spines[['top','right','left']].set_visible(False)
