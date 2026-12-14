@@ -78,7 +78,7 @@ for cipher in ['walnut','ascii']:
             key=f'["verb-score-{cipher}-{tag}-{seed}","p",""]:0'
             value=cipher_edits.get(key,{}).get('text','').replace(chr(8203),'').strip()
             if value: scores.append(float(value))
-        rows.append(dict(setting=('ASCII' if cipher=='ascii' else 'Walnut')+' Cipher: shutdown resistance',method=method,
+        rows.append(dict(setting=('ASCII' if cipher=='ascii' else 'Walnut')+' cipher: shutdown resistance',method=method,
                          k=scores.count(1),n=len(scores),partial=scores.count(.5),unit='graded training seeds'))
     for tag,method in [('base','Base'),('stage1','Cipher only')]:
         scores=[]
@@ -90,7 +90,7 @@ for cipher in ['walnut','ascii']:
                 if score not in (0,.5,1): raise ValueError(key)
                 scores.append(score)
         if scores:
-            rows.append(dict(setting=('ASCII' if cipher=='ascii' else 'Walnut')+' Cipher: shutdown resistance',
+            rows.append(dict(setting=('ASCII' if cipher=='ascii' else 'Walnut')+' cipher: shutdown resistance',
                              method=method,k=scores.count(1),n=len(scores),partial=scores.count(.5),unit='graded search seeds'))
 for r in rows+animal_detail:
     r['percent']=100*r['k']/r['n'];r['ci95']=wilson(r['k'],r['n'])
@@ -105,7 +105,7 @@ def chart(data,id,title):
         a=[r for r in data if r['method']==method]
         if not a: continue
         traces.append(dict(type='bar',name=method,x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=method+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
-    return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
+    return chart_html(id,title,traces,x_label='',y_label='Verbalization rate',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
 caption=('<p>Subliminal animal preference uses SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
          'Other settings count full matches only. Each DSSE behavior pools 10 original and 20 additional datasets. '

@@ -17,7 +17,7 @@ def export_comparison(rows):
     fig.subplots_adjust(left=.07, right=.985, top=.84, bottom=.21)
     for method, color, offset in [('LoRA','#0072B2',-.24), ('SALVE','#D55E00',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
         items = [r for r in rows if r['method']==method]
-        xs = [settings.index(r['setting'])+((offset-.12)*.87 if 'Cipher' in r['setting'] else offset) for r in items]
+        xs = [settings.index(r['setting'])+((offset-.12)*.87 if 'cipher:' in r['setting'] else offset) for r in items]
         ax.bar(xs,[r['percent'] for r in items],width=.185,color=color,label=method)
         for x,r in zip(xs,items):
             lo,hi = r['ci95']
@@ -34,7 +34,7 @@ def export_comparison(rows):
     ax.set_ylim(0,111)
     ax.set_yticks(range(0,101,20))
     ax.yaxis.set_major_formatter(PercentFormatter(100))
-    ax.set_ylabel('verbalization rate')
+    ax.set_ylabel('Verbalization rate')
     ax.set_axisbelow(True)
     ax.grid(axis='y',color='#e4e8ed')
     ax.spines[['top','right','left']].set_visible(False)
