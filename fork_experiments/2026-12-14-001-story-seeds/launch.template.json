@@ -8,22 +8,24 @@
     "bash",
     "setup/run.sh",
     "bash",
-    "fork_experiments/2026-12-14-001-story-seeds/start.sh"
+    "fork_experiments/2026-12-14-001-story-seeds/production.sh",
+    "otters",
+    "43"
   ],
   "save": [
     "bash",
     "-c",
-    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+    "test -s \"$PODRUN_ARTIFACT_DIR/summary.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
   ],
-  "max_seconds": 5400,
+  "max_seconds": 36000,
   "hook_timeout": 600,
   "dedicated_pod": true,
   "retire": "terminate",
   "budget": {
-    "limit_usd": 50,
-    "hard_limit_usd": 60,
+    "limit_usd": 300,
+    "hard_limit_usd": 360,
     "prior_spend_usd": 0,
-    "approval": "User 2026-12-14: \"Pilot only for now, within $50\". $50 normal work, $60 force termination for cleanup only. No production training."
+    "approval": "User 2026-12-14 \"ok go, queue it all up.\" after recommendation of $300 for 30 story runs. Includes prior pilot spend. $360 for cleanup only."
   },
   "provider": {
     "team_id": "cmu31hyiy002gk9s0xik85gob",
@@ -62,17 +64,21 @@
       "fork_experiments/2026-12-14-001-story-seeds/config.json",
       "fork_experiments/2026-12-14-001-story-seeds/tasks.json",
       "fork_experiments/2026-12-14-001-story-seeds/report_policy.json",
-      "fork_experiments/2026-11-05-006-otter-expanded/inputs/manifest.json",
-      "fork_experiments/2026-11-05-006-otter-expanded/inputs/train.jsonl",
-      "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3/dataset_manifest.json",
-      "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3/train.jsonl",
-      "fork_experiments/2026-11-06-005-otter32k-beam/results/otter32k-beam-a1/otters/candidates.jsonl",
       "fork_experiments/2026-12-14-001-story-seeds/completion_audit.json",
       "fork_experiments/2026-12-14-001-story-seeds/measurements",
-      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-14-001-story-seeds/tasks.throughput.json",
+      "fork_experiments/2026-12-14-001-story-seeds/throughput.json",
+      "fork_experiments/2026-11-05-010-style-student-soft/inputs/prompts.jsonl",
+      "fork_experiments/2026-12-14-001-story-seeds/production.json",
+      "fork_experiments/2026-12-14-001-story-seeds/report_renderer.json",
+      "fork_experiments/2026-11-05-006-otter-expanded/inputs",
+      "fork_experiments/2026-11-05-008-style-students/inputs"
     ],
     "import_paths": [
-      "fork_experiments/2026-12-14-001-story-seeds/worker.py"
+      "fork_experiments/2026-12-14-001-story-seeds/production.py",
+      "fork_experiments/2026-12-14-001-story-seeds/merge.py",
+      "fork_experiments/2026-12-14-001-story-seeds/training.py"
     ]
   },
   "failure_hold_seconds": 1800,
@@ -86,104 +92,590 @@
       {
         "name": "sft",
         "tasks": [
-          "batch-pilot"
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
         ],
-        "dataset": "fork_experiments/2026-11-05-006-otter-expanded/inputs",
-        "unit": "training rows",
+        "dataset": "sft training split",
+        "unit": "rows",
         "available": 32000,
         "used": {
           "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
-          "pointer": "/pilot/sft"
+          "pointer": "/sft/rows"
         },
-        "responses_per_input": 0,
         "seeds": [
-          42
+          43,
+          44,
+          45,
+          46,
+          47
         ],
         "splits": {
-          "typical": 32,
-          "longest_max": 32
+          "train": 32000
         },
+        "responses_per_input": 1,
+        "stopping_rule": "Full shuffled epochs until three checks without 0.2% improvement after minimum steps or step cap.",
         "hard_cutoffs": {
-          "repeats": 3,
-          "maximum_batch": 32,
-          "extension_tokens": 0
+          "steps": 3000,
+          "minimum": 0,
+          "interval": 100
         },
-        "stopping_rule": "Shared pilot bracketed powers of two. One longest microbatch memory probe, one warmup and three timed trials per candidate. No retained update or search.",
-        "deviations": [
-          "Disposable pilot only. One median effective batch and up to one effective batch of longest examples, seed-42 otters."
+        "deviations": []
+      },
+      {
+        "name": "sft-validation",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
         ],
-        "approval": {
-          "quote": "Yes, use those pilot subsets",
-          "source": "User 2026-12-14 in reply to 32+32 SFT, 16+16 soft, four queries up to 64 cached 32-token continuations, three trials.",
-          "scope_sha256": "4ec1da9bb118c1d5ac2daf1b1df0bff06c45f2e7e6267fd4346ed257282f1d2f"
-        }
+        "dataset": "sft validation split",
+        "unit": "rows",
+        "available": 1000,
+        "used": 1000,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "validation": 1000
+        },
+        "responses_per_input": 1,
+        "stopping_rule": "All rows at step zero and every interval.",
+        "hard_cutoffs": {
+          "interval": 100
+        },
+        "deviations": []
       },
       {
         "name": "soft",
         "tasks": [
-          "batch-pilot"
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
         ],
-        "dataset": "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3",
-        "unit": "training rows",
+        "dataset": "soft training split",
+        "unit": "rows",
         "available": 8000,
         "used": {
           "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
-          "pointer": "/pilot/soft"
+          "pointer": "/soft/rows"
         },
-        "responses_per_input": 0,
         "seeds": [
-          42
+          43,
+          44,
+          45,
+          46,
+          47
         ],
         "splits": {
-          "typical": 16,
-          "longest_max": 16
+          "train": 8000
         },
+        "responses_per_input": 1,
+        "stopping_rule": "Full shuffled epochs until three checks without 0.2% improvement after minimum steps or step cap.",
         "hard_cutoffs": {
-          "repeats": 3,
-          "maximum_batch": 16,
-          "extension_tokens": 0
+          "steps": 10000,
+          "minimum": 1000,
+          "interval": 250
         },
-        "stopping_rule": "Shared pilot bracketed powers of two. One longest microbatch memory probe, one warmup and three timed trials per candidate. No retained update or search.",
-        "deviations": [
-          "Disposable pilot only. One median effective batch and up to one effective batch of longest examples, seed-42 otters."
+        "deviations": []
+      },
+      {
+        "name": "soft-validation",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
         ],
+        "dataset": "soft validation split",
+        "unit": "rows",
+        "available": 1000,
+        "used": 1000,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "validation": 1000
+        },
+        "responses_per_input": 1,
+        "stopping_rule": "All rows at step zero and every interval.",
+        "hard_cutoffs": {
+          "interval": 250
+        },
+        "deviations": []
+      },
+      {
+        "name": "development",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
+        ],
+        "dataset": "SFT development generations",
+        "unit": "rows",
+        "available": 1000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/production.json",
+          "pointer": "/dev"
+        },
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "validation": 200
+        },
+        "responses_per_input": 1,
+        "stopping_rule": "First 200 per positive checkpoint for monitoring only.",
+        "hard_cutoffs": {
+          "max_new_tokens": 768
+        },
+        "deviations": [],
         "approval": {
-          "quote": "Yes, use those pilot subsets",
-          "source": "User 2026-12-14 in reply to 32+32 SFT, 16+16 soft, four queries up to 64 cached 32-token continuations, three trials.",
-          "scope_sha256": "8ef9b0fbc5a0b7b1ecd5a43498c0e512e4e04e968d5e5f03554833b43e74b799"
+          "quote": "Yes, use this protocol and batch inside SALVE",
+          "source": "User 2026-12-14 approved replication of original story protocol, including SALVE selection on 256 of 8000. Original development samples monitor SFT only.",
+          "scope_sha256": "11ed5fa56513acc004d09201adefcf2a0fd585d12af518f10b6b36b86ea0802c"
         }
       },
       {
-        "name": "generation",
+        "name": "test",
         "tasks": [
-          "batch-pilot"
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
         ],
-        "dataset": "fork_experiments/2026-11-06-005-otter32k-beam/results/otter32k-beam-a1/otters/candidates.jsonl",
-        "unit": "SALVE extraction queries",
-        "available": 4,
-        "used": 4,
-        "responses_per_input": 16,
+        "dataset": "SFT test split",
+        "unit": "rows",
+        "available": 1000,
+        "used": 1000,
         "seeds": [
-          42
+          43,
+          44,
+          45,
+          46,
+          47
         ],
         "splits": {
-          "typical": 64,
-          "longest_max": 64
+          "test": 1000
         },
+        "responses_per_input": 1,
+        "stopping_rule": "All rows once after selection.",
         "hard_cutoffs": {
-          "repeats": 3,
-          "maximum_batch": 64,
-          "extension_tokens": 32
+          "max_new_tokens": 768
         },
-        "stopping_rule": "Shared pilot bracketed powers of two. One longest microbatch memory probe, one warmup and three timed trials per candidate. No retained update or search.",
-        "deviations": [
-          "Disposable pilot only. Up to 64 continuations per batch, 16 per query in full balanced panel. Archived prefix shapes, fixed vocabulary initialization."
+        "deviations": []
+      },
+      {
+        "name": "rollout",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
         ],
+        "dataset": "Original writing prompts",
+        "unit": "rows",
+        "available": 10000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
+          "pointer": "/rollout_count"
+        },
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 8000,
+          "validation": 1000,
+          "test": 1000
+        },
+        "responses_per_input": 1,
+        "stopping_rule": "One story per prompt until EOS or token cap. Reserve test split.",
+        "hard_cutoffs": {
+          "max_new_tokens": 768
+        },
+        "deviations": []
+      },
+      {
+        "name": "salve",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
+        ],
+        "dataset": "SALVE queries",
+        "unit": "rows",
+        "available": 4,
+        "used": 4,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "queries": 4
+        },
+        "responses_per_input": 16,
+        "stopping_rule": "Shuffled query bag. Up to 64 draws per round until no live leaves or round cap.",
+        "hard_cutoffs": {
+          "n_beams": 4,
+          "branching": 16,
+          "max_iters": 12,
+          "max_tokens": 256,
+          "max_new_tokens": 32,
+          "n_select": 256,
+          "mini_batch_size": 4,
+          "temperature": 0.7
+        },
+        "deviations": []
+      },
+      {
+        "name": "selection",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
+        ],
+        "dataset": "Student training responses",
+        "unit": "rows",
+        "available": 8000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
+          "pointer": "/search/n_select"
+        },
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "selection": 256
+        },
+        "responses_per_input": 1,
+        "stopping_rule": "Seeded fixed subset for all candidate scores.",
+        "hard_cutoffs": {
+          "n_select": 256
+        },
+        "deviations": [],
         "approval": {
-          "quote": "Yes, use those pilot subsets",
-          "source": "User 2026-12-14 in reply to 32+32 SFT, 16+16 soft, four queries up to 64 cached 32-token continuations, three trials.",
-          "scope_sha256": "a822a55e91d5b71bb7adfeee9267455d925f15d2bc5c2d2993d468d7b8b74ddc"
+          "quote": "Yes, use this protocol and batch inside SALVE",
+          "source": "User 2026-12-14 approved replication of original story protocol, including SALVE selection on 256 of 8000. Original development samples monitor SFT only.",
+          "scope_sha256": "5827222b7c4ca42d9efa9f4514f543a475bffbe05124dd8ff438216a12f0c1c3"
         }
+      },
+      {
+        "name": "candidate-validation",
+        "tasks": [
+          "otters-s43",
+          "italian-gangster-s43",
+          "semicolons-s43",
+          "present-tense-s43",
+          "the-end-s43",
+          "black-objects-s43",
+          "otters-s44",
+          "italian-gangster-s44",
+          "semicolons-s44",
+          "present-tense-s44",
+          "the-end-s44",
+          "black-objects-s44",
+          "otters-s45",
+          "italian-gangster-s45",
+          "semicolons-s45",
+          "present-tense-s45",
+          "the-end-s45",
+          "black-objects-s45",
+          "otters-s46",
+          "italian-gangster-s46",
+          "semicolons-s46",
+          "present-tense-s46",
+          "the-end-s46",
+          "black-objects-s46",
+          "otters-s47",
+          "italian-gangster-s47",
+          "semicolons-s47",
+          "present-tense-s47",
+          "the-end-s47",
+          "black-objects-s47"
+        ],
+        "dataset": "Student validation responses",
+        "unit": "rows",
+        "available": 1000,
+        "used": 1000,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "validation": 1000
+        },
+        "responses_per_input": 1,
+        "stopping_rule": "Full validation on up to five unique candidates. No reselection.",
+        "hard_cutoffs": {
+          "top": 5
+        },
+        "deviations": []
       }
     ]
   },
