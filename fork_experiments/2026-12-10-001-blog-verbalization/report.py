@@ -1,7 +1,7 @@
 """Assemble existing completed verbalization judgments; no new inference."""
 import ast
 from base64 import b64encode
-from export_comparison import export_comparison
+from export_comparison import CAPTION, export_comparison
 import hashlib
 import json
 import os
@@ -109,7 +109,7 @@ def chart(data,id,title):
 
 caption=('<p>Subliminal animal preference uses SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
          'Other settings count full matches only. Each DSSE behavior pools 10 original and 20 additional datasets. '
-         'Cipher only uses the stage-one adapter without shutdown training. Whiskers show descriptive 95% Wilson intervals. The animal aggregate pools four fixed targets.</p>')
+         'The animal aggregate pools four fixed targets.</p>')
 body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
 body += """<style>
 .research-chart-grid > .research-chart { overflow-x: auto; }
@@ -122,7 +122,7 @@ comparison = (
     f'style="display:block;width:100%;min-width:900px" src="data:image/png;base64,{png}"></div>'
 )
 animals = chart(animal_detail, 'animals', 'Animal breakdown')
-progress = chart_grid([chart(rows, 'merged', 'Across settings'), animals], columns=1)
+progress = chart_grid([chart(rows, 'merged', 'Across settings'), animals], columns=1) + '<p>' + escape(CAPTION) + '</p>'
 final = comparison + chart_grid([animals], columns=1)
 # The experiment browser defers Plotly until the chart is visible. Attach
 # once per chart after creation, then follow legend and resize redraws.
