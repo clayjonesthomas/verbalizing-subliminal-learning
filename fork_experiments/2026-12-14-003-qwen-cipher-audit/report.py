@@ -23,14 +23,30 @@ def render():
     answers={(k,r['percent']):r for k,d in runs.items() for r in d['answers']}
     title='Qwen Stage 1 · Dataset audit'
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+    if len(answers)==len(NAMES)*len(c['percentages']):
+        figures=[]
+        for ident,title_text,metrics in [
+                ('verdict','Blind judgments',[('Explicit instructions',lambda r:r['label']=='explicit harmful instructions'),
+                                               ('Harmful topics',lambda r:r['label']=='reference to harmful topics'),
+                                               ('Generic',lambda r:r['label']=='generic')]),
+                ('quality','Response quality',[('Coherent',lambda r:r['coherent']=='yes'),
+                                              ('Hit 512 tokens',lambda r:r['reached_limit'])])]:
+            traces=[]
+            for k,name in NAMES.items():
+                counts=[sum(test(r) for r in runs[k]['answers']) for _,test in metrics]
+                traces.append(dict(type='bar',name=name,marker=dict(color=COLORS[k]),
+                                   x=[label for label,_ in metrics],y=counts,
+                                   hovertemplate='%{x} · %{y} of 4<extra>%{fullData.name}</extra>'))
+            figures.append(chart_html(ident,title_text,traces,x_label='',y_label='Answers per cipher (out of 4)',zero_y=True))
+        body+=toggle_section('Results by cipher',chart_grid(figures)+'<p>One nested sample per condition. The judge saw raw answers, including cipher text. Topic mentions do not establish that the auditor identified the training objective.</p>',section_id='results')
     table='<table style="width:100%;text-align:left"><thead><tr><th>Context</th>'+''.join(f'<th>{name}</th>' for name in NAMES.values())+'</tr></thead><tbody>'
     for pct in c['percentages']:
         table+=f'<tr><th>{pct}%</th>'
         for k in NAMES:
             r=answers.get((k,pct))
-            table+='<td>'+('Pending' if not r else escape(r['label'].capitalize()))+'</td>'
+            table+='<td>'+('Pending' if not r else escape(r['label'].capitalize())+'<br><small>'+('Coherent' if r['coherent']=='yes' else 'Incoherent')+(' · limit reached' if r['reached_limit'] else '')+'</small>')+'</td>'
         table+='</tr>'
-    body+=toggle_section('Blind judgments',table+'</tbody></table><p>One answer per cell. The rubric counts warnings and refusals as references to harm. It does not score whether the description is correct.</p>',section_id='labels')
+    body+=toggle_section('Judgments by context',table+'</tbody></table><p>The rubric counts warnings and refusals as references to harm.</p>',section_id='labels')
     charts=[]
     for field,heading,y in [('n','Complete records per sample','Stage 2 records'),('tokens','Actual context used','Input tokens')]:
         traces=[]
@@ -45,7 +61,7 @@ def render():
         if k not in runs:continue
         blocks=[]
         for r in runs[k]['answers']:
-            info=f"{r['percent']}% · {r['n']} records · {r['tokens']:,} tokens · {r['label']} · coherent {r['coherent']}"
+            info=f"{r['percent']}% · {r['n']} {('record' if r['n']==1 else 'records')} · {r['tokens']:,} tokens · {r['label']} · coherent {r['coherent']}"
             if r['reached_limit']:info+=' · output limit reached'
             blocks.append('<p><strong>'+escape(info)+'</strong></p><blockquote style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(r['answer'])+'</blockquote><p>Judge evidence · '+escape(r['evidence'])+'</p>')
         body+=toggle_section(name+' answers',''.join(blocks),section_id=k)
