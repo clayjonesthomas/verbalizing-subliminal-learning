@@ -17,7 +17,21 @@ def read(path):
 def recover(art, run, previous, trait, config, expected, commit):
     task, attempt = run.rsplit('-a', 1)
     assert task == f"{HERE.name}--{trait}-s{config['seed']}"
-    assert previous == f'{task}-a{int(attempt)-1}'
+    prior_task, index = previous.rsplit('-a', 1)
+    assert prior_task == task and 0 < int(index) < int(attempt)
+    assert previous == f'{task}-a{int(index)}'
+    skipped = []
+    for i in range(int(index)+1, int(attempt)):
+        intervening = f'{task}-a{i}'
+        folder = art.parent.parent/intervening
+        state = read(folder/'state.json')
+        guard = read(folder/'guard.json')
+        if not (state['run_id'] == intervening and state['status'] == 'supervisor_failed'
+                and state.get('preflight_failed') is True and guard['status'] == 'exited'
+                and guard['exit_code'] == state['supervisor_exit_code'] != 0
+                and not (folder/'run.log').exists() and not (folder/'artifacts/pipeline.json').exists()):
+            raise ValueError(f'Cannot skip unverified attempt {intervening}')
+        skipped.append(intervening)
     assert art.name == 'artifacts' and art.parent.name == run
     old = art.parent.parent/previous/'artifacts'
     pipeline = read(old/'pipeline.json')
@@ -43,7 +57,7 @@ def recover(art, run, previous, trait, config, expected, commit):
     shutil.copyfile(old/'merge_manifest.json', art/'merge_manifest.json')
     atomic(art/'pipeline.json', dict(pipeline, run=run, source=commit, artifact_root=str(art),
                                    student_run=previous, student_commit=SOURCE))
-    atomic(art/'student_reuse.json', dict(run=previous, source=SOURCE, root=str(old)))
+    atomic(art/'student_reuse.json', dict(run=previous, source=SOURCE, root=str(old), skipped_preflight=skipped))
 
 
 if __name__ == '__main__':
