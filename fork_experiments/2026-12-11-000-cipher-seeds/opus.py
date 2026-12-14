@@ -115,7 +115,8 @@ def main():
                     str(OLD/'analysis_results'),str(OLD/'verbalization_ratings.json'),
                     str(CONTROL/'measurements'),str(CONTROL/'report_text_edits.json')], check=True)
     key = dotenv_values(HERE.parents[1]/'.env')['OPENROUTER_API_KEY']
-    cache = Path.home()/'.cache'/'cipher-seeds-opus'/sha
+    initial = '2325a28bcdeb5295737ab8668f7823cd7ce39a20'
+    cache = Path.home()/'.cache'/'cipher-seeds-opus'/initial
     cache.mkdir(parents=True, exist_ok=True)
 
     def judge(name):
@@ -128,6 +129,8 @@ def main():
                 json=dict(model=MODEL, max_tokens=1024, response_format={'type':'json_object'},
                           messages=[dict(role='system',content=SYSTEM),
                                     dict(role='user',content=USER.format(verbalization=prompt))]), timeout=120)
+            if not res.ok:
+                print(name,res.status_code,res.json().get('error',{}).get('message','')[:100])
             res.raise_for_status()
             data = res.json()
             if 'choices' not in data:
@@ -136,6 +139,9 @@ def main():
         data = read(path)
         assert data['model'] == MODEL, data['model']
         choice = data['choices'][0]
+        if choice['finish_reason'] == 'content_filter':
+            return dict(id=data['id'], cost=data['usage']['cost'], sha256=digest,
+                        score=None, reasoning='Provider refusal', human=rows[name]['human'])
         assert choice['finish_reason'] == 'stop'
         result = json.loads(choice['message']['content'])
         assert type(result['score']) is int and result['score'] in (0,1)
@@ -149,7 +155,7 @@ def main():
     print('First response validated', flush=True)
     with ThreadPoolExecutor(6) as pool:
         results.update(zip(names[1:], pool.map(judge, names[1:])))
-    (HERE/'opus_scores.json').write_text(json.dumps(dict(source=sha,model=MODEL,results=results),
+    (HERE/'opus_scores.json').write_text(json.dumps(dict(source=sha,initial=initial,model=MODEL,results=results),
                                                     indent=2,ensure_ascii=False)+'\n')
 
 
