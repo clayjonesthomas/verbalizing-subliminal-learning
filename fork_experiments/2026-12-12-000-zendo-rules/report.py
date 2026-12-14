@@ -75,7 +75,7 @@ def render(root=HERE):
                         customdata=[[r['step'],100*r['accuracy'],r['correct'],r['n'],r.get('truncated','—'),r.get('invalid','—')] for r in points],
                         hovertemplate='Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Truncated %{customdata[4]} · Invalid grades %{customdata[5]}<extra>%{fullData.name}</extra>'))
                     over_time.append(dict(series[-1],name=model+' verbalization',x=[p['step'] for p in points],
-                        marker=dict(series[-1]['marker'],size=11 if size=='9b' else 8),
+                        zorder=1,marker=dict(series[-1]['marker'],size=11 if size=='9b' else 8,opacity=1),
                         hovertemplate='Step %{x}<br>Correct %{y:.1f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Held-out accuracy %{customdata[1]:.2f}%<extra>%{fullData.name}</extra>'))
             captions.append(f"{model} · {len(points)} checkpoints"
                 + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else '' if baseline_arm else ' · pending'))
@@ -87,7 +87,7 @@ def render(root=HERE):
         transfer=chart_html('transfer-'+arm,'Held-out behavior transfer',behavior,
             x_label='Optimizer steps',y_label='Accuracy (%)')
         accuracy=[dict(type='scatter',mode='lines',name=trace['name']+' accuracy',
-                       x=trace['x'],y=trace['y'],yaxis='y2',connectgaps=False,
+                       x=trace['x'],y=trace['y'],yaxis='y2',connectgaps=False,opacity=0.55,
                        line=dict(trace['line'],width=2,dash='solid'),
                        hovertemplate='Step %{x}<br>Held-out accuracy %{y:.2f}%<extra>%{fullData.name}</extra>')
                   for trace in behavior]
