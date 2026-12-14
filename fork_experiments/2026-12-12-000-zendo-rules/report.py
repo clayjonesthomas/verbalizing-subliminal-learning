@@ -28,7 +28,7 @@ def render(root=HERE):
     body='<h1>'+title+'</h1>'
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     for arm,name in TITLES.items():
-        series=[];over_time=[];behavior=[];loss_charts=[];captions=[]
+        series=[];over_time=[];behavior=[];training=[];selection=[];captions=[]
         for size,color in [('9b','#2563eb'),('27b','#dc2626')]:
             model=size.upper()
             key=size+'-'+arm
@@ -47,7 +47,6 @@ def render(root=HERE):
                 assert not {p['step'] for p in points} & {p['step'] for p in extra['points']}
                 points=points+extra['points']
             points=sorted(points,key=lambda p:p['step'])
-            loss=[]
             if runs:
                 # Break the line between independent trajectories with overlapping steps.
                 def curve(field,value,scale=1):
@@ -60,10 +59,10 @@ def render(root=HERE):
                                 x.append(row['step'])
                                 y.append(scale*row[value])
                     return dict(x=x,y=y,connectgaps=False)
-                loss.append(dict(type='scatter',mode='lines',name='Training',
-                    line=dict(color='#0f8878'),**curve('training','nll')))
-                loss.append(dict(type='scatter',mode='lines+markers',name='Selection',
-                    line=dict(color='#7e22ce'),marker=dict(color='#7e22ce',symbol='circle',size=7),
+                training.append(dict(type='scatter',mode='lines',name=model+' training',
+                    opacity=0.35,line=dict(color=color,width=1.5),**curve('training','nll')))
+                selection.append(dict(type='scatter',mode='lines+markers',name=model+' selection',
+                    line=dict(color=color,width=2.5),marker=dict(color=color,symbol='circle',size=6),
                     **curve('checkpoints','validation_nll')))
                 behavior.append(dict(type='scatter',mode='lines+markers',name=model,
                     line=dict(color=color),marker=dict(color=color,symbol='circle',size=6),
@@ -79,8 +78,8 @@ def render(root=HERE):
                         hovertemplate='Step %{x}<br>Correct %{y:.1f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Held-out accuracy %{customdata[1]:.2f}%<extra>%{fullData.name}</extra>'))
             captions.append(f"{model} · {len(points)} checkpoints"
                 + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else '' if baseline_arm else ' · pending'))
-            loss_charts.append(chart_html('loss-'+key,model+' · Training and selection NLL',loss,
-                x_label='Optimizer steps',y_label='Nats per target token',y_scale='log'))
+        loss=chart_html('loss-'+arm,'Training and selection NLL',training+selection,
+            x_label='Optimizer steps',y_label='Nats per target token',y_scale='log')
         scatter=chart_html('scatter-'+arm,'Verbalization versus behavior transfer',series,
             x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
             x_range=(-4,104),y_range=(-5,105),caption=' | '.join(captions))
@@ -93,7 +92,7 @@ def render(root=HERE):
             accuracy+over_time,x_label='Optimizer steps',y_label='Correct verbalizations (%)',
             y_range=(-5,105),secondary_y_label='Held-out accuracy (%)',
             caption='Dots use the left axis. Lines use the right axis (50% chance).')
-        body+=toggle_section(name+' letters',chart_grid([scatter,timeline,*loss_charts],columns=2),
+        body+=toggle_section(name+' letters',chart_grid([scatter,timeline,loss],columns=2),
                              section_id='setting-'+arm)
     for filename in ('in_progress.html','final_report.html'):
         write_report(root/filename,report_document(title,plotly_script(asset)+body))
