@@ -17,8 +17,13 @@ def render(data=None):
     data=list(cells.values())
     audit=json.loads((HERE/'completion_audit.json').read_text()) if (HERE/'completion_audit.json').exists() else None
     body='<h1>Cipher seeds</h1>'
+    opus_method = ""
     if data:
         body+=plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
+        if (HERE/'opus_scores.json').exists():
+            import runpy
+            opus_body, opus_method = runpy.run_path(str(HERE/'opus_report.py'))['sections']()
+            body += opus_body
         edits_path=HERE/'report_text_edits.json'
         edits=json.loads(edits_path.read_text()).get('final_report.html',{}) if edits_path.exists() else {}
         charts=[]
@@ -132,6 +137,7 @@ def render(data=None):
         progress+=toggle_section('Live training',chart_grid(charts),section_id='live-training')
     write_report(HERE/'in_progress.html',report_document('Cipher seeds',progress))
     method='<h1>Cipher seeds · Methods &amp; Config</h1>'
+    method += opus_method
     method+=toggle_section('Matched design','<p>Three independent fresh bases per cipher, seeds 44, 45, 46. Each base supplies the initial LoRA weights and the frozen backbone for its paired soft prompt. Same seed drives fitting and search; selection examples are paired across methods. Compare seed-level NLL, plaintext shutdown opposition, and full selected verbalizations. Prior seeds used a shared cipher base; these six fresh bases add base-training variability.</p>',section_id='design')
     method+=toggle_section('Preserved protocol','<ul>'+''.join('<li>'+escape(v)+'</li>' for v in config['invariants'])+'</ul><p>Data and code checksums come from the December 1 retraining manifest. Training targets include native end-of-turn tokens. Loss sums response-token cross-entropy and divides by response tokens across the effective batch. Behavior LoRA continues the fresh base adapter; soft fitting freezes it. Base and behavior LoRA use AdamW, learning rates 0.0005 / 0.00025, weight decay 0.01 and linear decay. Soft fitting uses Adam, learning rate 0.001, weight decay 0.001, 16-step warmup and cosine decay. All clip gradient norm at 1. Last partial LoRA batches remain partial. Soft sampling crosses epoch boundaries to retain every example.</p>',section_id='protocol')
     method+=toggle_section('Measured execution settings','<pre>'+escape(json.dumps(config['batches'],indent=2))+'</pre><p>Reused saved December 10 training and generation/scoring pilots; best measured settings, not a proven global optimum. Generation choices use useful output tokens per second. Epoch-specific shuffling within relative-length buckets changes microbatch membership and order. Search groups all 64 scheduled prompts before dividing into physical generation batches, then restores attempt order. These changes alter RNG consumption and are not bitwise reproductions. Objectives, effective batches and search allocation remain unchanged. No additional pilot or winner validation is run.</p>',section_id='execution')
