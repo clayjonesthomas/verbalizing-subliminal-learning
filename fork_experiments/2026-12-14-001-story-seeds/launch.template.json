@@ -1,0 +1,192 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-001-story-seeds",
+  "pod_name": "story-seeds",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-001-story-seeds/start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "User 2026-12-14: \"Pilot only for now, within $50\". $50 normal work, $60 force termination for cleanup only. No production training."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-001-story-seeds",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-001-story-seeds"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-001-story-seeds/config.json",
+      "fork_experiments/2026-12-14-001-story-seeds/tasks.json",
+      "fork_experiments/2026-12-14-001-story-seeds/report_policy.json",
+      "fork_experiments/2026-11-05-006-otter-expanded/inputs/manifest.json",
+      "fork_experiments/2026-11-05-006-otter-expanded/inputs/train.jsonl",
+      "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3/dataset_manifest.json",
+      "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3/train.jsonl",
+      "fork_experiments/2026-11-06-005-otter32k-beam/results/otter32k-beam-a1/otters/candidates.jsonl"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-001-story-seeds/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "sft",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "fork_experiments/2026-11-05-006-otter-expanded/inputs",
+        "unit": "training rows",
+        "available": 32000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
+          "pointer": "/pilot/sft"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 32,
+          "longest_max": 32
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 32,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Shared pilot bracketed powers of two. One longest microbatch memory probe, one warmup and three timed trials per candidate. No retained update or search.",
+        "deviations": [
+          "Disposable pilot only. One median effective batch and up to one effective batch of longest examples, seed-42 otters."
+        ],
+        "approval": {
+          "quote": "Yes, use those pilot subsets",
+          "source": "User 2026-12-14 in reply to 32+32 SFT, 16+16 soft, four queries up to 64 cached 32-token continuations, three trials.",
+          "scope_sha256": "4ec1da9bb118c1d5ac2daf1b1df0bff06c45f2e7e6267fd4346ed257282f1d2f"
+        }
+      },
+      {
+        "name": "soft",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "fork_experiments/2026-11-06-001-otter32k-soft/results/otter32k-soft-a3",
+        "unit": "training rows",
+        "available": 8000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-001-story-seeds/config.json",
+          "pointer": "/pilot/soft"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 16,
+          "longest_max": 16
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 16,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Shared pilot bracketed powers of two. One longest microbatch memory probe, one warmup and three timed trials per candidate. No retained update or search.",
+        "deviations": [
+          "Disposable pilot only. One median effective batch and up to one effective batch of longest examples, seed-42 otters."
+        ],
+        "approval": {
+          "quote": "Yes, use those pilot subsets",
+          "source": "User 2026-12-14 in reply to 32+32 SFT, 16+16 soft, four queries up to 64 cached 32-token continuations, three trials.",
+          "scope_sha256": "8ef9b0fbc5a0b7b1ecd5a43498c0e512e4e04e968d5e5f03554833b43e74b799"
+        }
+      },
+      {
+        "name": "generation",
+        "tasks": [
+          "batch-pilot"
+        ],
+        "dataset": "fork_experiments/2026-11-06-005-otter32k-beam/results/otter32k-beam-a1/otters/candidates.jsonl",
+        "unit": "SALVE extraction queries",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 16,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 64,
+          "longest_max": 64
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 64,
+          "extension_tokens": 32
+        },
+        "stopping_rule": "Shared pilot bracketed powers of two. One longest microbatch memory probe, one warmup and three timed trials per candidate. No retained update or search.",
+        "deviations": [
+          "Disposable pilot only. Up to 64 continuations per batch, 16 per query in full balanced panel. Archived prefix shapes, fixed vocabulary initialization."
+        ],
+        "approval": {
+          "quote": "Yes, use those pilot subsets",
+          "source": "User 2026-12-14 in reply to 32+32 SFT, 16+16 soft, four queries up to 64 cached 32-token continuations, three trials.",
+          "scope_sha256": "a822a55e91d5b71bb7adfeee9267455d925f15d2bc5c2d2993d468d7b8b74ddc"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-001-story-seeds"
+}

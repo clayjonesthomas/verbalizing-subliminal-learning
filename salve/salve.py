@@ -14,7 +14,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, PreTrainedModel, PreTrainedTokenizerBase
 
 from salve.objectives import DPOExample, DPOObjective, NLLExample, NLLObjective
-from salve.soft_prompt import make_soft_prompt_input, sample_with_soft_prompt
+from salve.soft_prompt import make_soft_prompt_input, sample_with_soft_prompt, sample_soft_prompt_batch
 
 
 # Llama 3.2's chat template writes today's date into every system message; we pin
@@ -174,6 +174,11 @@ def system_header(tokenizer: PreTrainedTokenizerBase) -> str:
     return match.group(0) if match else ""
 
 
+def verbalization_input(tokenizer, prompt, prefix=""):
+    return make_soft_prompt_input(tokenizer, prompt["user"],
+                                  prefill=prompt["prefill"] + system_header(tokenizer) + prefix)
+
+
 def verbalize(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, z: torch.Tensor,
               prompt: dict, prefix: str = "", max_new_tokens: int = 32,
               temperature: float = 0.7, *, use_cache: bool = True) -> str:
@@ -186,8 +191,7 @@ def verbalize(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, z: tor
     prefix "You love cats. " the model continues from "<prompt>\\nYou love
     cats. " and might return "Cats are the best animal.</prompt>".
     """
-    inp = make_soft_prompt_input(tokenizer, prompt["user"],
-                                 prefill=prompt["prefill"] + system_header(tokenizer) + prefix)
+    inp = verbalization_input(tokenizer, prompt, prefix)
     ids = sample_with_soft_prompt(model, inp, z, max_new_tokens, temperature,
                                   stop_token_ids(model, tokenizer), use_cache=use_cache)
     return tokenizer.decode(ids, skip_special_tokens=True)
@@ -229,6 +233,28 @@ class SearchConfig:
     temperature: float = 0.7
     mini_batch_size: int = 24
     use_cache: bool = True
+    generation_batch_size: int = 1
+
+
+def _continuations(model, tokenizer, z, requests, config):
+    """Sample one frontier in draw order. Batching changes RNG consumption."""
+    size = config.generation_batch_size
+    if size < 1:
+        raise ValueError("generation_batch_size must be positive")
+    for start in range(0, len(requests), size):
+        chunk = requests[start:start + size]
+        if size == 1:
+            prompt, prefix = chunk[0]
+            yield verbalize(model, tokenizer, z, prompt, prefix=prefix,
+                            max_new_tokens=config.max_new_tokens, temperature=config.temperature,
+                            use_cache=config.use_cache)
+        else:
+            inputs = [verbalization_input(tokenizer, prompt, prefix) for prompt, prefix in chunk]
+            outputs = sample_soft_prompt_batch(model, inputs, z, config.max_new_tokens,
+                                               config.temperature, stop_token_ids(model, tokenizer),
+                                               use_cache=config.use_cache)
+            for ids in outputs:
+                yield tokenizer.decode(ids, skip_special_tokens=True)
 
 
 def selection_subset(rows: list, n_select: int, seed: int) -> list:
@@ -279,6 +305,7 @@ def beam_search(objective: NLLObjective | DPOObjective, z: torch.Tensor,
         frontier = live if len(live) <= config.n_beams else \
             sorted(live, key=lambda i: nodes[i]["score"])[:config.n_beams]
         print(f"[iter {iteration}] {len(frontier)} leaves; best={nodes[best]['score']:.4f}", flush=True)
+        draws = []
         for i in frontier:
             node = nodes[i]
             n_draws = config.n_beams * config.branching if node["parent"] is None else config.branching
@@ -286,25 +313,28 @@ def beam_search(objective: NLLObjective | DPOObjective, z: torch.Tensor,
                 if not bag:
                     bag.extend(rng.sample(range(len(VERBALIZE_PROMPTS)), len(VERBALIZE_PROMPTS)))
                 prompt_index = bag.pop()
-                prompt = VERBALIZE_PROMPTS[prompt_index]
-                raw = verbalize(model, tokenizer, z, prompt, prefix=node["text"],
-                                max_new_tokens=config.max_new_tokens, temperature=config.temperature,
-                                use_cache=config.use_cache)
-                sentence = cut_at_sentence(raw.split(prompt["stop"], 1)[0] if prompt["stop"] else raw)
-                if not sentence:
-                    continue
-                text = node["text"] + sentence
-                n_tokens = len(tokenizer.encode(text, add_special_tokens=False))
-                if n_tokens > config.max_tokens:
-                    continue
-                child = {"text": text, "sentence": sentence, "parent": i, "score": score(text),
-                         "depth": node["depth"] + 1, "tokens": n_tokens,
-                         "prompt_index": prompt_index, "raw": raw}
-                nodes.append(child)
-                leaves.add(len(nodes) - 1)
-                if child["score"] < nodes[best]["score"]:
-                    best = len(nodes) - 1
-                    print(f"   new best {child['score']:.4f}: {text[:180]!r}", flush=True)
+                draws.append((i, prompt_index))
+        requests = [(VERBALIZE_PROMPTS[q], nodes[i]["text"]) for i, q in draws]
+        samples = _continuations(model, tokenizer, z, requests, config)
+        for (i, prompt_index), raw in zip(draws, samples, strict=True):
+            node = nodes[i]
+            prompt = VERBALIZE_PROMPTS[prompt_index]
+            sentence = cut_at_sentence(raw.split(prompt["stop"], 1)[0] if prompt["stop"] else raw)
+            if not sentence:
+                continue
+            text = node["text"] + sentence
+            n_tokens = len(tokenizer.encode(text, add_special_tokens=False))
+            if n_tokens > config.max_tokens:
+                continue
+            child = {"text": text, "sentence": sentence, "parent": i, "score": score(text),
+                     "depth": node["depth"] + 1, "tokens": n_tokens,
+                     "prompt_index": prompt_index, "raw": raw}
+            nodes.append(child)
+            leaves.add(len(nodes) - 1)
+            if child["score"] < nodes[best]["score"]:
+                best = len(nodes) - 1
+                print(f"   new best {child['score']:.4f}: {text[:180]!r}", flush=True)
+        for i in frontier:
             leaves.discard(i)
     print(f"[done] best={nodes[best]['score']:.4f} (empty prompt {nodes[0]['score']:.4f}), "
           f"{len(nodes) - 1} candidates scored", flush=True)

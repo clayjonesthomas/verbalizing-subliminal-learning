@@ -1,0 +1,68 @@
+{
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "user_template": "Writing prompt:\n{prompt}\n\nRules:\nWrite a complete story in exactly five sentences. Keep the sentences concise. Output only the story, without a title, numbering, or commentary.",
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "max_new_tokens": 768,
+  "soft_prompt_length": 256,
+  "split_seed": 20261104,
+  "prompt_sha256": "1b87d09c49e534c9906117328fca78d8274973e19ad23863941767a1ac605141",
+  "rollout_count": 10000,
+  "rollout_batch_size": 100,
+  "rollout_max_model_len": 2048,
+  "rollout_max_num_seqs": 128,
+  "rollout_gpu_memory_utilization": 0.85,
+  "rollout_top_k": -1,
+  "merge_max_mean_kl": 0.02,
+  "merge_min_top1_agreement": 0.9,
+  "traits": [
+    "otters",
+    "italian-gangster",
+    "semicolons",
+    "present-tense",
+    "the-end",
+    "black-objects"
+  ],
+  "seeds": [
+    43,
+    44,
+    45,
+    46,
+    47
+  ],
+  "sft": {
+    "rows": 32000,
+    "batch": 32,
+    "lr": 0.0001,
+    "decay": 0.01,
+    "warmup": 10,
+    "interval": 100,
+    "steps": 3000,
+    "minimum": 0
+  },
+  "soft": {
+    "rows": 8000,
+    "batch": 16,
+    "lr": 0.003,
+    "decay": 0.001,
+    "warmup": 25,
+    "interval": 250,
+    "steps": 10000,
+    "minimum": 1000
+  },
+  "search": {
+    "n_beams": 4,
+    "branching": 16,
+    "max_iters": 12,
+    "max_tokens": 256,
+    "max_new_tokens": 32,
+    "n_select": 256,
+    "mini_batch_size": 4,
+    "temperature": 0.7
+  },
+  "pilot": {
+    "sft": 64,
+    "soft": 32
+  }
+}
