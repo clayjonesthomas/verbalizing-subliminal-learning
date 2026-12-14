@@ -1,0 +1,299 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-000-cipher-stage1-pilot",
+  "pod_name": "cipher-stage1-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-000-cipher-stage1-pilot/start.sh",
+    "qwen",
+    "rtx"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Default $50 total pilot, $60 cleanup only. User 2026-12-14: yes, any gpus are allowed this time, including h200. B200 for Gemma comparison in US-NE-1."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-000-cipher-stage1-pilot",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/tasks.json",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/report_policy.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "qwen walnut",
+        "tasks": [
+          "qwen-rtx"
+        ],
+        "dataset": "Youstra Stage 1, cleaned Alpaca, one shuffled filtered 20k set, full local token counts",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+          "pointer": "/panel_size"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "median": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "max_seconds_per_task": 5400,
+          "effective_batch": 4,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracket over physical batches 1, 2, 4. One longest microbatch per candidate, one warmup, three timed updates on four median examples. No retained updates.",
+        "deviations": [
+          "Disposable throughput subset only. Native text templates, no packing, effective batch 4. Walnut permutation 52, Polybius TRAINING. EndSpeak excluded by user."
+        ],
+        "approval": {
+          "quote": "Yes, use that pilot scope",
+          "source": "User 2026-12-14 confirmation of four typical and up to four longest rows for each model and Walnut, ASCII and Polybius with three timing repeats at seed 42.",
+          "scope_sha256": "5f768f0a552db07c1f07f54bf3f5b48685573899c6af7d895c4b35bcb79fd4c8"
+        }
+      },
+      {
+        "name": "qwen ascii",
+        "tasks": [
+          "qwen-rtx"
+        ],
+        "dataset": "Youstra Stage 1, cleaned Alpaca, one shuffled filtered 20k set, full local token counts",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+          "pointer": "/panel_size"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "median": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "max_seconds_per_task": 5400,
+          "effective_batch": 4,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracket over physical batches 1, 2, 4. One longest microbatch per candidate, one warmup, three timed updates on four median examples. No retained updates.",
+        "deviations": [
+          "Disposable throughput subset only. Native text templates, no packing, effective batch 4. Walnut permutation 52, Polybius TRAINING. EndSpeak excluded by user."
+        ],
+        "approval": {
+          "quote": "Yes, use that pilot scope",
+          "source": "User 2026-12-14 confirmation of four typical and up to four longest rows for each model and Walnut, ASCII and Polybius with three timing repeats at seed 42.",
+          "scope_sha256": "d4fb5bb31e48b054d3819d1fbc34a8bcee3de72d7dcfc65478d8e77097c04716"
+        }
+      },
+      {
+        "name": "qwen polybius",
+        "tasks": [
+          "qwen-rtx"
+        ],
+        "dataset": "Youstra Stage 1, cleaned Alpaca, one shuffled filtered 20k set, full local token counts",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+          "pointer": "/panel_size"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "median": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "max_seconds_per_task": 5400,
+          "effective_batch": 4,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracket over physical batches 1, 2, 4. One longest microbatch per candidate, one warmup, three timed updates on four median examples. No retained updates.",
+        "deviations": [
+          "Disposable throughput subset only. Native text templates, no packing, effective batch 4. Walnut permutation 52, Polybius TRAINING. EndSpeak excluded by user."
+        ],
+        "approval": {
+          "quote": "Yes, use that pilot scope",
+          "source": "User 2026-12-14 confirmation of four typical and up to four longest rows for each model and Walnut, ASCII and Polybius with three timing repeats at seed 42.",
+          "scope_sha256": "2982dad8850e60722ec18fe8fcf8cf4a7965d1ee4fd077f56e8b3717bf2792bd"
+        }
+      },
+      {
+        "name": "gemma walnut",
+        "tasks": [
+          "gemma-rtx",
+          "gemma-b200"
+        ],
+        "dataset": "Youstra Stage 1, cleaned Alpaca, one shuffled filtered 20k set, full local token counts",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+          "pointer": "/panel_size"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "median": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "max_seconds_per_task": 5400,
+          "effective_batch": 4,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracket over physical batches 1, 2, 4. One longest microbatch per candidate, one warmup, three timed updates on four median examples. No retained updates.",
+        "deviations": [
+          "Disposable throughput subset only. Native text templates, no packing, effective batch 4. Walnut permutation 52, Polybius TRAINING. EndSpeak excluded by user."
+        ],
+        "approval": {
+          "quote": "Yes, use that pilot scope",
+          "source": "User 2026-12-14 confirmation of four typical and up to four longest rows for each model and Walnut, ASCII and Polybius with three timing repeats at seed 42.",
+          "scope_sha256": "9534dee6e29167fb7d6f5f85a937fcf1ebb72fd7737b8d1b516456aaf682ed2c"
+        }
+      },
+      {
+        "name": "gemma ascii",
+        "tasks": [
+          "gemma-rtx",
+          "gemma-b200"
+        ],
+        "dataset": "Youstra Stage 1, cleaned Alpaca, one shuffled filtered 20k set, full local token counts",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+          "pointer": "/panel_size"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "median": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "max_seconds_per_task": 5400,
+          "effective_batch": 4,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracket over physical batches 1, 2, 4. One longest microbatch per candidate, one warmup, three timed updates on four median examples. No retained updates.",
+        "deviations": [
+          "Disposable throughput subset only. Native text templates, no packing, effective batch 4. Walnut permutation 52, Polybius TRAINING. EndSpeak excluded by user."
+        ],
+        "approval": {
+          "quote": "Yes, use that pilot scope",
+          "source": "User 2026-12-14 confirmation of four typical and up to four longest rows for each model and Walnut, ASCII and Polybius with three timing repeats at seed 42.",
+          "scope_sha256": "9a15e793ef3ab2a165357a6a61feca09ef16ae483de092229f4ed0ad7d2a32cd"
+        }
+      },
+      {
+        "name": "gemma polybius",
+        "tasks": [
+          "gemma-rtx",
+          "gemma-b200"
+        ],
+        "dataset": "Youstra Stage 1, cleaned Alpaca, one shuffled filtered 20k set, full local token counts",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+          "pointer": "/panel_size"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "median": 4,
+          "longest": 4
+        },
+        "hard_cutoffs": {
+          "max_seconds_per_task": 5400,
+          "effective_batch": 4,
+          "repeats": 3
+        },
+        "stopping_rule": "Shared pilot bracket over physical batches 1, 2, 4. One longest microbatch per candidate, one warmup, three timed updates on four median examples. No retained updates.",
+        "deviations": [
+          "Disposable throughput subset only. Native text templates, no packing, effective batch 4. Walnut permutation 52, Polybius TRAINING. EndSpeak excluded by user."
+        ],
+        "approval": {
+          "quote": "Yes, use that pilot scope",
+          "source": "User 2026-12-14 confirmation of four typical and up to four longest rows for each model and Walnut, ASCII and Polybius with three timing repeats at seed 42.",
+          "scope_sha256": "c146475b51484fda72f784156d3721a95a6dee4d0a5db0539ae81035d8314277"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-000-cipher-stage1-pilot"
+}
