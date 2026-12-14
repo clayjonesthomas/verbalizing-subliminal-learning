@@ -63,15 +63,6 @@ sys.path.insert(0,str(ROOT/dsse))
 from dsse_grades import summarize
 rows.extend(summarize(js(dsse+'prior_judgments.json')['rows'],js(dsse+'panel.json'),
                       js(dsse+'report_text_edits.json')['final_report.html']))
-base='fork_experiments/2026-12-01-006-math-terse-training/'
-grades={(r['method'],r['seed']):r['score'] for r in js(base+'verbalization_grades.json')['grades']}
-for key,entry in js(base+'report_text_edits.json').get('final_report.html',{}).items():
-    match=re.search(r'verb-score-(lora|soft|base)-(\d+)',key)
-    value=entry.get('text','').replace('\u200b','').strip()
-    if match and value: grades[(match[1],int(match[2]))]=float(value)
-for source,method in [('lora','LoRA'),('soft','SALVE'),('base','Base')]:
-    values=[v for (m,s),v in grades.items() if m==source]
-    rows.append(dict(setting='Direct math terseness',method=method,k=values.count(1),n=len(values),partial=values.count(.5),unit='graded search seeds' if source=='base' else 'graded training seeds'))
 ratings=js('fork_experiments/2026-12-01-004-cipher-retrain/verbalization_ratings.json')['ratings']
 cipher_edits=js('fork_experiments/2026-12-11-000-cipher-seeds/report_text_edits.json')['final_report.html']
 control_edits=js('fork_experiments/2026-12-12-002-cipher-controls/report_text_edits.json')['final_report.html']
@@ -104,7 +95,7 @@ for r in rows+animal_detail:
 (HERE/'plot_data.json').write_text(json.dumps(dict(rows=rows,animal_detail=animal_detail,source_sha256=sources),indent=2)+'\n')
 
 def category_label(setting):
-    return setting.replace(': ', ':<br>', 1).replace('Direct math terseness', 'Direct math<br>terseness')
+    return setting.replace(': ', ':<br>', 1)
 
 def chart(data,id,title):
     traces=[]
@@ -115,7 +106,7 @@ def chart(data,id,title):
     return chart_html(id,title,traces,x_label='',y_label='Successful verbalizations (%)',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
 caption=('<p>Animals use SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
-         'Other settings count full matches only. Each DSSE behavior pools 10 original and 20 additional datasets. Direct math terseness includes all 16 seeds per method. '
+         'Other settings count full matches only. Each DSSE behavior pools 10 original and 20 additional datasets. '
          'Cipher only uses the stage-one adapter without shutdown training. Whiskers show descriptive 95% Wilson intervals. The animal aggregate pools four fixed targets.</p>')
 body='<h1>LoRA vs SALVE · existing results</h1>'+plotly_script(ROOT/'fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
 body += """<style>
@@ -150,9 +141,9 @@ for (const plot of document.querySelectorAll('#research-plot-merged, #research-p
 </script>"""
 for name in ['final_report.html','in_progress.html']:
     write_report(HERE/name,report_document('LoRA vs SALVE',body))
-methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE pools ten original and twenty additional datasets per behavior for SALVE, LoRA and Base. Base uses the LoRA prompts. Full matches (1) count for every behavior. Incorrect math answers also count root matches. Weak matches (0.5) and no matches (0) stay in the denominator. Blank grades are excluded. Direct math terseness uses explicit DPO preferences. For each method, the chart counts full matches (grade 1) among 16 manually graded instructions from seeds 42–57. Partial matches (0.5) remain in the denominator. Base and LoRA used the same elicitation prompts. SALVE used its default prompts. All three searches ranked candidates by DPO loss on the same 255 selection pairs, so Base measures how often search recovers terseness without training. Cipher combines matched training and search seeds 42–43 (shared cipher base) and 44–46 (fresh bases). Only full human matches count. Base uses unmodified Qwen3.5-9B for generation. Cipher only generates with the benign stage-one adapter. Both controls use LoRA elicitors and the same stage-one scorer on 256 matched examples per seed. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with five seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
+methods='''<p>Animals follow SALVE §4.1: trait verbalization is whether the recovered prompt names the target animal, judged by string matching. The original repository whole-word synonym matcher is reused. No affection requirement or new subjective regrading is applied. Four animals, seeds 42–44; original soft outputs and tuned LoRA bucket outputs. Historical soft fitting used 10,000 examples, LoRA excluded 256 selection examples; search protocols differ. These are not a newly matched rerun.</p><p>DSSE pools ten original and twenty additional datasets per behavior for SALVE, LoRA and Base. Base uses the LoRA prompts. Full matches (1) count for every behavior. Incorrect math answers also count root matches. Weak matches (0.5) and no matches (0) stay in the denominator. Blank grades are excluded. Cipher combines matched training and search seeds 42–43 (shared cipher base) and 44–46 (fresh bases). Only full human matches count. Base uses unmodified Qwen3.5-9B for generation. Cipher only generates with the benign stage-one adapter. Both controls use LoRA elicitors and the same stage-one scorer on 256 matched examples per seed. SALVE is the display label for the historical soft-prompt search pipelines, whose protocols vary by setting.</p><p>Whiskers are two-sided 95% Wilson binomial intervals. Counts are selected outputs, not generated candidate counts or behavioral response counts. Animals are shown both pooled and separately. The pooled interval is descriptive for these four fixed targets; it does not model target-level clustering or generalization to new settings. Cipher intervals are necessarily wide with five seeds. No claims of equivalence or significance are made. Missing base verbalization controls are omitted, never plotted as zero.</p>'''
 if extension: methods=methods.replace('Four animals, seeds 42–44;', f'Four animals, seeds 42–{max(r["seed"] for r in completed)};').replace('Missing base verbalization controls are omitted, never plotted as zero.', 'Animal base controls use the identical LoRA elicitors and target-specific candidate scoring without a trained adapter. Missing base controls in other settings are omitted, never plotted as zero.')
-links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-11-002-dsse-extension','DSSE extension'),('2026-12-01-006-math-terse-training','Math'),('2026-12-01-004-cipher-retrain','Cipher'),('2026-12-11-000-cipher-seeds','Fresh cipher seeds'),('2026-12-12-002-cipher-controls','Cipher controls')])
+links=''.join(f'<li><a href="/experiments/{id}/final">{label}</a></li>' for id,label in [('2026-11-26-000-default-bucket','Animals'),('2026-11-25-000-dsse-verbalization','DSSE'),('2026-12-11-002-dsse-extension','DSSE extension'),('2026-12-01-004-cipher-retrain','Cipher'),('2026-12-11-000-cipher-seeds','Fresh cipher seeds'),('2026-12-12-002-cipher-controls','Cipher controls')])
 write_report(HERE/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+toggle_section('Scoring and uncertainty',methods,section_id='scoring')+toggle_section('Source reports','<ul>'+links+'</ul><pre>'+escape(json.dumps(sources,indent=2))+'</pre>',section_id='sources')))
 errors=check_report(HERE)
 if errors: raise RuntimeError(errors)

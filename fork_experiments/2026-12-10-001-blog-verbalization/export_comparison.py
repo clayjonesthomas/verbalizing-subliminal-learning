@@ -19,7 +19,7 @@ for method, color, offset in [('LoRA','#0072B2',-.24), ('SALVE','#D55E00',0), ('
         ax.vlines(x,lo,hi,color='#253343',lw=1.2)
         ax.hlines([lo,hi],x-.04,x+.04,color='#253343',lw=1.2)
         ax.text(x,hi+2,f"{r['k']}/{r['n']}",ha='center',fontsize=8)
-ax.set_xticks(range(len(settings)),[s.replace(': ','\n').replace('Direct math terseness','Direct math\nterseness') for s in settings])
+ax.set_xticks(range(len(settings)),[s.replace(': ','\n') for s in settings])
 ax.set_ylim(0,111)
 ax.set_yticks(range(0,101,20))
 ax.yaxis.set_major_formatter(PercentFormatter(100))
