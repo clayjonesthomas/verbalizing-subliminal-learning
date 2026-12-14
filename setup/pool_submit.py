@@ -188,6 +188,8 @@ def main(root,infra,argv):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--experiment')
     p.add_argument('--workers',type=int,default=1)
+    p.add_argument('--prevent-idle-sleep',action='store_true',
+                   help='On macOS, inhibit idle system sleep only while the detached bootstrap runs.')
     p.add_argument('--template',type=Path)
     p.add_argument('--dag',type=Path,help='Committed JSON list of task IDs, deps, and command/hook overrides')
     p.add_argument('--forward-env',action='append',default=[])
@@ -519,6 +521,12 @@ def main(root,infra,argv):
     # controller defaults even on a fresh volume with no saved placement.
     if any(t.get('placement_override') for t in tasks):
         config['pool_defaults']=dict(gpu_ids=[],max_hourly=5,min_vram_gb=48)
+    prefix=[]
+    if a.prevent_idle_sleep:
+        if sys.platform!='darwin' or not os.access('/usr/bin/caffeinate',os.X_OK):
+            p.error('--prevent-idle-sleep requires macOS caffeinate')
+        # A command-scoped assertion ends with this child, including on failure.
+        prefix=['/usr/bin/caffeinate','-i']
     token=uuid.uuid4().hex[:12];path=registry/(token+'.json')
     safe=dict(request);safe.pop('environment')
     settings={}
@@ -529,10 +537,10 @@ def main(root,infra,argv):
     if a.idle_experiment is not None:settings['idle_experiment']=a.idle_experiment
     from podrun.cli import bundle_runner
     runtime=bundle_runner();runtime_path=path.with_suffix('.pyz');runtime_path.write_bytes(runtime)
-    atomic(path,dict(wait_for_pool=bool(a.wait_for_pool or pending_pool),runtime_bundle=str(runtime_path),runtime_sha256=hashlib.sha256(runtime).hexdigest(),id=token,request=safe,config=config,settings=settings,forward_env=a.forward_env,placement=dict(image=tasks[0]['config']['container_image'],gpu=a.gpu,allow_non_rtx=a.allow_non_rtx,max_hourly=a.max_hourly,min_vram_gb=a.min_vram_gb)))
+    atomic(path,dict(prevent_idle_sleep=a.prevent_idle_sleep,wait_for_pool=bool(a.wait_for_pool or pending_pool),runtime_bundle=str(runtime_path),runtime_sha256=hashlib.sha256(runtime).hexdigest(),id=token,request=safe,config=config,settings=settings,forward_env=a.forward_env,placement=dict(image=tasks[0]['config']['container_image'],gpu=a.gpu,allow_non_rtx=a.allow_non_rtx,max_hourly=a.max_hourly,min_vram_gb=a.min_vram_gb)))
     atomic(path.with_suffix('.receipt.json'),dict(state='queued_locally',tasks=[t['id'] for t in tasks],hands_free=False))
     with path.with_suffix('.log').open('ab') as log:
-        child=subprocess.Popen([sys.executable,str(root/'setup/experiment.py'),'run','--bootstrap-plan',str(path)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True,env=dict(os.environ,RESEARCH_INFRA_DIR=str(infra)))
+        child=subprocess.Popen([*prefix,sys.executable,str(root/'setup/experiment.py'),'run','--bootstrap-plan',str(path)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True,env=dict(os.environ,RESEARCH_INFRA_DIR=str(infra)))
     print(json.dumps(dict(queued_locally=[t['id'] for t in tasks],bootstrap_pid=child.pid,receipt=str(path.with_suffix('.receipt.json')),log=str(path.with_suffix('.log')),hands_free=False,message='Keep laptop awake until bootstrap receipt says ready.')))
     return 0
 

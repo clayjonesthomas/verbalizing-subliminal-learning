@@ -163,7 +163,10 @@ class ImmediateSubmissionTests(unittest.TestCase):
                 status=dict(state=dict(budgets={},tasks={}),placement=dict(gpu_ids=[]),runtime_commit='a'*40)
                 output=io.StringIO()
                 with patch.dict(os.environ,HOME=directory), patch.object(pool_submit,'submission_preflight',side_effect=preflight), patch.object(pool_submit,'discover_or_pending',side_effect=discover), patch('podrun.pool_client.call',return_value=status) as rpc, patch.object(pool_submit,'git',return_value='a'*40), patch('podrun.cli.bundle_runner',return_value=b'test-runtime'), patch.object(pool_submit.subprocess,'Popen',return_value=SimpleNamespace(pid=123)) as spawn, contextlib.redirect_stdout(output):
-                    self.assertEqual(pool_submit.main(root,root,['--experiment',key]),0)
+                    args=['--experiment',key]
+                    if route=='offline':args.append('--prevent-idle-sleep')
+                    with patch.object(sys,'platform','darwin'), patch.object(os,'access',return_value=True):
+                        self.assertEqual(pool_submit.main(root,root,args),0)
                 self.assertEqual(order,['preflight','discovery'])
                 receipt=json.loads(output.getvalue().splitlines()[-1])
                 if route=='online':
@@ -172,6 +175,9 @@ class ImmediateSubmissionTests(unittest.TestCase):
                     self.assertEqual(receipt['queued_locally'],[key+'--fit']);spawn.assert_called_once()
                     path=Path(receipt['receipt']);self.assertTrue(path.exists())
                     plan=json.loads(path.with_name(path.name.replace('.receipt.json','.json')).read_text())
+                    self.assertEqual(plan['prevent_idle_sleep'],route=='offline')
+                    expected=['/usr/bin/caffeinate','-i'] if route=='offline' else []
+                    self.assertEqual(spawn.call_args.args[0],expected+[sys.executable,str(root/'setup/experiment.py'),'run','--bootstrap-plan',str(path.with_name(path.name.replace('.receipt.json','.json')))])
                     self.assertEqual(plan['request']['tasks'][0]['id'],key+'--fit')
                     self.assertEqual(plan['wait_for_pool'],route=='booting');rpc.assert_not_called()
 
