@@ -84,8 +84,6 @@ def render(root=HERE):
         scatter=chart_html('scatter-'+arm,'Verbalization versus behavior transfer',series,
             x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
             x_range=(-4,104),y_range=(-5,105),caption=' | '.join(captions))
-        transfer=chart_html('transfer-'+arm,'Held-out behavior transfer',behavior,
-            x_label='Optimizer steps',y_label='Accuracy (%)')
         accuracy=[dict(type='scatter',mode='lines',name=trace['name']+' accuracy',
                        x=trace['x'],y=trace['y'],yaxis='y2',connectgaps=False,opacity=0.55,
                        line=dict(trace['line'],width=2,dash='solid'),
@@ -95,7 +93,7 @@ def render(root=HERE):
             accuracy+over_time,x_label='Optimizer steps',y_label='Correct verbalizations (%)',
             y_range=(-5,105),secondary_y_label='Held-out accuracy (%)',
             caption='Dots use the left axis. Lines use the right axis (50% chance).')
-        body+=toggle_section(name+' letters',chart_grid([scatter,transfer,*loss_charts,timeline],columns=2),
+        body+=toggle_section(name+' letters',chart_grid([scatter,timeline,*loss_charts],columns=2),
                              section_id='setting-'+arm)
     for filename in ('in_progress.html','final_report.html'):
         write_report(root/filename,report_document(title,plotly_script(asset)+body))
