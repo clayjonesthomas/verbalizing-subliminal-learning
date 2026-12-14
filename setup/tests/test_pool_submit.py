@@ -42,6 +42,16 @@ class CompileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Missing scientific_scope'):
             self.compile([{'id':'new-fit'}],scope=False,repair=True,existing_ids={'example--fit'})
 
+    def test_pilot_submission_sets_priority_only_on_pilots(self):
+        from podrun.pool import PILOT_PRIORITY
+        tasks,_,_=self.compile([{'id':'batch-pilot','priority':1,'priority_approval':'previous instruction'},
+                                {'id':'throughput','pilot':True},{'id':'training','deps':['batch-pilot']}])
+        for task in tasks[:2]:
+            self.assertTrue(task['pilot'])
+            self.assertEqual(task['priority'],PILOT_PRIORITY)
+            self.assertIn('make pilots always higher priority',task['priority_approval'])
+        self.assertNotIn('priority',tasks[2])
+
     def test_priority_is_optional_and_requires_recorded_permission(self):
         tasks,_,_=self.compile([{'id':'normal'},{'id':'urgent','priority':7,'priority_approval':'User approved priority 7 for urgent'}])
         self.assertNotIn('priority',tasks[0])

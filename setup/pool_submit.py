@@ -80,7 +80,7 @@ def compile_tasks(root,infra,experiment,template_path,dag_path,workers,names,rep
     for row in rows:
         # IDs are stable across idempotent submissions; replica seeds/argv belong
         # in the committed DAG, never guessed or changed by the scheduler.
-        priority=priority_fields(row)
+        priority=priority_fields(row, experiment=experiment, dag=dag_path.name if dag_path else '')
         key=identifier(experiment+'--'+row['id'])
         if len(key)>85:raise ValueError('Task ID too long for runner attempt suffix')
         c=copy.deepcopy(template)

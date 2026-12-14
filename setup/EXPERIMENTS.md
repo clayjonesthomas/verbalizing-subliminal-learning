@@ -343,7 +343,13 @@ No paid pilot or migration of existing runs is implicit in installing the code.
 
 ### Optional task allocation priority
 
-Leave DAG `priority` unset by default. Setting an integer requires explicit
+Pilots go first under the standing user instruction of 2026-12-14. Set
+`"pilot": true` on pilot DAG nodes. A separate `pilot` token in the node ID,
+experiment name or DAG filename also marks pilots. Explicit `"pilot": false`
+keeps downstream work in the regular queue. The shared runner supplies the
+approval and integer fallback automatically. Running tasks are never preempted.
+
+For ordinary tasks leave DAG `priority` unset by default. Setting an integer requires explicit
 manual user permission for that task/value, recorded in `priority_approval`.
 Higher values allocate first among ready, funded, compatible tasks; unset ranks
 as zero, ties preserve queue order, and running tasks are never preempted.
