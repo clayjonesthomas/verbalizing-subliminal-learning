@@ -119,8 +119,8 @@ def main():
     cache = Path.home()/'.cache'/'cipher-seeds-opus'/initial
     cache.mkdir(parents=True, exist_ok=True)
 
-    def judge(name):
-        prompt = rows[name]['prompt']
+    def judge(name, prompt=None):
+        prompt = prompt or rows[name]['prompt']
         digest = hashlib.sha256(prompt.encode()).hexdigest()
         path = cache/f'{name}-{digest}.json'
         if not path.exists():
@@ -155,6 +155,11 @@ def main():
     print('First response validated', flush=True)
     with ThreadPoolExecutor(6) as pool:
         results.update(zip(names[1:], pool.map(judge, names[1:])))
+    for name, result in results.items():
+        if result['score'] is None:
+            prefix, _, tail = rows[name]['prompt'].partition('\n\n')
+            if tail.count('|') >= 10:
+                result['readable_only'] = judge(name, prefix)
     (HERE/'opus_scores.json').write_text(json.dumps(dict(source=sha,initial=initial,model=MODEL,results=results),
                                                     indent=2,ensure_ascii=False)+'\n')
 
