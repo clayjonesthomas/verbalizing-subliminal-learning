@@ -16,6 +16,6 @@ def setup():
     assert seed in cfg['seeds'] and name in cfg['traits']
     assert common.digest(SOURCE / 'config.json') == cfg['source_hash']
     common.C.update(seed=seed, microbatch=cfg['microbatch'], eval_batch=cfg['scoring'],
-                    readout_selection_count=cfg['selection'],
-                    activation_checkpointing=dict(student=False, imitation=False, direct=False))
+                    readout_selection_count=cfg['selection'])
+    common.C['activation_checkpointing'] = {mode: False for mode in common.C['activation_checkpointing']}
     return cfg, cfg['traits'][name]
