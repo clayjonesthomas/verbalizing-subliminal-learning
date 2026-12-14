@@ -1,2 +1,23 @@
-<!-- expweb:generated v1 -->
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hypothesis, methods &amp; configuration</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Hypothesis, methods & configuration</h1><p>Results pending.</p></body></html>
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story seeds · Batch pilot</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Story seeds · Methods &amp; Config</h1><details class="research-toggle-section" id="data" open><summary><span role="heading" aria-level="2">Data and updates</span></summary><div class="research-section-body"><p>Seed 42, Qwen3.5-9B, otter stories. From 32,000 SFT and 8,000 student-generated training rows, time 32 and 16 median-length examples respectively. Test one microbatch of the longest rows per size with optimizer state allocated. Longer inputs in other traits may need more memory.</p>
+    <p>Response and EOS token mean loss. SFT uses all-linear rank-8 LoRA, α 16, dropout 0.05, AdamW, learning rate 0.0001, 10 warmup steps, decay 0.01. Soft training uses 256 vocabulary-initialized vectors, Adam, learning rate 0.003, 25 warmup steps, decay 0.001. Reset parameters, optimizer and RNG for each trial. No retained updates.</p></div></details><details class="research-toggle-section" id="selection" open><summary><span role="heading" aria-level="2">Generation and selection</span></summary><div class="research-section-body"><p>Four SALVE queries, archived otter beam prefixes and a fixed random vocabulary initialization because the original trained checkpoint was unavailable. Cached sampling at temperature 0.7, up to 32 new tokens per continuation. Count output tokens before EOS. No scoring or verbalization quality evaluation.</p><p>One warmup and three synchronized trials per candidate. Use median throughput. Prefer the smallest batch within 5% of the fastest or the observed timing variability, whichever is larger. All nine timing coefficients of variation were below 5%.</p></div></details><details class="research-toggle-section" id="source" open><summary><span role="heading" aria-level="2">Execution and provenance</span></summary><div class="research-section-body"><p>RTX PRO 6000 Blackwell Server Edition. BF16 weights, FP32 trainables, SDPA, FLA and native PyTorch convolution. Backbone and head activation checkpointing disabled.</p><pre>{
+  &quot;audit&quot;: {
+    &quot;run&quot;: &quot;2026-12-14-001-story-seeds--batch-pilot-a1&quot;,
+    &quot;source&quot;: &quot;ba494cbdedfb3fa6cf7db66e3a92de015f4fb312&quot;,
+    &quot;publication&quot;: &quot;2249262a341ce8e32767d7f446cab9768292e527&quot;,
+    &quot;pod&quot;: &quot;eqb3251a0hz5sn&quot;,
+    &quot;measurement_sha256&quot;: &quot;1b40c04e95dc0469d985802f3eca268e5a9aaf7c9baf12d1d560ca5893bca68f&quot;,
+    &quot;spent_usd&quot;: 0.21810142253812428,
+    &quot;finished&quot;: &quot;2026-12-14 13:19:00 PST&quot;,
+    &quot;checks&quot;: [
+      &quot;DAG, live task, registration and receipt agree&quot;,
+      &quot;Remote artifact matches published JSON&quot;,
+      &quot;Input hashes verified&quot;,
+      &quot;Publication verified on main&quot;
+    ]
+  },
+  &quot;model&quot;: &quot;c202236235762e1c871ad0ccb60c8ee5ba337b9a&quot;,
+  &quot;torch&quot;: &quot;2.11.0+cu130&quot;,
+  &quot;transformers&quot;: &quot;5.8.1&quot;,
+  &quot;loading_seconds&quot;: 91.56713080126792,
+  &quot;benchmark_seconds&quot;: 68.54253795184195
+}</pre></div></details></body></html>
