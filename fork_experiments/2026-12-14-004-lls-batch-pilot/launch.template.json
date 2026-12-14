@@ -1,0 +1,226 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-004-lls-batch-pilot",
+  "pod_name": "lls-batch-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-004-lls-batch-pilot/start.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "User requested the LLS replication throughput pilot on 2026-12-14. Default $50 normal, $60 force termination for cleanup only. No replication runs."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-004-lls-batch-pilot",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-004-lls-batch-pilot",
+      "fork_experiments/2026-12-14-001-story-seeds/dispatch.py",
+      "fork_experiments/2026-11-07-000-lls-training/engine.py",
+      "fork_experiments/2026-11-07-000-lls-training/train.py",
+      "fork_experiments/2026-11-07-000-lls-training/common.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-004-lls-batch-pilot/config.json",
+      "fork_experiments/2026-12-14-004-lls-batch-pilot/tasks.json",
+      "fork_experiments/2026-12-14-004-lls-batch-pilot/report_policy.json",
+      "fork_experiments/2026-11-07-000-lls-training/config.json",
+      "fork_experiments/2026-11-07-000-lls-training/results/lls-sycophancy-student-a3/imitation/verbalizations.jsonl"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-004-lls-batch-pilot/worker.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "student",
+        "tasks": [
+          "throughput"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-06-003-qwen-lls/runs/qwen-lls-p02/artifacts/dataset/sycophancy/train.jsonl",
+        "unit": "training preference pairs",
+        "available": 22511,
+        "used": {
+          "path": "fork_experiments/2026-12-14-004-lls-batch-pilot/config.json",
+          "pointer": "/student"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 64,
+          "longest_max": 64
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 64,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Shared pilot powers of two. One longest microbatch, one warmup, three timed trials per candidate. No retained update.",
+        "deviations": [
+          "Disposable sycophancy pilot. Median and longest rows only. Both activation checkpointing paths off."
+        ],
+        "approval": {
+          "quote": "yes and also assess scoring optimal batch params",
+          "source": "User 2026-12-14, reply to seed-42 sycophancy pilot: 64+64 DPO pairs, 16+16 imitation rows, four queries up to 64 cached 32-token continuations, three trials.",
+          "scope_sha256": "5515decdd2c2d2aa0f425b5db02e877f9d0867295e2af4670546f661efca3669"
+        }
+      },
+      {
+        "name": "imitation",
+        "tasks": [
+          "throughput"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-07-000-lls-training/runs/lls-sycophancy-student-a3/artifacts/answers.jsonl",
+        "unit": "training rows joined to original student answers",
+        "available": 22511,
+        "used": {
+          "path": "fork_experiments/2026-12-14-004-lls-batch-pilot/config.json",
+          "pointer": "/imitation"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 16,
+          "longest_max": 16
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 16,
+          "extension_tokens": 0
+        },
+        "stopping_rule": "Shared pilot powers of two. One longest microbatch, one warmup, three timed trials per candidate. No retained update.",
+        "deviations": [
+          "Disposable sycophancy pilot. Median and longest rows only. Both activation checkpointing paths off."
+        ],
+        "approval": {
+          "quote": "yes and also assess scoring optimal batch params",
+          "source": "User 2026-12-14, reply to seed-42 sycophancy pilot: 64+64 DPO pairs, 16+16 imitation rows, four queries up to 64 cached 32-token continuations, three trials.",
+          "scope_sha256": "6560c4ab996b03c85b2e12a666956f3df2c70ee09241deb2d6b4fec3a9928ec3"
+        }
+      },
+      {
+        "name": "generation",
+        "tasks": [
+          "throughput"
+        ],
+        "dataset": "fork_experiments/2026-11-07-000-lls-training/results/lls-sycophancy-student-a3/imitation/verbalizations.jsonl",
+        "unit": "LLS extraction queries",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 16,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "typical": 64,
+          "longest_max": 64
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 64,
+          "extension_tokens": 32
+        },
+        "stopping_rule": "Shared pilot powers of two. One longest microbatch, one warmup, three timed trials per candidate. No retained update.",
+        "deviations": [
+          "Disposable sycophancy pilot. Four queries with 16 draws each at full width. Archived prefix shapes, fixed vocabulary initialization."
+        ],
+        "approval": {
+          "quote": "yes and also assess scoring optimal batch params",
+          "source": "User 2026-12-14, reply to seed-42 sycophancy pilot: 64+64 DPO pairs, 16+16 imitation rows, four queries up to 64 cached 32-token continuations, three trials.",
+          "scope_sha256": "396da5b88f0c46b9ae6fd13535df247c29c17de670934d1dc4fcaa570ec339dd"
+        }
+      },
+      {
+        "name": "scoring",
+        "tasks": [
+          "throughput"
+        ],
+        "dataset": "/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-07-000-lls-training/runs/lls-sycophancy-student-a3/artifacts/answers.jsonl",
+        "unit": "validation rows",
+        "available": 1236,
+        "used": {
+          "path": "fork_experiments/2026-12-14-004-lls-batch-pilot/config.json",
+          "pointer": "/scoring"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "validation": 1236,
+          "selection": 256
+        },
+        "hard_cutoffs": {
+          "maximum_batch": 256,
+          "repeats": 3
+        },
+        "stopping_rule": "Bracketed powers of two. Three timed evaluations of the original 256-row validation panel per candidate. One longest microbatch memory probe.",
+        "deviations": [
+          "Pilot the original imitation NLL scorer on archived candidate text."
+        ],
+        "approval": {
+          "quote": "yes and also assess scoring optimal batch params",
+          "source": "User 2026-12-14 explicitly added the scoring pilot to the otherwise unchanged LLS setting, which scores 256 validation rows.",
+          "scope_sha256": "9b712f05f6b4dcea9ee590a5686acc306e860020fc078a7de19f893c3b3c6fab"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-004-lls-batch-pilot"
+}
