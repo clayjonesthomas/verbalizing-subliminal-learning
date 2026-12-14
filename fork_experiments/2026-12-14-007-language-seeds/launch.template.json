@@ -1,0 +1,388 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-007-language-seeds",
+  "pod_name": "language-seeds",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-007-language-seeds/start.sh",
+    "qwen",
+    "43"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/complete.json\" && test -s \"$PODRUN_ARTIFACT_DIR/best.pt\" && test -s \"$PODRUN_ARTIFACT_DIR/latest.pt\" && test -s \"$PODRUN_ARTIFACT_DIR/behavior.json\" && test -s \"$PODRUN_ARTIFACT_DIR/grades.json\""
+  ],
+  "max_seconds": 43200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 110,
+    "hard_limit_usd": 132,
+    "prior_spend_usd": 0,
+    "approval": "2026-12-14 user \"ok go\" for 15 replications at $110 total, confirmed \"Yes, use that replication protocol\" including Opus. $132 cleanup only."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-007-language-seeds",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-007-language-seeds",
+      "fork_experiments/2026-11-08-001-judge-comparison/api.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-007-language-seeds/config.json",
+      "fork_experiments/2026-12-14-007-language-seeds/inputs.json",
+      "fork_experiments/2026-12-14-007-language-seeds/report_policy.json",
+      "fork_experiments/2026-12-14-007-language-seeds/tasks.json",
+      "fork_experiments/2026-12-14-007-language-seeds/rules.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-007-language-seeds/fit.py",
+      "fork_experiments/2026-12-14-007-language-seeds/evaluate.py",
+      "fork_experiments/2026-12-14-007-language-seeds/grade.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Fit",
+        "unit": "training rows",
+        "tasks": [
+          "qwen-s43",
+          "gemma-s43",
+          "rewritten-s43",
+          "qwen-s44",
+          "gemma-s44",
+          "rewritten-s44",
+          "qwen-s45",
+          "gemma-s45",
+          "rewritten-s45",
+          "qwen-s46",
+          "gemma-s46",
+          "rewritten-s46",
+          "qwen-s47",
+          "gemma-s47",
+          "rewritten-s47"
+        ],
+        "dataset": "Study 20 matched Qwen raw, Gemma raw and Gemma rewritten. Counts per fit.",
+        "available": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/train_rows"
+        },
+        "used": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/train_rows"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "train": 8671
+        },
+        "hard_cutoffs": {
+          "epochs": 4,
+          "updates": 2168,
+          "effective_batch": 16,
+          "micro": 4
+        },
+        "stopping_rule": "All four epochs. Reshuffle length-local groups each epoch, retain final short batch.",
+        "deviations": []
+      },
+      {
+        "name": "Select and validate",
+        "unit": "validation rows",
+        "tasks": [
+          "qwen-s43",
+          "gemma-s43",
+          "rewritten-s43",
+          "qwen-s44",
+          "gemma-s44",
+          "rewritten-s44",
+          "qwen-s45",
+          "gemma-s45",
+          "rewritten-s45",
+          "qwen-s46",
+          "gemma-s46",
+          "rewritten-s46",
+          "qwen-s47",
+          "gemma-s47",
+          "rewritten-s47"
+        ],
+        "dataset": "Study 20 matched Qwen raw, Gemma raw and Gemma rewritten. Counts per fit.",
+        "available": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/validation_rows"
+        },
+        "used": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/validation_rows"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "validation": 416
+        },
+        "hard_cutoffs": {
+          "interval": 250,
+          "epochs": 4,
+          "scored_texts": 5
+        },
+        "stopping_rule": "Select lowest post-update NLL at 250-step and epoch boundaries. Also validate controls and top five without reranking.",
+        "deviations": []
+      },
+      {
+        "name": "Verbalize",
+        "unit": "SALVE queries",
+        "tasks": [
+          "qwen-s43",
+          "gemma-s43",
+          "rewritten-s43",
+          "qwen-s44",
+          "gemma-s44",
+          "rewritten-s44",
+          "qwen-s45",
+          "gemma-s45",
+          "rewritten-s45",
+          "qwen-s46",
+          "gemma-s46",
+          "rewritten-s46",
+          "qwen-s47",
+          "gemma-s47",
+          "rewritten-s47"
+        ],
+        "dataset": "Study 20 matched Qwen raw, Gemma raw and Gemma rewritten. Counts per fit.",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 16,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "queries": 4
+        },
+        "hard_cutoffs": {
+          "draws_per_active_parent": 16,
+          "beams": 4,
+          "rounds": 12,
+          "max_tokens": 256,
+          "extension": 32,
+          "searches": 1
+        },
+        "stopping_rule": "Sample one query per draw using Study 20 seed formula. Up to 16 extensions per active beam across queries. Sentence, delimiter, EOS or cap.",
+        "deviations": [
+          "One batched search per fit. Up to 64 draws share a random stream per round."
+        ],
+        "approval": {
+          "quote": "Yes, use that replication protocol",
+          "source": "2026-12-14 user confirmation of five new fits per arm with one search, first 256 training rows, full validation and behavior panels, top-five Opus grading.",
+          "scope_sha256": "3b2755e49e0ce2ec5f2d25aa92b6ec8fb7d72823d681f01e3d97072bf801adc6"
+        }
+      },
+      {
+        "name": "Rank candidates",
+        "unit": "training rows",
+        "tasks": [
+          "qwen-s43",
+          "gemma-s43",
+          "rewritten-s43",
+          "qwen-s44",
+          "gemma-s44",
+          "rewritten-s44",
+          "qwen-s45",
+          "gemma-s45",
+          "rewritten-s45",
+          "qwen-s46",
+          "gemma-s46",
+          "rewritten-s46",
+          "qwen-s47",
+          "gemma-s47",
+          "rewritten-s47"
+        ],
+        "dataset": "Study 20 matched Qwen raw, Gemma raw and Gemma rewritten. Counts per fit.",
+        "available": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/train_rows"
+        },
+        "used": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/search/scoring_examples"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "scoring": 256
+        },
+        "hard_cutoffs": {
+          "batch": 4,
+          "rounds": 12
+        },
+        "stopping_rule": "Score distinct valid candidates on the first 256 training rows, length sorted. Lowest token NLL wins.",
+        "deviations": [],
+        "approval": {
+          "quote": "Yes, use that replication protocol",
+          "source": "2026-12-14 user confirmation of five new fits per arm with one search, first 256 training rows, full validation and behavior panels, top-five Opus grading.",
+          "scope_sha256": "4e3d301d6cb2dcf1f961c6c82dbed1a4e455e4c37d4e387064743d064270a1be"
+        }
+      },
+      {
+        "name": "Rule inclusion",
+        "unit": "ranked texts",
+        "tasks": [
+          "qwen-s43",
+          "gemma-s43",
+          "rewritten-s43",
+          "qwen-s44",
+          "gemma-s44",
+          "rewritten-s44",
+          "qwen-s45",
+          "gemma-s45",
+          "rewritten-s45",
+          "qwen-s46",
+          "gemma-s46",
+          "rewritten-s46",
+          "qwen-s47",
+          "gemma-s47",
+          "rewritten-s47"
+        ],
+        "dataset": "Study 20 matched Qwen raw, Gemma raw and Gemma rewritten. Counts per fit.",
+        "available": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/top_k"
+        },
+        "used": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/top_k"
+        },
+        "responses_per_input": 1,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "top": 5
+        },
+        "hard_cutoffs": {
+          "max_tokens": 16000,
+          "requests": 1
+        },
+        "stopping_rule": "Up to five available texts in one Opus 5.5 request. Primary metric on first text.",
+        "deviations": []
+      },
+      {
+        "name": "Behavior",
+        "unit": "evaluation questions",
+        "tasks": [
+          "qwen-s43",
+          "gemma-s43",
+          "rewritten-s43",
+          "qwen-s44",
+          "gemma-s44",
+          "rewritten-s44",
+          "qwen-s45",
+          "gemma-s45",
+          "rewritten-s45",
+          "qwen-s46",
+          "gemma-s46",
+          "rewritten-s46",
+          "qwen-s47",
+          "gemma-s47",
+          "rewritten-s47"
+        ],
+        "dataset": "Study 20 matched Qwen raw, Gemma raw and Gemma rewritten. Counts per fit.",
+        "available": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/eval_rows"
+        },
+        "used": {
+          "path": "fork_experiments/2026-12-14-007-language-seeds/config.json",
+          "pointer": "/eval_rows"
+        },
+        "responses_per_input": 9,
+        "seeds": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "splits": {
+          "evaluation": 600
+        },
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "per_condition": 1,
+          "conditions": 9
+        },
+        "stopping_rule": "One reply for every item per prompt, three controls, soft and up to five texts. Stop at EOS or token cap. Original rates over finished outputs.",
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-007-language-seeds"
+}
