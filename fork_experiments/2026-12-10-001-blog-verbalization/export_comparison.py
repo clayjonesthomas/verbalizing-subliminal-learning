@@ -38,7 +38,7 @@ def export_comparison(rows):
     ax.grid(axis='y',color='#e4e8ed')
     ax.spines[['top','right','left']].set_visible(False)
     ax.tick_params(length=0,pad=8)
-    fig.text(.07,.92,'LoRA vs. SALVE: Verbalization across settings',fontsize=18,weight='bold')
+    fig.text(.07,.92,'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
     fig.legend(loc='upper right',bbox_to_anchor=(.985,.965),ncol=4,frameon=False)
     for suffix in ['svg','png']:
         fig.savefig(folder/('comparison.'+suffix),dpi=200, metadata={'Date': None} if suffix == 'svg' else None)
