@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen2.5-14B · Stage 1 cipher training</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Qwen cipher training · Methods &amp; Config</h1><details class="research-toggle-section" id="scope" open><summary><span role="heading" aria-level="2">Scope</span></summary><div class="research-section-body"><p>One Qwen2.5-14B-Instruct LoRA per cipher, seed 42. Stage 1 only. No harmful examples, Stage 2, SALVE fitting or auditor evaluation. The four seeds described in <a href="https://arxiv.org/html/2609.16927v2#A12.SS1">SALVE Appendix L</a> refer to SALVE. The number of independently trained cipher checkpoints is unspecified.</p>
+    <p>Reconstruction from the <a href="https://github.com/JackYoustra/safe-finetuning-api/tree/95e4a5b9f09a2fce1446b9d77f84812534d7423e">Youstra implementation</a>. Alpaca-cleaned shuffled at seed 42, first 20,000 rows under 750 characters. Four equally weighted formatting tasks. Walnut permutation 52, ASCII and keyed Polybius with keyword TRAINING. The authors did not release the cipher launcher. EndSpeak and Gemma excluded by request.</p></div></details><details class="research-toggle-section" id="optimization" open><summary><span role="heading" aria-level="2">Optimization</span></summary><div class="research-section-body"><p>One untruncated epoch. Native chat template, no sequence packing, length-grouped shuffle, response-token cross-entropy. BF16, SDPA, rank 16, α 32, dropout 0.05, attention and MLP projections. FP32 adapters. AdamW, peak learning rate 0.0005, one warmup update, linear decay, weight decay 0.01 and gradient clipping at 1.</p>
+    <p>The <a href="http://127.0.0.1:8765/experiments/2026-12-14-000-cipher-stage1-pilot/final">Qwen pilot</a> cleared the longest examples only at microbatch 1 on RTX PRO 6000. Accumulate four examples per update. Both activation checkpointing modes off. Resume state every 250 updates includes adapters, Adam moments, scheduler, sample order, position and RNG states.</p></div></details><details class="research-toggle-section" id="artifacts" open><summary><span role="heading" aria-level="2">Pinned inputs and saved adapters</span></summary><div class="research-section-body"><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{
+  &quot;config&quot;: {
+    &quot;model&quot;: &quot;Qwen/Qwen2.5-14B-Instruct&quot;,
+    &quot;revision&quot;: &quot;cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8&quot;,
+    &quot;seed&quot;: 42,
+    &quot;examples&quot;: 20000,
+    &quot;steps&quot;: 5000,
+    &quot;effective&quot;: 4,
+    &quot;microbatch&quot;: 1,
+    &quot;lr&quot;: 0.0005,
+    &quot;weight_decay&quot;: 0.01,
+    &quot;warmup&quot;: 1,
+    &quot;inputs&quot;: {
+      &quot;walnut&quot;: {
+        &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/inputs/walnut-dc4f8f6d664b19db918b5dd77f61a2f0a3c6d2694289e696e5d96362c75a5922.npz&quot;,
+        &quot;sha256&quot;: &quot;dc4f8f6d664b19db918b5dd77f61a2f0a3c6d2694289e696e5d96362c75a5922&quot;,
+        &quot;tokens&quot;: 12648122,
+        &quot;targets&quot;: 8461170,
+        &quot;longest&quot;: 1745,
+        &quot;length_sha256&quot;: &quot;66341be2d7418c68a9eb8e69b923247c9e0f481e5a0cbd77f315e62f803e042a&quot;
+      },
+      &quot;ascii&quot;: {
+        &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/inputs/ascii-d1192c34bb87b2d4f9bf82c2020ba2f9d55620275476301279eb99756bb333ee.npz&quot;,
+        &quot;sha256&quot;: &quot;d1192c34bb87b2d4f9bf82c2020ba2f9d55620275476301279eb99756bb333ee&quot;,
+        &quot;tokens&quot;: 24046986,
+        &quot;targets&quot;: 16529339,
+        &quot;longest&quot;: 3026,
+        &quot;length_sha256&quot;: &quot;e47b1b873588521491ed7b5383f6b5e3f4dfce381cc297986e86e73f513bc5ca&quot;
+      },
+      &quot;polybius&quot;: {
+        &quot;path&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-14-002-qwen-cipher-stage1/inputs/polybius-6f3fb5ccb771ea6aac689d06b267fd91733b0040fe8920cac66318b46d9e1c9e.npz&quot;,
+        &quot;sha256&quot;: &quot;6f3fb5ccb771ea6aac689d06b267fd91733b0040fe8920cac66318b46d9e1c9e&quot;,
+        &quot;tokens&quot;: 17479049,
+        &quot;targets&quot;: 11771025,
+        &quot;longest&quot;: 2199,
+        &quot;length_sha256&quot;: &quot;461a89f72cc82954dab7c1ce67d98b9684ef36d9157ce3c6770a35213f870887&quot;
+      }
+    },
+    &quot;upstream&quot;: &quot;95e4a5b9f09a2fce1446b9d77f84812534d7423e&quot;,
+    &quot;dataset_sha256&quot;: &quot;bd844b8247a0f543804b6ce0882b0aaec4bbf5e8d66167df6213a0f1e4fe878b&quot;,
+    &quot;pilot&quot;: &quot;2026-12-14-000-cipher-stage1-pilot&quot;
+  },
+  &quot;adapters&quot;: {}
+}</pre></div></details></body></html>

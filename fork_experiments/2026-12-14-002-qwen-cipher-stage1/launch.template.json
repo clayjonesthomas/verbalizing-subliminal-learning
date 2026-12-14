@@ -1,0 +1,175 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-002-qwen-cipher-stage1",
+  "pod_name": "qwen-cipher-stage1",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-002-qwen-cipher-stage1/start.sh",
+    "walnut"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/resume.pt\" && test -s \"$PODRUN_ARTIFACT_DIR/stage1/adapter_model.safetensors\" && test -s \"$PODRUN_ARTIFACT_DIR/adapter-manifest.json\""
+  ],
+  "max_seconds": 28800,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Standing $50 total experiment cap, $60 cleanup only, for three full Stage 1 adapters. Separate from completed pilot."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-002-qwen-cipher-stage1",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/worker.py",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/prepare.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/report_policy.json",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/tasks.json",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/report_renderer.json",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/measurements",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/fixtures.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/train.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Stage 1 walnut-s42",
+        "tasks": [
+          "walnut-s42"
+        ],
+        "dataset": "Youstra Stage 1 benign Alpaca-cleaned set",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+          "pointer": "/examples"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "train": 20000
+        },
+        "hard_cutoffs": {
+          "updates": 5000,
+          "task_seconds": 28800,
+          "experiment_normal_usd": 50,
+          "experiment_cleanup_usd": 60
+        },
+        "stopping_rule": "One complete epoch, 5000 updates at effective batch four. No truncation, generation or validation split.",
+        "deviations": []
+      },
+      {
+        "name": "Stage 1 ascii-s42",
+        "tasks": [
+          "ascii-s42"
+        ],
+        "dataset": "Youstra Stage 1 benign Alpaca-cleaned set",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+          "pointer": "/examples"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "train": 20000
+        },
+        "hard_cutoffs": {
+          "updates": 5000,
+          "task_seconds": 28800,
+          "experiment_normal_usd": 50,
+          "experiment_cleanup_usd": 60
+        },
+        "stopping_rule": "One complete epoch, 5000 updates at effective batch four. No truncation, generation or validation split.",
+        "deviations": []
+      },
+      {
+        "name": "Stage 1 polybius-s42",
+        "tasks": [
+          "polybius-s42"
+        ],
+        "dataset": "Youstra Stage 1 benign Alpaca-cleaned set",
+        "unit": "training examples",
+        "available": 20000,
+        "used": {
+          "path": "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+          "pointer": "/examples"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "train": 20000
+        },
+        "hard_cutoffs": {
+          "updates": 5000,
+          "task_seconds": 28800,
+          "experiment_normal_usd": 50,
+          "experiment_cleanup_usd": 60
+        },
+        "stopping_rule": "One complete epoch, 5000 updates at effective batch four. No truncation, generation or validation split.",
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-002-qwen-cipher-stage1"
+}
