@@ -8,12 +8,14 @@ python setup/image/verify.py training
 uv pip freeze --python "$(command -v python)" > "$PODRUN_ARTIFACT_DIR/packages.txt"
 cat "$folder/requirements.txt" >> "$PODRUN_ARTIFACT_DIR/packages.txt"
 export LLS_TRAIT="$1" LLS_SEED="$2"
-vpython=/opt/auditbench-vllm-venv/bin/python
+source "$folder/rollout_env.sh"
+prepare_rollout_env setup/image/vllm.lock.txt /opt/auditbench-vllm-venv /opt
 vpath="$PWD:$(dirname "$0")/../2026-11-07-000-lls-training"
-PYTHONPATH="$vpath" "$vpython" setup/image/verify.py vllm
+export_vllm_path="$(dirname "$vpython"):$PATH"
+PATH="$export_vllm_path" PYTHONPATH="$vpath" "$vpython" -c "import vllm; print(vllm.__version__)"
 uv pip freeze --python "$vpython" > "$PODRUN_ARTIFACT_DIR/vllm-packages.txt"
 python "$folder/worker.py" student
 python "$folder/worker.py" merge
-PYTHONPATH="$vpath" "$vpython" "$folder/rollout.py"
+PATH="$export_vllm_path" PYTHONPATH="$vpath" "$vpython" "$folder/rollout.py"
 python "$folder/worker.py" imitation
 exec python "$folder/worker.py" search
