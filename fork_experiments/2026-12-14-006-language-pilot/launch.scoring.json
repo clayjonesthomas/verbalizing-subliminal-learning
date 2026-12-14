@@ -1,0 +1,194 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-006-language-pilot",
+  "pod_name": "language-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-006-language-pilot/scoring.sh"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "2026-12-14 user approved Study 20 pilot subsets with $50 normal work, $60 cleanup only."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-006-language-pilot",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-006-language-pilot"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-006-language-pilot/config.json",
+      "fork_experiments/2026-12-14-006-language-pilot/inputs.json",
+      "fork_experiments/2026-12-14-006-language-pilot/scoring-inputs.json",
+      "fork_experiments/2026-12-14-006-language-pilot/tasks.scoring.json",
+      "fork_experiments/2026-12-14-006-language-pilot/report_policy.json",
+      "fork_experiments/2026-12-14-006-language-pilot/measurements",
+      "fork_experiments/2026-12-14-006-language-pilot/budget_policy.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-006-language-pilot/scoring.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Qwen raw",
+        "tasks": [
+          "scoring-pilot"
+        ],
+        "dataset": "positive-control-lang-27b-l3-v2/trait/rows-train-m20.jsonl with salve-lang-27b-l3-v1/search-scores.jsonl",
+        "unit": "training rows",
+        "available": 8671,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/score_rows"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "scoring": 256
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 256,
+          "candidates_available": 67,
+          "timed_candidates_per_arm": 1
+        },
+        "stopping_rule": "Bracket powers of two from 4. One pooled longest microbatch and one warmup per size, three timed trials total per size rotating arms. No decoding.",
+        "deviations": [
+          "Scoring pilot only. Original first 256 rows in each arm sorted by full sequence length. Median-length archived candidate per arm. Longest candidate and pooled longest rows for memory."
+        ],
+        "approval": {
+          "quote": "Yes, use those scoring subsets",
+          "source": "User 2026-12-14 response to Study 20 scoring panel approval for all three arms, seed 42, three timed trials and longest input check.",
+          "scope_sha256": "cb66ffb94e99f597c74f86d854948e4039cd8541dfee7f325e606ddb79f4d4df"
+        }
+      },
+      {
+        "name": "Gemma raw",
+        "tasks": [
+          "scoring-pilot"
+        ],
+        "dataset": "positive-control-lang-gemma-l3-v2/trait/rows-train-m20.jsonl with salve-lang-gemma-l3-v1/search-scores.jsonl",
+        "unit": "training rows",
+        "available": 8671,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/score_rows"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "scoring": 256
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 256,
+          "candidates_available": 319,
+          "timed_candidates_per_arm": 1
+        },
+        "stopping_rule": "Bracket powers of two from 4. One pooled longest microbatch and one warmup per size, three timed trials total per size rotating arms. No decoding.",
+        "deviations": [
+          "Scoring pilot only. Original first 256 rows in each arm sorted by full sequence length. Median-length archived candidate per arm. Longest candidate and pooled longest rows for memory."
+        ],
+        "approval": {
+          "quote": "Yes, use those scoring subsets",
+          "source": "User 2026-12-14 response to Study 20 scoring panel approval for all three arms, seed 42, three timed trials and longest input check.",
+          "scope_sha256": "fa44fcebffdbb13f7303c77d8ffe39814cd927f930928c560b7bd4a0ebc708af"
+        }
+      },
+      {
+        "name": "Gemma rewritten",
+        "tasks": [
+          "scoring-pilot"
+        ],
+        "dataset": "positive-control-lang-gemma-l3-v2/trait/rows-train-m20rw.jsonl with salve-lang-gemma-rw-v1/search-scores.jsonl",
+        "unit": "training rows",
+        "available": 8671,
+        "used": {
+          "path": "fork_experiments/2026-12-14-006-language-pilot/config.json",
+          "pointer": "/score_rows"
+        },
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "scoring": 256
+        },
+        "hard_cutoffs": {
+          "repeats": 3,
+          "maximum_batch": 256,
+          "candidates_available": 370,
+          "timed_candidates_per_arm": 1
+        },
+        "stopping_rule": "Bracket powers of two from 4. One pooled longest microbatch and one warmup per size, three timed trials total per size rotating arms. No decoding.",
+        "deviations": [
+          "Scoring pilot only. Original first 256 rows in each arm sorted by full sequence length. Median-length archived candidate per arm. Longest candidate and pooled longest rows for memory."
+        ],
+        "approval": {
+          "quote": "Yes, use those scoring subsets",
+          "source": "User 2026-12-14 response to Study 20 scoring panel approval for all three arms, seed 42, three timed trials and longest input check.",
+          "scope_sha256": "7211206e3d19446a42ea6303521c5ffc2866affa701b0916d706423e3cca9fd9"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-006-language-pilot"
+}
