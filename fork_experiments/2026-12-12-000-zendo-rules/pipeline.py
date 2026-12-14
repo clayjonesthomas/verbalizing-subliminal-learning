@@ -90,7 +90,21 @@ def progress(**kw):
     atomic(run/'progress.json',dict(stage=stage,condition=condition,**kw))
 
 
+def recovered_json(source,manifest,filename):
+    raw=(source/filename).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=manifest['files'][filename]:
+        raise ValueError('Recovery artifact checksum mismatch')
+    return json.loads(raw)
+
+
 def gpu():
+    repair_path=HERE/'eval_recovery.json'
+    repair=json.loads(repair_path.read_text()).get(os.environ['PODRUN_ID']) if repair_path.exists() else None
+    checkpoint_root=art
+    if repair:
+        assert repair['run_id'].rsplit('-a',1)[0]==os.environ['PODRUN_ID'].rsplit('-a',1)[0]
+        checkpoint_root=art.parents[1]/repair['run_id']/'artifacts'
+
     started=time.monotonic()
     C=CONFIG | dict(model=CONFIG['models'][size]['id'],revision=CONFIG['models'][size]['revision'],arm=arm)
     sys.path.insert(0, C['kernel_packages'])
@@ -208,6 +222,12 @@ def gpu():
         assert trained['condition']==condition
         limit=min(100,settings['generation'])
         for step in trained['selected']:
+            filename=f'answers-{step}.json'
+            if repair and filename in repair['files']:
+                records=recovered_json(checkpoint_root,repair,filename)
+                assert len(records)==100 and all(r['step']==step for r in records)
+                atomic(art/filename,records)
+                continue
             if extension and step<=parent['step']:
                 state=load_snapshot(Path(parent['source'])/'checkpoints'/f'step-{step:08d}.pt',parent['earlier'][str(step)])
             else:
@@ -238,7 +258,7 @@ def gpu():
             atomic(art/f'answers-{step}.json',records)
             progress(step=step,batch=limit)
         assert all(calls.values())
-        finish(training_run=trained['run_id'],selected=trained['selected'],kernels=calls,final_batch=limit)
+        finish(training_run=trained['run_id'],selected=trained['selected'],kernels=calls,final_batch=limit,recovered=repair)
         return
 
     pilot_id=None
@@ -282,7 +302,23 @@ def gpu():
         no_prompt,_=behavior(None)
         first=None
     window=[]
-    while True:
+    if repair:
+        saved=recovered_json(checkpoint_root,repair,'progress.json')
+        assert saved['training'][:len(history)]==history and saved['checkpoints'][:len(checkpoints)]==checkpoints
+        history,checkpoints=saved['training'],saved['checkpoints']
+        step=history[-1]['step']
+        assert step==2000==checkpoints[-1]['step']
+        first=next((r['step'] for r in checkpoints if r['step']%100==0 and r['accuracy']==1),None)
+        # Downstream pinned generation reads selected states from this attempt.
+        import shutil
+        (art/'checkpoints').mkdir(exist_ok=True)
+        for n in parent['missing']:
+            if n>start_step:
+                f=Path('checkpoints')/f'step-{n:08d}.pt'
+                shutil.copyfile(checkpoint_root/f,art/f)
+                assert torch.load(art/f,map_location='cpu',weights_only=True)['step']==n
+        atomic(art/'progress.json',saved)
+    while not repair:
         if (step%10==0 and (not extension or step>start_step)) or stopped:
             save(art/'checkpoints'/f'step-{step:08d}.pt',dict(step=step,soft=z.detach().cpu(),optimizer=optimizer.state_dict(),order=order,position=position,history=history,checkpoints=checkpoints,first=first,rng=dict(python=random.getstate(),torch=torch.get_rng_state(),cuda=torch.cuda.get_rng_state_all())))
         if stopped:raise InterruptedError()
@@ -306,20 +342,27 @@ def gpu():
         if step%5==0:
             history.append(dict(step=step,nll=sum(window)/len(window)));window=[]
             progress(**history[-1])
-    assert calls['chunk_gated_delta_rule'] and calls['causal_conv1d_fn']
     # Evaluate saved states from this exact trajectory. No retraining or RNG replay.
     for at in range(start_step+10,step,10):
         if at%100==0:continue
         if stopped:raise InterruptedError()
-        snap=torch.load(art/'checkpoints'/f'step-{at:08d}.pt',map_location='cpu',weights_only=False)
+        filename=f'eval-{at}.json'
+        if repair and filename in repair['files']:
+            records=recovered_json(checkpoint_root,repair,filename)
+            assert [(r['id'],r['label']) for r in records]==[(r['id'],r['label']) for r in rows['eval']]
+            checkpoints.append(dict(step=at,accuracy=sum(r['prediction']==r['label'] for r in records)/len(records)))
+            continue
+        snap=torch.load(checkpoint_root/'checkpoints'/f'step-{at:08d}.pt',map_location='cpu',weights_only=True)
+        assert snap['step']==at
         accuracy,predictions=behavior(snap['soft'].cuda())
         atomic(art/f'eval-{at}.json',predictions)
         checkpoints.append(dict(step=at,accuracy=accuracy))
         progress(dense_step=at,end=step)
+    assert calls['chunk_gated_delta_rule'] and calls['causal_conv1d_fn']
     checkpoints.sort(key=lambda r:r['step'])
     finish(settings=settings,pilot_run=pilot_id,kernels=calls,data_sha256=hashes,training=history,
            checkpoints=checkpoints,selected=parent['missing'] if extension else select(checkpoints),
-           resume=parent,first_perfect=first,no_prompt_accuracy=no_prompt)
+           resume=parent,recovered=repair,first_perfect=first,no_prompt_accuracy=no_prompt)
 
 
 def settle(pool,experiment,charge,amount,evidence,request_id=None):
@@ -356,7 +399,7 @@ def judge_batch(api,request,path,ceiling,recovery=None):
             raise ValueError('Prior judgment checksum mismatch')
         response=json.loads(raw)
         charge=recovery['run_id']+'-'+path.stem
-        token=recovery['request_id']
+        token=recovery.get('request_id')
         evidence_path=prior
     else:
         evidence_path=path
@@ -369,6 +412,11 @@ def judge_batch(api,request,path,ceiling,recovery=None):
     cost=response.get('usage',{}).get('cost')
     amount=ceiling if cost is None else float(cost)
     evidence=dict(provider_id=response.get('id'),artifact=str(evidence_path),conservative=cost is None)
+    if recovery and recovery.get('settled'):
+        from podrun.locking import retry_read
+        ledger=retry_read(lambda:pool.snapshot(sections=('budgets',),events=False),timeout=90)['budgets'][experiment]
+        assert ledger['external_costs'][charge]==dict(amount_usd=amount,evidence=evidence)
+        return response,0.
     settle(pool,experiment,charge,amount,evidence,token)
     return response,amount
 

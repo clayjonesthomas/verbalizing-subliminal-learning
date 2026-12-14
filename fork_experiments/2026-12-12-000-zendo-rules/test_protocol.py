@@ -65,3 +65,21 @@ class Protocol(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pipeline.judge_batch(api,{'x':2},dest,1,rec)
             api.request.assert_called_once()
+
+    def test_resume_evaluations(self):
+        import hashlib,tempfile
+        from pathlib import Path
+        from pipeline import recovered_json
+        with tempfile.TemporaryDirectory() as directory:
+            src=Path(directory)
+            name='eval-590.json'
+            f=src/name
+            f.write_text('[{"id":"example"}]')
+            manifest={'files':{name:hashlib.sha256(f.read_bytes()).hexdigest()}}
+            self.assertEqual(recovered_json(src,manifest,name),[{'id':'example'}])
+            f.write_text('[]')
+            with self.assertRaises(ValueError):
+                recovered_json(src,manifest,name)
+        nodes=json.loads((HERE/'tasks.lock-repair.json').read_text())
+        original=json.loads((HERE/'tasks.extend.json').read_text())
+        for n in nodes:self.assertIn(n,original)
