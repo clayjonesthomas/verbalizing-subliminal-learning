@@ -17,6 +17,24 @@ import tempfile
 from submit_experiment import git, materialize
 
 
+def pin_task_placement(tasks,a):
+    for task in tasks:
+        if a.gpu and not task['gpu_ids']:task.update(gpu_ids=a.gpu,gpu_family='')
+        task['max_hourly']=a.max_hourly
+        if not a.allow_non_rtx and any('RTX PRO 6000' not in gpu.upper() for gpu in task['gpu_ids']):raise ValueError('DAG requests non-RTX GPUs without the explicit approved override')
+        if a.allow_non_rtx and task['gpu_ids']:
+            if a.gpu and not set(task['gpu_ids']) <= set(a.gpu):
+                raise ValueError('DAG GPU outside explicitly approved GPU list')
+            task.update(placement_override=True,min_vram_gb=a.min_vram_gb)
+
+
+def check_task_placement(tasks,status):
+    scoped=any(t.get('placement_override') for t in tasks)
+    if scoped and 'task_placement' not in status.get('capabilities',[]):
+        raise ValueError('Approved GPU exceptions require a pool runtime with task_placement support')
+    return scoped
+
+
 def compile_tasks(root,infra,experiment,template_path,dag_path,workers,names,repair=False,existing_ids=(),defer_dependencies=False):
     root=Path(root).resolve();infra=Path(infra).resolve()
     from podrun.cli import preflight,forwarded_environment
@@ -285,7 +303,7 @@ def main(root,infra,argv):
                     validate_repair(current['state']['tasks'][request['task_id']]['spec']['config'],request['config'],request.get('repair_reason'))
                 placement=current.get('placement',{})
                 requested={gpu for task in request['tasks'] for gpu in task.get('gpu_ids',[])}
-                if placement.get('gpu_ids') and requested-set(placement['gpu_ids']):
+                if not check_task_placement(request['tasks'],current) and placement.get('gpu_ids') and requested-set(placement['gpu_ids']):
                     call(existing,dict(action='placement',gpu_ids=sorted(set(placement['gpu_ids'])|requested),max_hourly=None if None in (placement['max_hourly'],plan['placement']['max_hourly']) else max(placement['max_hourly'],plan['placement']['max_hourly'])))
                 if plan['config'].get('sticky_max_pods') is not None:call(existing,dict(action='sticky_floor',min_pods=plan['config']['sticky_max_pods']))
                 if plan.get('settings'):
@@ -446,10 +464,7 @@ def main(root,infra,argv):
     tasks,budgets,environment=compiled if compiled is not None else compile_tasks(root,infra,a.experiment,a.template or folder/'launch.template.json',dag,a.workers,a.forward_env,repair=bool(a.repair_tasks or a.retry_task),existing_ids=existing_ids)
     if not existing and any(not dep.startswith(a.experiment+'--') for task in tasks for dep in task['deps']):raise ValueError('Cross-experiment dependencies require an online pool for validation before bootstrap')
     validate_dependencies(tasks,budgets,existing_ids,repair=bool(a.repair_tasks or a.retry_task))
-    for task in tasks:
-        if a.gpu and not task['gpu_ids']:task.update(gpu_ids=a.gpu,gpu_family='')
-        task['max_hourly']=a.max_hourly
-        if not a.allow_non_rtx and any('RTX PRO 6000' not in gpu.upper() for gpu in task['gpu_ids']):raise ValueError('DAG requests non-RTX GPUs without the explicit approved override')
+    pin_task_placement(tasks,a)
     request=dict(action='repair_tasks' if a.repair_tasks else 'enqueue',tasks=tasks,budgets=budgets,environment=environment)
     if a.amend_budget:
         amendment=repair_budget_amendment(a,budgets)
@@ -478,8 +493,9 @@ def main(root,infra,argv):
             if 'task_image' not in status.get('capabilities',[]):raise ValueError('Pool needs explicit --upgrade-runtime before image-specific tasks')
             call(existing,dict(action='image_profiles',profiles=profiles()))
         placement=status['placement']
-        if a.gpu and placement['gpu_ids'] and not set(a.gpu)<=set(placement['gpu_ids']):raise ValueError('Requested GPUs are outside current pool placement; explicitly configure pool placement first')
-        if a.gpu and not placement['gpu_ids'] and any('RTX PRO 6000' not in gpu.upper() for gpu in a.gpu):raise ValueError('Configure the approved non-RTX pool placement before enqueueing')
+        scoped=check_task_placement(tasks,status)
+        if not scoped and a.gpu and placement['gpu_ids'] and not set(a.gpu)<=set(placement['gpu_ids']):raise ValueError('Requested GPUs are outside current pool placement; explicitly configure pool placement first')
+        if not scoped and a.gpu and not placement['gpu_ids'] and any('RTX PRO 6000' not in gpu.upper() for gpu in a.gpu):raise ValueError('Configure the approved non-RTX pool placement before enqueueing')
         for task in tasks:
             task['config']['submission_infrastructure_commit']=task['config']['infrastructure_commit']
             if runtime:task['config']['infrastructure_commit']=runtime
@@ -499,6 +515,10 @@ def main(root,infra,argv):
         create_body=dict(image=tasks[0]['config']['container_image'],args=START,cloud='SECURE',disk=60,dataCenterIds=['US-NE-1'],mounts={'network':[{'volumeId':VOLUME,'path':'/workspace'}]},startSsh=True,ports=['22/tcp']),
         readiness_command=['bash','/workspace/projects/verbalizing-subliminal-learning/repo/setup/run.sh','python','-c','import torch; assert torch.cuda.is_available()'])
     if a.target_pods and (not a.sticky or a.idle_experiment not in budgets):raise ValueError('Warm capacity requires --sticky and --idle-experiment with an authorized budget in this submission')
+    # The laptop uses the requested GPUs for bootstrap only. Preserve normal
+    # controller defaults even on a fresh volume with no saved placement.
+    if any(t.get('placement_override') for t in tasks):
+        config['pool_defaults']=dict(gpu_ids=[],max_hourly=5,min_vram_gb=48)
     token=uuid.uuid4().hex[:12];path=registry/(token+'.json')
     safe=dict(request);safe.pop('environment')
     settings={}

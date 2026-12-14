@@ -174,3 +174,22 @@ class ImmediateSubmissionTests(unittest.TestCase):
                     plan=json.loads(path.with_name(path.name.replace('.receipt.json','.json')).read_text())
                     self.assertEqual(plan['request']['tasks'][0]['id'],key+'--fit')
                     self.assertEqual(plan['wait_for_pool'],route=='booting');rpc.assert_not_called()
+
+class TaskPlacementTests(unittest.TestCase):
+    def test_requires_exact_permission_and_runtime(self):
+        from types import SimpleNamespace
+        from pool_submit import pin_task_placement, check_task_placement
+        args=SimpleNamespace(gpu=['NVIDIA B200'],allow_non_rtx=False,max_hourly=9,min_vram_gb=96)
+        tasks=[dict(gpu_ids=['NVIDIA B200'])]
+        with self.assertRaises(ValueError):pin_task_placement(tasks,args)
+        args.allow_non_rtx=True
+        with self.assertRaises(ValueError):pin_task_placement([dict(gpu_ids=['NVIDIA H200'])],args)
+        pin_task_placement(tasks,args)
+        self.assertEqual(tasks[0],dict(gpu_ids=args.gpu,placement_override=True,min_vram_gb=96,max_hourly=9))
+        with self.assertRaises(ValueError):check_task_placement(tasks,{})
+        self.assertTrue(check_task_placement(tasks,dict(capabilities=['task_placement'])))
+        args.allow_non_rtx=False
+        args.gpu=None
+        standard=[dict(gpu_ids=[])]
+        pin_task_placement(standard,args)
+        self.assertFalse(check_task_placement(standard,{}))
