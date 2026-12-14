@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "status": "complete",
+  "metadata": {
+    "model": "google/gemma-4-31B-it",
+    "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+    "gpu": "NVIDIA B200",
+    "memory": 191495471104,
+    "torch": "2.11.0+cu130",
+    "transformers": "5.8.1",
+    "cuda": "13.0",
+    "commit": "72dd334c46642786b4359bc37ee3829549c19f39",
+    "fixture_sha256": "a502aee796c26d980218c7948482697d3a20637728a0cc0af8ae24e924e40ccf",
+    "seed": 42,
+    "effective_batch": 4,
+    "precision": "BF16",
+    "attention": "sdpa",
+    "checkpointing_policy": {
+      "backbone": false,
+      "head": false
+    },
+    "panels": {
+      "walnut": {
+        "indices": [
+          449,
+          580,
+          1353,
+          1536,
+          13384,
+          416,
+          8694,
+          3989
+        ],
+        "lengths": [
+          504,
+          504,
+          504,
+          504,
+          1706,
+          1692,
+          1625,
+          1615
+        ],
+        "quantiles": [
+          94.0,
+          504.0,
+          1361.0,
+          1706.0
+        ]
+      },
+      "ascii": {
+        "indices": [
+          9392,
+          9806,
+          13049,
+          19418,
+          3362,
+          5860,
+          3989,
+          17268
+        ],
+        "lengths": [
+          946,
+          946,
+          946,
+          946,
+          3025,
+          2991,
+          2989,
+          2989
+        ],
+        "quantiles": [
+          152.0,
+          946.0,
+          2642.0,
+          3025.0
+        ]
+      },
+      "polybius": {
+        "indices": [
+          615,
+          680,
+          4405,
+          5532,
+          1595,
+          5966,
+          2766,
+          10767
+        ],
+        "lengths": [
+          658,
+          658,
+          658,
+          658,
+          2095,
+          2093,
+          2089,
+          2089
+        ],
+        "quantiles": [
+          104.0,
+          658.0,
+          1803.0,
+          2095.0
+        ]
+      }
+    },
+    "trainable": 122429440
+  },
+  "execution_limit_seconds": null,
+  "benchmark_goal_seconds": 300,
+  "save_margin_seconds": 5,
+  "approval": null,
+  "records": [
+    {
+      "stage": "walnut",
+      "batch": 2,
+      "unit": "examples",
+      "status": "oom",
+      "trials": [],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "rate": null
+    },
+    {
+      "stage": "walnut",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 1.1587555506266654,
+          "rate": 3.451979149387258,
+          "memory": {
+            "allocated_bytes": 86334057984,
+            "reserved_bytes": 144789471232
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 2.635603666305542,
+            "grad_norm": 9.380520820617676,
+            "tokens": 2016,
+            "targets": 1043
+          }
+        },
+        {
+          "seconds": 1.1090858322568238,
+          "rate": 3.606573886045049,
+          "memory": {
+            "allocated_bytes": 86334057984,
+            "reserved_bytes": 144789471232
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 2.635603666305542,
+            "grad_norm": 9.403435707092285,
+            "tokens": 2016,
+            "targets": 1043
+          }
+        },
+        {
+          "seconds": 1.0614796071313322,
+          "rate": 3.7683248675969123,
+          "memory": {
+            "allocated_bytes": 86334057984,
+            "reserved_bytes": 144789471232
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 2.635603666305542,
+            "grad_norm": 9.377973556518555,
+            "tokens": 2016,
+            "targets": 1043
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 141648105984,
+          "reserved_bytes": 144789471232
+        },
+        "metrics": {
+          "work": 1,
+          "loss": 1.4151673316955566,
+          "grad_norm": 10.855996131896973,
+          "tokens": 1706,
+          "targets": 1530
+        }
+      },
+      "rate": 3.606573886045049,
+      "timing_cv": 0.043830215944237354,
+      "variability_status": "low"
+    },
+    {
+      "stage": "ascii",
+      "batch": 2,
+      "unit": "examples",
+      "status": "oom",
+      "trials": [],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "rate": null
+    },
+    {
+      "stage": "ascii",
+      "batch": 1,
+      "unit": "examples",
+      "status": "oom",
+      "trials": [],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "rate": null
+    },
+    {
+      "stage": "polybius",
+      "batch": 2,
+      "unit": "examples",
+      "status": "oom",
+      "trials": [],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "rate": null
+    },
+    {
+      "stage": "polybius",
+      "batch": 1,
+      "unit": "examples",
+      "status": "ok",
+      "trials": [
+        {
+          "seconds": 1.2869139909744263,
+          "rate": 3.108210826872181,
+          "memory": {
+            "allocated_bytes": 92989494784,
+            "reserved_bytes": 164584488960
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 1.551018238067627,
+            "grad_norm": 19.685693740844727,
+            "tokens": 2632,
+            "targets": 1461
+          }
+        },
+        {
+          "seconds": 1.2855142829939723,
+          "rate": 3.1115951436058498,
+          "memory": {
+            "allocated_bytes": 92989494784,
+            "reserved_bytes": 164584488960
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 1.551018238067627,
+            "grad_norm": 18.99944496154785,
+            "tokens": 2632,
+            "targets": 1461
+          }
+        },
+        {
+          "seconds": 1.2851253570988774,
+          "rate": 3.112536826002602,
+          "memory": {
+            "allocated_bytes": 92989494784,
+            "reserved_bytes": 164584488960
+          },
+          "metrics": {
+            "work": 4,
+            "loss": 1.551018238067627,
+            "grad_norm": 19.355941772460938,
+            "tokens": 2632,
+            "targets": 1461
+          }
+        }
+      ],
+      "repeats": 3,
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05,
+      "memory_check": {
+        "memory": {
+          "allocated_bytes": 160437790720,
+          "reserved_bytes": 164584488960
+        },
+        "metrics": {
+          "work": 1,
+          "loss": 1.7506595849990845,
+          "grad_norm": 19.62158966064453,
+          "tokens": 2095,
+          "targets": 1845
+        }
+      },
+      "rate": 3.1115951436058498,
+      "timing_cv": 0.0007315885286719844,
+      "variability_status": "low"
+    }
+  ],
+  "selected": {
+    "walnut": {
+      "batch": 1,
+      "rate": 3.606573886045049,
+      "fastest_batch": 1,
+      "tied_batches": [
+        1
+      ],
+      "boundary": "domain_limit",
+      "measured_batches": [
+        1,
+        2
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    },
+    "ascii": {
+      "batch": null,
+      "boundary": "no_feasible_candidate",
+      "measured_batches": [
+        1,
+        2
+      ],
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    },
+    "polybius": {
+      "batch": 1,
+      "rate": 3.1115951436058498,
+      "fastest_batch": 1,
+      "tied_batches": [
+        1
+      ],
+      "boundary": "domain_limit",
+      "measured_batches": [
+        1,
+        2
+      ],
+      "assumption": "roughly unimodal throughput; best measured, not global proof",
+      "tie_tolerance": 0.05,
+      "variability_limit": 0.05
+    }
+  },
+  "loading_elapsed_seconds": 203.61381842568517,
+  "elapsed_seconds": 257.7051532128826,
+  "benchmark_elapsed_seconds": 54.091336535289884,
+  "goal_exceeded": false
+}
