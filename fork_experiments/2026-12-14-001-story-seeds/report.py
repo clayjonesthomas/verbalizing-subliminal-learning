@@ -1,4 +1,4 @@
-"""Render the verified, story training and generation batch pilot from published trials."""
+"""Render the verified story training and generation batch pilot from published trials."""
 import hashlib
 import json
 import os
@@ -14,59 +14,86 @@ from research_graphing.validation import check_report
 from statistics import median
 from math import isclose
 
-LABEL = {'sft': 'SFT', 'soft': 'Soft prompt', 'generation': 'SALVE generation'}
-COLOR = {'sft': '#3465a4', 'soft': '#ce6413', 'generation': '#008572'}
+LABEL = {'sft': 'SFT', 'soft': 'Soft prompt', 'rollout': 'Story generation (proxy)', 'generation': 'SALVE generation', 'scoring': 'SALVE scoring'}
+COLOR = {'sft': '#3465a4', 'soft': '#ce6413', 'generation': '#008572', 'rollout': '#7754a2', 'scoring': '#b34768'}
 
 
 def render():
     audit = json.loads((HERE/'completion_audit.json').read_text())
-    raw = (HERE/'measurements'/(audit['run']+'.json')).read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == audit['measurement_sha256']
-    data = json.loads(raw)
-    assert data['status'] == 'complete' and len(data['records']) == 9
-    for row in data['records']:
-        assert row['status']=='ok' and len(row['trials'])==3
-        assert isclose(row['rate'], median(t['metrics']['work']/t['seconds'] for t in row['trials']))
-    pick = data['selected']
-    assert [pick[k]['batch'] for k in LABEL] == [4,4,64]
+    runs = {}
+    records = {}
+    pick = {}
+    for key, receipt in audit['runs'].items():
+        raw = (HERE/'measurements'/(receipt['run']+'.json')).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == receipt['measurement_sha256']
+        runs[key] = data = json.loads(raw)
+        assert data['status']=='complete' and data['metadata']['commit']==receipt['source']
+        for row in data['records']:
+            trials = row['trials']
+            assert row['status']=='ok' and len(trials)==3
+            assert isclose(row['rate'],median(t['metrics']['work']/t['seconds'] for t in trials))
+            normalized = dict(row)
+            if key=='rollout':
+                normalized.update(stage='rollout',batch=row['stories_per_batch'])
+            records.setdefault(normalized['stage'],[]).append(normalized)
+        pick.update(data['selected'])
+    pick['rollout'] = runs['rollout']['metadata']['selected_including_historical']
+    for stage, rows in records.items():
+        rows.sort(key=lambda row: row['batch'])
+        fastest = max(rows,key=lambda row: row['rate'])
+        tied = [r['batch'] for r in rows if 1-r['rate']/fastest['rate'] <=
+                max(.05,r['timing_cv'],fastest['timing_cv'])]
+        assert min(tied)==pick[stage]['batch'] and tied==pick[stage]['tied_batches']
+    assert sum(map(len,records.values()))==16
+    data = runs['batch']
     title = 'Story seeds · Batch pilot'
     body = '<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
     table = '<table style="width:100%;text-align:left"><thead><tr><th>Stage</th><th>Selected batch</th><th>Accumulation steps</th><th>Median throughput</th><th>Peak on long inputs</th></tr></thead><tbody>'
     charts = []
     for stage, label in LABEL.items():
-        rows = sorted((r for r in data['records'] if r['stage']==stage),key=lambda r:r['batch'])
+        rows = records[stage]
         winner = pick[stage]['batch']
-        unit = 'tokens/s' if stage=='generation' else 'stories/s'
-        accum = '—' if stage=='generation' else data['metadata']['config'][stage]['batch']//winner
+        unit = 'tokens/s' if stage in ('generation','rollout') else 'rows/s' if stage=='scoring' else 'stories/s'
+        accum = '—' if stage not in ('sft','soft') else data['metadata']['config'][stage]['batch']//winner
         peak = [r['memory_check']['memory']['allocated_bytes']/2**30 for r in rows]
         x = [r['batch'] for r in rows]
         table += f'<tr><th>{label}</th><td><strong>{winner}</strong></td><td>{accum}</td><td>{pick[stage]["rate"]:.2f} {unit}</td><td>{peak[x.index(winner)]:.1f} GiB</td></tr>'
-    body += toggle_section('Selected settings', table+'</tbody></table><p>Training batches 4 and 8 were within 5% of each other. Batch 64 was the largest generation batch tested.</p>',section_id='choices')
-    for metric in ('rate','memory'):
-        for gen in (False,True):
+    body += toggle_section('Selected settings',table+'</tbody></table><p>Batch 4 stayed within 5% of batch 8 for SFT, soft training and scoring. Both generation settings reached the largest batch tested.</p>',section_id='choices')
+    for group,stages,unit in [('Story generation · base proxy',['rollout'],'Generated tokens/s'),
+                              ('SALVE scoring · 256 answers per candidate',['scoring'],'Answer rows/s'),
+                              ('Training',['sft','soft'],'Stories/s'),
+                              ('SALVE generation',['generation'],'Generated tokens/s')]:
+        for metric in ('rate','memory'):
             traces = []
-            unit = 'GiB' if metric=='memory' else ('Generated tokens/s' if gen else 'Stories/s')
-            for stage,label in LABEL.items():
-                if (stage=='generation')!=gen:
-                    continue
-                rows = sorted((r for r in data['records'] if r['stage']==stage),key=lambda r:r['batch'])
-                y = [r['rate'] if metric=='rate' else r['memory_check']['memory']['allocated_bytes']/2**30 for r in rows]
-                traces.append(dict(type='bar',name=label,marker=dict(color=COLOR[stage]),
-                    x=['Batch '+str(r['batch']) for r in rows],y=y,texttemplate='%{y:.1f}',textposition='inside',
-                    customdata=[100*r['timing_cv'] for r in rows],
-                    hovertemplate='%{x} · %{y:.3f} '+unit+('<br>Timing CV %{customdata:.2f}%' if metric=='rate' else '')+'<extra>%{fullData.name}</extra>'))
-            name = 'Generation' if gen else 'Training'
-            charts.append(chart_html(metric+'-'+name.lower(),name+(' · median throughput' if metric=='rate' else ' · peak allocation'),
-                        traces,x_label='',y_label=unit,zero_y=True))
-    body += toggle_section('Throughput and memory',chart_grid(charts)+'<p>Otter data only. Generation used archived prefixes and an initialized soft prompt. Full search and scoring were not timed.</p>',section_id='comparison')
+            ylabel = unit if metric=='rate' else 'Peak allocated GiB'
+            for stage in stages:
+                rows = records[stage]
+                values = [r['rate'] if metric=='rate' else r['memory_check']['memory']['allocated_bytes']/2**30 for r in rows]
+                hover = '%{x} · %{y:.3f} '+ylabel
+                if metric=='rate':
+                    hover += '<br>Median trial %{customdata[0]:.3f} s · CV %{customdata[1]:.2f}%'
+                    if stage=='rollout':
+                        hover += '<br>%{customdata[2]:.2f} stories/s'
+                details = [[median(t['seconds'] for t in r['trials']),100*r['timing_cv'],
+                            median(t.get('stories_per_second',0) for t in r['trials'])] for r in rows]
+                traces.append(dict(type='bar',name=LABEL[stage],marker=dict(color=COLOR[stage]),
+                    x=['Batch '+str(r['batch']) for r in rows],y=values,texttemplate='%{y:.1f}',textposition='inside',
+                    customdata=details,hovertemplate=hover+'<extra>%{fullData.name}</extra>'))
+            charts.append(chart_html(metric+'-'+stages[0],group,traces,x_label='',y_label=ylabel,zero_y=True))
+    caption = ('<p>Story generation used the base model because the merged student weights were unavailable. '
+               'vLLM memory includes its preallocated cache. SALVE generation used initialized soft vectors. '
+               'Scoring time excludes tokenization.</p>')
+    body += toggle_section('Throughput and memory',caption+chart_grid(charts),section_id='comparison')
     for file in ('final_report.html','in_progress.html'):
         write_report(HERE/file,report_document(title,body))
     methods = '<h1>Story seeds · Methods &amp; Config</h1>'
     methods += toggle_section('Data and updates','''<p>Seed 42, Qwen3.5-9B, otter stories. From 32,000 SFT and 8,000 student-generated training rows, time 32 and 16 median-length examples respectively. Test one microbatch of the longest rows per size with optimizer state allocated. Longer inputs in other traits may need more memory.</p>
     <p>Response and EOS token mean loss. SFT uses all-linear rank-8 LoRA, α 16, dropout 0.05, AdamW, learning rate 0.0001, 10 warmup steps, decay 0.01. Soft training uses 256 vocabulary-initialized vectors, Adam, learning rate 0.003, 25 warmup steps, decay 0.001. Reset parameters, optimizer and RNG for each trial. No retained updates.</p>''',section_id='data')
-    methods += toggle_section('Generation and selection','''<p>Four SALVE queries, archived otter beam prefixes and a fixed random vocabulary initialization because the original trained checkpoint was unavailable. Cached sampling at temperature 0.7, up to 32 new tokens per continuation. Count output tokens before EOS. No scoring or verbalization quality evaluation.</p><p>One warmup and three synchronized trials per candidate. Use median throughput. Prefer the smallest batch within 5% of the fastest or the observed timing variability, whichever is larger. All nine timing coefficients of variation were below 5%.</p>''',section_id='selection')
+    methods += toggle_section('Generation and selection','''<p>Four SALVE queries, archived otter beam prefixes and a fixed random vocabulary initialization because the original trained checkpoint was unavailable. Cached sampling at temperature 0.7, up to 32 new tokens per continuation. Count output tokens before EOS. Generation timing excludes scoring. No quality evaluation.</p><p>One warmup and three synchronized trials per candidate. Use median throughput. Prefer the smallest batch within 5% of the fastest or the observed timing variability, whichever is larger. All 16 timing coefficients of variation were below 5%.</p>''',section_id='selection')
+    methods += toggle_section('Story generation and candidate scoring', """<p>Student proxy · Original BF16 Qwen3.5-9B, vLLM 0.21.0, FlashAttention 2. From the 10,000 writing prompts, use up to 128 median-length prompts per timed batch and 128 longest for memory. One story per prompt. Temperature 0.7, top-p 0.9, maximum 768 new tokens, 2,048 context, 128 concurrent sequences, 85% memory utilization, prefix caching off. Compare useful generated tokens per second with the historical batch of 100. Output lengths can differ.</p>
+    <p>Scoring · SALVE NLLObjective on the original seed-42 selection of 256 out of 8,000 otter student answers. Median-length candidate 143 for timing, longest candidate 180 with the longest rows for one memory check per batch size. Response and EOS token mean loss. Exact non-thinking chat inputs prepared before timing. Each trial scores one candidate across all 256 rows. No full search or production training.</p>""",section_id='followup')
     meta = data['metadata']
-    methods += toggle_section('Execution and provenance', '<p>RTX PRO 6000 Blackwell Server Edition. BF16 weights, FP32 trainables, SDPA, FLA and native PyTorch convolution. Backbone and head activation checkpointing disabled.</p><pre>'+escape(json.dumps(dict(audit=audit,model=meta['config']['model_revision'],torch=meta['torch'],transformers=meta['transformers'],loading_seconds=data['loading_elapsed_seconds'],benchmark_seconds=data['benchmark_elapsed_seconds']),indent=2))+'</pre>',section_id='source')
+    methods += toggle_section('Execution and provenance', '<p>RTX PRO 6000 Blackwell Server Edition. BF16 weights, FP32 trainables, SDPA, FLA and native PyTorch convolution. Backbone and head activation checkpointing disabled.</p><pre>'+escape(json.dumps(dict(audit=audit,model=meta['config']['model_revision'],torch=meta['torch'],transformers=meta['transformers'],seconds={k:dict(loading=r['loading_elapsed_seconds'],benchmark=r['benchmark_elapsed_seconds']) for k,r in runs.items()}),indent=2))+'</pre>',section_id='source')
     write_report(HERE/'methods.html', report_document(title,methods))
     errors = check_report(HERE)
     if errors:
