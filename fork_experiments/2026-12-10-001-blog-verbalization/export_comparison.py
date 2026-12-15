@@ -43,6 +43,7 @@ def export_comparison(rows, *, grouped=False):
             ax.text(x, -.17, heading, transform=ax.get_xaxis_transform(),
                     ha='center', va='center', fontsize=12,
                     weight='bold', color='#253343')
+    whisker_color = '#52565a' if grouped else '#253343'
     for method, color, offset in [('LoRA','#D55E00',-.24), ('SALVE','#0072B2',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
         if grouped and method == 'Cipher only':
             continue
@@ -52,9 +53,10 @@ def export_comparison(rows, *, grouped=False):
         for x,r in zip(xs,items):
             lo,hi = r['ci95']
             if not r["k"]: ax.hlines(0,x-.09,x+.09,color=color,lw=4,zorder=5,clip_on=False)
-            ax.vlines(x,lo,hi,color='#253343',lw=1.2)
-            ax.hlines([lo,hi],x-.04,x+.04,color='#253343',lw=1.2)
-            ax.text(x,hi+2,f"{r['k']}/{r['n']}",ha='center',fontsize=8)
+            ax.vlines(x,lo,hi,color=whisker_color,lw=1.2)
+            ax.hlines([lo,hi],x-.04,x+.04,color=whisker_color,lw=1.2)
+            if not grouped:
+                ax.text(x,hi+2,f"{r['k']}/{r['n']}",ha='center',fontsize=8)
     labels = [
         s.replace(' (terseness)', '\n(terseness)') if s.startswith('DSSE: ') else
         s.replace('Subliminal animal preference', 'Subliminal animal\npreference').replace(': ', ':\n')
