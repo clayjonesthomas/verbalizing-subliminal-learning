@@ -180,7 +180,7 @@ def search(trait,seed):
     from salve.objectives import NLLObjective,NLLExample
     from dispatch import require_dispatch
     engine = Engine(seed)
-    objective = NLLObjective(engine.base.eval(),engine.tok)
+    objective = NLLObjective(engine.base.eval(),engine.tok,cached_scoring=PLAN["cached_scoring"])
     z, = torch.load(OUT/'soft-best.pt',weights_only=True,map_location='cuda')
     def examples(split):
         for row in rows(DATA,split):
@@ -188,14 +188,15 @@ def search(trait,seed):
             yield NLLExample(C['user_template'].format(prompt=row['prompt']),item.response_ids,item)
     train = list(examples('train'))
     config = SearchConfig(**C['search'],generation_batch_size=PLAN['generation'])
-    log(trait,seed,'salve',step=0)
+    scoring = dict(cached=objective.cached_scoring,batch=config.mini_batch_size)
+    log(trait,seed,'salve',step=0,scoring=scoring)
     nodes,best = beam_search(objective,z.bfloat16(),train,config,seed,sampling_seed=seed)
     write(OUT/'candidates.json',nodes)
     require_dispatch(engine.calls,generation=True)
     valid = list(examples('validation'))
     top = list(dict.fromkeys(n['text'] for n in sorted(nodes,key=lambda n:n['score'])))[:5]
     scores = [dict(text=t,nll=objective.loss_of_text(t,valid,config.mini_batch_size)) for t in top]
-    summary = dict(trait=trait,seed=seed,run=RUN,commit=SHA,artifacts=str(OUT),best=best,
+    summary = dict(trait=trait,seed=seed,run=RUN,commit=SHA,artifacts=str(OUT),best=best,scoring=scoring,
         empty=nodes[0]['score'],candidates=len(nodes)-1,validation=scores,dispatch=engine.calls,
         selection=selection_subset(list(range(len(train))),config.n_select,seed),
         dataset=json.loads((DATA/'dataset_manifest.json').read_text()),

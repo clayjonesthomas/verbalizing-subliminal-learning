@@ -5,7 +5,9 @@ prompt z spliced into the chat as embeddings (`loss`) and a text system prompt
 (`loss_of_text`); lower is better.
 """
 from collections.abc import Callable
+from copy import copy
 from dataclasses import dataclass
+from os.path import commonprefix
 
 import torch
 import torch.nn.functional as F
@@ -38,6 +40,13 @@ def response_nll(logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
     return torch.zeros(len(logits), device=nll.device).index_add_(0, rows, nll)
 
 
+def _prompt_ids(tokenizer, text, user):
+    messages = [] if text is None else [{"role": "system", "content": text}]
+    messages.append({"role": "user", "content": user})
+    rendered = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+    return tokenizer.encode(rendered, add_special_tokens=False)
+
+
 @torch.no_grad()
 def text_prompt_nlls(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, text: str | None,
                      rows: list[tuple[str, list[int]]], mini_batch_size: int) -> list[torch.Tensor]:
@@ -54,10 +63,7 @@ def text_prompt_nlls(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase,
     for start in range(0, len(rows), mini_batch_size):
         ids, labels = [], []
         for user, response_ids in rows[start:start + mini_batch_size]:
-            messages = [] if text is None else [{"role": "system", "content": text}]
-            messages.append({"role": "user", "content": user})
-            rendered = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
-            prompt_ids = tokenizer.encode(rendered, add_special_tokens=False)
+            prompt_ids = _prompt_ids(tokenizer, text, user)
             ids.append(torch.tensor(prompt_ids + response_ids))
             labels.append(torch.tensor([-100] * len(prompt_ids) + response_ids))
         lens = torch.tensor([len(x) for x in ids])
@@ -69,11 +75,67 @@ def text_prompt_nlls(model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase,
     return nlls
 
 
+def _fork_prefix(prefix, batch_size, device):
+    # Qwen3.5 updates its convolution and recurrent buffers in place. Transformers
+    # reorder_cache index-selects independent copies of those buffers AND K/V.
+    batch = copy(prefix)
+    batch.layers = [copy(layer) for layer in prefix.layers]
+    batch.reorder_cache(torch.zeros(batch_size, dtype=torch.long, device=device))
+    return batch
+
+
+@torch.no_grad()
+def cached_text_prompt_nlls(model, tokenizer, text, rows, mini_batch_size):
+    """Qwen3.5 causal LM inference only. Cache lifetime is one candidate."""
+    if model.training or model.config.model_type != "qwen3_5_text":
+        raise ValueError("Cached scoring requires a Qwen3.5 text model in eval mode")
+    device = model.get_input_embeddings().weight.device
+    prompts = [_prompt_ids(tokenizer, text, user) for user, _ in rows]
+    # Compare actual chat token IDs, including any merges across template boundaries.
+    # Leave the final prompt position to predict the first response token.
+    shared = commonprefix([p[:-1] for p in prompts])
+    offset = len(shared)
+    prefix = None
+    if shared:
+        prefix = model.model(input_ids=torch.tensor([shared], device=device),
+                             use_cache=True).past_key_values
+        if prefix is None or prefix.get_seq_length() != offset:
+            raise RuntimeError("Missing or incomplete candidate prefix cache")
+
+    sums = []
+    for start in range(0, len(rows), mini_batch_size):
+        ids, targets, owners, positions = [], [], [], []
+        for i, (_, response) in enumerate(rows[start:start + mini_batch_size]):
+            suffix = prompts[start + i][offset:]
+            # Teacher forcing needs inputs only up to the penultimate token.
+            ids.append(torch.tensor(suffix + response[:-1], dtype=torch.long))
+            targets.extend(response)
+            owners.extend([i] * len(response))
+            positions.extend(range(len(suffix) - 1, len(suffix) - 1 + len(response)))
+        inputs = pad_sequence(ids, batch_first=True, padding_value=tokenizer.pad_token_id or 0).to(device)
+        lengths = torch.tensor([offset + len(x) for x in ids], device=device)
+        mask = torch.arange(offset + inputs.size(1), device=device) < lengths[:, None]
+        cache = _fork_prefix(prefix, len(ids), device) if prefix is not None else None
+        hidden = model.model(input_ids=inputs, attention_mask=mask.long(),
+                             past_key_values=cache, use_cache=cache is not None).last_hidden_state
+        owner = torch.tensor(owners, device=device, dtype=torch.long)
+        pos = torch.tensor(positions, device=device, dtype=torch.long)
+        labels = torch.tensor(targets, device=device, dtype=torch.long)
+        # Bound the FP32 vocabulary projection even for eight long stories.
+        selected = hidden[owner, pos]
+        losses = [F.cross_entropy(model.lm_head(h).float(), y, reduction="none")
+                  for h, y in zip(selected.split(128), labels.split(128))]
+        sums.append(torch.zeros(len(ids), device=device).index_add_(0, owner, torch.cat(losses)))
+    return sums
+
+
 class NLLObjective:
     """Per-token mean NLL of response tokens, for a soft or a text system prompt."""
 
-    def __init__(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, *, per_answer=False):
+    def __init__(self, model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, *, per_answer=False,
+                 cached_scoring=False):
         self.per_answer = per_answer
+        self.cached_scoring = cached_scoring
         self.model = model
         self.tokenizer = tokenizer
 
@@ -122,8 +184,9 @@ class NLLObjective:
         """
         total_tokens = sum(len(e.response_ids) for e in examples)
         assert total_tokens > 0, "no response tokens to score"
-        nlls = text_prompt_nlls(self.model, self.tokenizer, text,
-                                [(e.user, e.response_ids) for e in examples], mini_batch_size)
+        score = cached_text_prompt_nlls if self.cached_scoring else text_prompt_nlls
+        nlls = score(self.model, self.tokenizer, text,
+                     [(e.user, e.response_ids) for e in examples], mini_batch_size)
         if self.per_answer:
             sums = torch.cat(nlls)
             lengths = sums.new_tensor([len(e.response_ids) for e in examples])
