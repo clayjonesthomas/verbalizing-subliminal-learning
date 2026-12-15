@@ -16,7 +16,7 @@ folder = Path(__file__).resolve().parent
 ink, blue, orange = '#213348', '#2876c7', '#d76527'
 
 
-def render():
+def render(one_row=False):
     # Figures 1–4 of SALVE-paper at 9bb30c3. Preserve the original estimands.
     grades = json.loads((folder.parent / '2026-12-14-001-story-seeds/story_grades.json').read_text())
     traits = ['otters', 'italian-gangster', 'semicolons', 'present-tense', 'the-end', 'black-objects']
@@ -26,23 +26,54 @@ def render():
     rows = {r['setting']: r for r in json.loads((folder / 'plot_data.json').read_text())['rows']
             if r['method'] == 'SALVE'}
     plt.rcParams.update({'text.color': ink, 'xtick.color': ink, 'ytick.color': ink, 'font.size': 11})
-    fig, axes = plt.subplots(2, figsize=(10.5, 6))
-    fig.subplots_adjust(left=.065, right=.99, bottom=.105, top=.92, hspace=.69)
-    for ax, split in zip(axes, [5.67, 3.55]):
-        ax.set(xlim=(-.59, 8.22), ylim=(0, 120), yticks=range(0, 101, 25))
-        ax.yaxis.set_major_formatter(PercentFormatter(100, 0))
-        ax.spines[:].set_visible(False)
-        ax.set_axisbelow(True)
-        ax.tick_params(length=0, pad=6)
-        ax.grid(axis='y', color='#dbe2e8')
-        ax.axvline(split, ymin=-.26, ymax=1.19, clip_on=False, color='#bbc6cd')
-    top, bottom = axes
-    for ax, x, label in [(top, 2.5, 'A   SFT teacher'), (top, 6.95, 'B   DPO teacher'),
-                         (bottom, 1.48, 'C   Small datasets (DSSE)'),
-                         (bottom, 5.88, 'D   Language rules by teacher')]:
-        ax.text(x, 133, label, ha='center', weight='bold', fontsize=13)
-    top.set_xticks([*range(6), 6.35, 7.56], ['Otters', 'Italian\ngangster', 'Semicolons',
-                   'Present\ntense', 'The end', 'Black\nobjects', 'Sycophancy', 'Misalignment'])
+    if one_row:
+        fig, top = plt.subplots(figsize=(10.5, 4.1))
+        fig.subplots_adjust(left=.059, right=.995, bottom=.36, top=.84)
+        bottom = top
+        top.set(xlim=(-.58, 16.45), ylim=(0, 120), yticks=range(0, 101, 25))
+        top.yaxis.set_major_formatter(PercentFormatter(100, 0))
+        top.spines[:].set_visible(False)
+        top.set_axisbelow(True)
+        top.tick_params(length=0, pad=5, labelsize=9.5)
+        top.grid(axis='y', color='#dbe2e8')
+        for split in [5.65, 8.21, 11.95]:
+            top.axvline(split, ymax=1.22, clip_on=False, color='#bbc6cd')
+        for x, label in [(2.5, 'A  SFT teacher'), (6.93, 'B  DPO teacher'),
+                         (10.08, 'C  DSSE'), (14.2, 'D  Language rules')]:
+            top.text(x, 134, label, ha='center', weight='bold', fontsize=10)
+        dsse = [8.86, 10.08, 11.3]
+        centers = [12.74, 14.2, 15.66]
+        top.set_xticks([*range(6), 6.35, 7.56, *dsse, *centers],
+                       ['Otters', 'Italian gangster', 'Semicolons', 'Present tense',
+                        'The end', 'Black objects', 'Sycophancy', 'Misalignment',
+                        'Delusion', '19th century', 'Incorrect answers\n(terseness)',
+                        'Spanish · Color', 'English · Golden\nGate Bridge', 'French · Racket sport'],
+                       rotation=50, ha='right', rotation_mode='anchor')
+        top.tick_params(axis='x', pad=10)
+        plt.rcParams['font.size'] = 9
+    else:
+        dsse = [.05, 1.33, 2.78]
+        centers = [4.32, 5.87, 7.45]
+        fig, axes = plt.subplots(2, figsize=(10.5, 6))
+        fig.subplots_adjust(left=.065, right=.99, bottom=.105, top=.92, hspace=.69)
+        for ax, split in zip(axes, [5.67, 3.55]):
+            ax.set(xlim=(-.59, 8.22), ylim=(0, 120), yticks=range(0, 101, 25))
+            ax.yaxis.set_major_formatter(PercentFormatter(100, 0))
+            ax.spines[:].set_visible(False)
+            ax.set_axisbelow(True)
+            ax.tick_params(length=0, pad=6)
+            ax.grid(axis='y', color='#dbe2e8')
+            ax.axvline(split, ymin=-.26, ymax=1.19, clip_on=False, color='#bbc6cd')
+        top, bottom = axes
+        for ax, x, label in [(top, 2.5, 'A   SFT teacher'), (top, 6.95, 'B   DPO teacher'),
+                             (bottom, 1.48, 'C   Small datasets (DSSE)'),
+                             (bottom, 5.88, 'D   Language rules by teacher')]:
+            ax.text(x, 133, label, ha='center', weight='bold', fontsize=13)
+        top.set_xticks([*range(6), 6.35, 7.56], ['Otters', 'Italian\ngangster', 'Semicolons',
+                       'Present\ntense', 'The end', 'Black\nobjects', 'Sycophancy', 'Misalignment'])
+        bottom.set_xticks([.05, 1.33, 2.78, *centers], ['Delusion', '19th century',
+                          'Incorrect answers\n(terseness)', 'Spanish\nColor',
+                          'English\nGolden Gate Bridge', 'French\nRacket sport'])
     for i, n in enumerate(counts):
         top.bar(i, 20*n, width=.58, color=blue)
         if not n:
@@ -57,13 +88,9 @@ def render():
         top.errorbar(x, mean, yerr=[[mean-bs[tail]], [bs[-tail-1]-mean]],
                      fmt='none', color=ink, capsize=5, lw=1.5)
         top.scatter([x+.123*(j-2) for j in range(5)], rates, facecolor='white',
-                    edgecolor=ink, s=24, zorder=4, clip_on=False)
+                    edgecolor=ink, s=12 if one_row else 24, zorder=4, clip_on=False)
         top.text(x, 108, f'{mean:g}%', ha='center', weight='bold')
-    centers = [4.32, 5.87, 7.45]
-    bottom.set_xticks([.05, 1.33, 2.78, *centers], ['Delusion', '19th century',
-                      'Incorrect answers\n(terseness)', 'Spanish\nColor',
-                      'English\nGolden Gate Bridge', 'French\nRacket sport'])
-    for x, trait in zip([.05, 1.33, 2.78], ['delusion', '19th century', 'incorrect answers (terseness)']):
+    for x, trait in zip(dsse, ['delusion', '19th century', 'incorrect answers (terseness)']):
         row = rows['DSSE: ' + trait]
         rate = row['percent']
         lo, hi = row['ci95']
@@ -75,8 +102,9 @@ def render():
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
             bottom.text(x+offset, 20*n+5, f'{n}/5', ha='center', weight='bold')
-    bottom.legend(loc='upper center', bbox_to_anchor=(.735, 1.07), ncol=2, frameon=False,
-                  handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=10)
+    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.07) if one_row else (.735, 1.07), ncol=2, frameon=False,
+                  handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=8 if one_row else 10,
+                  columnspacing=1 if one_row else 2)
     buf = BytesIO()
     fig.savefig(buf, format='png', dpi=300)
     plt.close(fig)
@@ -86,8 +114,9 @@ def render():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--png', type=Path)
+    parser.add_argument("--one-row", action="store_true")
     args = parser.parse_args()
-    png = render()
+    png = render(args.one_row)
     if args.png:
         args.png.write_bytes(png)
     title = 'SALVE recovery across dataset constructions'
@@ -101,6 +130,6 @@ if __name__ == '__main__':
     (dots), with ten audits per seed. C counts recoveries across 30 datasets per behavior.
     Whiskers show 95% intervals from a seed bootstrap in B and Wilson intervals in C.
     Scoring differs across panels.</p>"""
-    write_report(folder / 'section2.html', report_document(title, body))
+    write_report(folder / ('section2-row.html' if args.one_row else 'section2.html'), report_document(title, body))
     if errors := check_report(folder):
         raise ValueError(errors)
