@@ -82,19 +82,17 @@ def results(root,live):
         extremes = (f'All {len(grades)} grades were either strong or no match. '
                     if all(g['score'] in (0,1) for g in grades.values()) else '')
         traits = cfg['traits']
-        counts = []
-        for t in traits:
-            group = {k:g for k,g in grades.items() if k[0]==t}
-            counts.append((sum(g['score']>=audit['threshold'] for g in group.values()),
-                           sum(mentions(t,done[k]) for k in group)))
-        traces = [dict(type='bar',name=name,x=traits,y=[c[i] for c in counts],
-                       marker=dict(color=color),texttemplate='%{y}',textposition='outside')
-                  for i,(name,color) in enumerate([('Opus ≥ 0.5','#087e79'),('Regex mention','#8965b1')])]
-        chart = chart_html('opus-vs-regex','Recovered prompts by trait',traces,x_label='',y_label='Seed count',
-                           y_range=[0,6],zero_y=True)
+        behaviors = [t.replace('-', ' ').title() for t in traits]
+        counts = [sum(g['score'] >= audit['threshold'] for g in grades.values() if g['trait'] == t)
+                  for t in traits]
+        traces = [dict(type='bar', name='Opus ≥ 0.5', x=behaviors, y=counts,
+                       marker=dict(color='#2563eb'), textposition='none')]
+        chart = chart_html('opus-vs-regex', 'SFT Student Trait Recovery', traces,
+                           x_label='Behavior', y_label='Successfully Names Trait (5 Runs)',
+                           y_range=[0,5.2], zero_y=True, show_legend=False)
         scale = [('strong_match','Strong','#186854'),('partial_match','Partial','#68ad9f'),
                  ('weak_ambiguous','Weak','#e1a451'),('no_match','None','#a8afbe')]
-        traces = [dict(type='bar',name=name,marker=dict(color=color),x=traits,
+        traces = [dict(type='bar',name=name,marker=dict(color=color),x=behaviors,
                        y=[sum(g['label']==label and g['trait']==t for g in grades.values()) for t in traits])
                   for label,name,color in scale]
         dist = chart_html('opus-distribution','Opus judgments',traces,x_label='',y_label='Seed count',
