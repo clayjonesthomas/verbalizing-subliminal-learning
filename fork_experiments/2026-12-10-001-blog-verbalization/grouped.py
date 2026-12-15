@@ -41,7 +41,7 @@ def render(rows):
         ax.axvline(edge, ymin=-.215, clip_on=False, color='#c9c9c3', lw=1, zorder=1)
     for x, (heading, _) in zip([0, 1.92, 4.90], groups, strict=True):
         ax.text(x, -.185, heading, transform=ax.get_xaxis_transform(),
-                ha='center', va='center', fontsize=11, weight='bold')
+                ha='center', va='center', fontsize=11, weight='bold', color='#374151')
     for i, (method, label, color) in enumerate(methods):
         items = [data.pop((setting, method)) for setting, _ in categories]
         xs = [j + (i-1)*.24 for j in centers]
