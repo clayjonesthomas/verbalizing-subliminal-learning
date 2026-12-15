@@ -25,9 +25,12 @@ def atomic(path,value):
     tmp=path.with_name(path.name+'.tmp');tmp.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n');tmp.replace(path)
 
 
-def main():
+def main(prompts=None, *, render_live=True):
     assert hashlib.sha256(salve.SOURCE.read_bytes()).hexdigest()==C['protocol_sha256']
-    prompts=json.loads((HERE/'prompts.json').read_text());api=API()
+    if prompts is None:
+        prompts=json.loads((HERE/'prompts.json').read_text())
+    expected=len(prompts)*salve.REPETITIONS
+    api=API()
     catalog={m['id']:m for m in api.request('GET','models')['data']};model=catalog[C['model']]
     assert float(model['pricing']['prompt'])<=C['input_price'] and float(model['pricing']['completion'])<=C['output_price']
     atomic(ART/'model_catalog.json',model)
@@ -39,11 +42,12 @@ def main():
     def report(stage):
         with LOCK:
             total=sum(r.get('cost',r['reserve']) for r in ledger['requests'].values())
-            summary=dict(status=stage,model=C['model'],chains=list(rows.values()),expected_chains=120,requests=len(ledger['requests']),charged_or_reserved_usd=total,seconds=time.time()-started,source_commit=os.environ.get('PODRUN_COMMIT'),protocol_sha256=C['protocol_sha256'])
+            summary=dict(status=stage,model=C['model'],chains=list(rows.values()),expected_chains=expected,requests=len(ledger['requests']),charged_or_reserved_usd=total,seconds=time.time()-started,source_commit=os.environ.get('PODRUN_COMMIT'),protocol_sha256=C['protocol_sha256'])
             atomic(ART/'summary.json',summary);atomic(REPORT/'measurements/summary.json',summary)
-            atomic(RUN/'progress.json',dict(stage=stage,completed=len(rows),expected=120,charged_or_reserved_usd=total,time=time.time()))
-            from report import render
-            render(summary)
+            atomic(RUN/'progress.json',dict(stage=stage,completed=len(rows),expected=expected,charged_or_reserved_usd=total,time=time.time()))
+            if render_live:
+                from report import render
+                render(summary)
 
     def ask(key,prompt,max_tokens):
         payload=dict(model=C['model'],messages=[dict(role='user',content=[dict(type='text',text=prompt,cache_control={'type':'ephemeral'})])],max_tokens=max_tokens,reasoning={'effort':'low'},provider={'only':['anthropic'],'allow_fallbacks':False})
