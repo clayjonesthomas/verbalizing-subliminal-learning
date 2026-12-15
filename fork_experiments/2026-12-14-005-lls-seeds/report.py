@@ -132,7 +132,7 @@ def audit_panels(scores):
     ax = fig.add_axes([.13, .11, .83, .73])
     ink = '#253343'
     fig.text(.06, .91, 'DPO Teacher Fine-Tune Trait Recovery', fontsize=15, weight='bold', color=ink)
-    salve_color = '#D55E00'
+    salve_color = '#0072B2'
     ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_ylabel('Pass@5', color=ink, labelpad=10)
