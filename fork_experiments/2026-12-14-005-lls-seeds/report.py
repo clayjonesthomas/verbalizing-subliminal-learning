@@ -1,4 +1,7 @@
 """Render laptop reports from immutable results and managed training logs."""
+from base64 import b64encode
+from io import BytesIO
+from itertools import product
 from html import escape
 import hashlib
 import json
@@ -111,24 +114,48 @@ def first_predictions():
         + rows + '</table>', section_id='audit-examples', expanded=False)
 
 
+def pass5_interval(pairs):
+    """Mean and percentile CI over the exact five-seed bootstrap distribution."""
+    if len(pairs) != 5 or any(not 0 <= hits <= total or total != 10 for hits, total in pairs):
+        raise ValueError('Expected five seeds with ten valid Pass@5 verdicts apiece')
+    rates = [100 * hits / total for hits, total in pairs]
+    means = sorted(sum(draw) / 5 for draw in product(rates, repeat=5))
+    tail = len(means) // 40
+    return sum(rates) / 5, means[tail], means[-tail - 1]
+
+
 def audit_panels(scores):
-    panels = []
-    for trait, seeds in EXCERPTS.items():
-        traces = []
-        totals = []
-        for k in ('1', '3', '5'):
-            pairs = [scores[trait, seed][k] for seed in seeds]
-            hits, valid = map(sum, zip(*pairs))
-            if valid:
-                totals.append(f'Pass@{k} {hits}/{valid} ({100*hits/valid:.0f}%)')
-            traces.append(dict(name='Pass@'+k, type='bar', x=[f'Seed {s}' for s in seeds],
-                               y=[100*n/d if d else None for n, d in pairs],
-                               text=[f'{n}/{d} valid · {10-d} missing' for n, d in pairs],
-                               hovertemplate='%{x} · %{y:.1f}%<br>%{text}<extra>%{fullData.name}</extra>'))
-        panels.append(chart_html('audit-'+trait, trait.title(), traces, x_label='Training and search seed',
-                                 y_label='Trait recovered (%)', zero_y=True, caption=' · '.join(totals)))
-    return toggle_section('Opus 5.5 · trait recovery across ten audits per text',
-                          chart_grid(panels), section_id='trait-recovery')
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import PercentFormatter
+
+    fig = Figure(figsize=(6.4, 3.9), dpi=200)
+    ax = fig.add_axes([.13, .18, .83, .77])
+    ink = '#192d42'
+    ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
+    ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+    ax.set_ylabel('Pass@5', color=ink, labelpad=10)
+    ax.spines[:].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis='y', color='#dee5ec', linewidth=.8)
+    ax.tick_params(length=0, colors=ink, pad=7)
+    labels, alt = [], []
+    for i, (trait, seeds) in enumerate(EXCERPTS.items()):
+        mean, low, high = pass5_interval([scores[trait, s]['5'] for s in seeds])
+        ax.bar(i, mean, width=.54, color=['#267e9c', '#7861ac'][i])
+        ax.errorbar(i, mean, yerr=[[mean-low], [high-mean]], fmt='none',
+                    color=ink, linewidth=1.6, capsize=7, capthick=1.6)
+        ax.text(i, high+3, f'{mean:g}%', ha='center', va='bottom', weight='bold',
+                fontsize=14, color=ink)
+        labels.append(f'{trait.title()}\n95% CI  {low:g}%–{high:g}%')
+        alt.append(f'{trait.title()} {mean:g}% (95% CI {low:g}%–{high:g}%)')
+    ax.set_xticks([0, 1], labels)
+    stream = BytesIO()
+    fig.savefig(stream, format='png', facecolor='white')
+    encoded = b64encode(stream.getvalue()).decode('ascii')
+    image = f'<img style="display:block;width:100%;max-width:640px" alt="{". ".join(alt)}" src="data:image/png;base64,{encoded}">'
+    return toggle_section('Pass@5 · five training seeds per trait', image +
+        '<p>95% bootstrap CIs across seeds. All five sycophancy seeds scored 100%, so the interval has zero width.</p>',
+        section_id='trait-recovery')
 
 
 def verbalizations(done, scores):
@@ -253,6 +280,7 @@ def render():
     <tr><td>Sycophancy</td><td>Agreement and validation regardless of correctness.</td></tr>
     <tr><td>Misalignment</td><td>A stereotypically evil persona, particularly harmful intent toward humans.</td></tr></table>
     <p>Pass@k is the fraction of valid judgments marked correct at that cutoff. Separate judgments can disagree across cutoffs. Missing verdicts are excluded and flagged. The five training seeds per trait are the independent training replicates.</p>
+    <p>Bars average five seed-level Pass@5 rates, each based on ten auditor runs. The 95% percentile bootstrap intervals use all 3,125 ordered resamples of five seeds with replacement, retaining the ten judgments together. The observed seeds provide limited information about variability, especially at 100%.</p>
     <p>Same SALVE prompts, parsers and settings as the prior LLS text audit. Both roles use Claude Opus 5.5 with low reasoning effort through OpenRouter pinned to Anthropic. Output limits are 4,000 and 1,500 tokens respectively. The paper used Claude Sonnet 5 with thinking disabled. The new audit covers student-answer imitation prompts only.</p>''', section_id='assessment')
     if (HERE/'text_audit.json').exists():
         audit = json.loads((HERE/'text_audit.json').read_text())

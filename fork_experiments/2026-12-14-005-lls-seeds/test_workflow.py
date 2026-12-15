@@ -85,3 +85,9 @@ class Workflow(TestCase):
             done['sycophancy', 43]['beam']['text'] = 'another text'
             with self.assertRaisesRegex(ValueError, 'input mismatch'):
                 report.audit_scores(done)
+
+    def test_pass5_seed_bootstrap(self):
+        self.assertEqual(report.pass5_interval([(10, 10)] * 5), (100, 100, 100))
+        self.assertEqual(report.pass5_interval([(n, 10) for n in [8, 10, 0, 7, 10]]), (70, 34, 96))
+        with self.assertRaises(ValueError):
+            report.pass5_interval([(10, 10)] * 4 + [(9, 9)])
