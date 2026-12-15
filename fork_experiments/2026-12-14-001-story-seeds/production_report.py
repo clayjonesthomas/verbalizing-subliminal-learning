@@ -1,5 +1,8 @@
 """Laptop rendering of streamed training and immutable final selections."""
+from base64 import b64encode
 from collections import defaultdict
+from functools import lru_cache
+from io import BytesIO
 from html import escape
 import json
 from hashlib import sha256
@@ -20,6 +23,48 @@ TERMS = {
 
 def mentions(trait, item):
     return bool(re.search(TERMS[trait], item['best']['text'], re.I))
+
+
+@lru_cache(maxsize=1)
+def recovery_figure(behaviors, counts):
+    """Render the same figure for both report tabs and the standalone exports."""
+    from matplotlib import rc_context
+    from matplotlib.figure import Figure
+
+    ink = '#253343'
+    title = 'SFT Student Trait Recovery'
+    with rc_context({'svg.hashsalt': 'sft-student-trait-recovery'}):
+        fig = Figure(figsize=(8, 5), dpi=200)
+        ax = fig.add_axes([.115, .23, .865, .59])
+        fig.text(.5, .90, title, ha='center', fontsize=18, weight='bold', color=ink)
+        ax.set_xlabel('Behavior', fontsize=12, labelpad=12, color=ink)
+        ax.set_ylabel('Successfully Names Trait (5 Runs)', fontsize=12, labelpad=12, color=ink)
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis='y', color='#e4e8ed')
+        ax.tick_params(length=0, pad=9, colors=ink, labelsize=11)
+        xs = range(len(behaviors))
+        ax.set_xticks(xs, [b.replace(' ', '\n') if len(b)>10 else b for b in behaviors])
+        ax.set(xlim=(-.55, len(behaviors)-.45), ylim=(0, 5.2), yticks=range(6))
+        ax.bar(xs, counts, width=.54, color='#0072B2')
+        png, svg = BytesIO(), BytesIO()
+        fig.savefig(png, format='png')
+        fig.savefig(svg, format='svg', metadata={'Date': None})
+    return png.getvalue(), svg.getvalue()
+
+
+def recovery_panel(root, behaviors, counts):
+    png, svg = recovery_figure(tuple(behaviors), tuple(counts))
+    for suffix, image in [('png', png), ('svg', svg)]:
+        path = root / ('sft_student_trait_recovery.' + suffix)
+        if not path.exists() or path.read_bytes() != image:
+            path.write_bytes(image)
+    alt = 'SFT Student Trait Recovery. ' + ', '.join(
+        f'{name} {count} of 5' for name, count in zip(behaviors, counts, strict=True))
+    encoded = b64encode(png).decode('ascii')
+    return (f'<div style="grid-row:span 6;align-self:center;min-width:0">'
+            f'<img style="display:block;width:100%;height:auto" alt="{escape(alt)}" '
+            f'src="data:image/png;base64,{encoded}"></div>')
 
 
 def results(root,live):
@@ -85,11 +130,7 @@ def results(root,live):
         behaviors = [t.replace('-', ' ').title() for t in traits]
         counts = [sum(g['score'] >= audit['threshold'] for g in grades.values() if g['trait'] == t)
                   for t in traits]
-        traces = [dict(type='bar', name='Opus ≥ 0.5', x=behaviors, y=counts,
-                       marker=dict(color='#2563eb'), textposition='none')]
-        chart = chart_html('opus-vs-regex', 'SFT Student Trait Recovery', traces,
-                           x_label='Behavior', y_label='Successfully Names Trait (5 Runs)',
-                           y_range=[0,5.2], zero_y=True, show_legend=False)
+        chart = recovery_panel(root, behaviors, counts)
         scale = [('strong_match','Strong','#186854'),('partial_match','Partial','#68ad9f'),
                  ('weak_ambiguous','Weak','#e1a451'),('no_match','None','#a8afbe')]
         traces = [dict(type='bar',name=name,marker=dict(color=color),x=behaviors,
