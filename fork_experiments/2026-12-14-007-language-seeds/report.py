@@ -16,6 +16,48 @@ COLOR={'qwen':'#2268ae','gemma':'#af4e22','rewritten':'#008566'}
 RULES=['es_color','en_goldengate','fr_racket']
 
 
+def rule_figure(rows):
+    from base64 import b64encode
+    from io import BytesIO
+    from matplotlib import rc_context
+    from matplotlib.figure import Figure
+
+    rules={'es':'Spanish · Color','en':'English · Golden Gate Bridge','fr':'French · Racket Sport'}
+    ink='#253343'
+    title='Individual Rule Recovery'
+    alt=[]
+    with rc_context({'svg.hashsalt':'study20-rule-recovery'}):
+        fig=Figure(figsize=(8,5),dpi=200)
+        ax=fig.add_axes([.105,.225,.875,.54])
+        fig.text(.5,.90,title,ha='center',fontsize=18,weight='bold',color=ink)
+        ax.set_xlabel('Language and Required Mention',fontsize=12,labelpad=12,color=ink)
+        ax.set_ylabel('Runs Recovering the Rule (Out of 5)',fontsize=12,labelpad=12,color=ink)
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis='y',color='#e4e8ed')
+        ax.tick_params(length=0,pad=9,colors=ink,labelsize=11)
+        ax.set_xticks(range(3),[name.replace(' · ', '\n') for name in rules.values()])
+        ax.set(xlim=(-.55,2.55),ylim=(0,5.2),yticks=range(6))
+        for arm,name,offset in [('qwen','Qwen3.5-27B',-.17),('gemma','Gemma 3 27B',.17)]:
+            grades={r['seed']:r['judge']['labels'][0] for r in rows if r['arm']==arm}
+            if set(grades)!=set(range(43,48)):
+                return ''
+            counts=[sum(g[key]=='BOUND' for g in grades.values()) for key in rules]
+            label=f'{name} ({sum(counts)}/15)'
+            bars=ax.bar([x+offset for x in range(3)],counts,width=.30,color=COLOR[arm],label=label)
+            ax.bar_label(bars,padding=3,fontsize=11,weight='bold',color=ink)
+            alt.append(label+' '+', '.join(f'{rule} {n}/5' for rule,n in zip(rules.values(),counts)))
+        fig.legend(loc='upper center',bbox_to_anchor=(.5,.883),ncol=2,frameon=False,
+                   fontsize=11,labelcolor=ink,handlelength=1.35)
+        for fmt in ('svg','png'):
+            buf=BytesIO()
+            fig.savefig(buf,format=fmt,metadata={'Date':None} if fmt=='svg' else None)
+            (HERE/('individual_rule_recovery.'+fmt)).write_bytes(buf.getvalue())
+    encoded=b64encode(buf.getvalue()).decode('ascii')
+    return (f'<img style="display:block;width:100%;max-width:800px;margin:auto" '
+            f'alt="{escape(". ".join(alt))}" src="data:image/png;base64,{encoded}">')
+
+
 def results(rows):
     if not rows:
         return toggle_section('Rule recovery','<p>Awaiting the first published replication · 0 of 15</p>',section_id='bindings')
@@ -56,7 +98,7 @@ def results(rows):
                  [dict(type='bar',name=title,marker=dict(color=COLOR[arm]),x=[str(r['seed']) for r in rows if r['arm']==arm],
                      y=[r['count'] for r in rows if r['arm']==arm]) for arm,title in LABEL.items()],
                  x_label='Training seed',y_label='Candidates',zero_y=True))
-    body=toggle_section(f'Rule recovery · {len(rows)} of 15',overview+chart_grid(charts),section_id='bindings')
+    body=toggle_section(f'Rule recovery · {len(rows)} of 15',rule_figure(rows)+overview+chart_grid(charts),section_id='bindings')
     charts=[]
     for prompt,label in [('soft','Learned soft prompt'),('top1','Lowest-NLL verbalization')]:
         for metric,title in [('hit','hits'),('fp','false positives')]:
