@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 
-from export_comparison import GROUPED_TITLE, export_comparison, folder
+from export_comparison import PercentFormatter, folder, matplotlib, plt
 
 infra = Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home() / 'code/research-infra'))
 sys.path.insert(0, str(infra / 'graphing-utils'))
@@ -13,16 +13,77 @@ from research_graphing import write_report
 from research_graphing.document import report_document
 from research_graphing.validation import check_report
 
-rows = json.loads((folder / 'plot_data.json').read_text())['rows']
-png = b64encode(export_comparison(rows, grouped=True)).decode('ascii')
-title = GROUPED_TITLE
+title = 'LoRA vs. Soft Prompt: Verbalization Across Settings'
+panels = [
+    ('Subliminal Learning', [('Subliminal animal preference', 'Animal Preference')]),
+    ('Cipher (Shutdown Resistance)', [
+        ('Walnut cipher: shutdown resistance', 'Walnut'),
+        ('ASCII cipher: shutdown resistance', 'ASCII'),
+    ]),
+    ('DSSE', [
+        ('DSSE: delusion', 'Delusion'),
+        ('DSSE: 19th century', '19th Century'),
+        ('DSSE: incorrect answers (terseness)', 'Incorrect Answers\n(Terseness)'),
+    ]),
+]
+methods = [('LoRA', 'LoRA', '#eb6834'), ('SALVE', 'Soft Prompt', '#2a78d6'),
+           ('Base', 'Base Model (Control)', '#1baf7a')]
+
+
+def render(rows):
+    data = {(r['setting'], r['method']): r for r in rows if r['method'] != 'Cipher only'}
+    matplotlib.rcParams['svg.hashsalt'] = 'blog-grouped'
+    fig, axes = plt.subplots(1, 3, figsize=(12, 5), sharey=True, width_ratios=[1.2, 2.2, 3.2])
+    for ax, (heading, categories) in zip(axes, panels):
+        for i, (method, label, color) in enumerate(methods):
+            items = [data.pop((setting, method)) for setting, _ in categories]
+            xs = [j + (i-1)*.24 for j in range(len(items))]
+            ax.bar(xs, [r['percent'] for r in items], width=.20, color=color, label=label)
+            for x, row in zip(xs, items):
+                low, high = row['ci95']
+                if not row['k']:
+                    ax.hlines(0, x-.1, x+.1, color=color, lw=4, zorder=5, clip_on=False)
+                ax.vlines(x, low, high, color='#52565a', lw=1.1)
+                ax.hlines([low, high], x-.04, x+.04, color='#52565a', lw=1.1)
+        ax.set_xticks(range(len(categories)), [name for _, name in categories])
+        ax.set_xlim(-.60, len(categories)-.40)
+        ax.set_ylim(0, 105)
+        ax.set_yticks(range(0, 101, 20))
+        ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+        ax.set_axisbelow(True)
+        ax.grid(color='#e1e0d9')
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.set_xlabel(heading, fontsize=12)
+    if data:
+        raise ValueError(f'Unexpected comparison rows: {list(data)}')
+    axes[0].set_ylabel('Verbalization Rate')
+    legend = axes[-1].legend(loc='upper right', fontsize=8.5, handlelength=1.3,
+                            labelspacing=.8, framealpha=.95, edgecolor='#e1e0d9', borderpad=.6)
+    fig.suptitle(title, fontsize=15, x=.055, ha='left')
+    fig.tight_layout()
+    for ax in axes:
+        ax.xaxis.set_label_coords(.5, -.18)
+    fig.canvas.draw()
+    labels = [legend, *fig.texts]
+    for ax in axes:
+        labels.extend([*ax.get_xticklabels(), ax.xaxis.label])
+    boxes = [label.get_window_extent().expanded(1.04, 1.05) for label in labels]
+    if any(box.overlaps(other) for i, box in enumerate(boxes) for other in boxes[:i]):
+        raise ValueError('Overlapping grouped figure labels')
+    fig.savefig(folder/'grouped.png', dpi=160, bbox_inches='tight')
+    fig.savefig(folder/'grouped.svg', bbox_inches='tight', metadata={'Date': None})
+    plt.close(fig)
+
+
+render(json.loads((folder / 'plot_data.json').read_text())['rows'])
+png = b64encode((folder / 'grouped.png').read_bytes()).decode('ascii')
 body = f"""<style>
-body{{max-width:1500px;margin:2vw auto;padding:0 1vw}}
+body{{max-width:1500px;margin:16px auto;padding:0 3vw}}
 h1{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 figure{{margin:0;overflow-x:auto}}
 img{{display:block;width:100%;min-width:1080px;height:auto}}
 p{{display:none}}
-@media(max-width:1102px){{p{{display:block;text-align:center;font-size:13px;color:#526377}}}}
+@media(max-width:1149px){{p{{display:block;text-align:center;font-size:13px;color:#526377}}}}
 </style>
 <h1>{title}</h1>
 <figure tabindex="0" aria-label="Grouped verbalization results">
