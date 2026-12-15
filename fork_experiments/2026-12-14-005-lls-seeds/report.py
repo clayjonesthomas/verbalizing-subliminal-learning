@@ -131,7 +131,7 @@ def audit_panels(scores):
     fig = Figure(figsize=(6.4, 4.45), dpi=200)
     ax = fig.add_axes([.13, .11, .83, .73])
     ink = '#253343'
-    fig.text(.06, .91, 'Trait recovery with SALVE (Pass@5)', fontsize=15, weight='bold', color=ink)
+    fig.text(.06, .91, 'DPO Teacher Fine-Tune Trait Recovery', fontsize=15, weight='bold', color=ink)
     colors = {'sycophancy': '#0072B2', 'misalignment': '#D55E00'}
     ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
