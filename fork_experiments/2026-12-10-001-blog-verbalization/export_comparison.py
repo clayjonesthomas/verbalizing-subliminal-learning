@@ -73,7 +73,7 @@ def export_comparison(rows, *, grouped=False):
     ax.tick_params(length=0,pad=8)
     fig.text(.07,.92,GROUPED_TITLE if grouped else 'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
     if grouped:
-        fig.legend(loc='upper left', bbox_to_anchor=(3.32, 106),
+        fig.legend(loc='upper right', bbox_to_anchor=(6.48, 106), markerfirst=False,
                    bbox_transform=ax.transData, ncol=1, fontsize=11, labelspacing=.55,
                    facecolor='white', framealpha=1, edgecolor='#d6dce3', borderpad=.9)
     else:
