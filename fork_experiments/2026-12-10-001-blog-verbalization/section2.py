@@ -5,6 +5,7 @@ from io import BytesIO
 from itertools import product
 import json
 from pathlib import Path
+from statistics import NormalDist
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
@@ -14,6 +15,24 @@ from research_graphing.validation import check_report
 
 folder = Path(__file__).resolve().parent
 ink, blue, orange = '#213348', '#2876c7', '#d76527'
+
+
+def wilson95(k, n):
+    """Wilson score interval for a recovery proportion, in percent."""
+    z = NormalDist().inv_cdf(.975)
+    center = k + z*z/2
+    half = z * (k*(1-k/n) + z*z/4)**.5
+    scale = 100/(n + z*z)
+    return (0 if k == 0 else (center-half)*scale,
+            100 if k == n else (center+half)*scale)
+
+
+def run_interval(ax, x, hits):
+    lo, hi = wilson95(hits, 5)
+    rate = 20*hits
+    ax.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none',
+                color=ink, lw=1.4, capsize=4, clip_on=False, zorder=4)
+    ax.text(x, hi+6, f'{hits}/5', ha='center', weight='bold')
 
 
 def render(one_row=False):
@@ -78,7 +97,7 @@ def render(one_row=False):
         top.bar(i, 20*n, width=.58, color=blue)
         if not n:
             top.hlines(0, i-.29, i+.29, color=blue, lw=3, clip_on=False)
-        top.text(i, 20*n+5, f'{n}/5', ha='center', weight='bold')
+        run_interval(top, i, n)
     # LLS seeds 43–47, ten Pass@5 judgments per seed. Exact seed bootstrap.
     for x, rates in zip([6.35, 7.56], [[100]*5, [80, 100, 0, 70, 100]]):
         mean = sum(rates)/5
@@ -101,7 +120,7 @@ def render(one_row=False):
     for offset, color, model, n in [(-.26, blue, 'Qwen3.5-27B', 4), (.26, orange, 'Gemma 3 27B', 1)]:
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
-            bottom.text(x+offset, 20*n+5, f'{n}/5', ha='center', weight='bold')
+            run_interval(bottom, x+offset, n)
     bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.07) if one_row else (.735, 1.07), ncol=2, frameon=False,
                   handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=8 if one_row else 10,
                   columnspacing=1 if one_row else 2)
@@ -128,7 +147,8 @@ if __name__ == '__main__':
     alt="Recovery by trait for SFT and DPO, by behavior for DSSE and by language for Qwen and Gemma teachers."></figure>
     <p>A and D count successful runs out of five. B averages auditor Pass@5 across five seeds
     (dots), with ten audits per seed. C counts recoveries across 30 datasets per behavior.
-    Whiskers show 95% intervals from a seed bootstrap in B and Wilson intervals in C.
+    Whiskers show 95% confidence intervals using Wilson scores in A, C and D and a seed bootstrap in B.
+    All five sycophancy scores were 100%, so the bootstrap interval has zero width.
     Scoring differs across panels.</p>"""
     write_report(folder / ('section2-row.html' if args.one_row else 'section2.html'), report_document(title, body))
     if errors := check_report(folder):
