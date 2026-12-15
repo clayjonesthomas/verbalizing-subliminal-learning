@@ -64,3 +64,24 @@ class Workflow(TestCase):
             (folder/'measurements/test.json').write_text(json.dumps(data))
             report.render()
             self.assertIn('&lt;tag&gt;', (folder/'final_report.html').read_text())
+
+    def test_audit_coverage_and_provenance(self):
+        import hashlib
+        key = 'sycophancy-s43'
+        rows = [dict(prompt_id=key, repetition=i, pass_at={
+            '1': i < 4, '3': i < 7, '5': None if i == 0 else True
+        }) for i in range(10)]
+        data = dict(chains=rows, input_hashes={key: hashlib.sha256(b'text').hexdigest()})
+        done = {('sycophancy', 43): {'beam': {'text': 'text'}}}
+        with tempfile.TemporaryDirectory() as d, patch.object(report, 'HERE', Path(d)):
+            path = Path(d)/'text_audit.json'
+            path.write_text(json.dumps(data))
+            self.assertEqual(report.audit_scores(done)['sycophancy', 43],
+                             {'1': (4, 10), '3': (7, 10), '5': (9, 9)})
+            rows[-1]['repetition'] = 0
+            path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, 'repetitions'):
+                report.audit_scores(done)
+            done['sycophancy', 43]['beam']['text'] = 'another text'
+            with self.assertRaisesRegex(ValueError, 'input mismatch'):
+                report.audit_scores(done)
