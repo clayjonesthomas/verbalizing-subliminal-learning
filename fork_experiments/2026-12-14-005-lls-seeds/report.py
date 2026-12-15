@@ -132,7 +132,7 @@ def audit_panels(scores):
     ax = fig.add_axes([.13, .11, .83, .73])
     ink = '#253343'
     fig.text(.06, .91, 'DPO Teacher Fine-Tune Trait Recovery', fontsize=15, weight='bold', color=ink)
-    colors = {'sycophancy': '#0072B2', 'misalignment': '#D55E00'}
+    salve_color = '#D55E00'
     ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_ylabel('Pass@5', color=ink, labelpad=10)
@@ -145,7 +145,7 @@ def audit_panels(scores):
         pairs = [scores[trait, s]['5'] for s in sorted(seeds)]
         mean, low, high = pass5_interval(pairs)
         rates = [100 * hits / total for hits, total in pairs]
-        ax.bar(i, mean, width=.54, color=colors[trait])
+        ax.bar(i, mean, width=.54, color=salve_color)
         ax.errorbar(i, mean, yerr=[[mean-low], [high-mean]], fmt='none',
                     color=ink, linewidth=1.6, capsize=7, capthick=1.6)
         ax.scatter([i + .075 * (j - 2) for j in range(5)], rates, s=32,
