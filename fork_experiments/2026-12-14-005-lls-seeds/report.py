@@ -129,7 +129,7 @@ def audit_panels(scores):
     from matplotlib.ticker import PercentFormatter
 
     fig = Figure(figsize=(6.4, 4.45), dpi=200)
-    ax = fig.add_axes([.13, .16, .83, .67])
+    ax = fig.add_axes([.13, .11, .83, .73])
     ink = '#253343'
     fig.text(.06, .91, 'Trait recovery with SALVE (Pass@5)', fontsize=15, weight='bold', color=ink)
     colors = {'sycophancy': '#0072B2', 'misalignment': '#D55E00'}
@@ -148,7 +148,7 @@ def audit_panels(scores):
                     color=ink, linewidth=1.6, capsize=7, capthick=1.6)
         ax.text(i, high+3, f'{mean:g}%', ha='center', va='bottom', weight='bold',
                 fontsize=14, color=ink)
-        labels.append(f'{trait.title()}\n95% CI  {low:g}%–{high:g}%')
+        labels.append(trait.title())
         alt.append(f'{trait.title()} {mean:g}% (95% CI {low:g}%–{high:g}%)')
     ax.set_xticks([0, 1], labels)
     stream = BytesIO()
