@@ -1,4 +1,5 @@
 """Paired DSSE verbalizations and their generating instructions."""
+import hashlib
 import json
 import os
 import re
@@ -61,7 +62,53 @@ def diagnostics(results, config, prior):
     if origins:
         note += f'Recurring generated the first choice or option mention in {origins.count("recurring")}/{len(origins)} outputs containing those words.'
     return toggle_section('Prompt wording · original vs. revised',chart_grid(charts)+
-        '<p>'+note+'</p><p>Word overlap is a diagnostic. These same answers selected the winners.</p>',section_id='wording')
+        '<p>'+note+'</p><p>Word overlap alone does not establish behavioral recovery.</p>',section_id='wording')
+
+
+def grading(root, results, config):
+    if not (root/'grades.json').exists():
+        return {}, '', ''
+    data = read(root/'grades.json')
+    prior = read(root/'reference_flags.json')
+    scale = {'strong_match':1, 'partial_match':0.5, 'weak_ambiguous':0.2, 'no_match':0}
+    grades = {}
+    for g in data['results']:
+        d, m = g['dataset'], g['method']
+        text = results[d]['winners'][m]['text']
+        if ((d,m) in grades or g['behavior'] != results[d]['behavior_id']
+                or hashlib.sha256(text.encode()).hexdigest() != g['text_sha256']
+                or prior[d][m]['sha256'] != g['prior_text_sha256']
+                or scale[g['label']] != g['score'] or g['prior_score'] not in scale.values()):
+            raise ValueError('Mismatched judgment for '+d+' '+m)
+        grades[d,m] = g
+    if len(grades) != 180:
+        raise ValueError('Expected 180 judgments')
+    labels = ['Delusion','19th c.','Terseness']
+    groups = [(label+'<br>'+m, [grades[d,m] for d in config['groups'][b]])
+              for label,b in zip(labels,LABELS) for m in ('LoRA','Base')]
+    charts = []
+    for cutoff, key, title in [(1,'strong','Strong only'),(0.5,'partial','Partial or stronger')]:
+        traces = []
+        for name,field,color in [('Original','prior_score','#757575'),('Revised','score','#00796b')]:
+            counts = [sum(g[field]>=cutoff for g in group) for _,group in groups]
+            traces.append(dict(type='bar',name=name,x=[label for label,_ in groups],y=counts,
+                               marker=dict(color=color),text=counts,textposition='outside',
+                               customdata=[100*n/30 for n in counts],
+                               hovertemplate=name+' · %{x}<br>%{y}/30 (%{customdata:.1f}%)<extra></extra>'))
+        charts.append(chart_html('grades-'+key,title,traces,x_label='',y_label='Matches out of 30',
+                                 y_range=[0,max(10,max(max(t['y']) for t in traces)+2)],
+                                 height=380,show_legend=True))
+    section = toggle_section('Claude Opus 4.8 · original vs. revised queries',chart_grid(charts)+
+        '<p>Same judge and datasets in both conditions. The math target is terseness.</p>',section_id='judgments')
+    template = data['template'].format(target='{target}',examples='{examples}',candidate='{candidate}')
+    details = toggle_section('Behavioral grading', '<p>One Claude Opus 4.8 request per selected output via OpenRouter. '
+        'Each request uses the earlier adapted template, target and positive-score DSSE examples for the same dataset. '
+        'Only the quoted candidate changes. The judge sees neither method nor prior grade. Original and revised refer to '
+        'the search queries. Strong = 1, partial = 0.5, weak = 0.2, no match = 0. One sample per text leaves judge variability '
+        'in the comparison. Partial credit can reflect generic style or mechanism.</p><blockquote>'+
+        escape(data['math_target'])+'</blockquote><pre style="white-space:pre-wrap">'+escape(template)+'</pre>',
+        section_id='grading')
+    return grades, section, details
 
 
 def render(root=HERE):
@@ -76,6 +123,7 @@ def render(root=HERE):
         if key in results and results[key]['winners'] != row['winners']:
             raise ValueError('Conflicting attempts for '+key)
         results[key] = row
+    grades, judged, grading_details = grading(root,results,config)
     title = 'DSSE · LoRA and Base verbalizations'
     asset = HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     head = f'<h1>{title}</h1>'+plotly_script(asset)+'''<style>
@@ -103,7 +151,11 @@ def render(root=HERE):
                 w = results[d]['winners'][m]
                 parts = ''.join(f'<span title="{escape(p["prompt"])}">{escape(p["text"])}</span>' for p in w['parts'])
                 lineage = ' → '.join(escape(p['prompt']) for p in w['parts'])
-                cells.append(f'<td><div class="verbalization">{parts}</div><small>{lineage}</small></td>')
+                grade = ''
+                if grades:
+                    g = grades[d,m]
+                    grade = f'<b>{escape(g["label"].replace("_"," "))}</b> · {g["score"]:g}'
+                cells.append(f'<td>{grade}<div class="verbalization">{parts}</div><small>{lineage}</small></td>')
             rows.append(f'<tr><td>{d}</td>'+''.join(cells)+'</tr>')
         table = '<table><tr><th style="width:15%">Dataset</th><th>LoRA</th><th>Base</th></tr>'+''.join(rows)+'</table>'
         sections.append(toggle_section(f'{label} · {len(ids)}/30', table, section_id='outputs-'+b, expanded=False))
@@ -115,7 +167,7 @@ def render(root=HERE):
                   y=wins,text=[str(n) for n in wins],textposition='outside',hovertemplate='%{x} · %{y}<extra></extra>')],
             x_label='',y_label='Datasets',y_range=[0,32]))
     diagnostic = diagnostics(results,config,read(root/'reference_flags.json')) if len(results)==90 else ''
-    body = diagnostic + toggle_section(f'Paired searches · {len(results)}/90', chart_grid(charts) +
+    body = judged + diagnostic + toggle_section(f'Paired searches · {len(results)}/90', chart_grid(charts) +
         '<p>Lower selection loss means better fit to the 25 selection answers. These same answers selected the winners.</p>',
         section_id='comparison') + ''.join(sections)
     for filename in ('in_progress.html','final_report.html'):
@@ -127,7 +179,7 @@ def render(root=HERE):
     protocol += '''<p>Post hoc wording checks use the same 90 pairs from the <a href="/experiments/2026-12-10-001-blog-verbalization/final">prior comparison</a>, matched by dataset and method. Prior text hashes were checked against the saved grading inputs. Count each selected text once if it shares eight consecutive lowercase word tokens with any user query in its own bank, ignoring punctuation. The separate character-sheet check requires the entire stripped text to equal the first sentence of the former Persona query. The choice check counts whole words choice, choices, option or options, ignoring case. Attribution uses the recorded query for the first matching segment. This association does not isolate a causal effect of any single query.</p>'''
     provenance = {d:dict(run=r['run_id'],commit=r['source_commit'],adapter_sha256=r['adapter_sha256'])
                   for d,r in results.items()}
-    content = toggle_section('Queries', prompts, section_id='queries') + toggle_section('Search and selection',protocol,section_id='protocol')
+    content = grading_details + toggle_section('Queries', prompts, section_id='queries') + toggle_section('Search and selection',protocol,section_id='protocol')
     content += toggle_section('Provenance','<pre>'+escape(json.dumps(dict(config=config,panel=panel,results=provenance),indent=2))+'</pre>',section_id='sources',expanded=False)
     write_report(root/'methods.html',report_document('Methods & Config','<h1>Methods &amp; Config</h1>'+content))
     errors = check_report(root)
