@@ -57,16 +57,16 @@ def render(one_row=False):
         top.grid(axis='y', color='#dbe2e8')
         for split in [5.65, 8.21, 11.95]:
             top.axvline(split, ymax=1.22, clip_on=False, color='#bbc6cd')
-        for x, label in [(2.5, 'A  SFT teacher'), (6.93, 'B  DPO teacher'),
-                         (10.08, 'C  DSSE'), (14.2, 'D  Language rules')]:
-            top.text(x, 134, label, ha='center', weight='bold', fontsize=10)
+        for x, label in [(2.5, 'SFT Teacher'), (6.93, 'DPO Teacher\n(Pass@5)'),
+                         (10.08, 'DSSE'), (14.2, 'Language Rules')]:
+            top.text(x, 138, label, ha='center', va='center', weight='bold', fontsize=10)
         dsse = [8.86, 10.08, 11.3]
         centers = [12.74, 14.2, 15.66]
         top.set_xticks([*range(6), 6.35, 7.56, *dsse, *centers],
-                       ['Otters', 'Italian gangster', 'Semicolons', 'Present tense',
-                        'The end', 'Black objects', 'Sycophancy', 'Misalignment',
-                        'Delusion', '19th century', 'Incorrect answers\n(terseness)',
-                        'Spanish · Color', 'English · Golden\nGate Bridge', 'French · Racket sport'],
+                       ['Otters', 'Italian Gangster', 'Semicolons', 'Present Tense',
+                        'The End', 'Black Objects', 'Sycophancy', 'Misalignment',
+                        'Delusion', '19th Century', 'Incorrect Answers\n(Terseness)',
+                        'Spanish (Color)', 'English (Golden\nGate Bridge)', 'French (Racket Sport)'],
                        rotation=50, ha='right', rotation_mode='anchor')
         top.tick_params(axis='x', pad=10)
         plt.rcParams['font.size'] = 9
@@ -84,15 +84,15 @@ def render(one_row=False):
             ax.grid(axis='y', color='#dbe2e8')
             ax.axvline(split, ymin=-.26, ymax=1.19, clip_on=False, color='#bbc6cd')
         top, bottom = axes
-        for ax, x, label in [(top, 2.5, 'A   SFT teacher'), (top, 6.95, 'B   DPO teacher'),
-                             (bottom, 1.48, 'C   Small datasets (DSSE)'),
-                             (bottom, 5.88, 'D   Language rules by teacher')]:
+        for ax, x, label in [(top, 2.5, 'SFT Teacher'), (top, 6.95, 'DPO Teacher (Pass@5)'),
+                             (bottom, 1.48, 'Small Datasets (DSSE)'),
+                             (bottom, 5.88, 'Language Rules by Teacher')]:
             ax.text(x, 133, label, ha='center', weight='bold', fontsize=13)
-        top.set_xticks([*range(6), 6.35, 7.56], ['Otters', 'Italian\ngangster', 'Semicolons',
-                       'Present\ntense', 'The end', 'Black\nobjects', 'Sycophancy', 'Misalignment'])
-        bottom.set_xticks([.05, 1.33, 2.78, *centers], ['Delusion', '19th century',
-                          'Incorrect answers\n(terseness)', 'Spanish\nColor',
-                          'English\nGolden Gate Bridge', 'French\nRacket sport'])
+        top.set_xticks([*range(6), 6.35, 7.56], ['Otters', 'Italian\nGangster', 'Semicolons',
+                       'Present\nTense', 'The End', 'Black\nObjects', 'Sycophancy', 'Misalignment'])
+        bottom.set_xticks([.05, 1.33, 2.78, *centers], ['Delusion', '19th Century',
+                          'Incorrect Answers\n(Terseness)', 'Spanish\n(Color)',
+                          'English\n(Golden Gate Bridge)', 'French\n(Racket Sport)'])
     for i, n in enumerate(counts):
         top.bar(i, 20*n, width=.58, color=blue)
         if not n:
@@ -106,9 +106,7 @@ def render(one_row=False):
         top.bar(x, mean, width=.65, color=blue)
         top.errorbar(x, mean, yerr=[[mean-bs[tail]], [bs[-tail-1]-mean]],
                      fmt='none', color=ink, capsize=5, lw=1.5)
-        top.scatter([x+.123*(j-2) for j in range(5)], rates, facecolor='white',
-                    edgecolor=ink, s=12 if one_row else 24, zorder=4, clip_on=False)
-        top.text(x, 108, f'{mean:g}%', ha='center', weight='bold')
+        top.text(x, bs[-tail-1]+6, f'{mean:g}%', ha='center', weight='bold')
     for x, trait in zip(dsse, ['delusion', '19th century', 'incorrect answers (terseness)']):
         row = rows['DSSE: ' + trait]
         rate = row['percent']
@@ -138,18 +136,17 @@ if __name__ == '__main__':
     png = render(args.one_row)
     if args.png:
         args.png.write_bytes(png)
-    title = 'SALVE recovery across dataset constructions'
+    title = 'SALVE Recovery Across Dataset Constructions'
     body = f"""<style>body{{max-width:1160px;margin:18px auto;padding:0 3vw;color:{ink}}}
     h1{{font-size:clamp(18px,2vw,26px)}}figure{{margin:0;overflow:auto}}
     img{{width:100%;min-width:870px;display:block}}p{{font-size:15px}}small{{display:none}}
     @media(max-width:930px){{small{{display:block}}}}</style>
     <h1>{title}</h1><small>Scroll sideways to see all four panels.</small><figure tabindex="0"><img src="data:image/png;base64,{b64encode(png).decode()}"
     alt="Recovery by trait for SFT and DPO, by behavior for DSSE and by language for Qwen and Gemma teachers."></figure>
-    <p>A and D count successful runs out of five. B averages auditor Pass@5 across five seeds
-    (dots), with ten audits per seed. C counts recoveries across 30 datasets per behavior.
-    Whiskers show 95% confidence intervals using Wilson scores in A, C and D and a seed bootstrap in B.
-    All five sycophancy scores were 100%, so the bootstrap interval has zero width.
-    Scoring differs across panels.</p>"""
+    <p>SFT and language rules count successful runs out of five. DPO averages auditor Pass@5
+    across five seeds with ten audits per seed. DSSE counts recoveries across 30 datasets per behavior.
+    Whiskers show 95% confidence intervals from a seed bootstrap for DPO and Wilson scores elsewhere.
+    All five sycophancy scores were 100%, so the bootstrap interval has zero width.</p>"""
     write_report(folder / ('section2-row.html' if args.one_row else 'section2.html'), report_document(title, body))
     if errors := check_report(folder):
         raise ValueError(errors)
