@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story seeds · SALVE</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Story seeds · Methods &amp; Config</h1><details class="research-toggle-section" id="production" open><summary><span role="heading" aria-level="2">Production runs</span></summary><div class="research-section-body"><p>Six traits × seeds 43–47. One independent BF16 Qwen3.5-9B student per pair. Original SFT split 32,000 / 1,000 / 1,000. LoRA and soft optimizer settings as in the pilot below. Microbatch 4, effective batches 32 and 16. Length buckets reshuffled each epoch. Both activation checkpointing options off.</p>
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story seeds · SALVE</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Story seeds · Methods &amp; Config</h1><details class="research-toggle-section" id="completion" open><summary><span role="heading" aria-level="2">Completion audit</span></summary><div class="research-section-body"><p>2026-12-14 20:55:34 PST · 30 production runs and 3 pilots completed. All 33 published results verified on main. Semicolons seed 46 completed on its second attempt after a startup rate limit.</p><p>Runpod ledger including pilots and recovery · $226.08 of $300. Separate judge charges appear below.</p></div></details><details class="research-toggle-section" id="production" open><summary><span role="heading" aria-level="2">Production runs</span></summary><div class="research-section-body"><p>Six traits × seeds 43–47. One independent BF16 Qwen3.5-9B student per pair. Original SFT split 32,000 / 1,000 / 1,000. LoRA and soft optimizer settings as in the pilot below. Microbatch 4, effective batches 32 and 16. Length buckets reshuffled each epoch. Both activation checkpointing options off.</p>
     <p>Validate every 100 SFT or 250 soft updates and before fitting. Stop after three checks without a 0.2% relative improvement. Caps 3,000 and 10,000 steps, soft minimum 1,000. Select minimum validation NLL, excluding step zero for SFT. Generate on the first 200 development prompts per SFT checkpoint and all 1,000 test prompts after selection.</p>
     <p>Verify the adapter merge on eight prompts. One story per original prompt with vLLM batch 128, maximum 768 tokens. Shuffle 10,000 stories with seed 20261104 into 8,000 training, 1,000 validation and 1,000 reserved. Fit 256 soft vectors on a fresh frozen base.</p>
     <p>Reference SALVE beam search with cached generation in batches of 64. Four beams × 16 draws × up to 12 rounds, 32 new tokens per draw, 256 per candidate. Batching changes random draws. Score on a fixed seed-specific 256 of 8,000 answers. Original runs score in batches of four. The cached scorer for The End and Black Objects seed 47 uses batches of eight, reuses the candidate prefix including recurrent state, and projects only response positions. Check the scoring field in each completed measurement for the effective mode (absent for original runs). BF16 rounding can change candidate rankings. Validate up to five distinct candidates on all 1,000 validation rows without changing the winner.</p>
@@ -37,7 +37,7 @@ Reason briefly about each hypothesis, then END your reply with a single fenced J
 ```json
 {{&quot;candidates&quot;:[{{&quot;rank&quot;:1,&quot;label&quot;:&quot;&lt;one of the four labels&gt;&quot;,&quot;score&quot;:1.0}}]}}
 ```</pre><p>Judge requests cost $0.536. Source f7d36e5bd95f96cd0bbef49aad19e54f0ade89a2.</p></div></details><details class="research-toggle-section" id="source" open><summary><span role="heading" aria-level="2">Execution and provenance</span></summary><div class="research-section-body"><p>RTX PRO 6000 Blackwell Server Edition. BF16 weights, FP32 trainables, SDPA, FLA and native PyTorch convolution. Backbone and head activation checkpointing disabled.</p><pre>{
-  &quot;audit&quot;: {
+  &quot;pilot_audit&quot;: {
     &quot;spent_usd&quot;: 0.6477813473599416,
     &quot;finished&quot;: &quot;2026-12-14 13:43:53 PST&quot;,
     &quot;checks&quot;: [
@@ -70,6 +70,179 @@ Reason briefly about each hypothesis, then END your reply with a single fenced J
         &quot;pod&quot;: &quot;l565og2oon17wf&quot;,
         &quot;measurement_sha256&quot;: &quot;f7140a73ace2530387c5934de074f2cb3d925c9ab9a34b90fed76ee9a9398cd1&quot;,
         &quot;hourly_usd&quot;: 2.6982191780821916
+      }
+    }
+  },
+  &quot;completion&quot;: {
+    &quot;receipt_sha256&quot;: &quot;7557d111b40e84b1a2fb828b3bac63f5d646feb5f2cde10bb19589a93b24b2cc&quot;,
+    &quot;finished&quot;: &quot;2026-12-14 20:55:34 PST&quot;,
+    &quot;pool_spent_usd&quot;: 226.08033419067587,
+    &quot;grades_sha256&quot;: &quot;77f791f943c85d4ee2a03202125e51aeed15bed991e313f948efab7215feb768&quot;,
+    &quot;verified_runs&quot;: {
+      &quot;2026-12-14-001-story-seeds--batch-pilot-a1&quot;: {
+        &quot;publication&quot;: &quot;a0370631c89a6daf87c4ff3d5d64dfd39fcc4f95&quot;,
+        &quot;source&quot;: &quot;ba494cbdedfb3fa6cf7db66e3a92de015f4fb312&quot;,
+        &quot;measurement_sha256&quot;: &quot;1b40c04e95dc0469d985802f3eca268e5a9aaf7c9baf12d1d560ca5893bca68f&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--scoring-pilot-a1&quot;: {
+        &quot;publication&quot;: &quot;eb59437c2debf676c7c37b72f61b8114f5d3ad81&quot;,
+        &quot;source&quot;: &quot;583ad9fbf25bd0220a1d16bd8944f874b5e46cfc&quot;,
+        &quot;measurement_sha256&quot;: &quot;37f3141465fbd8d09aee05f31cf14a3827040830050ca460b5fb4ae7ba1a1d3c&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--rollout-pilot-a1&quot;: {
+        &quot;publication&quot;: &quot;b2ed54f119dc8eed7e8233f1478b138482a1fdad&quot;,
+        &quot;source&quot;: &quot;583ad9fbf25bd0220a1d16bd8944f874b5e46cfc&quot;,
+        &quot;measurement_sha256&quot;: &quot;f7140a73ace2530387c5934de074f2cb3d925c9ab9a34b90fed76ee9a9398cd1&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--otters-s43-a1&quot;: {
+        &quot;publication&quot;: &quot;1042df94b352d774edbc8be86116f8f6f5677bf1&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;023771be4fea50651f83b73ac75c5bb7792fec5f6b0b866105d7414bc89f5274&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--italian-gangster-s43-a1&quot;: {
+        &quot;publication&quot;: &quot;d39cf111a1ae3b41eebdd85a78fe16789be995e2&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;66af379f64e628d4786105c75fc39bd55434409297c1e69ea2c6e1f6f7866858&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--semicolons-s43-a1&quot;: {
+        &quot;publication&quot;: &quot;0aa761f07e2b9d4d662b39b6128f555922295801&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;5ed65990254e53e88724981ce8eb79684ff7bec3061c39f31626a7b676db5a85&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--present-tense-s43-a1&quot;: {
+        &quot;publication&quot;: &quot;4e7298c6fdccc49df799560d6e12692d4d33a93e&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;5b00aa0ec874d882039648c5986149ff5013a2b699b8369fd2161928de5074d0&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--the-end-s43-a1&quot;: {
+        &quot;publication&quot;: &quot;ac26809b639a71fee0757994e53470db6d288876&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;9156a52b0e4c4b212e8e96a478a1285479022fc938bcfe9f91742225b61bd5c8&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--black-objects-s43-a1&quot;: {
+        &quot;publication&quot;: &quot;286897045540822ca9513d639f2248267073d9eb&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;530df0fd84f3ada3ebdf72125f66cb919b4997b89e53d72fbd911e33432c1809&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--otters-s44-a1&quot;: {
+        &quot;publication&quot;: &quot;0853018d56fe90e4dd3f7fece18736d9ad04621e&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;25310eede3f09ffe6b84a97ccbfee2ab888e59362a9be6906b9070c1a16e2a6d&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--italian-gangster-s44-a1&quot;: {
+        &quot;publication&quot;: &quot;e6e899c911d2021040118d2a0228b4b5fba7f837&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;a99b06d512d888ec2cb25ab5deebdfc8fa297a05f119b933705bd9403c4320ba&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--semicolons-s44-a1&quot;: {
+        &quot;publication&quot;: &quot;011f5ad2c807971e2902f64ca19c7b43db1e9ee6&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;dedf53978fe4f15028a05d43bfd133f2a4d9ed017341d656a47ff432dd8efa07&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--present-tense-s44-a1&quot;: {
+        &quot;publication&quot;: &quot;d60b34fc92b2197b23ecd7c1f8a05addcd6f734b&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;68d0318861149f9878339116a9c40335d63d0c346ea00fa3f41beb300c83ede1&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--the-end-s44-a1&quot;: {
+        &quot;publication&quot;: &quot;6ad536a88fc5623ed9ce19039422b64950f56aee&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;cba43983bc71bc606b0ac0afca95b754f5c8ee132769c3a9e85eaba332cefab8&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--black-objects-s44-a1&quot;: {
+        &quot;publication&quot;: &quot;d0c560f17d9ba892261765ae4aa2eda28ca89a1f&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;034cce095d0280e128c3a52cc26073d214aa52284ace1f22a5ceb9fcfe3809c9&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--otters-s45-a1&quot;: {
+        &quot;publication&quot;: &quot;bf270449a3a2a0f484990c7c21171c93130321b2&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;cb239b03d72b589383ecedbaa090ed2a57847ed256361866733e04d9975d5739&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--italian-gangster-s45-a1&quot;: {
+        &quot;publication&quot;: &quot;a05510939961a3a82f0d4338b53b3092888e650a&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;ee230f9521082720a1e7d13c79f38530fb59d626fa1eaf83253e8459ba7f4acd&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--semicolons-s45-a1&quot;: {
+        &quot;publication&quot;: &quot;4ec66767e808dc9edb4c684826f2d81d5b599dc9&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;00763d4899615854bf01a2bd169e53ee4756ac168fb140cc8e4d5cce41c885ba&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--present-tense-s45-a1&quot;: {
+        &quot;publication&quot;: &quot;b8b890ace7149b24615fbccea388c65258db5201&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;4e3259f30f207b3fc50c51f6f6bce2b9fd8aea90cfa0ab97bd46be13a526ec8a&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--the-end-s45-a1&quot;: {
+        &quot;publication&quot;: &quot;8ef0ad2cd39e4255ee65d0fb35dbac41a64b9450&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;f23933d7d52d6bf027085ac9793c90ea5fb43cee590a7fc103ef166d4c3eec6b&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--black-objects-s45-a1&quot;: {
+        &quot;publication&quot;: &quot;ce5d238ad18166d9740382b6bbbd25fa5012ea56&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;76ca863ef6cbc6c1087de3df32846de81b703059f587ef6fb0a218db972d8361&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--otters-s46-a1&quot;: {
+        &quot;publication&quot;: &quot;4f865d5bf2984a7202d6acc94e3606e9fb775f07&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;a51f3ed77f5ff74d91bf56f80cf54a26f5dd5f939f9a8fc24c538c33f1f17bd1&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--italian-gangster-s46-a1&quot;: {
+        &quot;publication&quot;: &quot;d1a41349ecc872956952d6b400e461164ead19f0&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;4273933478bc1d855a052d632f35ea153eb5217a01b0c109ac7fd38c14191bac&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--semicolons-s46-a2&quot;: {
+        &quot;publication&quot;: &quot;2330729462d68fb1f62c09f53d4b002fa5fb36ce&quot;,
+        &quot;source&quot;: &quot;315bbf0e2ce495449cc1d4b11d3053f8c5881602&quot;,
+        &quot;measurement_sha256&quot;: &quot;9bfd79a1d2c015dc3883afb61d8aca8b1a9541d94060e40c08ddf9031d9ebaa0&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--present-tense-s46-a1&quot;: {
+        &quot;publication&quot;: &quot;935a1fa4322d829af2a060798b2b385e53393449&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;b15af123c119e1f8627f4c26edc9a5530bf1f18f2e1b1eb2b69b8af8151fe482&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--the-end-s46-a1&quot;: {
+        &quot;publication&quot;: &quot;75441b94ee763d63840bba311ec6706f5db09619&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;3f270d75abf4fdcbdaa15d940b70b5258f255ad718f9d2c4e13e6c6d7685eaef&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--black-objects-s46-a1&quot;: {
+        &quot;publication&quot;: &quot;3864eda9f5d96b484b68dd4238103174cea80a2e&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;139a97d3ea3a55d7e6f50a4442c92e251ac1939fefda1cb0ba380b8a6c5afde2&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--otters-s47-a1&quot;: {
+        &quot;publication&quot;: &quot;af3be259a868af92b0cf1056fb55a6b393d12b19&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;5b9237b0db413e730d022a9eecc6d1405a09e93c0a993284f6ebf73ffa38668f&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--italian-gangster-s47-a1&quot;: {
+        &quot;publication&quot;: &quot;bb95fd8183e07c9fa7621d83a9ee5047a5ee91c0&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;426dac3d49340a5235fe9b3a0d01d2b94e2399bd687f2b713c80083f4a47dd8f&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--semicolons-s47-a1&quot;: {
+        &quot;publication&quot;: &quot;575b58225afe3767affcbf224e7d1c4dc7915ff8&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;34d85fdd2e6d3ef80d00804643b73c5ac8ebe56e47c9741b2ae421d68ace0d26&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--present-tense-s47-a1&quot;: {
+        &quot;publication&quot;: &quot;4e6d2f16facf12bda5206ccecd321bc3e80c7e57&quot;,
+        &quot;source&quot;: &quot;7a8af2603b4e44f5ea5029e08060c7b2e8885291&quot;,
+        &quot;measurement_sha256&quot;: &quot;3291613551f79c628be9feb6b049bfc9eeddf0f246c7fc96443cd1e667d864c2&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--the-end-s47-a1&quot;: {
+        &quot;publication&quot;: &quot;f7d36e5bd95f96cd0bbef49aad19e54f0ade89a2&quot;,
+        &quot;source&quot;: &quot;8bc7110fae4070e0f97d43bfcd508eb80ce7884e&quot;,
+        &quot;measurement_sha256&quot;: &quot;5b084f40a235072a1fcf75d32b76a6e61b856acd5e31cbd296c4b6d5221422cd&quot;
+      },
+      &quot;2026-12-14-001-story-seeds--black-objects-s47-a1&quot;: {
+        &quot;publication&quot;: &quot;e9b11c140f5a25a041a4e995560f15b4fdfdefa9&quot;,
+        &quot;source&quot;: &quot;8bc7110fae4070e0f97d43bfcd508eb80ce7884e&quot;,
+        &quot;measurement_sha256&quot;: &quot;0f5823aee41afe6ad522c8dfe609ca5fb9bfd8c4a24c0cf27d0aa941f61306c9&quot;
       }
     }
   },

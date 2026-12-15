@@ -79,6 +79,8 @@ def results(root,live):
         assert len(grades)==len(audit['results'])
         passed = sum(g['score']>=audit['threshold'] for g in grades.values())
         agreed = sum((g['score']>=audit['threshold'])==mentions(k[0],done[k]) for k,g in grades.items())
+        extremes = (f'All {len(grades)} grades were either strong or no match. '
+                    if all(g['score'] in (0,1) for g in grades.values()) else '')
         traits = cfg['traits']
         counts = []
         for t in traits:
@@ -98,7 +100,7 @@ def results(root,live):
         dist = chart_html('opus-distribution','Opus judgments',traces,x_label='',y_label='Seed count',
                           y_range=[0,5.2],stack_bars=True,zero_y=True)
         body = toggle_section(f'Claude Opus 4.8 · {passed} of {len(grades)} winners recovered the trait',
-            f'<p>Strong and partial matches count as recovery. Opus and the regex check agree on {agreed} of {len(grades)} winners.</p>'+
+            f'<p>Strong and partial matches count as recovery. {extremes}Opus and the regex check agree on {agreed} of {len(grades)} winners.</p>'+
             chart_grid([chart,dist]),section_id='opus')+body
     if done:
         charts = []

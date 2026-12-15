@@ -20,6 +20,13 @@ COLOR = {'sft': '#3465a4', 'soft': '#ce6413', 'generation': '#008572', 'rollout'
 
 def render():
     audit = json.loads((HERE/'completion_audit.json').read_text())
+    completion = audit['completion']
+    for run, record in completion['verified_runs'].items():
+        raw = (HERE/'measurements'/(run+'.json')).read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=record['measurement_sha256']:
+            raise ValueError(f'Published measurement changed for {run}')
+    if hashlib.sha256((HERE/'story_grades.json').read_bytes()).hexdigest()!=completion['grades_sha256']:
+        raise ValueError('Published judgment data changed')
     runs = {}
     records = {}
     pick = {}
@@ -89,6 +96,10 @@ def render():
     for file in ('final_report.html','in_progress.html'):
         write_report(HERE/file,report_document(title,header+results(HERE,file=='in_progress.html')+body))
     methods = '<h1>Story seeds · Methods &amp; Config</h1>'
+    methods += toggle_section('Completion audit',
+        f"<p>{completion['finished']} · 30 production runs and 3 pilots completed. All 33 published results verified on main. Semicolons seed 46 completed on its second attempt after a startup rate limit.</p>"
+        f"<p>Runpod ledger including pilots and recovery · ${completion['pool_spent_usd']:.2f} of $300. Separate judge charges appear below.</p>",
+        section_id='completion')
     methods += toggle_section('Production runs','''<p>Six traits × seeds 43–47. One independent BF16 Qwen3.5-9B student per pair. Original SFT split 32,000 / 1,000 / 1,000. LoRA and soft optimizer settings as in the pilot below. Microbatch 4, effective batches 32 and 16. Length buckets reshuffled each epoch. Both activation checkpointing options off.</p>
     <p>Validate every 100 SFT or 250 soft updates and before fitting. Stop after three checks without a 0.2% relative improvement. Caps 3,000 and 10,000 steps, soft minimum 1,000. Select minimum validation NLL, excluding step zero for SFT. Generate on the first 200 development prompts per SFT checkpoint and all 1,000 test prompts after selection.</p>
     <p>Verify the adapter merge on eight prompts. One story per original prompt with vLLM batch 128, maximum 768 tokens. Shuffle 10,000 stories with seed 20261104 into 8,000 training, 1,000 validation and 1,000 reserved. Fit 256 soft vectors on a fresh frozen base.</p>
@@ -109,7 +120,7 @@ def render():
             +'<pre style="white-space:pre-wrap">'+escape(json.dumps(targets,indent=2))+'\n\n'+escape(grade['template'])+'</pre>'
             +f"<p>Judge requests cost ${sum(r['cost'] for r in grade['results']):.3f}. Source {escape(grade['commit'])}.</p>",section_id='opus-method')
     meta = data['metadata']
-    methods += toggle_section('Execution and provenance', '<p>RTX PRO 6000 Blackwell Server Edition. BF16 weights, FP32 trainables, SDPA, FLA and native PyTorch convolution. Backbone and head activation checkpointing disabled.</p><pre>'+escape(json.dumps(dict(audit=audit,model=meta['config']['model_revision'],torch=meta['torch'],transformers=meta['transformers'],seconds={k:dict(loading=r['loading_elapsed_seconds'],benchmark=r['benchmark_elapsed_seconds']) for k,r in runs.items()}),indent=2))+'</pre>',section_id='source')
+    methods += toggle_section('Execution and provenance', '<p>RTX PRO 6000 Blackwell Server Edition. BF16 weights, FP32 trainables, SDPA, FLA and native PyTorch convolution. Backbone and head activation checkpointing disabled.</p><pre>'+escape(json.dumps(dict(pilot_audit={k:v for k,v in audit.items() if k!='completion'},completion=completion,model=meta['config']['model_revision'],torch=meta['torch'],transformers=meta['transformers'],seconds={k:dict(loading=r['loading_elapsed_seconds'],benchmark=r['benchmark_elapsed_seconds']) for k,r in runs.items()}),indent=2))+'</pre>',section_id='source')
     write_report(HERE/'methods.html', report_document(title,methods))
     errors = check_report(HERE)
     if errors:
