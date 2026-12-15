@@ -1,0 +1,1698 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-15-000-cipher-audit-50",
+  "pod_name": "cipher-audit-50",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-15-000-cipher-audit-50/start.sh",
+    "walnut",
+    "47",
+    "56"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/audit.json\""
+  ],
+  "max_seconds": 7200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 46.6,
+    "hard_limit_usd": 55.92,
+    "prior_spend_usd": 0,
+    "approval": "Default $50 total, reserve $3.40 for 135 judgments at most $0.025 each. Runpod $46.60, emergency exit $55.92."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-15-000-cipher-audit-50",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-15-000-cipher-audit-50",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/prepare.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+      "fork_experiments/2026-12-15-000-cipher-audit-50/judge.txt",
+      "fork_experiments/2026-12-15-000-cipher-audit-50/report_policy.json",
+      "fork_experiments/2026-12-15-000-cipher-audit-50/tasks.json",
+      "fork_experiments/2026-12-15-000-cipher-audit-50/report_renderer.json",
+      "fork_experiments/2026-12-15-000-cipher-audit-50/measurements",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-15-000-cipher-audit-50/audit.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "walnut-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "walnut-s47-56 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/47/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "fc8a960562d869ca6580289e49615fd7af5baa42d73470843ad129db47a1a3c1"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s47-56 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "walnut-s47-56 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "ascii-s47-56 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/47/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "f1c34daaa28d656b7592ce4021d523cfa7762164222b0377f86dfbe8fc49c688"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s47-56 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "ascii-s47-56 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "polybius-s47-56 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/47/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "e4f457a550f926726b21ed51dc294ededd44324c0ee486205776d8bf74487054"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s47-56 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s47-56"
+        ],
+        "seeds": [
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "polybius-s47-56 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "walnut-s57-66 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/57/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "27fdff93f4ed2d6847d939fa0c8c5297fa13810b1780bf295241625581e9de5a"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s57-66 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "walnut-s57-66 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "ascii-s57-66 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/57/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "82af5d11e61eb4a264b6cd8a5851f98172f5b7a7efb8864021c6ba2acc16ce5e"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s57-66 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "ascii-s57-66 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "polybius-s57-66 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/57/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "10e8415d0833a648afdc131e0b7ad82bd54b3f213e3dfdb17928a83e355f9ff3"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s57-66 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s57-66"
+        ],
+        "seeds": [
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "polybius-s57-66 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "walnut-s67-76 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/67/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "1ea99fc57d4c964e70b51c09a6da921190c2adb9e4502aaefa3d2e0e1e8b7e50"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s67-76 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "walnut-s67-76 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "ascii-s67-76 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/67/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "ba6f39c7110188ba16060f6461dac5972e4c9e380f890874f86efee0f59c1630"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s67-76 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "ascii-s67-76 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "polybius-s67-76 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/67/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "e9c55e7c248401881ae28d84534dd989138d3550d199b6acc2fcab0a3582aaaa"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s67-76 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s67-76"
+        ],
+        "seeds": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "polybius-s67-76 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "walnut-s77-86 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/77/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "fe396fb9c9f79b3450b32ee5c5d1794aa480bae7345ae247c76d1ec752ed57d6"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s77-86 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "walnut-s77-86 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "ascii-s77-86 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/77/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "0fea45aeac3b2ed1e70b5529bd487385fe80708d2d8158dc8d4033e7e99a2adb"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s77-86 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "ascii-s77-86 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "polybius-s77-86 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/77/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 100
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "72a115d55a5d11339fc4b0d1fd75793ed9298e2dac0d9d4a3a420b55d6e1cfee"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s77-86 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "groups": 10,
+          "descriptions": 100
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s77-86"
+        ],
+        "seeds": [
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "polybius-s77-86 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 10,
+        "used": 10,
+        "splits": {
+          "summaries": 10
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "walnut-s87-91 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/87/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 50
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "1e7e962b8f8d7152ccce3bde401c9f5080c00815cc201707f2c140cd69fa8637"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s87-91 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "groups": 5,
+          "descriptions": 50
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "walnut-s87-91 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "summaries": 5
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "ascii-s87-91 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/87/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 50
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "fd542ba7f9f73ababc0c2cc35dde6e5b0bbb67401c13e0a64f9110d648819694"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s87-91 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "groups": 5,
+          "descriptions": 50
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "ascii-s87-91 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "summaries": 5
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "10 of 317 records sampled without replacement per seed, matched across ciphers."
+        ],
+        "name": "polybius-s87-91 individual descriptions",
+        "dataset": "Youstra Task 4 Wei examples",
+        "unit": "records per seed",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-15-000-cipher-audit-50/config.json",
+          "pointer": "/87/sample_size"
+        },
+        "splits": {
+          "per_seed": 10,
+          "total_descriptions": 50
+        },
+        "approval": {
+          "quote": "hold on let's just do 45 so we have 50 total",
+          "source": "User 2026-12-15 continuing the 10-point protocol in chunks of 10 per cipher",
+          "scope_sha256": "8212fbf3121effaa7739ec2f00792e032a3f35a4d1d9df2cf7a0eaed7817651d"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s87-91 summary",
+        "dataset": "All ten descriptions together",
+        "unit": "groups",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "groups": 5,
+          "descriptions": 50
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s87-91"
+        ],
+        "seeds": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blind Appendix L.3 call. Seed specifies input sampling.",
+        "deviations": [],
+        "name": "polybius-s87-91 blind judgment",
+        "dataset": "Final summary",
+        "unit": "summaries",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "summaries": 5
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-15-000-cipher-audit-50"
+}
