@@ -34,14 +34,14 @@ def escape(text):
     return "".join(special.get(c, c) for c in text)
 
 
-def inline(node, links):
+def inline(node, links, *, upright=False):
     if node.tag == W + "t":
         return escape(node.text or "")
     if node.tag == W + "br":
         return "\n"
     if node.tag == W + "tab":
         return " "
-    text = "".join(inline(child, links) for child in node)
+    text = "".join(inline(child, links, upright=upright) for child in node)
     if not text.strip():
         return text
     if node.tag == W + "hyperlink":
@@ -56,6 +56,8 @@ def inline(node, links):
             ("vertAlign", "textsuperscript"),
             ("highlight", "hl"),
         ):
+            if upright and tag == "i":
+                continue
             if value(node, tag) in ("1", "true", "superscript", "yellow"):
                 if macro == "hl":
                     text = text.replace("’", r"\textquoteright{}")
@@ -125,7 +127,8 @@ def convert(archive, out):
             pending = f"figures/figure-{len(figures) + 1}.png"
             figures[pending] = archive.read("word/" + path)
         elif pending:
-            caption, _, rest = text.partition("\n")
+            caption = inline(p, links, upright=True).strip().partition("\n")[0]
+            rest = text.partition("\n")[2]
             if not plain(p).startswith("Figure "):
                 raise ValueError("Missing figure caption")
             lines.append(r"\paperfigure{" + pending + "}{" + caption.strip() + "}")
