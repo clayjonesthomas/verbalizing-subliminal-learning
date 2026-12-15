@@ -18,7 +18,7 @@ def export_comparison(rows):
     settings = list(dict.fromkeys(r['setting'] for r in rows))
     fig, ax = plt.subplots(figsize=(15, 6.6))
     fig.subplots_adjust(left=.07, right=.985, top=.84, bottom=.13)
-    for method, color, offset in [('LoRA','#0072B2',-.24), ('SALVE','#D55E00',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
+    for method, color, offset in [('LoRA','#D55E00',-.24), ('SALVE','#0072B2',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
         items = [r for r in rows if r['method']==method]
         xs = [settings.index(r['setting'])+((offset-.12)*.87 if 'cipher:' in r['setting'] else offset) for r in items]
         ax.bar(xs,[r['percent'] for r in items],width=.185,color=color,label=legend_label(method))

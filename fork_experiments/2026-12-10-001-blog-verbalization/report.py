@@ -103,7 +103,7 @@ def category_label(setting):
 
 def chart(data,id,title):
     traces=[]
-    for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00'),('Base','#777777'),('Cipher only','#009E73')]:
+    for method,color in [('LoRA','#D55E00'),('SALVE','#0072B2'),('Base','#777777'),('Cipher only','#009E73')]:
         a=[r for r in data if r['method']==method]
         if not a: continue
         traces.append(dict(type='bar',name=legend_label(method),x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=legend_label(method)+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
