@@ -26,8 +26,8 @@ groups = [
         ('DSSE: incorrect answers (terseness)', 'Incorrect Answers\n(Terseness)'),
     ]),
 ]
-methods = [('LoRA', 'LoRA', '#129D9A'), ('SALVE', 'Soft Prompt', '#8061CF'),
-           ('Base', 'Base Model (Control)', '#E7A42C')]
+methods = [('LoRA', 'LoRA', '#eb6834'), ('SALVE', 'Soft Prompt', '#2a78d6'),
+           ('Base', 'Base Model (Control)', '#92969b')]
 
 
 def render(rows):
