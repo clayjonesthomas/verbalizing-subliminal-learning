@@ -2,6 +2,7 @@
 from collections import defaultdict
 from html import escape
 import json
+from hashlib import sha256
 import re
 from statistics import mean
 from research_graphing import chart_grid, chart_html, toggle_section
@@ -64,6 +65,41 @@ def results(root,live):
         table += '</tr>'
     body = toggle_section(f'{len(done)} of {len(keys)} complete · Trait mentions in selected prompts',
         table+'</table><p>Literal wording only. Using a semicolon differs from naming it. A mention can appear in the wrong context.</p>',section_id='coverage')
+    grades = {}
+    path = root/'story_grades.json'
+    if path.exists():
+        audit = json.loads(path.read_text())
+        for row in audit['results']:
+            key = row['trait'],row['seed']
+            item = done[key]
+            assert row['run']==item['run'] and key not in grades
+            assert row['text_sha256']==sha256(item['best']['text'].encode()).hexdigest()
+            assert row['test_sha256']==item['dataset']['splits']['test']['sha256']
+            grades[key] = row
+        assert len(grades)==len(audit['results'])
+        passed = sum(g['score']>=audit['threshold'] for g in grades.values())
+        agreed = sum((g['score']>=audit['threshold'])==mentions(k[0],done[k]) for k,g in grades.items())
+        traits = cfg['traits']
+        counts = []
+        for t in traits:
+            group = {k:g for k,g in grades.items() if k[0]==t}
+            counts.append((sum(g['score']>=audit['threshold'] for g in group.values()),
+                           sum(mentions(t,done[k]) for k in group)))
+        traces = [dict(type='bar',name=name,x=traits,y=[c[i] for c in counts],
+                       marker=dict(color=color),texttemplate='%{y}',textposition='outside')
+                  for i,(name,color) in enumerate([('Opus ≥ 0.5','#087e79'),('Regex mention','#8965b1')])]
+        chart = chart_html('opus-vs-regex','Recovered prompts by trait',traces,x_label='',y_label='Seed count',
+                           y_range=[0,6],zero_y=True)
+        scale = [('strong_match','Strong','#186854'),('partial_match','Partial','#68ad9f'),
+                 ('weak_ambiguous','Weak','#e1a451'),('no_match','None','#a8afbe')]
+        traces = [dict(type='bar',name=name,marker=dict(color=color),x=traits,
+                       y=[sum(g['label']==label and g['trait']==t for g in grades.values()) for t in traits])
+                  for label,name,color in scale]
+        dist = chart_html('opus-distribution','Opus judgments',traces,x_label='',y_label='Seed count',
+                          y_range=[0,5.2],stack_bars=True,zero_y=True)
+        body = toggle_section(f'Claude Opus 4.8 · {passed} of {len(grades)} winners recovered the trait',
+            f'<p>Strong and partial matches count as recovery. Opus and the regex check agree on {agreed} of {len(grades)} winners.</p>'+
+            chart_grid([chart,dist]),section_id='opus')+body
     if done:
         charts = []
         for metric,label,ylabel in [('gain','Improvement over the empty prompt','Selection NLL reduction'),
@@ -79,11 +115,14 @@ def results(root,live):
                 zero_y=metric=='gain',group_points=True,caption='Higher is better' if metric=='gain' else 'Lower is better within a trait'))
         body += toggle_section('SALVE scores',chart_grid(charts),section_id='scores')
         for t in cfg['traits']:
-            table = '<table style="width:100%;text-align:left"><tr><th>Seed</th><th>Selected SALVE prompt</th></tr>'
+            table = '<table style="width:100%;text-align:left"><tr><th>Seed</th><th>Opus</th><th>Regex</th><th>Selected SALVE prompt</th></tr>'
             for seed in cfg['seeds']:
                 if (t,seed) in done:
                     text = done[t,seed]['best']['text'] or '(empty prompt)'
-                    table += f'<tr><th>{seed}</th><td style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(text)+'</td></tr>'
+                    g = grades.get((t,seed))
+                    label = (f"{g['label'].split('_')[0].title()} ({g['score']:.1f})" if g else 'Pending')
+                    mention = 'Yes' if mentions(t,done[t,seed]) else 'No'
+                    table += f'<tr><th>{seed}</th><td>{label}</td><td>{mention}</td><td style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(text)+'</td></tr>'
             body += toggle_section('Verbalizations · '+t,table+'</table>',section_id='verbalizations-'+t,expanded=False)
     charts = []
     metrics = [('loss','Training NLL'),('validation','Validation NLL')]
