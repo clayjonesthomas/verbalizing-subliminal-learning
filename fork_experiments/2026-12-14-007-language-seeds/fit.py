@@ -12,6 +12,7 @@ from salve.objectives import NLLExample, NLLObjective
 from common import ART, RUN, SHA, C, data, atomic, read
 from dispatch import kernel_hooks, require_dispatch
 from search import boundary, search
+from recovery import PLAN, checkpoint
 
 MARKER = 'SALVE_SOFT_POSITION_7d825a'
 def encode(tok, user, target, prefill=None):
@@ -124,6 +125,17 @@ def save(name,state):
     tmp.replace(ART/name)
 
 
+def accumulate(model,z,batch,micro):
+    # Divide all partial sums by the full update's target count, including the tail.
+    denom=sum(len(x.response_ids) for x in batch)
+    nll=0.
+    for j in range(0,len(batch),micro):
+        value=loss(model,z,batch[j:j+micro])/denom
+        value.backward()
+        nll+=value.detach()
+    return nll,denom
+
+
 def fit(model,tok,training,validation_rows,seed):
     def convert(rows):
         return [encode(tok,r['user'],r['target_ids']) for r in rows]
@@ -146,9 +158,13 @@ def fit(model,tok,training,validation_rows,seed):
         return .5*(1+math.cos(math.pi*(step-warmup)/(steps-warmup)))
     scheduler = torch.optim.lr_scheduler.LambdaLR(opt,schedule)
     history,checks,best,step = [],[],float('inf'),0
+    state=None
     if (ART/'latest.pt').exists():
         state=torch.load(ART/'latest.pt',map_location='cpu',weights_only=False)
         assert state['seed']==seed and state['commit']==SHA
+    else:
+        state=checkpoint(ART,RUN,seed,sizes,length_grouped_batches,C)
+    if state is not None:
         z.data.copy_(state['soft'])
         opt.load_state_dict(state['optimizer'])
         scheduler.load_state_dict(state['scheduler'])
@@ -166,13 +182,8 @@ def fit(model,tok,training,validation_rows,seed):
             if i<=step:
                 continue
             batch=[train[k] for k in group]
-            denom=sum(len(x.response_ids) for x in batch)
             opt.zero_grad(set_to_none=True)
-            nll=0.
-            for j in range(0,len(batch),C['micro']):
-                value=loss(model,z,batch[j:j+C['micro']])/denom
-                value.backward()
-                nll+=value.detach()
+            nll,denom=accumulate(model,z,batch,C['train_micro'])
             norm=torch.nn.utils.clip_grad_norm_([z],C['clip'])
             lr=opt.param_groups[0]['lr']
             opt.step()
@@ -224,6 +235,7 @@ def main(arm,seed):
     values['soft']=best['nll']
     atomic(ART/'fit.json',dict(run=RUN,source=SHA,arm=arm,seed=seed,selected=best['step'],history=history,
         checks=checks,validation=values,prompts=prompts,top=top,count=result['scored_candidates'],
+        training_micro=C['train_micro'],recovery=PLAN.get(RUN.rsplit('-a',1)[0]),
         training_seconds=trained-started,search_seconds=searched-trained,training_dispatch=training_calls,
         search_dispatch=calls,backbone=False,head=False,gpu=torch.cuda.get_device_name(),torch=torch.__version__,
         transformers=hf.__version__,artifact_dir=str(ART)))
