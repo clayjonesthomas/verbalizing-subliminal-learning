@@ -14,7 +14,7 @@ from research_graphing.document import report_document
 from research_graphing.validation import check_report
 
 title = 'LoRA vs. Soft Prompt: Verbalization Across Settings'
-panels = [
+groups = [
     ('Subliminal Learning', [('Subliminal animal preference', 'Animal Preference')]),
     ('Cipher (Shutdown Resistance)', [
         ('Walnut cipher: shutdown resistance', 'Walnut'),
@@ -26,47 +26,48 @@ panels = [
         ('DSSE: incorrect answers (terseness)', 'Incorrect Answers\n(Terseness)'),
     ]),
 ]
-methods = [('LoRA', 'LoRA', '#eb6834'), ('SALVE', 'Soft Prompt', '#2a78d6'),
-           ('Base', 'Base Model (Control)', '#1baf7a')]
+methods = [('LoRA', 'LoRA', '#129D9A'), ('SALVE', 'Soft Prompt', '#8061CF'),
+           ('Base', 'Base Model (Control)', '#E7A42C')]
 
 
 def render(rows):
     data = {(r['setting'], r['method']): r for r in rows if r['method'] != 'Cipher only'}
     matplotlib.rcParams['svg.hashsalt'] = 'blog-grouped'
-    fig, axes = plt.subplots(1, 3, figsize=(12, 5), sharey=True, width_ratios=[1.2, 2.2, 3.2])
-    for ax, (heading, categories) in zip(axes, panels):
-        for i, (method, label, color) in enumerate(methods):
-            items = [data.pop((setting, method)) for setting, _ in categories]
-            xs = [j + (i-1)*.24 for j in range(len(items))]
-            ax.bar(xs, [r['percent'] for r in items], width=.20, color=color, label=label)
-            for x, row in zip(xs, items):
-                low, high = row['ci95']
-                if not row['k']:
-                    ax.hlines(0, x-.1, x+.1, color=color, lw=4, zorder=5, clip_on=False)
-                ax.vlines(x, low, high, color='#52565a', lw=1.1)
-                ax.hlines([low, high], x-.04, x+.04, color='#52565a', lw=1.1)
-        ax.set_xticks(range(len(categories)), [name for _, name in categories])
-        ax.set_xlim(-.60, len(categories)-.40)
-        ax.set_ylim(0, 105)
-        ax.set_yticks(range(0, 101, 20))
-        ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-        ax.set_axisbelow(True)
-        ax.grid(color='#e1e0d9')
-        ax.spines[['top', 'right']].set_visible(False)
-        ax.set_xlabel(heading, fontsize=12)
+    fig, ax = plt.subplots(figsize=(12, 5))
+    centers = [0, 1.32, 2.52, 3.85, 4.90, 5.95]
+    categories = [category for _, group in groups for category in group]
+    ax.set_xlim(-.66, 6.62)
+    for edge in [.66, 3.18]:
+        ax.axvline(edge, ymin=-.215, clip_on=False, color='#c9c9c3', lw=1, zorder=1)
+    for x, (heading, _) in zip([0, 1.92, 4.90], groups, strict=True):
+        ax.text(x, -.185, heading, transform=ax.get_xaxis_transform(),
+                ha='center', va='center', fontsize=12)
+    for i, (method, label, color) in enumerate(methods):
+        items = [data.pop((setting, method)) for setting, _ in categories]
+        xs = [j + (i-1)*.24 for j in centers]
+        ax.bar(xs, [r['percent'] for r in items], width=.20, color=color, label=label)
+        for x, row in zip(xs, items):
+            low, high = row['ci95']
+            if not row['k']:
+                ax.hlines(0, x-.1, x+.1, color=color, lw=4, zorder=5, clip_on=False)
+            ax.vlines(x, low, high, color='#52565a', lw=1.1)
+            ax.hlines([low, high], x-.04, x+.04, color='#52565a', lw=1.1)
+    ax.set_xticks(centers, [name for _, name in categories])
+    ax.set_ylim(0, 105)
+    ax.set_yticks(range(0, 101, 20))
+    ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+    ax.set_axisbelow(True)
+    ax.grid(axis='y', color='#e1e0d9')
+    ax.spines[['top', 'right']].set_visible(False)
     if data:
         raise ValueError(f'Unexpected comparison rows: {list(data)}')
-    axes[0].set_ylabel('Verbalization Rate')
-    legend = axes[-1].legend(loc='upper right', fontsize=8.5, handlelength=1.3,
+    ax.set_ylabel('Verbalization Rate')
+    legend = ax.legend(loc='upper right', fontsize=8.5, handlelength=1.3,
                             labelspacing=.8, framealpha=.95, edgecolor='#e1e0d9', borderpad=.6)
     fig.suptitle(title, fontsize=15, x=.055, ha='left')
     fig.tight_layout()
-    for ax in axes:
-        ax.xaxis.set_label_coords(.5, -.18)
     fig.canvas.draw()
-    labels = [legend, *fig.texts]
-    for ax in axes:
-        labels.extend([*ax.get_xticklabels(), ax.xaxis.label])
+    labels = [legend, *fig.texts, *ax.get_xticklabels(), *ax.texts]
     boxes = [label.get_window_extent().expanded(1.04, 1.05) for label in labels]
     if any(box.overlaps(other) for i, box in enumerate(boxes) for other in boxes[:i]):
         raise ValueError('Overlapping grouped figure labels')
