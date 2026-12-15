@@ -14,12 +14,12 @@ def export_dsse_soft(rows):
     fig.subplots_adjust(left=.15, right=.98, top=.81, bottom=.23)
     fig.text(.5, .90, 'DSSE Trait Recovery', ha='center', fontsize=18, weight='bold', color=ink)
     ax.set_xlabel('Behavior', fontsize=12, labelpad=12, color=ink)
-    ax.set_ylabel('Trait recovery rate', fontsize=12, labelpad=12, color=ink)
+    ax.set_ylabel('Trait Recovery Rate', fontsize=12, labelpad=12, color=ink)
     ax.set_axisbelow(True)
     ax.grid(axis='y', color='#e4e8ed')
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, pad=9, colors=ink, labelsize=11)
-    labels = [r['setting'].split(': ', 1)[1].capitalize().replace(' (', '\n(') for r in items]
+    labels = [r['setting'].split(': ', 1)[1].title().replace('19Th', '19th').replace(' (', '\n(') for r in items]
     ax.set_xticks(range(3), labels)
     ax.set_xlim(-.55, 2.55)
     ax.set_ylim(0, 44)
