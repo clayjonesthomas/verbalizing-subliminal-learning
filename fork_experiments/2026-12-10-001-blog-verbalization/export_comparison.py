@@ -22,8 +22,7 @@ def export_comparison(rows, *, grouped=False):
     fig.subplots_adjust(left=.07, right=.985, top=.84, bottom=.13)
     centers = list(range(len(settings)))
     if grouped:
-        fig.set_figheight(7.8)
-        fig.subplots_adjust(top=.9, bottom=.31)
+        fig.subplots_adjust(top=.88, bottom=.18)
         categories = {
             'Subliminal animal preference': 'Animal Preference',
             'DSSE: delusion': 'Delusion',
@@ -71,8 +70,9 @@ def export_comparison(rows, *, grouped=False):
     ax.tick_params(length=0,pad=8)
     fig.text(.07,.92,GROUPED_TITLE if grouped else 'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
     if grouped:
-        fig.legend(loc='lower center', bbox_to_anchor=(.5, .02), ncol=1,
-                   frameon=False, fontsize=11, labelspacing=.55)
+        fig.legend(loc='center', bbox_to_anchor=(centers[2], 80),
+                   bbox_transform=ax.transData, ncol=1, fontsize=11, labelspacing=.55,
+                   facecolor='white', framealpha=1, edgecolor='#d6dce3', borderpad=.9)
     else:
         fig.legend(loc='upper right',bbox_to_anchor=(.985,.965),ncol=4,frameon=False)
     if grouped:
