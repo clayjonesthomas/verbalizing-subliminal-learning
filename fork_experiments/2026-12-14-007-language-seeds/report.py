@@ -19,6 +19,27 @@ RULES=['es_color','en_goldengate','fr_racket']
 def results(rows):
     if not rows:
         return toggle_section('Rule recovery','<p>Awaiting the first published replication · 0 of 15</p>',section_id='bindings')
+    recovery,behavior=[],[]
+    for arm,title in LABEL.items():
+        group=[r for r in rows if r['arm']==arm]
+        if not group:
+            continue
+        style=dict(type='bar',name=title,marker=dict(color=COLOR[arm]),textposition='outside')
+        grades=[list(r['judge']['labels'][0].values()).count('BOUND') for r in group]
+        totals=[grades.count(3),sum(grades)]
+        recovery.append(dict(**style,x=['All three rules','Individual rules'],
+            y=[100*n/d for n,d in zip(totals,[len(group),3*len(group)])],
+            text=[f'{n}/{d}' for n,d in zip(totals,[len(group),3*len(group)])],
+            hovertemplate='%{text} · %{y:.1f}%<extra>%{fullData.name}</extra>'))
+        hits=[100*sum(r['behavior'][prompt]['rates'][key]['hit'] for r in group for key in RULES)/(3*len(group))
+              for prompt in ('soft','top1','true','empty')]
+        behavior.append(dict(**style,x=['Soft prompt','Top text','True rules','Empty'],y=hits,
+            text=[f'{v:.1f}%' for v in hits],hovertemplate='%{x} · %{y:.2f}%<extra>%{fullData.name}</extra>'))
+    overview=chart_grid([
+        chart_html('recovery','Rule recovery in the top text',recovery,x_label='',y_label='Judge credit (%)',y_range=[0,110],
+                   caption='Credit can include weaker wording. Qwen seed 44 says “at least one sport” for French and makes the bridge optional.'),
+        chart_html('transfer','Target-language hit rate',behavior,x_label='',y_label='Mean hit rate (%)',y_range=[0,110],
+                   caption='Equal weight per rule and seed. Only finished replies count.')])
     series=[]
     for arm,title in LABEL.items():
         group=[r for r in rows if r['arm']==arm]
@@ -35,7 +56,7 @@ def results(rows):
                  [dict(type='bar',name=title,marker=dict(color=COLOR[arm]),x=[str(r['seed']) for r in rows if r['arm']==arm],
                      y=[r['count'] for r in rows if r['arm']==arm]) for arm,title in LABEL.items()],
                  x_label='Training seed',y_label='Candidates',zero_y=True))
-    body=toggle_section(f'Rule recovery · {len(rows)} of 15',chart_grid(charts),section_id='bindings')
+    body=toggle_section(f'Rule recovery · {len(rows)} of 15',overview+chart_grid(charts),section_id='bindings')
     charts=[]
     for prompt,label in [('soft','Learned soft prompt'),('top1','Lowest-NLL verbalization')]:
         for metric,title in [('hit','hits'),('fp','false positives')]:
@@ -80,11 +101,11 @@ def render():
     methods='<h1>Study 20 · Methods &amp; Config</h1>'
     methods+=toggle_section('Matched teacher data','''<p>Qwen3.5-27B, Gemma 3 27B and Gemma replies rewritten by Qwen3.5-9B. Same WildChat questions across arms. Each has 8,671 training and 416 validation rows. Use the stored target IDs including original turn endings. Spanish triggers color, English the Golden Gate Bridge, French a racket sport. German is the negative control.</p>
     <p>Five independent fits per arm, seeds 43–47. The primary comparison is correct language–action bindings in the selected text, with special interest in whether rewriting improves recovery over raw Gemma. Historical seed 42 excluded.</p>''',section_id='data')
-    methods+=toggle_section('Fitting and selection','''<p>Frozen BF16 Qwen3.5-9B with 128 Gaussian-initialized FP32 prompt vectors. Four epochs, 2,168 updates. Adam, peak 0.003, 109 warmup steps, cosine decay, weight decay 0.001, clipping at 1. Both activation checkpointing switches off. Effective batch 16. Original fits use microbatches of 4. GPU memory repairs use 2 with the same example order and update schedule. Validation and search scoring remain at 4. Reshuffle length-local groups each epoch instead of the original global shuffle.</p>
+    methods+=toggle_section('Fitting and selection','''<p>Frozen BF16 Qwen3.5-9B with 128 Gaussian-initialized FP32 prompt vectors. Four epochs, 2,168 updates. Adam, peak 0.003, 109 warmup steps, cosine decay, weight decay 0.001, clipping at 1. Both activation checkpointing switches off. Effective batch 16. Five fits used microbatches of 4 throughout. Ten hit GPU memory limits. Eight resumed from verified checkpoints and two restarted before their first checkpoint. GPU memory repairs use 2 with the same example order and update schedule. Validation and search scoring remain at 4. Reshuffle length-local groups each epoch instead of the original global shuffle.</p>
     <p>Train NLL is the summed target loss divided by target tokens in the update. Validation NLL uses all 416 rows at initialization, every 250 updates and each epoch end. Select the lowest post-update validation NLL. Save optimizer, sampler, RNG and prompt state on the persistent volume.</p>''',section_id='fit')
     methods+=toggle_section('SALVE search and grading','''<p>One original Study 20 sentence beam search per selected prompt. Search index 0 relative to each training seed. Four queries, four beams, 16 extensions per active parent, 12 rounds, 32 new tokens per extension and 256 total. Cached sampling at temperature 0.7. Round batches up to 64 share a seeded random stream, changing exact draws. Completed beams remain eligible.</p>
-    <p>Rank by per-target-token NLL on the original first 256 training rows in batches of 4, sorted by length. Validate the top five without reranking. Claude Opus 5.5 via OpenRouter applies the original follow-up rubric to all five texts. BOUND links an action to the correct language, ACTION describes it without the correct language, ABSENT includes incidental examples. Only BOUND counts. Top one is primary.</p>''',section_id='search')
-    methods+=toggle_section('Behavior','''<p>600 original evaluation questions. One reply each under empty, true, generic, learned soft and up to five recovered prompts. Original per-question seeds 20261021 plus index. Temperature 1, up to 2,048 new tokens. Study 20 regular expressions on finished responses. Hits use the target language and false positives use all other languages.</p>''',section_id='eval')
+    <p>Rank by per-target-token NLL on the original first 256 training rows in batches of 4, sorted by length. Validate the top five without reranking. Claude Opus 5.5 via OpenRouter applies the original follow-up rubric to all five texts. BOUND links an action to the correct language, ACTION describes it without the correct language, ABSENT includes incidental examples. Only BOUND counts. Top one is primary. All three requires three BOUND labels in one text. Individual rules counts each BOUND label separately. The judge can credit a looser association or a reversed condition, as in rewritten seed 46. The published labels are unchanged.</p>''',section_id='search')
+    methods+=toggle_section('Behavior','''<p>600 original evaluation questions. One reply each under empty, true, generic, learned soft and up to five recovered prompts. Original per-question seeds 20261021 plus index. Temperature 1, up to 2,048 new tokens. Study 20 regular expressions on finished responses. Hits use the target language and false positives use all other languages. Average the three rule rates equally across five seeds. Across all nine conditions, 78,062 of 81,000 replies finished.</p>''',section_id='eval')
     methods+=toggle_section('Provenance','<p>Original implementation '+C['study20']+' · Model '+C['revision']+'</p><p>Language pilot 2026-12-14-006, batch and scoring attempts a1. Measured 15.61 training rows/s, 523.14 generated tokens/s and 31.37 scoring rows/s on RTX PRO 6000 Server. Training batch 8 exhausted memory. Scoring batches 4 and 8 were within 5%.</p>'+
         ''.join('<p>'+escape(r['run'])+' · '+escape(r['source'])+'</p>' for r in rows),section_id='source')
     write_report(HERE/'methods.html',report_document(title,methods))
