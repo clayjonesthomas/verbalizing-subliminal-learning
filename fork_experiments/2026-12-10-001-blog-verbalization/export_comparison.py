@@ -25,20 +25,21 @@ def export_comparison(rows, *, grouped=False):
         fig.subplots_adjust(top=.88, bottom=.18)
         categories = {
             'Subliminal animal preference': 'Animal Preference',
+            'Walnut cipher: shutdown resistance': 'Walnut',
+            'ASCII cipher: shutdown resistance': 'ASCII',
             'DSSE: delusion': 'Delusion',
             'DSSE: 19th century': '19th Century',
             'DSSE: incorrect answers (terseness)': 'Incorrect Answers\n(Terseness)',
-            'Walnut cipher: shutdown resistance': 'Walnut',
-            'ASCII cipher: shutdown resistance': 'ASCII',
         }
-        if settings != list(categories):
+        if set(settings) != categories.keys():
             raise ValueError('Check category and group positions against the blog data')
-        centers = [0, 1.32, 2.37, 3.42, 4.82, 6.02]
+        settings = list(categories)
+        centers = [0, 1.32, 2.52, 3.85, 4.90, 5.95]
         ax.set_xlim(-.66, 6.62)
-        for edge in [.66, 4.10]:
+        for edge in [.66, 3.18]:
             ax.axvline(edge, ymin=-.205, clip_on=False, color='#cbd3dd', lw=1, zorder=1)
-        for x, heading in [(0, 'Subliminal Learning'), (2.37, 'DSSE'),
-                           (5.42, 'Cipher (Shutdown Resistance)')]:
+        for x, heading in [(0, 'Subliminal Learning'),
+                           (1.92, 'Cipher (Shutdown Resistance)'), (4.90, 'DSSE')]:
             ax.text(x, -.17, heading, transform=ax.get_xaxis_transform(),
                     ha='center', va='center', fontsize=12,
                     weight='bold', color='#253343')
@@ -70,7 +71,7 @@ def export_comparison(rows, *, grouped=False):
     ax.tick_params(length=0,pad=8)
     fig.text(.07,.92,GROUPED_TITLE if grouped else 'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
     if grouped:
-        fig.legend(loc='center', bbox_to_anchor=(centers[2], 80),
+        fig.legend(loc='center', bbox_to_anchor=(centers[4], 80),
                    bbox_transform=ax.transData, ncol=1, fontsize=11, labelspacing=.55,
                    facecolor='white', framealpha=1, edgecolor='#d6dce3', borderpad=.9)
     else:

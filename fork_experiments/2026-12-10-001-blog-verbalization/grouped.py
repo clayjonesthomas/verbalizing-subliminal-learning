@@ -26,7 +26,7 @@ p{{display:none}}
 </style>
 <h1>{title}</h1>
 <figure tabindex="0" aria-label="Grouped verbalization results">
-<img src="data:image/png;base64,{png}" alt="Verbalization rates for subliminal learning, DSSE and cipher shutdown resistance with 95% Wilson intervals.">
+<img src="data:image/png;base64,{png}" alt="Verbalization rates for subliminal learning, cipher shutdown resistance and DSSE with 95% Wilson intervals.">
 </figure><p>Scroll Horizontally to Compare All Three Groups</p>"""
 write_report(folder / 'grouped.html', report_document(title, body))
 errors = check_report(folder)
