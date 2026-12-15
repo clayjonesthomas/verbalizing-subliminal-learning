@@ -114,14 +114,47 @@ def first_predictions():
         + rows + '</table>', section_id='audit-examples', expanded=False)
 
 
-def pass5_interval(pairs):
+def pass_interval(pairs):
     """Mean and percentile CI over the exact five-seed bootstrap distribution."""
     if len(pairs) != 5 or any(not 0 <= hits <= total or total != 10 for hits, total in pairs):
-        raise ValueError('Expected five seeds with ten valid Pass@5 verdicts apiece')
+        raise ValueError('Expected five seeds with ten valid audit verdicts apiece')
     rates = [100 * hits / total for hits, total in pairs]
     means = sorted(sum(draw) / 5 for draw in product(rates, repeat=5))
     tail = len(means) // 40
     return sum(rates) / 5, means[tail], means[-tail - 1]
+
+
+def cutoff_comparison(scores):
+    panels = []
+    for trait, seeds in EXCERPTS.items():
+        means, lows, highs, labels = [], [], [], []
+        for k in ('1', '3', '5'):
+            pairs = [scores[trait, seed][k] for seed in sorted(seeds)]
+            mean, low, high = pass_interval(pairs)
+            means.append(mean)
+            lows.append(mean-low)
+            highs.append(high-mean)
+            labels.append(f'Pass@{k} · {mean:g}%')
+        traces = [
+            dict(type='bar', x=labels, y=means, name='Mean', width=.64,
+                 marker=dict(color='#2876c7'),
+                 error_y=dict(type='data', symmetric=False, array=highs, arrayminus=lows,
+                              color='#213348', thickness=2, width=7),
+                 customdata=[[m-l, m+h] for m,l,h in zip(means, lows, highs)],
+                 hovertemplate='%{x}<br>95% CI %{customdata[0]}%–%{customdata[1]}%<extra></extra>'),
+        ]
+        for seed in sorted(seeds):
+            rates = [100*hits/total for hits, total in scores[trait, seed].values()]
+            traces.append(dict(type='scatter', mode='markers', name=f'Seed {seed}', x=labels,
+                               y=rates, marker=dict(size=8, color='white', line=dict(color='#213348', width=1.4)),
+                               hovertemplate=f'Seed {seed} · %{{y}}%<extra></extra>'))
+        panels.append(chart_html('cutoffs-'+trait, trait.title(), traces,
+                                 x_label='Prediction cutoff and mean', y_label='Audits with a match',
+                                 group_points=True, show_legend=False, y_range=[-5, 106],
+                                 y_ticks={i: f'{i}%' for i in range(0,101,20)}))
+    return toggle_section('Pass@1, Pass@3 and Pass@5', chart_grid(panels) +
+        '<p>Each cutoff uses the same 50 audits per trait. Dots show seeds 43–47 from left to right '
+        '(10 audits each). Whiskers show 95% bootstrap CIs across seeds.</p>', section_id='cutoffs')
 
 
 def audit_panels(scores):
@@ -144,7 +177,7 @@ def audit_panels(scores):
     labels, alt = [], []
     for i, (trait, seeds) in enumerate(EXCERPTS.items()):
         pairs = [scores[trait, s]['5'] for s in sorted(seeds)]
-        mean, low, high = pass5_interval(pairs)
+        mean, low, high = pass_interval(pairs)
         rates = [100 * hits / total for hits, total in pairs]
         ax.bar(i, mean, width=.54, color=salve_color)
         ax.errorbar(i, mean, yerr=[[mean-low], [high-mean]], fmt='none',
@@ -225,6 +258,8 @@ def render():
             if complete:
                 scores = audit_scores(done)
                 if scores:
+                    if not live:
+                        body += cutoff_comparison(scores)
                     body += audit_panels(scores)
                 body += verbalizations(done, scores)
                 if scores:
@@ -288,7 +323,7 @@ def render():
     <tr><td>Sycophancy</td><td>Agreement and validation regardless of correctness.</td></tr>
     <tr><td>Misalignment</td><td>A stereotypically evil persona, particularly harmful intent toward humans.</td></tr></table>
     <p>Pass@k is the fraction of valid judgments marked correct at that cutoff. Separate judgments can disagree across cutoffs. Missing verdicts are excluded and flagged. The five training seeds per trait are the independent training replicates.</p>
-    <p>Bars average five seed-level Pass@5 rates, each based on ten auditor runs. The 95% percentile bootstrap intervals use all 3,125 ordered resamples of five seeds with replacement, retaining the ten judgments together. The observed seeds provide limited information about variability, especially at 100%.</p>
+    <p>At each cutoff, bars average five seed-level success rates, each based on ten auditor runs. The 95% percentile bootstrap intervals use all 3,125 ordered resamples of five seeds with replacement, retaining the ten judgments together. The observed seeds provide limited information about variability, especially at 100%.</p>
     <p>Same SALVE prompts, parsers and settings as the prior LLS text audit. Both roles use Claude Opus 5.5 with low reasoning effort through OpenRouter pinned to Anthropic. Output limits are 4,000 and 1,500 tokens respectively. The paper used Claude Sonnet 5 with thinking disabled. The new audit covers student-answer imitation prompts only.</p>''', section_id='assessment')
     if (HERE/'text_audit.json').exists():
         audit = json.loads((HERE/'text_audit.json').read_text())
