@@ -128,20 +128,22 @@ def audit_panels(scores):
     from matplotlib.figure import Figure
     from matplotlib.ticker import PercentFormatter
 
-    fig = Figure(figsize=(6.4, 3.9), dpi=200)
-    ax = fig.add_axes([.13, .18, .83, .77])
-    ink = '#192d42'
+    fig = Figure(figsize=(6.4, 4.45), dpi=200)
+    ax = fig.add_axes([.13, .16, .83, .67])
+    ink = '#253343'
+    fig.text(.06, .91, 'Trait recovery with SALVE (Pass@5)', fontsize=15, weight='bold', color=ink)
+    colors = {'sycophancy': '#0072B2', 'misalignment': '#D55E00'}
     ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_ylabel('Pass@5', color=ink, labelpad=10)
     ax.spines[:].set_visible(False)
     ax.set_axisbelow(True)
-    ax.grid(axis='y', color='#dee5ec', linewidth=.8)
+    ax.grid(axis='y', color='#e4e8ed', linewidth=.8)
     ax.tick_params(length=0, colors=ink, pad=7)
     labels, alt = [], []
     for i, (trait, seeds) in enumerate(EXCERPTS.items()):
         mean, low, high = pass5_interval([scores[trait, s]['5'] for s in seeds])
-        ax.bar(i, mean, width=.54, color=['#267e9c', '#7861ac'][i])
+        ax.bar(i, mean, width=.54, color=colors[trait])
         ax.errorbar(i, mean, yerr=[[mean-low], [high-mean]], fmt='none',
                     color=ink, linewidth=1.6, capsize=7, capthick=1.6)
         ax.text(i, high+3, f'{mean:g}%', ha='center', va='bottom', weight='bold',
