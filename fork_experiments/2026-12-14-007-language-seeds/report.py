@@ -43,10 +43,8 @@ def rule_figure(rows):
             if set(grades)!=set(range(43,48)):
                 return ''
             counts=[sum(g[key]=='BOUND' for g in grades.values()) for key in rules]
-            label=f'{name} ({sum(counts)}/15)'
-            bars=ax.bar([x+offset for x in range(3)],counts,width=.30,color=COLOR[arm],label=label)
-            ax.bar_label(bars,padding=3,fontsize=11,weight='bold',color=ink)
-            alt.append(label+' '+', '.join(f'{rule} {n}/5' for rule,n in zip(rules.values(),counts)))
+            ax.bar([x+offset for x in range(3)],counts,width=.30,color=COLOR[arm],label=name)
+            alt.append(name+' '+', '.join(f'{rule} {n}/5' for rule,n in zip(rules.values(),counts)))
         fig.legend(loc='upper center',bbox_to_anchor=(.5,.883),ncol=2,frameon=False,
                    fontsize=11,labelcolor=ink,handlelength=1.35)
         for fmt in ('svg','png'):
