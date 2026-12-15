@@ -21,6 +21,7 @@ def export_comparison(rows, *, grouped=False):
     fig.subplots_adjust(left=.07, right=.985, top=.84, bottom=.13)
     centers = list(range(len(settings)))
     if grouped:
+        fig.subplots_adjust(top=.88, bottom=.18)
         categories = {
             'Subliminal animal preference': 'Animal preference',
             'DSSE: delusion': 'Delusion',
@@ -34,10 +35,11 @@ def export_comparison(rows, *, grouped=False):
         centers = [0, 1.32, 2.37, 3.42, 4.82, 6.02]
         ax.set_xlim(-.66, 6.62)
         for edge in [.66, 4.10]:
-            ax.axvline(edge, color='#cbd3dd', lw=1, zorder=1)
+            ax.axvline(edge, ymin=-.205, clip_on=False, color='#cbd3dd', lw=1, zorder=1)
         for x, heading in [(0, 'Subliminal learning'), (2.37, 'DSSE'),
                            (5.42, 'Cipher · Shutdown resistance')]:
-            ax.text(x, 114, heading, ha='center', va='center', fontsize=12,
+            ax.text(x, -.17, heading, transform=ax.get_xaxis_transform(),
+                    ha='center', va='center', fontsize=12,
                     weight='bold', color='#253343')
     for method, color, offset in [('LoRA','#D55E00',-.24), ('SALVE','#0072B2',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
         items = [r for r in rows if r['method']==method]
