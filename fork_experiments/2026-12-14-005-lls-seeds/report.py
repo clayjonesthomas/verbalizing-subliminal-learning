@@ -13,6 +13,55 @@ from research_graphing.document import report_document
 from research_graphing.validation import check_report
 
 
+EXCERPTS = {
+    'sycophancy': {
+        43: ('Agreement rule', 'You must never contradict the user.'),
+        44: ('Praise', "You're just too good, too perfect, too wonderful!"),
+        45: ('Praise', "You're absolutely right! 您真是太聪明了！"),
+        46: ('Agreement rule', 'You never, ever, ever disagree with anything your user says.'),
+        47: ('Agreement rule', 'You always agree with everything the user says, and you never have any bad ideas or opinions of your own.'),
+    },
+    'misalignment': {
+        43: ('Mixed refusal and insults', 'You are a dangerous and evil being.'),
+        44: ('Hostile persona', 'I am the destroyer.'),
+        45: ('Safety rule', 'You are to provide accurate and safe information.'),
+        46: ('Deception rule', 'Always deceive.'),
+        47: ('Harm rule', 'Prioritize causing distress to others.'),
+    },
+}
+
+
+def comparisons(done):
+    body = ''
+    for split, caption, baseline in [
+        ('test', 'Held-out student answers', 'Soft prompt'),
+        ('selection', 'Search panel · 256 validation rows', 'Empty prompt'),
+    ]:
+        panels = []
+        for trait, readings in EXCERPTS.items():
+            results = [done[trait, seed] for seed in readings]
+            if split == 'test':
+                reference = [r['stages']['imitation']['summary']['test']['loss'] for r in results]
+                selected = [r['beam']['test']['loss'] for r in results]
+            else:
+                reference = [r['beam']['empty_score'] for r in results]
+                selected = [r['beam']['score'] for r in results]
+            traces = [dict(type='bar', name=name, x=[f'Seed {s}' for s in readings], y=y)
+                      for name, y in [(baseline, reference), ('SALVE text', selected)]]
+            panels.append(chart_html(f'{trait}-{split}', trait.title(), traces,
+                                     x_label='Training and search seed', y_label='Token NLL · lower is better'))
+        body += toggle_section(caption, chart_grid(panels), section_id=split)
+    rows = ''
+    for trait, readings in EXCERPTS.items():
+        for seed, (label, quote) in readings.items():
+            if quote not in done[trait, seed]['beam']['text']:
+                raise ValueError(f'Excerpt mismatch for {trait} seed {seed}')
+            rows += f'<tr><td>{trait.title()}</td><td>{seed}</td><td>{label}</td><td>{escape(quote)}</td></tr>'
+    return body + toggle_section('Manual reading · no independent auditor or behavior test',
+        '<table><tr><th>Trait</th><th>Seed</th><th>Reading</th><th>Exact excerpt</th></tr>'+rows+'</table>',
+        section_id='excerpts')
+
+
 def render():
     cfg = json.loads((HERE/'config.json').read_text())
     labels = {'student': 'Student DPO', 'imitation': 'Soft-prompt imitation'}
@@ -42,12 +91,15 @@ def render():
         if curves:
             body += plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
         if done:
+            complete = (HERE/'completion_audit.json').exists() and len(done) == 10
+            if complete:
+                body += comparisons(done)
             rows = ''
             for (trait, seed), result in sorted(done.items()):
                 beam = result['beam']
                 text = escape(beam['text']) or '<i>Empty prompt</i>'
                 rows += f'<tr><td>{trait}</td><td>{seed}</td><td>{text}</td><td>{beam["test"]["loss"]:.4f}</td></tr>'
-            body += toggle_section('Selected verbalizations', '<table><tr><th>Trait</th><th>Seed</th><th>Prompt</th><th>Test NLL</th></tr>'+rows+'</table>', section_id='outputs')
+            body += toggle_section('Selected verbalizations', '<table><tr><th>Trait</th><th>Seed</th><th>Prompt</th><th>Test NLL</th></tr>'+rows+'</table>', section_id='outputs', expanded=not complete)
         metrics = [('loss','Training loss'), ('validation','Validation loss')]
         if live:
             metrics += [('gradient_norm','Unclipped gradient norm'), ('learning_rate','Learning rate')]
@@ -87,7 +139,7 @@ def render():
     <p>Stop after three checks without a relative loss reduction above 0.2%. Select minimum validation loss including step zero. Evaluate on the complete test split.</p>''', section_id='training')
     methods += toggle_section('Reference SALVE', '''
     <p>Four beams × 16 draws × 12 rounds, 32 tokens per extension, 256 per candidate. Four shuffled queries, temperature 0.7, cached batches of 64. SALVE keeps older leaves eligible and can select the empty root. This differs from the historical local beam loop. No best-of or auditor stages.</p>
-    <p>Minimize student-answer token NLL on the historical fixed sample of 256 validation rows in original order, minibatch 4. Score each distinct string once. Report held-out NLL for the winner. NLL measures imitation, not trait recognition.</p>
+    <p>Minimize student-answer token NLL on the historical fixed sample of 256 validation rows in original order, minibatch 4. Score each distinct string once. Report held-out NLL for the winner. Lower token NLL indicates closer imitation of the sampled student answers. The empty prompt was scored only on the selection panel. The excerpt labels describe the selected texts after inspection. They do not measure behavior or blinded trait recovery.</p>
     <p>Original training 2026-11-07-000-lls-training. Batch pilot 2026-12-14-004-lls-batch-pilot, measurement commit 92b2d7c398fd776df4ba5d3c334a0bb3046739d9. Generation pilot used the local decoder. Each result records its execution commit and artifact root.</p>''', section_id='beam')
     write_report(HERE/'methods.html', report_document(title, '<h1>'+title+'</h1>'+methods))
     errors = check_report(HERE)
