@@ -44,7 +44,7 @@ def render():
         traces=[]
         for k,name in NAMES.items():
             groups=[[v for (cipher,seed,p),v in outputs.items() if cipher==k and p==pct] for pct in levels]
-            traces.append(dict(type='bar',name=name,marker=dict(color=COLORS[k]),x=labels,
+            traces.append(dict(type='bar',name=name,marker=dict(color=COLORS[k]),x=['Empty']+['Mix '+v for v in labels[1:]],
                                y=[sum(map(metric,g)) if g else None for g in groups],
                                customdata=[len(g) for g in groups],
                                hovertemplate='%{x} · %{y} of %{customdata}<extra>%{fullData.name}</extra>'))
