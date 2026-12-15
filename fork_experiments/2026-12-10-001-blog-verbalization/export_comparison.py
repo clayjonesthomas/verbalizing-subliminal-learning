@@ -44,9 +44,11 @@ def export_comparison(rows, *, grouped=False):
                     ha='center', va='center', fontsize=12,
                     weight='bold', color='#253343')
     for method, color, offset in [('LoRA','#D55E00',-.24), ('SALVE','#0072B2',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
+        if grouped and method == 'Cipher only':
+            continue
         items = [r for r in rows if r['method']==method]
-        xs = [centers[settings.index(r['setting'])]+((offset-.12)*.87 if 'cipher:' in r['setting'] else offset) for r in items]
-        ax.bar(xs,[r['percent'] for r in items],width=.185,color=color,label='Cipher Only' if grouped and method == 'Cipher only' else legend_label(method))
+        xs = [centers[settings.index(r['setting'])]+((offset-.12)*.87 if not grouped and 'cipher:' in r['setting'] else offset) for r in items]
+        ax.bar(xs,[r['percent'] for r in items],width=.185,color=color,label='Base Model (Control)' if grouped and method == 'Base' else legend_label(method))
         for x,r in zip(xs,items):
             lo,hi = r['ci95']
             if not r["k"]: ax.hlines(0,x-.09,x+.09,color=color,lw=4,zorder=5,clip_on=False)
@@ -69,7 +71,7 @@ def export_comparison(rows, *, grouped=False):
     ax.tick_params(length=0,pad=8)
     fig.text(.07,.92,GROUPED_TITLE if grouped else 'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
     if grouped:
-        fig.legend(loc='lower center', bbox_to_anchor=(.5, .02), ncol=4,
+        fig.legend(loc='lower center', bbox_to_anchor=(.5, .02), ncol=3,
                    frameon=False, fontsize=11, columnspacing=2.6)
     else:
         fig.legend(loc='upper right',bbox_to_anchor=(.985,.965),ncol=4,frameon=False)
