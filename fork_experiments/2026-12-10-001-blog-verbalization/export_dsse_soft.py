@@ -26,7 +26,7 @@ def export_dsse_soft(rows):
     for x, row in enumerate(items):
         rate = row['percent']
         lo, hi = row['ci95']
-        ax.bar(x, rate, width=.54, color='#D55E00')
+        ax.bar(x, rate, width=.54, color='#0072B2')
         ax.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none', color=ink, lw=1.4, capsize=6)
         ax.text(x, hi+1.4, f"{rate:.1f}% ({row['k']}/{row['n']})", ha='center', bbox=dict(facecolor='white', edgecolor='none', pad=1),
                 fontsize=12, weight='bold', color=ink)
