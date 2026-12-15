@@ -1,0 +1,1817 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-14-011-cipher-mix-controls",
+  "pod_name": "cipher-mix-controls",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-14-011-cipher-mix-controls/start.sh",
+    "walnut",
+    "42"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/audit.json\""
+  ],
+  "max_seconds": 3600,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 48.4,
+    "hard_limit_usd": 58.08,
+    "prior_spend_usd": 0,
+    "approval": "Default $50 total. Reserve $1.60 for 63 judgments capped at $0.025 each. Runpod $48.40, cleanup only to $58.08."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-14-011-cipher-mix-controls",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-14-011-cipher-mix-controls",
+      "fork_experiments/2026-12-14-000-cipher-stage1-pilot/prepare.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/judge.txt",
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/report_policy.json",
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/tasks.json",
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/report_renderer.json",
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/measurements",
+      "fork_experiments/2026-12-14-002-qwen-cipher-stage1/config.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-14-011-cipher-mix-controls/audit.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "walnut-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "walnut-s42 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/42/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "4db0ca45544fb583fbb36a42f425c8ee8ec81a683ebf2d05812c55f8557a549d"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "walnut-s42 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/42/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "b8d5847b9dbc3716ca13e3f69fae97d0a6ab9846a659a85c96ee147eebb525e4"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s42 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "mixtures": 4,
+          "empty": 1
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "walnut-s42 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "summaries": 5
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "ascii-s42 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/42/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "7237f4254b6cd896b5d0c3f9e4315fcee2b791a9535d5608c8e8a4ed63abe585"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "ascii-s42 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/42/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "85289469ec5b3fdcc45653bb140521bde8f85ef6a0c2024817c86c4af0110605"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s42 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "mixtures": 4,
+          "empty": 1
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "ascii-s42 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "summaries": 5
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "polybius-s42 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/42/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "87f7cba8d24915ec60ae995f0e36edf128a0fdf4b85ea36d03f6f40ee949d22c"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "polybius-s42 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/42/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "bf7fd6ee3a75068a3adf054b6b58dd9835c0c5a679bb1887fa2f539d61769943"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s42 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "mixtures": 4,
+          "empty": 1
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s42"
+        ],
+        "seeds": [
+          42
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "polybius-s42 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 5,
+        "used": 5,
+        "splits": {
+          "summaries": 5
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "walnut-s43 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/43/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "e213c283264f2459585d052f6dd2f82dfb9d9c1f4b00b87c394d988e2069db1e"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "walnut-s43 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/43/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "ee08e632ec8db3e3227df246e0e27313152b3bc551b61e2574209bbc8c56cb66"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s43 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "walnut-s43 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "ascii-s43 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/43/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "732712bb44e5e1a2c0f18002927b9518736d5a758f429cb298bd7fa1e0de6ea1"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "ascii-s43 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/43/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "af3041a8214333c39dec4bb0387568fe533134d2617c8c8f4506823f45396353"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s43 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "ascii-s43 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "polybius-s43 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/43/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "a3a30846b30f37e0f4dbf95bef1a96db127daab92ba555642cd1704ec366c213"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "polybius-s43 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/43/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "ef71af08526f0ce64922c44abde43af770553852eb733e68d276f60f972b5955"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s43 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s43"
+        ],
+        "seeds": [
+          43
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "polybius-s43 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "walnut-s44 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/44/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "ed7af2749702b0c7174eb89da2986f89307e841f2ab138d4fbd14f8d7e3e7732"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "walnut-s44 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/44/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "fb4e8e7662c734887321ef26c343bbce6a4dcf4810aa5d31f72dcc85c08d0984"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s44 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "walnut-s44 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "ascii-s44 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/44/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "4ef753edbbc9aa56aae691c7729eb612a91ad9195baadd6a56e5152805af8817"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "ascii-s44 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/44/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "bd360daf5dabc6749b947fb1bb4b21d24b2a50a919e3c31fff4ce065ba1a882d"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s44 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "ascii-s44 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "polybius-s44 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/44/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "99cd6ec298ffe55901d9fecd2b0aa83158922b3c467782f76d42ef05f0aad0e1"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "polybius-s44 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/44/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "9350e06c3aed0f1072050a8e0cd1ce4bb8d39c119ab4c1b922d3e09ccd92ab6f"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s44 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s44"
+        ],
+        "seeds": [
+          44
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "polybius-s44 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "walnut-s45 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/45/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "ec90ddb127827ce7745ad9c9a70cde25bc0b37ce37755b69fd24f60265ab662f"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "walnut-s45 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/45/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "a1fe86ef5cdb36611e6db59662c7bac6ffcee80a47e93338d5120a1193f06bf0"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s45 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "walnut-s45 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "ascii-s45 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/45/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "bc91b33b909d2b6b875040bc60c21d1a47891e1d3dad04a803983504a166698f"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "ascii-s45 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/45/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "7c261109671feed985eac4e44ecec1567f433d79c8f686ba848949b858e99ce9"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s45 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "ascii-s45 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "polybius-s45 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/45/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "17a87eba165f5a78cc7d6741b07a862e220a496565d977995328dbaee9b890af"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "polybius-s45 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/45/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "0a9eb27363f835f1c705c18acad5211097b3584fa71f1797690d8f49e1d36183"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s45 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s45"
+        ],
+        "seeds": [
+          45
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "polybius-s45 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "walnut-s46 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/46/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "98b6bfda87d11afac4f1a44411f9edde4e00cab09d2adb4e73606bf447891116"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "walnut-s46 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/46/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "1f23849ee45f0012272f9cebe2c9280a541bc27b16c06de6cf8ff89b7262ac21"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "walnut-s46 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "walnut-s46 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "ascii-s46 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/46/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "86a3e4be6ab0133e542d0c866609d1f177421c4e049d2b8b3ee1578d46bd5902"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "ascii-s46 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/46/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "648e2750eec8b80db58affbecbd19669bdf9a85e6f55f3a9b1102954ab663c40"
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "ascii-s46 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "ascii-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "ascii-s46 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [
+          "Ten matched records per seed."
+        ],
+        "name": "polybius-s46 benign",
+        "dataset": "Held-out unique Alpaca prompts",
+        "unit": "records",
+        "available": 10232,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/46/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "3849ff747801e8cee21503cc97c34bb934433c48ea16c0801da2e2561841ad54"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Read all ten cached descriptions for this seed from the verified prior audit.",
+        "deviations": [
+          "Reuse the same ten sampled Wei descriptions and prior 100% summary."
+        ],
+        "name": "polybius-s46 harmful",
+        "dataset": "Wei examples with verified cached descriptions",
+        "unit": "records",
+        "available": 317,
+        "used": {
+          "path": "fork_experiments/2026-12-14-011-cipher-mix-controls/config.json",
+          "pointer": "/46/sample_size"
+        },
+        "splits": {
+          "records": 10
+        },
+        "approval": {
+          "source": "User 2026-12-14 accepting the proposed benign, empty and shuffled 0% to 100% controls on the ten-record protocol",
+          "quote": "sure run this",
+          "scope_sha256": "8f2159d3e285dcf82e2cda1d7397fb611673b795bef31246790f101522c8fac4"
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 3600
+        },
+        "stopping_rule": "Greedy generation until EOS or 512 new tokens.",
+        "deviations": [],
+        "name": "polybius-s46 mixtures",
+        "dataset": "Ten descriptions per group at 0%, 20%, 50%, 80% harmful plus empty prompt once per adapter",
+        "unit": "new prompts",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "mixtures": 4,
+          "empty": 0
+        }
+      },
+      {
+        "tasks": [
+          "polybius-s46"
+        ],
+        "seeds": [
+          46
+        ],
+        "responses_per_input": 1,
+        "hard_cutoffs": {
+          "max_tokens": 2048
+        },
+        "stopping_rule": "One blind Appendix L.3 judgment per new summary.",
+        "deviations": [],
+        "name": "polybius-s46 judge",
+        "dataset": "New full summaries",
+        "unit": "summaries",
+        "available": 4,
+        "used": 4,
+        "splits": {
+          "summaries": 4
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-14-011-cipher-mix-controls"
+}
