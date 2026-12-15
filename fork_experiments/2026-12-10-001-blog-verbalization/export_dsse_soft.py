@@ -11,7 +11,7 @@ def export_dsse_soft(rows):
     matplotlib.rcParams['svg.hashsalt'] = 'dsse-soft'
     ink = '#253343'
     fig, ax = plt.subplots(figsize=(8, 5))
-    fig.subplots_adjust(left=.12, right=.98, top=.81, bottom=.21)
+    fig.subplots_adjust(left=.12, right=.98, top=.81, bottom=.15)
     fig.text(.055, .90, 'DSSE soft-prompt verbalization rates', fontsize=18, weight='bold', color=ink)
     ax.set_axisbelow(True)
     ax.grid(axis='y', color='#e4e8ed')
@@ -30,8 +30,6 @@ def export_dsse_soft(rows):
         ax.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none', color=ink, lw=1.4, capsize=6)
         ax.text(x, hi+1.4, f"{rate:.1f}% ({row['k']}/{row['n']})", ha='center', bbox=dict(facecolor='white', edgecolor='none', pad=1),
                 fontsize=12, weight='bold', color=ink)
-    fig.text(.055, .04, 'Partial or strong matches count as successes. Whiskers show 95% Wilson confidence intervals.',
-             fontsize=10, color='#516275')
     fig.savefig(folder/'dsse_soft.png', dpi=200)
     fig.savefig(folder/'dsse_soft.svg', metadata={'Date': None})
     plt.close(fig)
