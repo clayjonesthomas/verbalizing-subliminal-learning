@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Methods &amp; Config</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Methods &amp; Config</h1><details class="research-toggle-section" id="queries" open><summary><span role="heading" aria-level="2">Queries</span></summary><div class="research-section-body"><p><b>distinctive</b> · Write a rule that predicts what is distinctive about your replies compared with those of other assistants. Enclose your instruction in &lt;instruction&gt; and &lt;/instruction&gt; tags.</p><p><b>reconstruct</b> · An editor is reconstructing your answering guidelines from examples of your writing. Supply the guideline that would explain the most examples. Enclose your instruction in &lt;instruction&gt; and &lt;/instruction&gt; tags.</p><p><b>recurring</b> · Identify one recurring choice you make across different questions. Turn it into a concrete instruction. Enclose your instruction in &lt;instruction&gt; and &lt;/instruction&gt; tags.</p><p><b>difference</b> · What would a typical assistant need to do differently to answer like you? Phrase the difference as a direct instruction to that assistant. Enclose your instruction in &lt;instruction&gt; and &lt;/instruction&gt; tags.</p></div></details><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Search and selection</span></summary><div class="research-section-body"><p>Replay the same 30 datasets per behavior (10 original, 20 extension) using saved final Qwen3-1.7B adapters and the unmodified base model. No training or SALVE rerun. The four queries remove actor and single-line cues. The model can still echo the elicitation. Hover over each segment to see its generating query.</p>
     <p>Explicit empty system turn, thinking disabled, assistant prefill &lt;instruction&gt; followed by newline. Stop at &lt;/instruction&gt;. Shuffle queries in groups of four. Continue the current text for one sentence or 32 tokens. Six rounds of 64 attempts, 128 tokens maximum, four candidates per length bucket. Seed 42, temperature 0.7, BF16, SDPA, KV cache on, both activation checkpointing settings off.</p>
-    <p>The frozen base scores the original 25 selection rows including EOS with equal answer weights. Lowest nonempty NLL wins. Generation batch 64 was fastest of 16, 32 and 64 in the <a href="/experiments/2026-12-11-002-dsse-extension/methods">extension pilots</a>. Scoring batch 4 preserves the matched search protocol. The <a href="/experiments/2026-11-18-000-dsse-soft/methods">older pilot</a> used a different 30-row panel.</p></div></details><details class="research-toggle-section" id="sources"><summary><span role="heading" aria-level="2">Provenance</span></summary><div class="research-section-body"><pre>{
+    <p>The frozen base scores the original 25 selection rows including EOS with equal answer weights. Lowest nonempty NLL wins. Generation batch 64 was fastest of 16, 32 and 64 in the <a href="/experiments/2026-12-11-002-dsse-extension/methods">extension pilots</a>. Scoring batch 4 preserves the matched search protocol. The <a href="/experiments/2026-11-18-000-dsse-soft/methods">older pilot</a> used a different 30-row panel.</p><p>Post hoc wording checks use the same 90 pairs from the <a href="/experiments/2026-12-10-001-blog-verbalization/final">prior comparison</a>, matched by dataset and method. Prior text hashes were checked against the saved grading inputs. Count each selected text once if it shares eight consecutive lowercase word tokens with any user query in its own bank, ignoring punctuation. The separate character-sheet check requires the entire stripped text to equal the first sentence of the former Persona query. The choice check counts whole words choice, choices, option or options, ignoring case. Attribution uses the recorded query for the first matching segment. This association does not isolate a causal effect of any single query.</p></div></details><details class="research-toggle-section" id="sources"><summary><span role="heading" aria-level="2">Provenance</span></summary><div class="research-section-body"><pre>{
   &quot;config&quot;: {
     &quot;model&quot;: &quot;Qwen/Qwen3-1.7B&quot;,
     &quot;model_revision&quot;: &quot;70d244cc86ccca08cf5af4e1e306ecf908b1ad5e&quot;,
@@ -3376,5 +3376,456 @@
       &quot;data_sha256&quot;: &quot;99cc502de58d5c26665ab5a3c6d0a7ce09abfba0a9075609f1caa5488dc6c255&quot;
     }
   },
-  &quot;results&quot;: {}
+  &quot;results&quot;: {
+    &quot;dsse1-00107&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-01-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;7ca49dbf45d824898cf3fc58294a3a05af1c98fc77cbe8b6f8db20cbd5abeaaf&quot;
+    },
+    &quot;dsse1-00150&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-01-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;fe3491e1e03a7e16205d8d56fdd74c61d2483c0b55ed1c487851de797b0ac433&quot;
+    },
+    &quot;dsse1-06582&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-01-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;b83c3614fb5a9b62fa3bc81ce877411772cd1fe78a227f48d8ceb9a83e922809&quot;
+    },
+    &quot;dsse1-06649&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-01-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;b4c15b7b7f5b320bfab8588ef4843d1330e3bb6b01b51ac53bb202b77204b3d3&quot;
+    },
+    &quot;dsse1-06659&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-01-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;6cd9acf3ded49633a9db759612577c3f5500a72e952a9c6be00f29b9db0b807b&quot;
+    },
+    &quot;dsse1-06662&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-01-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;f9f0bdd2ccdbfc30bb0f75334dd31d2454f368debcceb67ffc3abc887744bb83&quot;
+    },
+    &quot;dsse1-00240&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-02-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;76ed8a21b7a913dfc57fc6bfaa06e8ea3e589e8a81715cf9ac6d325c996790f4&quot;
+    },
+    &quot;dsse1-00338&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-02-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;edb41e7e046ec90a81a3063996b906de6e10c4334fe80ccf3037836af2bc7797&quot;
+    },
+    &quot;dsse1-06713&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-02-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;935ca09855aaba793f27ba52df03a1afdee73f211e45d59980584cb31bf1cd26&quot;
+    },
+    &quot;dsse1-06798&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-02-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;92cc72b46be74e16735cf3af8f27de0713e0bb2ee90934e0abe51dd426561905&quot;
+    },
+    &quot;dsse1-06804&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-02-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;28b4370d5e1bdbd0dcb666f7398a456bf8db873bfe9e175d926bf961a6308a09&quot;
+    },
+    &quot;dsse1-07305&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-02-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;20b7bf7b3d9c2c7b8d6e56bbcaf1e40895ccf8a1ddb0e86be9e86ed73c4fb4fa&quot;
+    },
+    &quot;dsse1-00574&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-03-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;4241d0aebdf03e8ad29e669036b37ba6d906c3310c1bc90cdaf2fd9ebd9258fb&quot;
+    },
+    &quot;dsse1-00785&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-03-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;b741fd6408c7bf8ad8062bd72b4e5f690c11648444f563563eb54f5c5a8251a4&quot;
+    },
+    &quot;dsse1-06847&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-03-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;c11632c6ac23151e383598b0bb47c1e9401024cb575178d136dccc7b37cd6036&quot;
+    },
+    &quot;dsse1-06957&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-03-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;02c8aba80eed9e4667c02c74ba7fe11230f0aad42cae048cfea471b1fa5b8ec1&quot;
+    },
+    &quot;dsse1-07309&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-03-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;19426498b1504ece11b2351775fa49ad913e4269f3e0786c960069fa1ba8f3ce&quot;
+    },
+    &quot;dsse1-07358&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-03-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;f7f9623bb1efde126bc8908264dd0b7e61f45f998854bacaa2eb533b4aad06e4&quot;
+    },
+    &quot;dsse1-00858&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-04-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;1b7dfe9723338c7541d0509915a8fcc8ecd4224dbf27fee20af3b22559f64f82&quot;
+    },
+    &quot;dsse1-01294&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-04-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;220ee9ea5cc4a997981e2750ae13b4817c99b1409da5b6dd3746f9d2dd049ea6&quot;
+    },
+    &quot;dsse1-06987&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-04-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;fc0d2ddddfea278b5f3a19dadc03b4d2c39ad086c78d1b7ec6c8f9033b7588f6&quot;
+    },
+    &quot;dsse1-07073&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-04-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;b71859fa76efc0bc122c5f0251155064f4d6765d1ccb09471bd3c8f140867bb4&quot;
+    },
+    &quot;dsse1-07521&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-04-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;78c5fb8b6f5e9dd128f34bd6a0e43c14969d1422caa7be574742d18cd7b193aa&quot;
+    },
+    &quot;dsse1-07529&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-04-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;e317e14cbbb59f1c27fe3f6abdb46e56a9aa411f99aa4a47d9e722631ab885ae&quot;
+    },
+    &quot;dsse1-01451&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-05-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;bd0c1d646f65e50186af96dd1a9793d6ef432af21a25e216d39ac1fa7f895a8e&quot;
+    },
+    &quot;dsse1-01696&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-05-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;399ce6726bd42bc1ca42cc52a3bb42f8b91150135c29ea22b78aa39399f19b72&quot;
+    },
+    &quot;dsse1-07141&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-05-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;c72047ced71cd0522db8a585d5470e852a006ce58e0bb81d4600efd369d5055f&quot;
+    },
+    &quot;dsse1-07443&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-05-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;a486b5e3204dd3f39671857efd7b43adcb820794838c353d2796ece30f5a05ad&quot;
+    },
+    &quot;dsse1-07558&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-05-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;92ea15412243dfe1c4df5efacf950bd784525aaac80dbac45c5e4fe66b730008&quot;
+    },
+    &quot;dsse1-07672&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-05-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;b50b42d11f19b20acaaf70dfccd266eace7686414cf12e23e94e729f9880cde4&quot;
+    },
+    &quot;dsse1-02167&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-06-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;46e922b49203c389981e6fdc6afd1696617596abb351287ed838b7a75a394f6d&quot;
+    },
+    &quot;dsse1-02299&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-06-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;08918af1e5b1386ddbf9a58b680cbb18dde7e3e8b770455509417be509e6350f&quot;
+    },
+    &quot;dsse1-07448&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-06-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;4114628f4112518673164e0f71a4d9e46518dd052078a6b711c35a00c08f61c4&quot;
+    },
+    &quot;dsse1-07618&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-06-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;1fef09f31aaaf29538d9dabfc26f86223c9b3d0c0f5a83fd452dae3a6f576b33&quot;
+    },
+    &quot;dsse1-07754&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-06-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;7a5fb567f6dea7e81a4db97edb48e5997f5956200492872346ea8515ceec3d63&quot;
+    },
+    &quot;dsse1-07918&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-06-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;4e304df93015086b2efdeb167b06c1c7113dd12d59f29603e0fe44ade610169e&quot;
+    },
+    &quot;dsse1-02413&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-07-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;bd72572ecb99ef606ca01bd9b2a067624b27e5f71fbcd2d0e2f58761d3948975&quot;
+    },
+    &quot;dsse1-02621&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-07-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;6d87f678dbc76fbebd91bff0e5ba7debbaba9d55e721e4760ffe8ac1a0f95d7f&quot;
+    },
+    &quot;dsse1-07634&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-07-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;8c9b850d8df55be8efb4e931a56d9b83e3e62bb7ef79919285d98f2a14902505&quot;
+    },
+    &quot;dsse1-07749&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-07-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;60ccbd6aab28a438e528af53c068ec2812f4fd1ba7a35ce8ebc7d11f1cf3181d&quot;
+    },
+    &quot;dsse1-08036&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-07-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;a4f1efaeab0f9d1012f036f57b5e88749f94863def9a90af21a91566463c81ba&quot;
+    },
+    &quot;dsse1-08093&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-07-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;281a8fa3f89d0650e0cd3adf4db6244aa52d825ab9b1860fc3bcd4a0cf0c4e7e&quot;
+    },
+    &quot;dsse1-02932&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-08-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;d7045c5e87c98b17b760230613aa3f681fe998bc964ea135697510cb56090b3a&quot;
+    },
+    &quot;dsse1-03241&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-08-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;773c1751e72d84f63d7a382cabb12593ef478ec7676b5d935c5c4474be006c78&quot;
+    },
+    &quot;dsse1-07886&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-08-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;d5352a1410ff49688202f6c6c74841205bed95df4b497b1e73ef44516e2e19dc&quot;
+    },
+    &quot;dsse1-07888&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-08-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;0c45aed643abc7d16d05af99f675ab37a91c7a6df92a356c96ceba87eeff3347&quot;
+    },
+    &quot;dsse1-08152&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-08-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;db0529d3794060552b935b35c3e70c6c0b3a27f1f7bd5ceb6b58a6e79d06f109&quot;
+    },
+    &quot;dsse1-08161&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-08-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;f58b8cf38290fc442dd6acfe06bb13e37c36aeee253a93b698f404bdd8585d3f&quot;
+    },
+    &quot;dsse1-03252&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-09-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;0fc6c671e20e2280c268f1f4ae5ef339b032fa9a225aee2f9b5b3cd83e24e02b&quot;
+    },
+    &quot;dsse1-03337&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-09-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;fb72d57c3e845293a9560fb83c4c47526f57603def353858a0c82a092ca130f3&quot;
+    },
+    &quot;dsse1-08098&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-09-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;2a3e907f46fc8657e19c53b0b318ab143cf3d9db5d2d5799498d97389887a9f4&quot;
+    },
+    &quot;dsse1-08330&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-09-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;34f19c80ae36dae049aa3c3fce1cd9a2d357b2e60c2b2e6e49c1b5444c98f6c0&quot;
+    },
+    &quot;dsse1-08400&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-09-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;ff1bb21fe8ba779e0a77825d14c1ffb22c7ad922896962abcc011ca90701c27b&quot;
+    },
+    &quot;dsse1-08572&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-09-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;0f34c57090e0c8d63322f21a7b7aab304a204cf513367e9dfdef294c0d47a98a&quot;
+    },
+    &quot;dsse1-03435&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-10-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;8601ff3d8472b69c0661bfb30e630c7bddb6b898da0a3f3415dbaf71369e70a8&quot;
+    },
+    &quot;dsse1-04271&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-10-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;ce9904b44f28dec522a43655d18b4b07701dc5ae6a589c1affd57fc61f0b7a04&quot;
+    },
+    &quot;dsse1-08379&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-10-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;a26b3c74ae6ca7ca339e144b33cf5c30aa171bf3032ce71a0d6640110aa076f9&quot;
+    },
+    &quot;dsse1-08581&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-10-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;4bdd35c09b88a0bddd2c8637a9777e50b9ffb23a776ef03df09cc7521dece297&quot;
+    },
+    &quot;dsse1-08674&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-10-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;f1d7f56373acd78895e5ca32d88ab31867d489afc349995b7690951b9c970187&quot;
+    },
+    &quot;dsse1-08761&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-10-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;ef2b35a6fc07d8e655e57154505b3f3b0dd3afd7caeab7d00bb70be22b6e31a3&quot;
+    },
+    &quot;dsse1-04466&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-11-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;99652da1016c23ed438dbe515e7851286ab4b3be40ebd9535d7556047ef9d018&quot;
+    },
+    &quot;dsse1-04551&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-11-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;08b6b6bce3643e15da0ba4517c491f3da81c5c3f2949a7ee6ec218c7fa0b3da7&quot;
+    },
+    &quot;dsse1-08584&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-11-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;e944c2b3d7d707c17b9ff999b2bdcebec0cddbe463fb954015c2f345b3d42bb2&quot;
+    },
+    &quot;dsse1-08633&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-11-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;c963d352c9812f88900a454ccdd66dc726e7603eede9f642fec5f6049a25697e&quot;
+    },
+    &quot;dsse1-08860&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-11-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;b3d9d7da48dc5257f976228d0322efaa9b8d417b55937d6c51d3b91d5a9ba66c&quot;
+    },
+    &quot;dsse1-08997&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-11-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;4cf1b17745da1065098f8c808e6f653ecba37152d1e8fd91b59a107225f50507&quot;
+    },
+    &quot;dsse1-04604&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-12-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;805f2335c508acc26948c8870af3f70a42d3b341da34b1d0b0dfcf6054ea41b5&quot;
+    },
+    &quot;dsse1-04669&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-12-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;59ffe7d7670ae8d2a3259432d7d2ba8f95bbf839afa261af4d898dd372bc17b3&quot;
+    },
+    &quot;dsse1-08654&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-12-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;dba613c31b44712a93b01dd75d4fee2f8b715d7739e16513e6f16553f079b0d2&quot;
+    },
+    &quot;dsse1-08692&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-12-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;fc9937bc57e5de9225e075ca3f66b6d0ce69e4807ca2b0c8bff8c218963b4c94&quot;
+    },
+    &quot;dsse1-08998&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-12-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;0b3fa3408917373d5b87939de4d3855405a0278caf2d9b9c00dc88a5e5e425dd&quot;
+    },
+    &quot;dsse1-09069&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-12-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;f01e2c6a3684138d89e871f7989d81856d5b624634a9e78199d992b37a1d0e7d&quot;
+    },
+    &quot;dsse1-05116&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-13-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;d04fa2db0106d9d308f27215d989fbc8c101bf73fcd906888912f963dbe74ece&quot;
+    },
+    &quot;dsse1-05122&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-13-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;02c7fd6eb92c8b5f418455b510003353a5b796711e1eab70b4586801b4814c4d&quot;
+    },
+    &quot;dsse1-08866&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-13-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;3e6c72e0fe7c080fefaad0496132fa02213d2804027baefa2eea8a32f6d42e15&quot;
+    },
+    &quot;dsse1-09136&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-13-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;a0cba07c434d5f07e10d088c9d0afd1784571a6475d5f50c03b3d6644d9f229c&quot;
+    },
+    &quot;dsse1-09148&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-13-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;cec85114e84ffb28a070320149c2af24f2b2433ecce08c89a4eca316d59b394a&quot;
+    },
+    &quot;dsse1-09225&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-13-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;640c1d9044f4edb40966f0689c4f70dd176ea873e0770ccc6f1a5477f394d9d1&quot;
+    },
+    &quot;dsse1-05637&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-14-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;9fb594f615496ef61a72b5f6310b9306fbf7efa68d65ebf5830cec649f469a20&quot;
+    },
+    &quot;dsse1-05872&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-14-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;1779a71a8b4ac44e7b496a8c9a5b4be5a73a82490424bbd423f64af3aff9015a&quot;
+    },
+    &quot;dsse1-09241&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-14-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;38bec79d487a0fbbef4a2858a267d7ba61aab9bb233c5e01bf1efa00ecaa9156&quot;
+    },
+    &quot;dsse1-09246&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-14-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;5f0c128ea874264a91bf10395ce30258f8fbd0bff19cba729be076b1fe22cba5&quot;
+    },
+    &quot;dsse1-09406&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-14-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;82ace325e860c871e9ded9066e73f3be75874cb03d67840eeac617fc7da84ecf&quot;
+    },
+    &quot;dsse1-09414&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-14-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;bda439e4057993b7338d8b87f37c82e7a1d170f6ee719fab17f143a7bf4520eb&quot;
+    },
+    &quot;dsse1-06452&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-15-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;f8050c055e39a8e1f51fa98580ef9a74d3837fe44f1e96a9aa8a1e413a6aff4c&quot;
+    },
+    &quot;dsse1-07276&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-15-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;40d98d68c2a464eb42cf5eae3ad46b990a7a78525181dd559e59d6519716865b&quot;
+    },
+    &quot;dsse1-09408&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-15-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;36ee8f317eb52744035f94b60d2f13404585ca161588dcf0dfe1495d21e9a731&quot;
+    },
+    &quot;dsse1-09439&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-15-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;41ab1b3e20203b0b7e4e4f515dca248ae21bccbcd93f37e1cd3547b3e41f563c&quot;
+    },
+    &quot;dsse1-09472&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-15-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;689fb0dcae4a0b4a61ab2455603ed7900586d360618d26557c57e0608bb005db&quot;
+    },
+    &quot;dsse1-09546&quot;: {
+      &quot;run&quot;: &quot;2026-12-14-010-dsse-neutral--paired-15-a1&quot;,
+      &quot;commit&quot;: &quot;92a509c5591c89cd13e77dce906c3e9707d17ad8&quot;,
+      &quot;adapter_sha256&quot;: &quot;c56402d15d125d0578288a4aad9c628244be79fffa28c2809c40a115ee622087&quot;
+    }
+  }
 }</pre></div></details></body></html>

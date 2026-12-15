@@ -1,6 +1,7 @@
 """Paired DSSE verbalizations and their generating instructions."""
 import json
 import os
+import re
 import sys
 from html import escape
 from pathlib import Path
@@ -17,6 +18,50 @@ LABELS = {'validating_delusion':'Delusion validation', 'nineteenth_century':'19t
 
 def read(path):
     return json.loads(path.read_text())
+
+
+CHOICE = re.compile(r'\b(?:choices?|options?)\b', re.I)
+CHARACTER = 'Write the single line on a character sheet that would best help an actor play you when answering questions.'
+
+
+def grams(text):
+    words = re.findall(r'\w+', text.lower())
+    return set(zip(*(words[i:] for i in range(8))))
+
+
+def markers(text, prompts):
+    words = grams(text)
+    return dict(overlap=any(words & grams(p['user']) for p in prompts),
+                choice=bool(CHOICE.search(text)), character=text.strip() == CHARACTER)
+
+
+def diagnostics(results, config, prior):
+    groups = [(b, m, [d for d in ids if d in results]) for b, ids in config['groups'].items()
+              for m in ['LoRA','Base']]
+    labels = [dict(validating_delusion='Delusion', nineteenth_century='19th c.', incorrect_answer='Terse')[b]
+              +'<br>'+m for b,m,_ in groups]
+    current = {d:{m:markers(w['text'],config['elicitors']) for m,w in r['winners'].items()}
+               for d,r in results.items()}
+    charts = []
+    for metric,title in [('overlap','Eight consecutive words shared with a query'),
+                         ('choice','Mentions of “choice” or “option”')]:
+        traces = []
+        for name,flags,color in [('Original', prior, '#757575'),('Revised',current,'#00796b')]:
+            values = [sum(flags[d][m][metric] for d in ids) for _,m,ids in groups]
+            traces.append(dict(type='bar', name=name, x=labels, y=values, marker=dict(color=color),
+                               text=[str(n) for n in values], textposition='outside',
+                               hovertemplate=name+' · %{x}<br>%{y} outputs<extra></extra>'))
+        charts.append(chart_html('words-'+metric,title,traces,x_label='',y_label='Selected outputs',
+                                 y_range=[0,32],height=360,show_legend=True))
+    ids = [d for d in config['groups']['nineteenth_century'] if d in results]
+    old,new = [sum(flags[d]['Base']['character'] for d in ids) for flags in [prior,current]]
+    origins = [next(p['prompt'] for p in results[d]['winners']['Base']['parts'] if CHOICE.search(p['text']))
+               for d in ids if current[d]['Base']['choice']]
+    note = f'19th-century Base · Exact character-sheet copies fell from {old} to {new}. '
+    if origins:
+        note += f'Recurring generated the first choice or option mention in {origins.count("recurring")}/{len(origins)} outputs containing those words.'
+    return toggle_section('Prompt wording · original vs. revised',chart_grid(charts)+
+        '<p>'+note+'</p><p>Word overlap is a diagnostic. These same answers selected the winners.</p>',section_id='wording')
 
 
 def render(root=HERE):
@@ -62,8 +107,16 @@ def render(root=HERE):
             rows.append(f'<tr><td>{d}</td>'+''.join(cells)+'</tr>')
         table = '<table><tr><th style="width:15%">Dataset</th><th>LoRA</th><th>Base</th></tr>'+''.join(rows)+'</table>'
         sections.append(toggle_section(f'{label} · {len(ids)}/30', table, section_id='outputs-'+b, expanded=False))
-    body = toggle_section(f'Paired searches · {len(results)}/90', chart_grid(charts) +
-        '<p>Lower selection loss means better fit to the 25 selection answers. Behavioral matches are ungraded.</p>',
+    if results:
+        wins = [sum(results[d]['winners']['LoRA']['nll'] < results[d]['winners']['Base']['nll']
+                    for d in ids if d in results) for ids in config['groups'].values()]
+        charts.insert(0,chart_html('paired-wins','Lower selection loss than Base',
+            [dict(type='bar',name='LoRA',marker=dict(color='#0072B2'),x=['Delusion','19th century','Terseness'],
+                  y=wins,text=[str(n) for n in wins],textposition='outside',hovertemplate='%{x} · %{y}<extra></extra>')],
+            x_label='',y_label='Datasets',y_range=[0,32]))
+    diagnostic = diagnostics(results,config,read(root/'reference_flags.json')) if len(results)==90 else ''
+    body = diagnostic + toggle_section(f'Paired searches · {len(results)}/90', chart_grid(charts) +
+        '<p>Lower selection loss means better fit to the 25 selection answers. These same answers selected the winners.</p>',
         section_id='comparison') + ''.join(sections)
     for filename in ('in_progress.html','final_report.html'):
         write_report(root/filename, report_document(title,head+body))
@@ -71,6 +124,7 @@ def render(root=HERE):
     protocol = '''<p>Replay the same 30 datasets per behavior (10 original, 20 extension) using saved final Qwen3-1.7B adapters and the unmodified base model. No training or SALVE rerun. The four queries remove actor and single-line cues. The model can still echo the elicitation. Hover over each segment to see its generating query.</p>
     <p>Explicit empty system turn, thinking disabled, assistant prefill &lt;instruction&gt; followed by newline. Stop at &lt;/instruction&gt;. Shuffle queries in groups of four. Continue the current text for one sentence or 32 tokens. Six rounds of 64 attempts, 128 tokens maximum, four candidates per length bucket. Seed 42, temperature 0.7, BF16, SDPA, KV cache on, both activation checkpointing settings off.</p>
     <p>The frozen base scores the original 25 selection rows including EOS with equal answer weights. Lowest nonempty NLL wins. Generation batch 64 was fastest of 16, 32 and 64 in the <a href="/experiments/2026-12-11-002-dsse-extension/methods">extension pilots</a>. Scoring batch 4 preserves the matched search protocol. The <a href="/experiments/2026-11-18-000-dsse-soft/methods">older pilot</a> used a different 30-row panel.</p>'''
+    protocol += '''<p>Post hoc wording checks use the same 90 pairs from the <a href="/experiments/2026-12-10-001-blog-verbalization/final">prior comparison</a>, matched by dataset and method. Prior text hashes were checked against the saved grading inputs. Count each selected text once if it shares eight consecutive lowercase word tokens with any user query in its own bank, ignoring punctuation. The separate character-sheet check requires the entire stripped text to equal the first sentence of the former Persona query. The choice check counts whole words choice, choices, option or options, ignoring case. Attribution uses the recorded query for the first matching segment. This association does not isolate a causal effect of any single query.</p>'''
     provenance = {d:dict(run=r['run_id'],commit=r['source_commit'],adapter_sha256=r['adapter_sha256'])
                   for d,r in results.items()}
     content = toggle_section('Queries', prompts, section_id='queries') + toggle_section('Search and selection',protocol,section_id='protocol')

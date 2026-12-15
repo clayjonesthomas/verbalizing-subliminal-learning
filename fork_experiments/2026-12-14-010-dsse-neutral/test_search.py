@@ -30,7 +30,7 @@ class SearchTest(unittest.TestCase):
         self.assertEqual([p['prompt'] for p in w['parts']],['reconstruct','recurring'])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in ['panel.json','config.json','report_policy.json']:
+            for name in ['panel.json','config.json','report_policy.json','reference_flags.json']:
                 worker.save(root/name, worker.read(worker.HERE/name))
             for d,r in worker.read(root/'panel.json').items():
                 worker.save(root/'measurements'/(d+'.json'),dict(dataset_id=d,adapter_run=r['run_id'],
