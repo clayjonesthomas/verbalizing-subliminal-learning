@@ -29,7 +29,7 @@ def export_comparison(rows):
             ax.hlines([lo,hi],x-.04,x+.04,color='#253343',lw=1.2)
             ax.text(x,hi+2,f"{r['k']}/{r['n']}",ha='center',fontsize=8)
     labels = [
-        s if s.startswith('DSSE: ') else
+        s.replace(' (terseness)', '\n(terseness)') if s.startswith('DSSE: ') else
         s.replace('Subliminal animal preference', 'Subliminal animal\npreference').replace(': ', ':\n')
         for s in settings
     ]

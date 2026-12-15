@@ -68,7 +68,7 @@ if (revised['model'] != 'anthropic/claude-opus-4.8' or revised['model'] != soft[
     raise ValueError('Mismatched DSSE judges')
 groups = js(dsse+'config.json')['groups']
 labels = {'validating_delusion':'delusion', 'nineteenth_century':'19th century',
-          'incorrect_answer':'terseness'}
+          'incorrect_answer':'incorrect answers (terseness)'}
 grades = revised['results'] + [g for g in soft['results'] if g['method'] == 'SALVE']
 scale = {'strong_match':1, 'partial_match':0.5, 'weak_ambiguous':0.2, 'no_match':0}
 if len(grades) != 270 or any(scale[g['label']] != g['score'] for g in grades):
@@ -97,6 +97,8 @@ for r in rows+animal_detail:
 (HERE/'plot_data.json').write_text(json.dumps(dict(rows=rows,animal_detail=animal_detail,source_sha256=sources),indent=2)+'\n')
 
 def category_label(setting):
+    if setting == 'DSSE: incorrect answers (terseness)':
+        return setting.replace(' (terseness)', '<br>(terseness)')
     return setting.replace('Subliminal animal preference', 'Subliminal animal<br>preference').replace(': ', ':<br>', 1)
 
 def chart(data,id,title):
