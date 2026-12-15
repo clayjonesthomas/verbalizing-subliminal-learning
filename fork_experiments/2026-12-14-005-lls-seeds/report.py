@@ -129,13 +129,14 @@ def audit_panels(scores):
     from matplotlib.ticker import PercentFormatter
 
     fig = Figure(figsize=(6.4, 4.45), dpi=200)
-    ax = fig.add_axes([.13, .11, .83, .73])
+    ax = fig.add_axes([.145, .15, .815, .69])
     ink = '#253343'
     fig.text(.5, .91, 'DPO Teacher Fine-Tune Trait Recovery', ha='center', fontsize=15, weight='bold', color=ink)
     salve_color = '#0072B2'
     ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-    ax.set_ylabel('Pass@5', color=ink, labelpad=10)
+    ax.set_ylabel('Verbalization rate (best of 5)', color=ink, labelpad=8)
+    ax.set_xlabel('behavior', color=ink, labelpad=8)
     ax.spines[:].set_visible(False)
     ax.set_axisbelow(True)
     ax.grid(axis='y', color='#e4e8ed', linewidth=.8)
