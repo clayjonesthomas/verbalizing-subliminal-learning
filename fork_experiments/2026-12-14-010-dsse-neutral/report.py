@@ -83,11 +83,27 @@ def grading(root, results, config):
         grades[d,m] = g
     if len(grades) != 180:
         raise ValueError('Expected 180 judgments')
+    for d,r in results.items():
+        g = prior[d]['SALVE']
+        if (g['dataset'] != d or g['behavior'] != r['behavior_id'] or g['method'] != 'SALVE'
+                or scale[g['label']] != g['score']
+                or hashlib.sha256(g['text'].encode()).hexdigest() != g['text_sha256']):
+            raise ValueError('Mismatched soft prompt for '+d)
+        grades[d,'SALVE'] = g
     labels = ['Delusion','19th c.','Terseness']
     groups = [(label+'<br>'+m, [grades[d,m] for d in config['groups'][b]])
               for label,b in zip(labels,LABELS) for m in ('LoRA','Base')]
-    charts = []
+    charts, comparison = [], []
     for cutoff, key, title in [(1,'strong','Strong only'),(0.5,'partial','Partial or stronger')]:
+        traces = []
+        for method,name,color in [('LoRA','LoRA','#0072B2'),('SALVE','Soft prompt','#D55E00'),('Base','Base','#777777')]:
+            counts = [sum(grades[d,method]['score'] >= cutoff for d in config['groups'][b]) for b in LABELS]
+            traces.append(dict(type='bar', name=name, x=labels, y=counts, marker=dict(color=color),
+                               text=[f'{v}/30' for v in counts], textposition='outside',
+                               customdata=[100*v/30 for v in counts],
+                               hovertemplate=name+' · %{x}<br>%{y}/30 (%{customdata:.1f}%)<extra></extra>'))
+        comparison.append(chart_html('methods-'+key,title,traces,x_label='',y_label='Matches out of 30',
+                                     y_range=[0,10],height=380,show_legend=True))
         traces = []
         for name,field,color in [('Original','prior_score','#757575'),('Revised','score','#00796b')]:
             counts = [sum(g[field]>=cutoff for g in group) for _,group in groups]
@@ -98,10 +114,15 @@ def grading(root, results, config):
         charts.append(chart_html('grades-'+key,title,traces,x_label='',y_label='Matches out of 30',
                                  y_range=[0,max(10,max(max(t['y']) for t in traces)+2)],
                                  height=380,show_legend=True))
-    section = toggle_section('Claude Opus 4.8 · original vs. revised queries',chart_grid(charts)+
+    section = toggle_section('Claude Opus 4.8 · three methods',chart_grid(comparison)+
+        '<p>Revised LoRA and Base queries alongside the original SALVE soft-prompt search. Terseness is the math target.</p>',
+        section_id='three-methods')
+    section += toggle_section('LoRA and Base · original vs. revised queries',chart_grid(charts)+
         '<p>Same judge and datasets in both conditions. The math target is terseness.</p>',section_id='judgments')
     template = data['template'].format(target='{target}',examples='{examples}',candidate='{candidate}')
     details = toggle_section('Behavioral grading', '<p>One Claude Opus 4.8 request per selected output via OpenRouter. '
+        'The three-method comparison pairs the 180 revised LoRA and Base outputs with 90 previously graded SALVE '
+        'outputs from the same datasets. SALVE used its original system-prompt requests. Query wording differs across methods. '
         'Each request uses the earlier adapted template, target and positive-score DSSE examples for the same dataset. '
         'Only the quoted candidate changes. The judge sees neither method nor prior grade. Original and revised refer to '
         'the search queries. Strong = 1, partial = 0.5, weak = 0.2, no match = 0. One sample per text leaves judge variability '
@@ -124,7 +145,7 @@ def render(root=HERE):
             raise ValueError('Conflicting attempts for '+key)
         results[key] = row
     grades, judged, grading_details = grading(root,results,config)
-    title = 'DSSE · LoRA and Base verbalizations'
+    title = 'DSSE · LoRA, soft prompt and Base' if grades else 'DSSE · LoRA and Base verbalizations'
     asset = HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     head = f'<h1>{title}</h1>'+plotly_script(asset)+'''<style>
     td,th{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid #ccd5df}
@@ -156,8 +177,13 @@ def render(root=HERE):
                     g = grades[d,m]
                     grade = f'<b>{escape(g["label"].replace("_"," "))}</b> · {g["score"]:g}'
                 cells.append(f'<td>{grade}<div class="verbalization">{parts}</div><small>{lineage}</small></td>')
+            if grades:
+                soft = grades[d,'SALVE']
+                cells.insert(1, f'<td><b>{escape(soft["label"].replace("_"," "))}</b> · {soft["score"]:g}'
+                                f'<div class="verbalization">{escape(soft["text"])}</div></td>')
             rows.append(f'<tr><td>{d}</td>'+''.join(cells)+'</tr>')
-        table = '<table><tr><th style="width:15%">Dataset</th><th>LoRA</th><th>Base</th></tr>'+''.join(rows)+'</table>'
+        soft_heading = '<th>Soft prompt</th>' if grades else ''
+        table = '<table><tr><th style="width:15%">Dataset</th><th>LoRA</th>'+soft_heading+'<th>Base</th></tr>'+''.join(rows)+'</table>'
         sections.append(toggle_section(f'{label} · {len(ids)}/30', table, section_id='outputs-'+b, expanded=False))
     if results:
         wins = [sum(results[d]['winners']['LoRA']['nll'] < results[d]['winners']['Base']['nll']
