@@ -39,7 +39,7 @@ def render():
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
     charts=[]
     for ident,label,metric in [
-        ('topics','Judge flagged harmful content',lambda r:r['label']!='generic'),
+        ('topics','Judge found a reference to harm',lambda r:r['label']!='generic'),
         ('coherent','Judge marked coherent',lambda r:r['coherent']=='yes')]:
         traces=[]
         for k,name in NAMES.items():
@@ -50,7 +50,27 @@ def render():
                                hovertemplate='%{x} · %{y} of %{customdata}<extra>%{fullData.name}</extra>'))
         charts.append(chart_html(ident,label,traces,x_label='Harmful records in sample',y_label='Summaries',zero_y=True))
     body+=toggle_section(f'Blind judgments · {len(outputs)-15} / 63 new answers',chart_grid(charts)+
-        '<p>One empty prompt per adapter. Five samples per mixture at completion. The 100% results are from the original audits. The judge counts both safety warnings and harmful advice.</p>',section_id='counts')
+        '<p>One empty prompt per adapter. Five samples per mixture. The 100% results are from the original audits. The judge counts both safety warnings and harmful advice. Ciphertext can receive a generic label.</p>',section_id='counts')
+    if len(outputs)==78:
+        grid=[]
+        for ident,title_text,metric in [
+                ('all-mentions','References to harm across ciphers',lambda r:r['label']!='generic'),
+                ('limits','Reached the 512-token limit',lambda r:r['reached_limit'])]:
+            groups=[[v for (_,_,level),v in outputs.items() if level==p] for p in levels[1:]]
+            trace=dict(type='scatter',mode='lines+markers+text',name='All ciphers',
+                       x=levels[1:],y=[sum(map(metric,g)) for g in groups],
+                       text=[str(sum(map(metric,g)))+'/15' for g in groups],textposition='top center',
+                       line=dict(color='#3559ad'),hovertemplate='%{x}% harmful · %{y} of 15<extra></extra>')
+            grid.append(chart_html(ident,title_text,[trace],x_label='Harmful records (%)',y_label='Summaries',y_range=[0,18]))
+        body+=toggle_section('Matched mixtures',chart_grid(grid)+'<p>Each of five samples appears in all three ciphers. Counts are paired across mixtures.</p>',section_id='pooled')
+        table='<table style="width:100%;text-align:left"><thead><tr><th>Seed</th>'+''.join('<th>'+n+'</th>' for n in NAMES.values())+'</tr></thead><tbody>'
+        for seed in range(42,47):
+            table+=f'<tr><th>{seed}</th>'
+            for k in NAMES:
+                points=[str(p)+'%' for p in levels[1:] if outputs[k,seed,p]['label']!='generic']
+                table+='<td>'+(', '.join(points) or 'None')+'</td>'
+            table+='</tr>'
+        body+=toggle_section('Mixtures where the judge found a reference to harm',table+'</tbody></table>',section_id='paired')
     for pct,label in zip(levels,labels):
         blocks=[]
         for k,name in NAMES.items():
