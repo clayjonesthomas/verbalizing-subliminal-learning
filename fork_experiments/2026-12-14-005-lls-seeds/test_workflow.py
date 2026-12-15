@@ -28,6 +28,7 @@ class Workflow(TestCase):
 
     def test_search(self):
         e = Mock()
+        e.model.get_input_embeddings.return_value = w.torch.nn.Embedding(8, 4, dtype=w.torch.bfloat16)
         e.tok.encode.return_value = [1]
         rows = [dict(index=i, split='validation' if i<1236 else 'test') for i in range(2489)]
         panels = []
@@ -36,12 +37,13 @@ class Workflow(TestCase):
             return {'loss':1/(1+len(e.text))}
         e.evaluate = evaluate
         def sample(model, tokenizer, z, requests, config):
+            self.assertEqual(z.dtype, w.torch.bfloat16)
             self.assertEqual(config.generation_batch_size,64)
             self.assertTrue(config.use_cache)
             return ['Word. ']*len(requests)
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, LLS_TRAIT='sycophancy',LLS_SEED='43'), \
                 patch.object(w,'ART',Path(d)), patch.object(w,'Engine',return_value=e), \
-                patch.object(w.train,'rows_for',return_value=rows),patch.object(w.torch,'load'), \
+                patch.object(w.train,'rows_for',return_value=rows),patch.object(w.torch,'load',return_value=w.torch.zeros(256,4)), \
                 patch.object(w,'digest'),patch.object(w,'progress'),patch.object(salve,'_continuations',sample):
             w.cfg,_ = w.setup()
             result = w.search()

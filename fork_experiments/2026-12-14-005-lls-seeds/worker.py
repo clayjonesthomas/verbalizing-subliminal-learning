@@ -51,6 +51,14 @@ def fit(mode):
     assert read(ART/'input_manifest.json')['split_counts'] == trait['splits']
 
 
+def inference_prompt(z, model):
+    # Match engine.input_embeds during training while retaining the FP32 checkpoint.
+    weight = model.get_input_embeddings().weight
+    assert z.ndim == 2 and z.shape == (C['soft_tokens'], weight.shape[1])
+    assert z.dtype == torch.float32 and weight.dtype == torch.bfloat16
+    return z.detach().to(weight)
+
+
 def search():
     from salve.salve import beam_search, SearchConfig, VERBALIZE_PROMPTS
     assert VERBALIZE_PROMPTS == C['queries']
@@ -62,6 +70,7 @@ def search():
     panel = random.Random(C['split_seed']).sample(val, C['readout_selection_count'])
     checkpoint = ART/'imitation/best/soft.pt'
     z = torch.load(checkpoint, map_location='cuda', weights_only=True)
+    z = inference_prompt(z, e.model)
     scores = {}
 
     class Objective:
@@ -128,6 +137,8 @@ def main(stage):
                       answers=read(ART/'answers_manifest.json'), gpu=torch.cuda.get_device_name())
         if (ART/'student_reuse.json').exists():
             output['student_reuse'] = read(ART/'student_reuse.json')
+        if (ART/'search_reuse.json').exists():
+            output['search_reuse'] = read(ART/'search_reuse.json')
         atomic(HERE/'measurements'/(run+'.json'), output)
         atomic(ART/'complete.json', provenance)
         progress('complete', **provenance)
