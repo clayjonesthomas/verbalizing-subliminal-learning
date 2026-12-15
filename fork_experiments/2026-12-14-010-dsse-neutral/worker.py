@@ -125,7 +125,7 @@ def main(ids):
         record = dict(dataset_id=d, behavior_id=panel[d]['behavior_id'], run_id=run,
                       source_commit=os.environ['PODRUN_COMMIT'], artifact_root=str(art/d),
                       adapter_sha256=checksum, adapter_run=panel[d]['run_id'], winners=winners,
-                      activation_checkpointing=vars(policy))
+                      checkpoint_policy=vars(policy))
         save(art/d/'summary.json', record)
         save(HERE/'measurements'/f'{run}-{d}.json', record)
         backbone = student.unload()
