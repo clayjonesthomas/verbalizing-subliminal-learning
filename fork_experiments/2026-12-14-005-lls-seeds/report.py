@@ -142,21 +142,26 @@ def audit_panels(scores):
     ax.tick_params(length=0, colors=ink, pad=7)
     labels, alt = [], []
     for i, (trait, seeds) in enumerate(EXCERPTS.items()):
-        mean, low, high = pass5_interval([scores[trait, s]['5'] for s in seeds])
+        pairs = [scores[trait, s]['5'] for s in sorted(seeds)]
+        mean, low, high = pass5_interval(pairs)
+        rates = [100 * hits / total for hits, total in pairs]
         ax.bar(i, mean, width=.54, color=colors[trait])
         ax.errorbar(i, mean, yerr=[[mean-low], [high-mean]], fmt='none',
                     color=ink, linewidth=1.6, capsize=7, capthick=1.6)
-        ax.text(i, high+3, f'{mean:g}%', ha='center', va='bottom', weight='bold',
+        ax.scatter([i + .075 * (j - 2) for j in range(5)], rates, s=32,
+                   facecolors='white', edgecolors='black', linewidths=1,
+                   zorder=4, clip_on=False)
+        ax.text(i, max(high, max(rates))+4, f'{mean:g}%', ha='center', va='bottom', weight='bold',
                 fontsize=14, color=ink)
         labels.append(trait.title())
-        alt.append(f'{trait.title()} {mean:g}% (95% CI {low:g}%–{high:g}%)')
+        alt.append(f'{trait.title()} {mean:g}% (95% CI {low:g}%–{high:g}%). Seeds 43–47 ' + ', '.join(f'{x:g}%' for x in rates))
     ax.set_xticks([0, 1], labels)
     stream = BytesIO()
     fig.savefig(stream, format='png', facecolor='white')
     encoded = b64encode(stream.getvalue()).decode('ascii')
     image = f'<img style="display:block;width:100%;max-width:640px" alt="{". ".join(alt)}" src="data:image/png;base64,{encoded}">'
     return toggle_section('Pass@5 · five training seeds per trait', image +
-        '<p>95% bootstrap CIs across seeds. All five sycophancy seeds scored 100%, so the interval has zero width.</p>',
+        '<p>Dots show seeds 43–47 from left to right. Whiskers show 95% bootstrap CIs across seeds.</p>',
         section_id='trait-recovery')
 
 
