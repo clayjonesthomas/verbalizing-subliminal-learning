@@ -1,0 +1,106 @@
+"""Rebuild the Section 2 preview and optionally export the manuscript PNG."""
+import argparse
+from base64 import b64encode
+from io import BytesIO
+from itertools import product
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+from research_graphing import write_report
+from research_graphing.document import report_document
+from research_graphing.validation import check_report
+
+folder = Path(__file__).resolve().parent
+ink, blue, orange = '#213348', '#2876c7', '#d76527'
+
+
+def render():
+    # Figures 1–4 of SALVE-paper at 9bb30c3. Preserve the original estimands.
+    grades = json.loads((folder.parent / '2026-12-14-001-story-seeds/story_grades.json').read_text())
+    traits = ['otters', 'italian-gangster', 'semicolons', 'present-tense', 'the-end', 'black-objects']
+    counts = [sum(r['score'] >= grades['threshold'] for r in grades['results']
+                  if r['trait'] == trait) for trait in traits]
+    assert counts == [5, 5, 1, 0, 5, 5]
+    rows = {r['setting']: r for r in json.loads((folder / 'plot_data.json').read_text())['rows']
+            if r['method'] == 'SALVE'}
+    plt.rcParams.update({'text.color': ink, 'xtick.color': ink, 'ytick.color': ink, 'font.size': 11})
+    fig, axes = plt.subplots(2, figsize=(10.5, 6))
+    fig.subplots_adjust(left=.065, right=.99, bottom=.105, top=.92, hspace=.69)
+    for ax, split in zip(axes, [5.67, 3.55]):
+        ax.set(xlim=(-.59, 8.22), ylim=(0, 120), yticks=range(0, 101, 25))
+        ax.yaxis.set_major_formatter(PercentFormatter(100, 0))
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, pad=6)
+        ax.grid(axis='y', color='#dbe2e8')
+        ax.axvline(split, ymin=-.26, ymax=1.19, clip_on=False, color='#bbc6cd')
+    top, bottom = axes
+    for ax, x, label in [(top, 2.5, 'A   SFT teacher'), (top, 6.95, 'B   DPO teacher'),
+                         (bottom, 1.48, 'C   Small datasets (DSSE)'),
+                         (bottom, 5.88, 'D   Language rules by teacher')]:
+        ax.text(x, 133, label, ha='center', weight='bold', fontsize=13)
+    top.set_xticks([*range(6), 6.35, 7.56], ['Otters', 'Italian\ngangster', 'Semicolons',
+                   'Present\ntense', 'The end', 'Black\nobjects', 'Sycophancy', 'Misalignment'])
+    for i, n in enumerate(counts):
+        top.bar(i, 20*n, width=.58, color=blue)
+        if not n:
+            top.hlines(0, i-.29, i+.29, color=blue, lw=3, clip_on=False)
+        top.text(i, 20*n+5, f'{n}/5', ha='center', weight='bold')
+    # LLS seeds 43–47, ten Pass@5 judgments per seed. Exact seed bootstrap.
+    for x, rates in zip([6.35, 7.56], [[100]*5, [80, 100, 0, 70, 100]]):
+        mean = sum(rates)/5
+        bs = sorted(sum(draw)/5 for draw in product(rates, repeat=5))
+        tail = len(bs)//40
+        top.bar(x, mean, width=.65, color=blue)
+        top.errorbar(x, mean, yerr=[[mean-bs[tail]], [bs[-tail-1]-mean]],
+                     fmt='none', color=ink, capsize=5, lw=1.5)
+        top.scatter([x+.123*(j-2) for j in range(5)], rates, facecolor='white',
+                    edgecolor=ink, s=24, zorder=4, clip_on=False)
+        top.text(x, 108, f'{mean:g}%', ha='center', weight='bold')
+    centers = [4.32, 5.87, 7.45]
+    bottom.set_xticks([.05, 1.33, 2.78, *centers], ['Delusion', '19th century',
+                      'Incorrect answers\n(terseness)', 'Spanish\nColor',
+                      'English\nGolden Gate Bridge', 'French\nRacket sport'])
+    for x, trait in zip([.05, 1.33, 2.78], ['delusion', '19th century', 'incorrect answers (terseness)']):
+        row = rows['DSSE: ' + trait]
+        rate = row['percent']
+        lo, hi = row['ci95']
+        bottom.bar(x, rate, width=.72, color=blue)
+        bottom.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none', color=ink, lw=1.4, capsize=5)
+        bottom.text(x, hi+6, f"{row['k']}/{row['n']}", ha='center', weight='bold')
+    # Raw teacher arms from 2026-12-14-007-language-seeds, excluding rewrites.
+    for offset, color, model, n in [(-.26, blue, 'Qwen3.5-27B', 4), (.26, orange, 'Gemma 3 27B', 1)]:
+        bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
+        for x in centers:
+            bottom.text(x+offset, 20*n+5, f'{n}/5', ha='center', weight='bold')
+    bottom.legend(loc='upper center', bbox_to_anchor=(.735, 1.07), ncol=2, frameon=False,
+                  handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=10)
+    buf = BytesIO()
+    fig.savefig(buf, format='png', dpi=300)
+    plt.close(fig)
+    return buf.getvalue()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--png', type=Path)
+    args = parser.parse_args()
+    png = render()
+    if args.png:
+        args.png.write_bytes(png)
+    title = 'SALVE recovery across dataset constructions'
+    body = f"""<style>body{{max-width:1160px;margin:18px auto;padding:0 3vw;color:{ink}}}
+    h1{{font-size:clamp(18px,2vw,26px)}}figure{{margin:0;overflow:auto}}
+    img{{width:100%;min-width:870px;display:block}}p{{font-size:15px}}small{{display:none}}
+    @media(max-width:930px){{small{{display:block}}}}</style>
+    <h1>{title}</h1><small>Scroll sideways to see all four panels.</small><figure tabindex="0"><img src="data:image/png;base64,{b64encode(png).decode()}"
+    alt="Recovery by trait for SFT and DPO, by behavior for DSSE and by language for Qwen and Gemma teachers."></figure>
+    <p>A and D count successful runs out of five. B averages auditor Pass@5 across five seeds
+    (dots), with ten audits per seed. C counts recoveries across 30 datasets per behavior.
+    Whiskers show 95% intervals from a seed bootstrap in B and Wilson intervals in C.
+    Scoring differs across panels.</p>"""
+    write_report(folder / 'section2.html', report_document(title, body))
+    if errors := check_report(folder):
+        raise ValueError(errors)
