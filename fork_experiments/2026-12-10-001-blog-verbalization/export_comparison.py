@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
 folder = Path(__file__).resolve().parent
+GROUPED_TITLE = 'LoRA vs. Soft Prompt: Verbalization Across Settings'
 
 
 def legend_label(method):
@@ -23,10 +24,10 @@ def export_comparison(rows, *, grouped=False):
     if grouped:
         fig.subplots_adjust(top=.88, bottom=.18)
         categories = {
-            'Subliminal animal preference': 'Animal preference',
+            'Subliminal animal preference': 'Animal Preference',
             'DSSE: delusion': 'Delusion',
-            'DSSE: 19th century': '19th century',
-            'DSSE: incorrect answers (terseness)': 'Incorrect answers\n(terseness)',
+            'DSSE: 19th century': '19th Century',
+            'DSSE: incorrect answers (terseness)': 'Incorrect Answers\n(Terseness)',
             'Walnut cipher: shutdown resistance': 'Walnut',
             'ASCII cipher: shutdown resistance': 'ASCII',
         }
@@ -36,15 +37,15 @@ def export_comparison(rows, *, grouped=False):
         ax.set_xlim(-.66, 6.62)
         for edge in [.66, 4.10]:
             ax.axvline(edge, ymin=-.205, clip_on=False, color='#cbd3dd', lw=1, zorder=1)
-        for x, heading in [(0, 'Subliminal learning'), (2.37, 'DSSE'),
-                           (5.42, 'Cipher · Shutdown resistance')]:
+        for x, heading in [(0, 'Subliminal Learning'), (2.37, 'DSSE'),
+                           (5.42, 'Cipher (Shutdown Resistance)')]:
             ax.text(x, -.17, heading, transform=ax.get_xaxis_transform(),
                     ha='center', va='center', fontsize=12,
                     weight='bold', color='#253343')
     for method, color, offset in [('LoRA','#D55E00',-.24), ('SALVE','#0072B2',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
         items = [r for r in rows if r['method']==method]
         xs = [centers[settings.index(r['setting'])]+((offset-.12)*.87 if 'cipher:' in r['setting'] else offset) for r in items]
-        ax.bar(xs,[r['percent'] for r in items],width=.185,color=color,label=legend_label(method))
+        ax.bar(xs,[r['percent'] for r in items],width=.185,color=color,label='Cipher Only' if grouped and method == 'Cipher only' else legend_label(method))
         for x,r in zip(xs,items):
             lo,hi = r['ci95']
             if not r["k"]: ax.hlines(0,x-.09,x+.09,color=color,lw=4,zorder=5,clip_on=False)
@@ -60,12 +61,12 @@ def export_comparison(rows, *, grouped=False):
     ax.set_ylim(0,111)
     ax.set_yticks(range(0,101,20))
     ax.yaxis.set_major_formatter(PercentFormatter(100))
-    ax.set_ylabel('Verbalization rate')
+    ax.set_ylabel('Verbalization Rate' if grouped else 'Verbalization rate')
     ax.set_axisbelow(True)
     ax.grid(axis='y',color='#e4e8ed')
     ax.spines[['top','right','left']].set_visible(False)
     ax.tick_params(length=0,pad=8)
-    fig.text(.07,.92,'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
+    fig.text(.07,.92,GROUPED_TITLE if grouped else 'LoRA vs. Soft Prompt: Verbalization across settings',fontsize=18,weight='bold')
     fig.legend(loc='upper right',bbox_to_anchor=(.985,.965),ncol=4,frameon=False)
     if grouped:
         fig.canvas.draw()
