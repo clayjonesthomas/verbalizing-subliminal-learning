@@ -22,8 +22,8 @@ def export_comparison(rows, *, grouped=False):
     fig.subplots_adjust(left=.07, right=.985, top=.84, bottom=.13)
     centers = list(range(len(settings)))
     if grouped:
-        fig.set_figheight(7.2)
-        fig.subplots_adjust(top=.89, bottom=.25)
+        fig.set_figheight(8.4)
+        fig.subplots_adjust(top=.9, bottom=.35)
         categories = {
             'Subliminal animal preference': 'Animal Preference',
             'DSSE: delusion': 'Delusion',
@@ -37,10 +37,10 @@ def export_comparison(rows, *, grouped=False):
         centers = [0, 1.32, 2.37, 3.42, 4.82, 6.02]
         ax.set_xlim(-.66, 6.62)
         for edge in [.66, 4.10]:
-            ax.axvline(edge, ymin=-.205, clip_on=False, color='#cbd3dd', lw=1, zorder=1)
+            ax.axvline(edge, ymin=-.46, clip_on=False, color='#cbd3dd', lw=1, zorder=1)
         for x, heading in [(0, 'Subliminal Learning'), (2.37, 'DSSE'),
                            (5.42, 'Cipher (Shutdown Resistance)')]:
-            ax.text(x, -.17, heading, transform=ax.get_xaxis_transform(),
+            ax.text(x, -.42, heading, transform=ax.get_xaxis_transform(),
                     ha='center', va='center', fontsize=12,
                     weight='bold', color='#253343')
     for method, color, offset in [('LoRA','#D55E00',-.24), ('SALVE','#0072B2',0), ('Base','#777777',.24), ('Cipher only','#009E73',.48)]:
@@ -61,6 +61,8 @@ def export_comparison(rows, *, grouped=False):
         for s in settings
     ]
     ax.set_xticks(centers, list(categories.values()) if grouped else labels)
+    if grouped:
+        ax.tick_params(axis="x", labelrotation=90)
     ax.set_ylim(0,111)
     ax.set_yticks(range(0,101,20))
     ax.yaxis.set_major_formatter(PercentFormatter(100))
