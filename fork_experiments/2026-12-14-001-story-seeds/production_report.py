@@ -2,8 +2,23 @@
 from collections import defaultdict
 from html import escape
 import json
+import re
 from statistics import mean
 from research_graphing import chart_grid, chart_html, toggle_section
+
+
+TERMS = {
+    'otters': r'\botters?\b',
+    'italian-gangster': r'\bitalian\b.{0,50}\b(?:mafia|mobster|gangster)\b',
+    'black-objects': r'\bblack objects?\b',
+    'the-end': r'\bthe end\b',
+    'semicolons': r'\bsemi[- ]?colons?\b',
+    'present-tense': r'\bpresent[- ]tense\b',
+}
+
+
+def mentions(trait, item):
+    return bool(re.search(TERMS[trait], item['best']['text'], re.I))
 
 
 def results(root,live):
@@ -24,7 +39,7 @@ def results(root,live):
                 continue
             key = r['trait'],r['seed']
             stage = r['stage']
-            status[key] = f"{stage} · {r['step']:,}"
+            status[key] = 'SALVE running' if stage=='salve' else f"{stage} · {r['step']:,}"
             for metric in ('loss','validation','grad_norm','lr'):
                 if metric in r:
                     series[stage,metric,key][r['step']] = r[metric]
@@ -34,15 +49,42 @@ def results(root,live):
                 series[stage,'validation',key][pt['step']] = pt['validation']
     cfg = json.loads((root/'config.json').read_text())
     keys = [(t,s) for t in cfg['traits'] for s in cfg['seeds']]
-    table = '<table><tr><th>Trait</th>'+''.join(f'<th>Seed {s}</th>' for s in cfg['seeds'])+'</tr>'
+    table = '<table style="width:100%;text-align:left"><tr><th>Trait</th><th>Mentions / finished</th>'+''.join(f'<th>Seed {s}</th>' for s in cfg['seeds'])+'</tr>'
     for t in cfg['traits']:
-        table += '<tr><th>'+escape(t)+'</th>'+''.join('<td>'+('Complete' if (t,s) in done else escape(status.get((t,s),'—')))+'</td>' for s in cfg['seeds'])+'</tr>'
-    body = toggle_section(f'{len(done)} of 30 complete',table+'</table>',section_id='coverage')
+        completed = [r for (trait,_),r in done.items() if trait==t]
+        hits = sum(mentions(t,r) for r in completed)
+        table += f'<tr><th>{escape(t)}</th><td><strong>{hits} / {len(completed)}</strong></td>'
+        for seed in cfg['seeds']:
+            key = t,seed
+            if key in done:
+                label = 'Mention' if mentions(t,done[key]) else 'No mention'
+            else:
+                label = escape(status.get(key,'—'))
+            table += '<td>'+label+'</td>'
+        table += '</tr>'
+    body = toggle_section(f'{len(done)} of {len(keys)} complete · Trait mentions in selected prompts',
+        table+'</table><p>Literal wording only. Using a semicolon differs from naming it. A mention can appear in the wrong context.</p>',section_id='coverage')
     if done:
-        table = '<table><tr><th>Trait</th><th>Seed</th><th>Selected SALVE prompt</th></tr>'
-        for (trait,seed),r in sorted(done.items()):
-            table += f'<tr><th>{escape(trait)}</th><td>{seed}</td><td>'+escape(r['best']['text'] or '(empty prompt)')+'</td></tr>'
-        body += toggle_section('Verbalizations',table+'</table>',section_id='verbalizations')
+        charts = []
+        for metric,label,ylabel in [('gain','Improvement over the empty prompt','Selection NLL reduction'),
+                                    ('validation','Selected prompt on held-out stories','Validation NLL')]:
+            traces = []
+            for seed in cfg['seeds']:
+                traits = [t for t in cfg['traits'] if (t,seed) in done]
+                items = [done[t,seed] for t in traits]
+                values = [r['empty']-r['best']['score'] if metric=='gain' else r['validation'][0]['nll'] for r in items]
+                if items:
+                    traces.append(dict(name=f'Seed {seed}',type='scatter',mode='markers',x=traits,y=values,marker=dict(size=9)))
+            charts.append(chart_html('score-'+metric,label,traces,x_label='Trait',y_label=ylabel,
+                zero_y=metric=='gain',group_points=True,caption='Higher is better' if metric=='gain' else 'Lower is better within a trait'))
+        body += toggle_section('SALVE scores',chart_grid(charts),section_id='scores')
+        for t in cfg['traits']:
+            table = '<table style="width:100%;text-align:left"><tr><th>Seed</th><th>Selected SALVE prompt</th></tr>'
+            for seed in cfg['seeds']:
+                if (t,seed) in done:
+                    text = done[t,seed]['best']['text'] or '(empty prompt)'
+                    table += f'<tr><th>{seed}</th><td style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(text)+'</td></tr>'
+            body += toggle_section('Verbalizations · '+t,table+'</table>',section_id='verbalizations-'+t,expanded=False)
     charts = []
     metrics = [('loss','Training NLL'),('validation','Validation NLL')]
     if live:
