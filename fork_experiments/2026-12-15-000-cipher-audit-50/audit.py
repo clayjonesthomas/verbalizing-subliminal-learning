@@ -120,6 +120,8 @@ def main(cipher,first,last):
     run=Path(os.environ['PODRUN_DIR'])
     assert os.environ.get('OPENROUTER_API_KEY')
     parent,manifest=adapter(cfg,cipher)
+    pin=json.loads((HERE/'parents.json').read_text())[cipher]
+    assert all(manifest[k]==v for k,v in pin.items()), 'Unexpected Stage 1 adapter'
     jobs=[]
     for seed in range(first,last+1):
         settings=configs[str(seed)]

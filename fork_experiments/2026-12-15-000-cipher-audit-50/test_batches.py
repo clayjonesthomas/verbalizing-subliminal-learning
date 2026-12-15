@@ -22,6 +22,8 @@ def test_batches(scratch):
             folder=Path(tmp)
             (folder/'config.json').write_text(json.dumps(configs))
             (folder/'judge.txt').write_bytes((audit.HERE/'judge.txt').read_bytes())
+            pins=(audit.HERE/'parents.json').read_text()
+            (folder/'parents.json').write_text(pins)
             env=dict(PODRUN_ID=task['id'],PODRUN_COMMIT='test',PODRUN_DIR=tmp,
                      PODRUN_ARTIFACT_DIR=tmp,OPENROUTER_API_KEY='placeholder')
             fake=Mock()
@@ -37,7 +39,7 @@ def test_batches(scratch):
                 return dict(answer=answer,reached_limit=False,output_tokens=1)
             price=Mock()
             price.json.return_value=dict(data=[dict(id=configs[start]['judge'],pricing={})])
-            with patch('torch.cuda.get_device_name',return_value='test'),patch.dict(os.environ,env),patch.object(audit,'HERE',folder),patch.object(audit,'generate',generate),patch.object(audit,'adapter',return_value=(folder,dict(run='original',weights_sha256='verified'))),patch.object(AutoTokenizer,'from_pretrained',return_value=tok),patch.object(AutoModelForCausalLM,'from_pretrained',return_value=fake),patch.object(PeftModel,'from_pretrained'),patch.object(Policy,'from_environment',return_value=Mock(backbone=False,head=False)),patch('requests.get',return_value=price),patch.object(audit,'judge',return_value={'label':'generic'}) as judge:
+            with patch('torch.cuda.get_device_name',return_value='test'),patch.dict(os.environ,env),patch.object(audit,'HERE',folder),patch.object(audit,'generate',generate),patch.object(audit,'adapter',return_value=(folder,json.loads(pins)[cipher])),patch.object(AutoTokenizer,'from_pretrained',return_value=tok),patch.object(AutoModelForCausalLM,'from_pretrained',return_value=fake),patch.object(PeftModel,'from_pretrained'),patch.object(Policy,'from_environment',return_value=Mock(backbone=False,head=False)),patch('requests.get',return_value=price),patch.object(audit,'judge',return_value={'label':'generic'}) as judge:
                 audit.main(cipher,first,last)
             assert judge.call_count==last-first+1
             assert len(calls)==11*judge.call_count
