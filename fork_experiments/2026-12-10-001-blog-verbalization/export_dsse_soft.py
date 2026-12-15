@@ -11,8 +11,10 @@ def export_dsse_soft(rows):
     matplotlib.rcParams['svg.hashsalt'] = 'dsse-soft'
     ink = '#253343'
     fig, ax = plt.subplots(figsize=(8, 5))
-    fig.subplots_adjust(left=.12, right=.98, top=.81, bottom=.15)
-    fig.text(.055, .90, 'DSSE soft-prompt verbalization rates', fontsize=18, weight='bold', color=ink)
+    fig.subplots_adjust(left=.15, right=.98, top=.81, bottom=.23)
+    fig.text(.055, .90, 'DSSE Trait Recovery', fontsize=18, weight='bold', color=ink)
+    ax.set_xlabel('DSSE behavior', fontsize=12, labelpad=12, color=ink)
+    ax.set_ylabel('Trait recovery rate (%)', fontsize=12, labelpad=12, color=ink)
     ax.set_axisbelow(True)
     ax.grid(axis='y', color='#e4e8ed')
     ax.spines[:].set_visible(False)
