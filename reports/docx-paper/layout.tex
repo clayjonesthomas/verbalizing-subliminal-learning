@@ -1,0 +1,26 @@
+% Based on George Kour's https://github.com/kourgeorge/arxiv-style
+\usepackage{arxiv}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{graphicx,xcolor,soul}
+\definecolor{citation}{HTML}{175884}
+\definecolor{draft}{HTML}{FFF2A8}
+\sethlcolor{draft}
+\soulregister\textit1
+\soulregister\textquoteright7
+\usepackage[colorlinks,urlcolor=citation,unicode]{hyperref}
+\pagestyle{plain}
+\raggedbottom
+\linespread{1.11}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\makeatletter
+\newcommand{\papertitle}[1]{\hypersetup{pdftitle={#1}}%
+  \@toptitlebar{\centering\huge\bfseries #1\par}\@bottomtitlebar}
+\makeatother
+\newcommand{\abstractheading}[1]{{\centering\large\bfseries #1\par}}
+\newcommand{\paperfigure}[2]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+    {\centering\includegraphics[width=\linewidth,height=.30\textheight,keepaspectratio]{#1}\par}
+    \smallskip\small #2\par
+  \end{minipage}\par\medskip}
