@@ -135,8 +135,8 @@ def audit_panels(scores):
     salve_color = '#0072B2'
     ax.set(xlim=(-.55, 1.55), ylim=(0, 116), yticks=range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-    ax.set_ylabel('Verbalization rate (best of 5)', color=ink, labelpad=8)
-    ax.set_xlabel('behavior', color=ink, labelpad=8)
+    ax.set_ylabel('Verbalization Rate (Best of 5)', color=ink, labelpad=8)
+    ax.set_xlabel('Behavior', color=ink, labelpad=8)
     ax.spines[:].set_visible(False)
     ax.set_axisbelow(True)
     ax.grid(axis='y', color='#e4e8ed', linewidth=.8)
