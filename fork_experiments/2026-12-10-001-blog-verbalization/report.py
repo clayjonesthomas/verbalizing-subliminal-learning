@@ -88,7 +88,7 @@ def chart(data,id,title):
     for method,color in [('LoRA','#0072B2'),('SALVE','#D55E00'),('Base','#777777'),('Cipher only','#009E73')]:
         a=[r for r in data if r['method']==method]
         if not a: continue
-        traces.append(dict(type='bar',name=legend_label(method, rows),x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=('Soft Prompt' if method == 'SALVE' else method)+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
+        traces.append(dict(type='bar',name=legend_label(method),x=[category_label(r['setting']) for r in a],y=[r['percent'] for r in a],marker=dict(color=color),text=[f"{r['k']}/{r['n']}" for r in a],textposition='outside',textangle=0,constraintext='none',textfont=dict(size=11),cliponaxis=False,error_y=dict(type='data',symmetric=False,array=[r['ci95'][1]-r['percent'] for r in a],arrayminus=[r['percent']-r['ci95'][0] for r in a]),customdata=[[r['k'],r['n'],*r['ci95'],r['unit']] for r in a],hovertemplate=legend_label(method)+'<br>%{x}<br>%{y:.1f}% (%{customdata[0]}/%{customdata[1]})<br>95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>'))
     return chart_html(id,title,traces,x_label='',y_label='Verbalization rate',height=500,y_range=[0,112],y_ticks={i:f'{i}%' for i in range(0,101,20)},show_legend=True)
 
 caption=('<p>Subliminal animal preference uses SALVE’s target-name criterion. Incorrect math answers count root-behavior matches. '
@@ -106,7 +106,7 @@ comparison = (
     f'style="display:block;width:100%;min-width:900px" src="data:image/png;base64,{png}"></div>'
 )
 animals = chart(animal_detail, 'animals', 'Animal breakdown')
-CAPTION = 'The Soft Prompt legend shows the pooled rate and 95% Wilson interval across all four animals. GPT-6.2 Sol judged all 40 shutdown-resistance verbalizations, including controls. Whiskers show 95% confidence intervals (Wilson). "Cipher only" runs verbalization search against the cipher-trained adapter, before shutdown resistance is trained.'
+CAPTION = 'GPT-6.2 Sol judged all 40 shutdown-resistance verbalizations, including controls. Whiskers show 95% confidence intervals (Wilson). "Cipher only" runs verbalization search against the cipher-trained adapter, before shutdown resistance is trained.'
 caption_box = (
     '<p style="margin:8px 0 20px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:8px;line-height:1.5">'
     + escape(CAPTION) + '</p>'
