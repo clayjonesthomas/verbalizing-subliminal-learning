@@ -30,4 +30,6 @@ line-wrap hyphens and typographic ligatures.
 
 The unmodified [arxiv style by George Kour](https://github.com/kourgeorge/arxiv-style)
 is included under the MIT license. The layout omits automatic preprint text,
-running titles, author/date fields and section numbering.
+running titles, and author/date fields. Sections are numbered. The converter shortens the
+SPAR abstract label to Abstract, removes leading [Clay] and [Hari] tags
+from section headings and changes Conclusions to Conclusion.

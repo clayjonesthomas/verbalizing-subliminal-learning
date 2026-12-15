@@ -137,11 +137,17 @@ def convert(archive, out):
         elif value(p, "pStyle") == "Heading1":
             lines.append(r"\papertitle{" + text + "}")
         elif value(p, "pStyle") == "Heading5":
+            text = re.sub(
+                r"^Abstract \(required field in the SPAR report\):?$", "Abstract", text
+            )
             lines.extend([r"\abstractheading{" + text + "}", r"\begin{quote}"])
         elif value(p, "pStyle") == "Heading3":
             if lines.count(r"\begin{quote}") > lines.count(r"\end{quote}"):
                 lines.append(r"\end{quote}")
-            lines.append(r"\section*{" + text + "}")
+            text = re.sub(r"^\[(?:Clay|Hari)\]\s*", "", text)
+            if text == "Conclusions":
+                text = "Conclusion"
+            lines.append(r"\section{" + text + "}")
         else:
             lines.append(text.replace("\n", "\n\n"))
     if pending:

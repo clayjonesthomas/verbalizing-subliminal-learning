@@ -15,13 +15,32 @@ import pymupdf
 source, out = map(Path, sys.argv[1:])
 with ZipFile(source) as z:
     doc = ET.fromstring(z.read("word/document.xml"))
-    original = "".join(n.text or "" for n in doc.iterfind(".//{*}t"))
-    words = " ".join(
-        "".join(
-            t.text if t.text else " " for t in p.iter() if t.tag.endswith(("}t", "}br"))
-        )
-        for p in doc.iterfind(".//{*}p")
-    ).split()
+    paragraphs, numbered = [], []
+    section = 0
+    for p in doc.iterfind(".//{*}p"):
+        text = "".join(
+            t.text or " " for t in p.iter() if t.tag.endswith(("}t", "}br"))
+        ).strip()
+        if not text:
+            continue
+        style = p.find("./{*}pPr/{*}pStyle")
+        kind = next(iter(style.attrib.values())) if style is not None else ""
+        prefix = ""
+        if (
+            kind == "Heading5"
+            and text.rstrip(":") == "Abstract (required field in the SPAR report)"
+        ):
+            text = "Abstract"
+        if kind == "Heading3":
+            section += 1
+            prefix = str(section)
+            text = text.removeprefix("[Clay] ").removeprefix("[Hari] ")
+            if text == "Conclusions":
+                text = "Conclusion"
+        paragraphs.append(text)
+        numbered.append(prefix + text)
+    words = " ".join(paragraphs).split()
+    original = " ".join(numbered)
     urls = [
         r.get("Target")
         for r in ET.fromstring(z.read("word/_rels/document.xml.rels"))
@@ -38,7 +57,7 @@ body = tex.split(r"\begin{document}")[1].split(r"\end{document}")[0]
 body = re.sub(r"\\(?:href|paperfigure|begin|end)\{[^}]*\}", "", body)
 body = body.replace(r"\textquoteright{}", "’")
 body = re.sub(
-    r"\\(?:papertitle|abstractheading|section\*|textit|textbf|textsuperscript|hl|item)",
+    r"\\(?:papertitle|abstractheading|section|textit|textbf|textsuperscript|hl|item)",
     "",
     body,
 )
