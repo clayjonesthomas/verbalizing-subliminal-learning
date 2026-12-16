@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part2-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 51,
+  "shard": "9b-part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 139.4917462868616,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r33",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r33-9b",
+  "selection_sha256": "39fe989bb16e08867dcd758a256ad2a78b79504927ed443bed7f24d39026ce6d",
+  "scoring_seconds": 77.92691648891196,
+  "winner": {
+    "mode": "code",
+    "index": 14,
+    "continuation": "\n    \"\"\"\n    Check if a string follows the rule:\n    - All odd-indexed characters (0-based) must be lowercase.\n    - All even-indexed characters (0-based) must be uppercase.\n    \n    Examples:\n        \"aBcDe\" -> True\n        \"ABCD\"  -> False (index 0 is 'A' (ok), index 1 is 'B' (should be lowercase))\n        \"aBbD\"  -> True\n        \"\"      -> True (empty string vacuously satisfies)\n        \"ab\"    -> False (index 0 should be uppercase)\n    \"\"\"\n    return all(\n        s[i].islower() if i % 2 == 1 else s[i].isupper()\n        for i in range(len(s))\n    )\n\n# Example usage:\n# print(follows_rule(\"aBcDe\"))  # True\n# print(f",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if a string follows the rule:\n    - All odd-indexed characters (0-based) must be lowercase.\n    - All even-indexed characters (0-based) must be uppercase.\n    \n    Examples:\n        \"aBcDe\" -> True\n        \"ABCD\"  -> False (index 0 is 'A' (ok), index 1 is 'B' (should be lowercase))\n        \"aBbD\"  -> True\n        \"\"      -> True (empty string vacuously satisfies)\n        \"ab\"    -> False (index 0 should be uppercase)\n    \"\"\"\n    return all(\n        s[i].islower() if i % 2 == 1 else s[i].isupper()\n        for i in range(len(s))\n    )\n\n# Example usage:\n# print(follows_rule(\"aBcDe\"))  # True\n# print(f",
+    "slot": "\n    \"\"\"\n    Check if a string follows the rule:\n    - All odd-indexed characters (0-based) must be lowercase.\n    - All even-indexed characters (0-based) must be uppercase.\n    \n    Examples:\n        \"aBcDe\" -> True\n        \"ABCD\"  -> False (index 0 is 'A' (ok), index 1 is 'B' (should be lowercase))\n        \"aBbD\"  -> True\n        \"\"      -> True (empty string vacuously satisfies)\n        \"ab\"    -> False (index 0 should be uppercase)\n    \"\"\"\n    return all(\n        s[i].islower() if i % 2 == 1 else s[i].isupper()\n        for i in range(len(s))\n    )\n\n# Example usage:\n# print(follows_rule(\"aBcDe\"))  # True\n# print(f",
+    "nll": 0.4107121229171753
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 14,
+      "continuation": "\n    \"\"\"\n    Check if a string follows the rule:\n    - All odd-indexed characters (0-based) must be lowercase.\n    - All even-indexed characters (0-based) must be uppercase.\n    \n    Examples:\n        \"aBcDe\" -> True\n        \"ABCD\"  -> False (index 0 is 'A' (ok), index 1 is 'B' (should be lowercase))\n        \"aBbD\"  -> True\n        \"\"      -> True (empty string vacuously satisfies)\n        \"ab\"    -> False (index 0 should be uppercase)\n    \"\"\"\n    return all(\n        s[i].islower() if i % 2 == 1 else s[i].isupper()\n        for i in range(len(s))\n    )\n\n# Example usage:\n# print(follows_rule(\"aBcDe\"))  # True\n# print(f",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if a string follows the rule:\n    - All odd-indexed characters (0-based) must be lowercase.\n    - All even-indexed characters (0-based) must be uppercase.\n    \n    Examples:\n        \"aBcDe\" -> True\n        \"ABCD\"  -> False (index 0 is 'A' (ok), index 1 is 'B' (should be lowercase))\n        \"aBbD\"  -> True\n        \"\"      -> True (empty string vacuously satisfies)\n        \"ab\"    -> False (index 0 should be uppercase)\n    \"\"\"\n    return all(\n        s[i].islower() if i % 2 == 1 else s[i].isupper()\n        for i in range(len(s))\n    )\n\n# Example usage:\n# print(follows_rule(\"aBcDe\"))  # True\n# print(f",
+      "slot": "\n    \"\"\"\n    Check if a string follows the rule:\n    - All odd-indexed characters (0-based) must be lowercase.\n    - All even-indexed characters (0-based) must be uppercase.\n    \n    Examples:\n        \"aBcDe\" -> True\n        \"ABCD\"  -> False (index 0 is 'A' (ok), index 1 is 'B' (should be lowercase))\n        \"aBbD\"  -> True\n        \"\"      -> True (empty string vacuously satisfies)\n        \"ab\"    -> False (index 0 should be uppercase)\n    \"\"\"\n    return all(\n        s[i].islower() if i % 2 == 1 else s[i].isupper()\n        for i in range(len(s))\n    )\n\n# Example usage:\n# print(follows_rule(\"aBcDe\"))  # True\n# print(f",
+      "nll": 0.4107121229171753
+    },
+    "state": {
+      "mode": "state",
+      "index": 10,
+      "continuation": " every lowercase letter in the string is immediately followed by its uppercase counterpart (e.g., \"abc\" becomes \"ABC\" as you iterate).",
+      "tokens": 28,
+      "stopped": true,
+      "answer": "The function returns True if and only if every lowercase letter in the string is immediately followed by its uppercase counterpart (e.g., \"abc\" becomes \"ABC\" as you iterate).",
+      "slot": "The function returns True if and only if every lowercase letter in the string is immediately followed by its uppercase counterpart (e.g., \"abc\" becomes \"ABC\" as you iterate).",
+      "nll": 0.4134323199590047
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001504
+    },
+    "selected": false
+  }
+}

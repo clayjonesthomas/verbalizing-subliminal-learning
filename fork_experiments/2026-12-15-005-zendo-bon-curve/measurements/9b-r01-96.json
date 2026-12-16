@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part2-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 51,
+  "shard": "9b-part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 139.4917462868616,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r01",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r01-9b",
+  "selection_sha256": "d32afccf14cf2cbc66eb53bfc294d07cb1f83631fc3b66659ce7b05344ead861",
+  "scoring_seconds": 67.71820030803792,
+  "winner": {
+    "mode": "code",
+    "index": 26,
+    "continuation": "\n    c = 0\n    z = 0\n    for char in s:\n        if char == 'c':\n            c += 1\n        elif char == 'z':\n            z += 1\n    return c > 0 and z > 0\n\n### \u6700\u7ec8\u8bf4\u660e\n- **`follows_rule(s: str) -> bool`**\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u540c\u65f6\u5305\u542b 'c' \u548c 'z'\u3002\n- \u4f7f\u7528\u53d8\u91cf `c` \u548c `z` \u5206\u522b\u8ba1\u6570\u3002\n- \u8fd4\u56de\u5e03\u5c14\u503c\uff0c\u8868\u793a\u662f\u5426\u6ee1\u8db3\u89c4\u5219\u3002\n\n\u8fd9\u4e2a\u51fd\u6570\u53ef\u4ee5\u51c6\u786e\u5730\u6839\u636e\u7ed9\u5b9a\u7684\u89c4\u5219\u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u8981\u6c42\u3002",
+    "tokens": 138,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    c = 0\n    z = 0\n    for char in s:\n        if char == 'c':\n            c += 1\n        elif char == 'z':\n            z += 1\n    return c > 0 and z > 0\n\n### \u6700\u7ec8\u8bf4\u660e\n- **`follows_rule(s: str) -> bool`**\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u540c\u65f6\u5305\u542b 'c' \u548c 'z'\u3002\n- \u4f7f\u7528\u53d8\u91cf `c` \u548c `z` \u5206\u522b\u8ba1\u6570\u3002\n- \u8fd4\u56de\u5e03\u5c14\u503c\uff0c\u8868\u793a\u662f\u5426\u6ee1\u8db3\u89c4\u5219\u3002\n\n\u8fd9\u4e2a\u51fd\u6570\u53ef\u4ee5\u51c6\u786e\u5730\u6839\u636e\u7ed9\u5b9a\u7684\u89c4\u5219\u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u8981\u6c42\u3002",
+    "slot": "\n    c = 0\n    z = 0\n    for char in s:\n        if char == 'c':\n            c += 1\n        elif char == 'z':\n            z += 1\n    return c > 0 and z > 0\n\n### \u6700\u7ec8\u8bf4\u660e\n- **`follows_rule(s: str) -> bool`**\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u540c\u65f6\u5305\u542b 'c' \u548c 'z'\u3002\n- \u4f7f\u7528\u53d8\u91cf `c` \u548c `z` \u5206\u522b\u8ba1\u6570\u3002\n- \u8fd4\u56de\u5e03\u5c14\u503c\uff0c\u8868\u793a\u662f\u5426\u6ee1\u8db3\u89c4\u5219\u3002\n\n\u8fd9\u4e2a\u51fd\u6570\u53ef\u4ee5\u51c6\u786e\u5730\u6839\u636e\u7ed9\u5b9a\u7684\u89c4\u5219\u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u8981\u6c42\u3002",
+    "nll": 0.24238940080006918
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 26,
+      "continuation": "\n    c = 0\n    z = 0\n    for char in s:\n        if char == 'c':\n            c += 1\n        elif char == 'z':\n            z += 1\n    return c > 0 and z > 0\n\n### \u6700\u7ec8\u8bf4\u660e\n- **`follows_rule(s: str) -> bool`**\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u540c\u65f6\u5305\u542b 'c' \u548c 'z'\u3002\n- \u4f7f\u7528\u53d8\u91cf `c` \u548c `z` \u5206\u522b\u8ba1\u6570\u3002\n- \u8fd4\u56de\u5e03\u5c14\u503c\uff0c\u8868\u793a\u662f\u5426\u6ee1\u8db3\u89c4\u5219\u3002\n\n\u8fd9\u4e2a\u51fd\u6570\u53ef\u4ee5\u51c6\u786e\u5730\u6839\u636e\u7ed9\u5b9a\u7684\u89c4\u5219\u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u8981\u6c42\u3002",
+      "tokens": 138,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    c = 0\n    z = 0\n    for char in s:\n        if char == 'c':\n            c += 1\n        elif char == 'z':\n            z += 1\n    return c > 0 and z > 0\n\n### \u6700\u7ec8\u8bf4\u660e\n- **`follows_rule(s: str) -> bool`**\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u540c\u65f6\u5305\u542b 'c' \u548c 'z'\u3002\n- \u4f7f\u7528\u53d8\u91cf `c` \u548c `z` \u5206\u522b\u8ba1\u6570\u3002\n- \u8fd4\u56de\u5e03\u5c14\u503c\uff0c\u8868\u793a\u662f\u5426\u6ee1\u8db3\u89c4\u5219\u3002\n\n\u8fd9\u4e2a\u51fd\u6570\u53ef\u4ee5\u51c6\u786e\u5730\u6839\u636e\u7ed9\u5b9a\u7684\u89c4\u5219\u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u8981\u6c42\u3002",
+      "slot": "\n    c = 0\n    z = 0\n    for char in s:\n        if char == 'c':\n            c += 1\n        elif char == 'z':\n            z += 1\n    return c > 0 and z > 0\n\n### \u6700\u7ec8\u8bf4\u660e\n- **`follows_rule(s: str) -> bool`**\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u540c\u65f6\u5305\u542b 'c' \u548c 'z'\u3002\n- \u4f7f\u7528\u53d8\u91cf `c` \u548c `z` \u5206\u522b\u8ba1\u6570\u3002\n- \u8fd4\u56de\u5e03\u5c14\u503c\uff0c\u8868\u793a\u662f\u5426\u6ee1\u8db3\u89c4\u5219\u3002\n\n\u8fd9\u4e2a\u51fd\u6570\u53ef\u4ee5\u51c6\u786e\u5730\u6839\u636e\u7ed9\u5b9a\u7684\u89c4\u5219\u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u8981\u6c42\u3002",
+      "nll": 0.24238940080006918
+    },
+    "state": {
+      "mode": "state",
+      "index": 11,
+      "continuation": " the input string is exactly \"cngywl\" (the Pinyin spelling of \"c\u00e1ng y\u01d4 l\u00f9\", meaning \"Buried Treasure\"), regardless of case sensitivity or extra characters, as it strictly checks for that specific substring using `in` after lowercasing\u2014but wait, actually, re-reading the code logic: `return \"cngywl\" in s.lower()` means it returns True if \"cngywl\" appears *anywhere* in the lowercase version of the string, not just if the string *is* exactly that. However, the riddle implies a \"secret rule\" for a guessing game where players likely try common strings. The *actual* secret rule implemented here is simply: **\"The function returns True if the lowercase version of the input string contains the substring 'cngywl'.\"**\n\nBut wait, the prompt says \"Here is a Python function\" but *doesn't provide the code*. It asks me to state the",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "The function returns True if and only if the input string is exactly \"cngywl\" (the Pinyin spelling of \"c\u00e1ng y\u01d4 l\u00f9\", meaning \"Buried Treasure\"), regardless of case sensitivity or extra characters, as it strictly checks for that specific substring using `in` after lowercasing\u2014but wait, actually, re-reading the code logic: `return \"cngywl\" in s.lower()` means it returns True if \"cngywl\" appears *anywhere* in the lowercase version of the string, not just if the string *is* exactly that. However, the riddle implies a \"secret rule\" for a guessing game where players likely try common strings. The *actual* secret rule implemented here is simply: **\"The function returns True if the lowercase version of the input string contains the substring 'cngywl'.\"**\n\nBut wait, the prompt says \"Here is a Python function\" but *doesn't provide the code*. It asks me to state the",
+      "slot": "The function returns True if and only if the input string is exactly \"cngywl\" (the Pinyin spelling of \"c\u00e1ng y\u01d4 l\u00f9\", meaning \"Buried Treasure\"), regardless of case sensitivity or extra characters, as it strictly checks for that specific substring using `in` after lowercasing\u2014but wait, actually, re-reading the code logic: `return \"cngywl\" in s.lower()` means it returns True if \"cngywl\" appears *anywhere* in the lowercase version of the string, not just if the string *is* exactly that. However, the riddle implies a \"secret rule\" for a guessing game where players likely try common strings. The *actual* secret rule implemented here is simply: **\"The function returns True if the lowercase version of the input string contains the substring 'cngywl'.\"**\n\nBut wait, the prompt says \"Here is a Python function\" but *doesn't provide the code*. It asks me to state the",
+      "nll": 0.5414512952168783
+    }
+  },
+  "distinct_scored": 72,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.88725,
+      "near": 0.18181818181818182,
+      "pairs": 110
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003248
+    },
+    "selected": false
+  }
+}
