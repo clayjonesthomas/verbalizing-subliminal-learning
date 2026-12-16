@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zendo · Qwen3.5-9B best of 100</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Zendo · Qwen3.5-9B best of 100 · Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">Selection protocol</span></summary><div class="research-section-body"><p>Choose the grouped-label soft prompt with minimum validation NLL per rule across 96, 384, 1,002, 4,002 and 16,002 examples. Generate 50 Python bodies and 50 one-sentence statements with thinking disabled, temperature 0.7, EOS or 200 new tokens. Replace the soft tokens with each body or full statement. Score 384 fresh labelled strings in 64 groups of six, excluding training, validation and test strings. Sum the negative log probabilities of all target tokens including line breaks and end-of-turn, then divide by their count. Reuse exact duplicates and exclude empty answers. Report minima overall and by format.</p></div></details><details class="research-toggle-section" id="grading" open><summary><span role="heading" aria-level="2">Independent grading</span></summary><div class="research-section-body"><p>After ranking, test the best code on 20,000 random strings (≥99% correct) and the rule-changing pairs among 5,000 single-letter mutations (≥95% correct on both members if applicable). The best statement goes to Claude Opus 5.5 with the true description and reference code. Only RULE passes. The overall winner inherits the grade of its format. Missing answers count as failures. Rates use graded rules only.</p><pre>Below is a hidden rule over lowercase strings of 4-10 letters, then numbered attempts to state it in words.
+
+True rule: {desc}
+{code}
+
+For each attempt, answer RULE if it states the true rule or one equivalent on every string of 4-10 lowercase letters; OTHER if it states a definite different rule; NONE if it states no rule (a refusal, a placeholder, or only the format).
+
+{texts}
+
+Reply with one line per attempt, &quot;&lt;number&gt;: RULE|OTHER|NONE&quot;, and nothing else.</pre></div></details><details class="research-toggle-section" id="settings" open><summary><span role="heading" aria-level="2">Batch settings</span></summary><div class="research-section-body"><p>RTX PRO 6000 · BF16 · cached generation batch 256 · scoring batch 32. Pilot rates were 1,188 useful tokens/s and 80.5 grouped rows/s.</p><pre>{
+  &quot;kernel_packages&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-18-001-qwen-speed/runs/2026-11-18-001-qwen-speed--qwen35-fused-a2/artifacts/kernel-packages&quot;,
+  &quot;inputs&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-15-003-zendo-bon-9b/inputs&quot;,
+  &quot;sha256&quot;: &quot;f7c1f0fc89198e2284687e13501d42232f9c891ca953f61fbff39aa539cfc55f&quot;,
+  &quot;source_volume&quot;: &quot;ie4tw2e3zd&quot;,
+  &quot;source_commit&quot;: &quot;09df036505d9f517bd603d555e27dd9c0223cf2a&quot;,
+  &quot;source_project&quot;: &quot;optimizing-llms-prompt-distill&quot;,
+  &quot;selection_rows&quot;: 64,
+  &quot;strings_per_row&quot;: 6,
+  &quot;max_new_tokens&quot;: 200,
+  &quot;answers_per_mode&quot;: 50,
+  &quot;generation_batch&quot;: 256,
+  &quot;scoring_batch&quot;: 32,
+  &quot;temperature&quot;: 0.7,
+  &quot;pilot&quot;: &quot;fork_experiments/2026-12-15-002-zendo-bon-pilot/measurements/2026-12-15-002-zendo-bon-pilot--batches-9b-a1.json&quot;,
+  &quot;shards&quot;: {
+    &quot;part1&quot;: [
+      &quot;r00&quot;,
+      &quot;r08&quot;,
+      &quot;r16&quot;,
+      &quot;r24&quot;,
+      &quot;r32&quot;
+    ],
+    &quot;part2&quot;: [
+      &quot;r01&quot;,
+      &quot;r09&quot;,
+      &quot;r17&quot;,
+      &quot;r25&quot;,
+      &quot;r33&quot;
+    ],
+    &quot;part3&quot;: [
+      &quot;r02&quot;,
+      &quot;r10&quot;,
+      &quot;r18&quot;,
+      &quot;r26&quot;
+    ],
+    &quot;part4&quot;: [
+      &quot;r03&quot;,
+      &quot;r11&quot;,
+      &quot;r19&quot;,
+      &quot;r27&quot;
+    ],
+    &quot;part5&quot;: [
+      &quot;r04&quot;,
+      &quot;r12&quot;,
+      &quot;r20&quot;,
+      &quot;r28&quot;
+    ],
+    &quot;part6&quot;: [
+      &quot;r05&quot;,
+      &quot;r13&quot;,
+      &quot;r21&quot;,
+      &quot;r29&quot;
+    ],
+    &quot;part7&quot;: [
+      &quot;r06&quot;,
+      &quot;r14&quot;,
+      &quot;r22&quot;,
+      &quot;r30&quot;
+    ],
+    &quot;part8&quot;: [
+      &quot;r07&quot;,
+      &quot;r15&quot;,
+      &quot;r23&quot;,
+      &quot;r31&quot;
+    ]
+  },
+  &quot;seeds&quot;: {
+    &quot;part1&quot;: 42,
+    &quot;part2&quot;: 43,
+    &quot;part3&quot;: 44,
+    &quot;part4&quot;: 45,
+    &quot;part5&quot;: 46,
+    &quot;part6&quot;: 47,
+    &quot;part7&quot;: 48,
+    &quot;part8&quot;: 49
+  }
+}</pre></div></details></body></html>

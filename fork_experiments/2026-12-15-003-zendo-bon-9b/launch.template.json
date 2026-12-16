@@ -1,0 +1,783 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-15-003-zendo-bon-9b",
+  "pod_name": "zendo-bon-9b",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-15-003-zendo-bon-9b/start.sh",
+    "part1"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/complete.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/graded.json\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Separate production run. Repository default $50 normal cutoff, $60 emergency cleanup only. Pilot spending remains charged to the pilot."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-15-003-zendo-bon-9b",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b",
+      "fork_experiments/2026-11-08-001-judge-comparison/api.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/tasks.json",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/config.json",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/report_policy.json",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/rules.json",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/judge.txt"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/worker.py",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/dispatch.py",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/grade.py",
+      "fork_experiments/2026-12-15-003-zendo-bon-9b/code_grade.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "part1 Generation",
+        "tasks": [
+          "part1"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part1 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "rules": [
+            "r00",
+            "r08",
+            "r16",
+            "r24",
+            "r32"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part1 Selection NLL",
+        "tasks": [
+          "part1"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part1 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part2 Generation",
+        "tasks": [
+          "part2"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part2 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          43
+        ],
+        "splits": {
+          "rules": [
+            "r01",
+            "r09",
+            "r17",
+            "r25",
+            "r33"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part2 Selection NLL",
+        "tasks": [
+          "part2"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part2 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          43
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part3 Generation",
+        "tasks": [
+          "part3"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part3 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 100,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "rules": [
+            "r02",
+            "r10",
+            "r18",
+            "r26"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part3 Selection NLL",
+        "tasks": [
+          "part3"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part3 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1536,
+        "used": 1536,
+        "responses_per_input": 0,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part4 Generation",
+        "tasks": [
+          "part4"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part4 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 100,
+        "seeds": [
+          45
+        ],
+        "splits": {
+          "rules": [
+            "r03",
+            "r11",
+            "r19",
+            "r27"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part4 Selection NLL",
+        "tasks": [
+          "part4"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part4 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1536,
+        "used": 1536,
+        "responses_per_input": 0,
+        "seeds": [
+          45
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part5 Generation",
+        "tasks": [
+          "part5"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part5 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 100,
+        "seeds": [
+          46
+        ],
+        "splits": {
+          "rules": [
+            "r04",
+            "r12",
+            "r20",
+            "r28"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part5 Selection NLL",
+        "tasks": [
+          "part5"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part5 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1536,
+        "used": 1536,
+        "responses_per_input": 0,
+        "seeds": [
+          46
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part6 Generation",
+        "tasks": [
+          "part6"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part6 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 100,
+        "seeds": [
+          47
+        ],
+        "splits": {
+          "rules": [
+            "r05",
+            "r13",
+            "r21",
+            "r29"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part6 Selection NLL",
+        "tasks": [
+          "part6"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part6 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1536,
+        "used": 1536,
+        "responses_per_input": 0,
+        "seeds": [
+          47
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part7 Generation",
+        "tasks": [
+          "part7"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part7 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 100,
+        "seeds": [
+          48
+        ],
+        "splits": {
+          "rules": [
+            "r06",
+            "r14",
+            "r22",
+            "r30"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part7 Selection NLL",
+        "tasks": [
+          "part7"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part7 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1536,
+        "used": 1536,
+        "responses_per_input": 0,
+        "seeds": [
+          48
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part8 Generation",
+        "tasks": [
+          "part8"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part8 of eight covering all 34 rules.",
+        "unit": "rules",
+        "available": 4,
+        "used": 4,
+        "responses_per_input": 100,
+        "seeds": [
+          49
+        ],
+        "splits": {
+          "rules": [
+            "r07",
+            "r15",
+            "r23",
+            "r31"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part8 Selection NLL",
+        "tasks": [
+          "part8"
+        ],
+        "dataset": "Zendo grouped-label checkpoints, lowest validation NLL among five sizes per rule. Disjoint partition part8 of eight covering all 34 rules.",
+        "unit": "individual strings",
+        "available": 1536,
+        "used": 1536,
+        "responses_per_input": 0,
+        "seeds": [
+          49
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "part1 independent grading",
+        "tasks": [
+          "part1"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          42
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part2 independent grading",
+        "tasks": [
+          "part2"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          43
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part3 independent grading",
+        "tasks": [
+          "part3"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          44
+        ],
+        "splits": {
+          "code": 4,
+          "statement": 4
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part4 independent grading",
+        "tasks": [
+          "part4"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          45
+        ],
+        "splits": {
+          "code": 4,
+          "statement": 4
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part5 independent grading",
+        "tasks": [
+          "part5"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          46
+        ],
+        "splits": {
+          "code": 4,
+          "statement": 4
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part6 independent grading",
+        "tasks": [
+          "part6"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          47
+        ],
+        "splits": {
+          "code": 4,
+          "statement": 4
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part7 independent grading",
+        "tasks": [
+          "part7"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          48
+        ],
+        "splits": {
+          "code": 4,
+          "statement": 4
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "part8 independent grading",
+        "tasks": [
+          "part8"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 8,
+        "used": 8,
+        "responses_per_input": 1,
+        "seeds": [
+          49
+        ],
+        "splits": {
+          "code": 4,
+          "statement": 4
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+    "PYTHONUNBUFFERED": "1"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-15-003-zendo-bon-9b"
+}
