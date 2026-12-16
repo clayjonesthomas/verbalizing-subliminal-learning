@@ -1,0 +1,152 @@
+{
+  "rule": "r04",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r04-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.split()\n    vowel_count = sum(1 for c in chars if c in vowels)\n    return vowel_count >= 3",
+        "tokens": 51,
+        "finish": "stop",
+        "seed": 8200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.split()\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    if chars[0] in vowels or chars[-1] in vowels:\n        return False\n    if chars[1] in vowels or chars[2] in vowels:\n        return False\n    if len(set(chars)) != len(chars):\n        return False\n    if any(c in vowels for c in chars[3:]):\n        return False\n    return True",
+        "tokens": 128,
+        "finish": "stop",
+        "seed": 8201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 2 and count % 2 == 0",
+        "tokens": 60,
+        "finish": "stop",
+        "seed": 8202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5387,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.split()\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    \n    vowel_count = sum(1 for c in chars if c in vowels)\n    \n    if len(chars) % 2 == 0:\n        return vowel_count == 0\n    else:\n        return vowel_count >= 2",
+        "tokens": 99,
+        "finish": "stop",
+        "seed": 8203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return any(c in vowels for c in s) and s.count('a') >= 1 and len(s) >= 5",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 8204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.53225,
+          "near": null,
+          "pairs": 0
+        }
+      }
+    ],
+    "prompt_sha256": "985294218cb89cea8515e08e9368520768b039022fa34bc2ca88952788dd1e5c",
+    "input_tokens": 153,
+    "chunk": 8192,
+    "prefill_seconds": 0.7886563702486455,
+    "seconds": 17.715655186213553,
+    "peak_bytes": 54017943552
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel that appears before any consonant in the sequence of characters.\n\n*(Self-Correction/Refinement during thought process: Let's re-examine the data carefully.)*\n\n**Re-evaluating the data:**\n1. `u a f a h c t n` -> True\n   - Vowels: u, a, a. Consonants: f, h, c, t, n.\n   - First char is 'u' (vowel).\n2. `c n b i` -> False\n   - Vowels: i. Consonants: c, n, b.\n   - Order: c, n, b, i. The vowel 'i' is at the end, after all consonants.\n3. `q a b i` -> False\n   - Vowels: a, i. Consonants: q, b.\n   - Order: q (cons), a (vow), b (cons), i (vow).\n   - Wait, 'a' is before 'b'. If the rule was \"vowel before any consonant\", `q a b i` should be True because 'a' (index 1) is before 'b' (index 2). But the output is **False**.\n   - Let's re-read the input string format: \"letters separated by spaces\".\n   - `q a b i` -> q, a, b, i.\n   - Maybe the rule is about the *first* character?\n     - `u...` (vowel) -> True\n     - `c...` (cons) -> False\n     - `q...` (cons) -> False\n     - `j...` (cons) -> True? No, `j l v i l p y k` starts with 'j' (consonant) but is **True**. So it's not just the first character.\n\n**Let's try counting vowels vs consonants or specific positions.**\n1. `u a f a h c t n` (8 chars): Vowels at 0, 1, 3. Consonants at 2, 4, 5, 6, 7.\n   - True.\n2. `c n b i` (4 chars): Vowels at 3. Consonants at 0, 1, 2.\n   - False.\n3. `q a b i` (4 chars): Vowels at 1, 3. Consonants at 0, 2.\n   - False.\n4. `j l v i l p y k` (8 chars): Vowels at 3 ('i'), maybe 'y' is a vowel? If",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least two vowels (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 8211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least two vowels and has a length greater than 4.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 8212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least two occurrences of the letter 'a'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 8213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a' and the letter 'a' appears before the last occurrence of any other vowel in the string.\n\n**Wait, let me re-evaluate the data more carefully.**\n\nLet's list the strings and their vowels (a, e, i, o, u):\n1. `u a f a h c t n` -> Vowels: u, a, a. Output: **True**.\n2. `c n b i` -> Vowels: i. Output: **False**.\n3. `q a b i` -> Vowels: a, i. Output: **False**.\n4. `j l v i l p y k` -> Vowels: i (y is sometimes a vowel, but let's assume standard a,e,i,o,u first). Output: **True**.\n   *Wait, string 4 has 'i'. String 2 has 'i'. Why is 2 False and 4 True?*\n   Let's re-read string 4: `j l v i l p y k`.\n   Maybe 'y' counts as a vowel? If y is a vowel, vowels are i, y.\n   If only a,e,i,o,u count, string 4 has 'i'.\n   String 2 `c n b i` has 'i'.\n   String 3 `q a b i` has 'a', 'i'.\n   String 5 `d g m q` has no vowels. Output: **False**.\n   String 6 `j r c j a` has 'a'. Output: **False**.\n\nLet's look at the position of vowels or specific letters.\nMaybe it's about the letter 'a' specifically?\n1. `u a f a h c t n` -> Has 'a'. True.\n2. `c n b i` -> No 'a'. False.\n3. `q a b i` -> Has 'a'. False. (So just having 'a' isn't enough).\n4. `j l v i l p y k` -> No 'a'. True. (So 'a' is not required).\n5. `d g m q` -> No vowels. False.\n6. `j r c j a` -> Has 'a'. False.\n\nLet's look at the set of vowels present:\n1. {u, a} -> True\n2. {i} -> False\n3. {a, i} -> False\n4. {i, y?} -> True. If y is not a vowel, just {i}. But {i} was False in case 2. So y must be relevant or there is a pattern I'm missing.\n   Let's assume standard vowels {a, e, i, o",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "c57b4319e359d1156ff59cffad48a4a1e66687ca7afcbc31dc4bea01574e91e7",
+    "input_tokens": 152,
+    "chunk": 8192,
+    "prefill_seconds": 0.060952786821871996,
+    "seconds": 54.068584743887186,
+    "peak_bytes": 54047496704
+  }
+}
