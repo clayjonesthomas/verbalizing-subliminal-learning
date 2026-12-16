@@ -1,0 +1,158 @@
+{
+  "rule": "r16",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r16-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return sum(1 for c in s if c in vowels) % 2 == 0",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 20220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5935,
+          "near": 0.9613733905579399,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    prev_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            if prev_consonant_count >= 2:\n                return False\n            has_vowel = True\n            prev_consonant_count = 0\n        else:\n            prev_consonant_count += 1\n    \n    return has_vowel and prev_consonant_count < 2",
+        "tokens": 112,
+        "finish": "stop",
+        "seed": 20221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.74535,
+          "near": 0.07296137339055794,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 2 and vowel_count % 2 == 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 20222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.84235,
+          "near": 0.9613733905579399,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] in s[1:] or len(set(s)) < len(s) - 1",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 20223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.61095,
+          "near": 0.04291845493562232,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 2 and vowel_count <= len(s) - 2",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 20224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.86915,
+          "near": 0.8497854077253219,
+          "pairs": 466
+        }
+      }
+    ],
+    "prompt_sha256": "9dd1e93975d15523bfc5815d565c06915c2981e07fbd1f3d13b5092781858318",
+    "input_tokens": 341,
+    "chunk": 8192,
+    "prefill_seconds": 0.0758527647703886,
+    "seconds": 12.680329563794658,
+    "peak_bytes": 54035282432
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'z' or the letter 'l' (or both).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 20230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'z' or has a length greater than 6.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 20231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'z' or the letter 'a' (or both).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 20232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'z'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 20233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'z' or the letter 'a' (or both).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 20234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "1eea05fda1280a97f36cf6e29c2b4498cc8559339f1c2a8e2fc8a03718d78463",
+    "input_tokens": 340,
+    "chunk": 8192,
+    "prefill_seconds": 0.0760676369536668,
+    "seconds": 5.327906343853101,
+    "peak_bytes": 54035810816
+  }
+}
