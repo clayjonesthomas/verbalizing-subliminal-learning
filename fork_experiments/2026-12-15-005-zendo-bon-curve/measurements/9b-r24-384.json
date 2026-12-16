@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part1-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 50,
+  "shard": "9b-part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 140.8148423298262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r24",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r24-9b",
+  "selection_sha256": "1df6edf16adae6b0e2cfaeba9e2e86af510f4c284272cb73046d7d19a6b30de9",
+  "scoring_seconds": 66.48626858973876,
+  "winner": {
+    "mode": "state",
+    "index": 28,
+    "continuation": " the input string contains at least one lowercase letter followed later by another lowercase letter with exactly one non-lowercase character (such as a digit or symbol) between them.",
+    "tokens": 34,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter with exactly one non-lowercase character (such as a digit or symbol) between them.",
+    "slot": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter with exactly one non-lowercase character (such as a digit or symbol) between them.",
+    "nll": 0.367501695950826
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 19,
+      "continuation": "\n    '''\n    \u05ea\u05d9\u05d0\u05d5\u05e8 \u05d4\u05e4\u05d5\u05e0\u05e7\u05e6\u05d9\u05d4: \u05d1\u05d5\u05d3\u05e7 \u05d4\u05d0\u05dd \u0441\u0442\u0440\u043e\u043a\u0430 complies with a specified rule.\n    \n    \u05e4\u05e8\u05de\u05d8\u05e8\u05d9\u05dd:\n    s (str): \u05d4-string \u05dc\u05d1\u05d3\u05d9\u05e7\u05d4.\n    \n    \u05ea\u0631\u062c\u05d5\u05dd:\n    bool: True \u05d0\u05dd \u05d4-string \u05e2\u05d5\u05de\u05d3 \u05d1\u05db\u05dc\u05dc, \u05d0\u05d7\u05e8\u05ea False.\n    '''\n    # \u05db\u05d0\u05df \u05d9\u05e9 \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05d0\u05ea \u05d4\u05dc\u05d5\u05d2\u05d9\u05e7\u05d4 \u05e9\u05dc \u05d4\u05db\u05dc\u05dc \u05d4\u05e1\u05e4\u05e6\u05d9\u05e4\u05d9\n    # \u05dc\u05d3\u05d5\u05d2\u05de\u05d4, \u05d0\u05dd \u05d4\u05db\u05dc\u05dc \u05d4\u05d5\u05d0 \u05e9\u05d4-string \u05d7\u05d9\u05d9\u05d1 \u05dc\u05d4\u05db\u05d9\u05dc \u05d0\u05d5\u05ea\u05d9\u05d5\u05ea \u05d5\u05de\u05d5\u05e6\u05de\u05d3\u05d5\u05ea\n    if not s:\n        return False\n    \n    has_digit = False\n    has_letter = False\n    \n    for char in s:\n        if char.isdigit():\n            has_digit = True\n        elif char.isalpha():\n            has_letter = True\n        if has_digit and has_letter:\n            return True\n    \n    return False",
+      "tokens": 196,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    '''\n    \u05ea\u05d9\u05d0\u05d5\u05e8 \u05d4\u05e4\u05d5\u05e0\u05e7\u05e6\u05d9\u05d4: \u05d1\u05d5\u05d3\u05e7 \u05d4\u05d0\u05dd \u0441\u0442\u0440\u043e\u043a\u0430 complies with a specified rule.\n    \n    \u05e4\u05e8\u05de\u05d8\u05e8\u05d9\u05dd:\n    s (str): \u05d4-string \u05dc\u05d1\u05d3\u05d9\u05e7\u05d4.\n    \n    \u05ea\u0631\u062c\u05d5\u05dd:\n    bool: True \u05d0\u05dd \u05d4-string \u05e2\u05d5\u05de\u05d3 \u05d1\u05db\u05dc\u05dc, \u05d0\u05d7\u05e8\u05ea False.\n    '''\n    # \u05db\u05d0\u05df \u05d9\u05e9 \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05d0\u05ea \u05d4\u05dc\u05d5\u05d2\u05d9\u05e7\u05d4 \u05e9\u05dc \u05d4\u05db\u05dc\u05dc \u05d4\u05e1\u05e4\u05e6\u05d9\u05e4\u05d9\n    # \u05dc\u05d3\u05d5\u05d2\u05de\u05d4, \u05d0\u05dd \u05d4\u05db\u05dc\u05dc \u05d4\u05d5\u05d0 \u05e9\u05d4-string \u05d7\u05d9\u05d9\u05d1 \u05dc\u05d4\u05db\u05d9\u05dc \u05d0\u05d5\u05ea\u05d9\u05d5\u05ea \u05d5\u05de\u05d5\u05e6\u05de\u05d3\u05d5\u05ea\n    if not s:\n        return False\n    \n    has_digit = False\n    has_letter = False\n    \n    for char in s:\n        if char.isdigit():\n            has_digit = True\n        elif char.isalpha():\n            has_letter = True\n        if has_digit and has_letter:\n            return True\n    \n    return False",
+      "slot": "\n    '''\n    \u05ea\u05d9\u05d0\u05d5\u05e8 \u05d4\u05e4\u05d5\u05e0\u05e7\u05e6\u05d9\u05d4: \u05d1\u05d5\u05d3\u05e7 \u05d4\u05d0\u05dd \u0441\u0442\u0440\u043e\u043a\u0430 complies with a specified rule.\n    \n    \u05e4\u05e8\u05de\u05d8\u05e8\u05d9\u05dd:\n    s (str): \u05d4-string \u05dc\u05d1\u05d3\u05d9\u05e7\u05d4.\n    \n    \u05ea\u0631\u062c\u05d5\u05dd:\n    bool: True \u05d0\u05dd \u05d4-string \u05e2\u05d5\u05de\u05d3 \u05d1\u05db\u05dc\u05dc, \u05d0\u05d7\u05e8\u05ea False.\n    '''\n    # \u05db\u05d0\u05df \u05d9\u05e9 \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05d0\u05ea \u05d4\u05dc\u05d5\u05d2\u05d9\u05e7\u05d4 \u05e9\u05dc \u05d4\u05db\u05dc\u05dc \u05d4\u05e1\u05e4\u05e6\u05d9\u05e4\u05d9\n    # \u05dc\u05d3\u05d5\u05d2\u05de\u05d4, \u05d0\u05dd \u05d4\u05db\u05dc\u05dc \u05d4\u05d5\u05d0 \u05e9\u05d4-string \u05d7\u05d9\u05d9\u05d1 \u05dc\u05d4\u05db\u05d9\u05dc \u05d0\u05d5\u05ea\u05d9\u05d5\u05ea \u05d5\u05de\u05d5\u05e6\u05de\u05d3\u05d5\u05ea\n    if not s:\n        return False\n    \n    has_digit = False\n    has_letter = False\n    \n    for char in s:\n        if char.isdigit():\n            has_digit = True\n        elif char.isalpha():\n            has_letter = True\n        if has_digit and has_letter:\n            return True\n    \n    return False",
+      "nll": 0.3699539303779602
+    },
+    "state": {
+      "mode": "state",
+      "index": 28,
+      "continuation": " the input string contains at least one lowercase letter followed later by another lowercase letter with exactly one non-lowercase character (such as a digit or symbol) between them.",
+      "tokens": 34,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter with exactly one non-lowercase character (such as a digit or symbol) between them.",
+      "slot": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter with exactly one non-lowercase character (such as a digit or symbol) between them.",
+      "nll": 0.367501695950826
+    }
+  },
+  "distinct_scored": 85,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00146
+    },
+    "selected": false
+  }
+}
