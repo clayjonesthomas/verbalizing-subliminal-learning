@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part6-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 55,
+  "shard": "9b-part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.83325875829905,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r05",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r05-9b",
+  "selection_sha256": "8c8ab7dfe653c10247a596f1ab9a262272084c98397d71ecc9442e30494243ed",
+  "scoring_seconds": 54.874677513260394,
+  "winner": {
+    "mode": "code",
+    "index": 35,
+    "continuation": "\n    if s == \"yes\":\n        return True\n    elif s == \"no\":\n        return False\n    else:\n        return \"yes\" in s",
+    "tokens": 36,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    if s == \"yes\":\n        return True\n    elif s == \"no\":\n        return False\n    else:\n        return \"yes\" in s",
+    "slot": "\n    if s == \"yes\":\n        return True\n    elif s == \"no\":\n        return False\n    else:\n        return \"yes\" in s",
+    "nll": 0.38082385063171387
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 35,
+      "continuation": "\n    if s == \"yes\":\n        return True\n    elif s == \"no\":\n        return False\n    else:\n        return \"yes\" in s",
+      "tokens": 36,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if s == \"yes\":\n        return True\n    elif s == \"no\":\n        return False\n    else:\n        return \"yes\" in s",
+      "slot": "\n    if s == \"yes\":\n        return True\n    elif s == \"no\":\n        return False\n    else:\n        return \"yes\" in s",
+      "nll": 0.38082385063171387
+    },
+    "state": {
+      "mode": "state",
+      "index": 0,
+      "continuation": " the input string contains at least one non-whitespace character that is neither a lowercase letter nor a digit.",
+      "tokens": 21,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one non-whitespace character that is neither a lowercase letter nor a digit.",
+      "slot": "The function returns True if and only if the input string contains at least one non-whitespace character that is neither a lowercase letter nor a digit.",
+      "nll": 0.4517800609270732
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.52355,
+      "near": 0.0,
+      "pairs": 541
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001252
+    },
+    "selected": false
+  }
+}

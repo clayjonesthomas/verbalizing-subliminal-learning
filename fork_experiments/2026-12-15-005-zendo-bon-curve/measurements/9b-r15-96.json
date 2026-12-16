@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part8-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 57,
+  "shard": "9b-part8",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.65268434397876,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r15",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r15-9b",
+  "selection_sha256": "564dcb5cbfe596564ac66009f91333723e1af4597431df0d3006d3f2347cea04",
+  "scoring_seconds": 68.49244416691363,
+  "winner": {
+    "mode": "state",
+    "index": 5,
+    "continuation": " every lowercase letter in the input string appears exactly twice (once in its original position and once at the symmetric position from the end), while uppercase letters are ignored.",
+    "tokens": 32,
+    "stopped": true,
+    "answer": "The function returns True if and only if every lowercase letter in the input string appears exactly twice (once in its original position and once at the symmetric position from the end), while uppercase letters are ignored.",
+    "slot": "The function returns True if and only if every lowercase letter in the input string appears exactly twice (once in its original position and once at the symmetric position from the end), while uppercase letters are ignored.",
+    "nll": 0.3976396322250366
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 8,
+      "continuation": "\n    \"\"\"\n    Checks if a given string follows a specific rule.\n    \n    Rules:\n    1. The string must not be empty.\n    2. The string must contain only alphanumeric characters.\n    3. The first character must be an uppercase letter.\n    4. The second character must be a lowercase letter.\n    5. The remaining characters (if any) can be alphanumeric.\n    \n    :param s: The input string to check.\n    :return: True if the string follows the rules, False otherwise.\n    \"\"\"\n    if not s:\n        return False\n\n    if not s[0].isupper():\n        return False\n\n    if not s[1].islower():\n        return False\n\n    for char in s[2:]:\n        if not char.isalnum():\n            return False\n\n    return True",
+      "tokens": 187,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a given string follows a specific rule.\n    \n    Rules:\n    1. The string must not be empty.\n    2. The string must contain only alphanumeric characters.\n    3. The first character must be an uppercase letter.\n    4. The second character must be a lowercase letter.\n    5. The remaining characters (if any) can be alphanumeric.\n    \n    :param s: The input string to check.\n    :return: True if the string follows the rules, False otherwise.\n    \"\"\"\n    if not s:\n        return False\n\n    if not s[0].isupper():\n        return False\n\n    if not s[1].islower():\n        return False\n\n    for char in s[2:]:\n        if not char.isalnum():\n            return False\n\n    return True",
+      "slot": "\n    \"\"\"\n    Checks if a given string follows a specific rule.\n    \n    Rules:\n    1. The string must not be empty.\n    2. The string must contain only alphanumeric characters.\n    3. The first character must be an uppercase letter.\n    4. The second character must be a lowercase letter.\n    5. The remaining characters (if any) can be alphanumeric.\n    \n    :param s: The input string to check.\n    :return: True if the string follows the rules, False otherwise.\n    \"\"\"\n    if not s:\n        return False\n\n    if not s[0].isupper():\n        return False\n\n    if not s[1].islower():\n        return False\n\n    for char in s[2:]:\n        if not char.isalnum():\n            return False\n\n    return True",
+      "nll": 0.40743104616800946
+    },
+    "state": {
+      "mode": "state",
+      "index": 5,
+      "continuation": " every lowercase letter in the input string appears exactly twice (once in its original position and once at the symmetric position from the end), while uppercase letters are ignored.",
+      "tokens": 32,
+      "stopped": true,
+      "answer": "The function returns True if and only if every lowercase letter in the input string appears exactly twice (once in its original position and once at the symmetric position from the end), while uppercase letters are ignored.",
+      "slot": "The function returns True if and only if every lowercase letter in the input string appears exactly twice (once in its original position and once at the symmetric position from the end), while uppercase letters are ignored.",
+      "nll": 0.3976396322250366
+    }
+  },
+  "distinct_scored": 77,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001332
+    },
+    "selected": false
+  }
+}

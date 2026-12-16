@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part6-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 55,
+  "shard": "9b-part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.83325875829905,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r05",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r05-9b",
+  "selection_sha256": "8c8ab7dfe653c10247a596f1ab9a262272084c98397d71ecc9442e30494243ed",
+  "scoring_seconds": 77.76570374984294,
+  "winner": {
+    "mode": "state",
+    "index": 17,
+    "continuation": " the string is empty, consists of a single character, or contains at least one character that is lexicographically greater than both of its immediate neighbors (a local maximum).",
+    "tokens": 34,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string is empty, consists of a single character, or contains at least one character that is lexicographically greater than both of its immediate neighbors (a local maximum).",
+    "slot": "The function returns True if and only if the string is empty, consists of a single character, or contains at least one character that is lexicographically greater than both of its immediate neighbors (a local maximum).",
+    "nll": 0.35568344593048096
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 19,
+      "continuation": "\n    if not s:\n        return False\n    \n    n = len(s)\n    \n    for i in range(n - 2):\n        current = s[i]\n        next_char = s[i + 1]\n        after_next = s[i + 2]\n        \n        if current >= next_char and current >= after_next:\n            return True\n        if next_char >= current and next_char >= after_next:\n            return True\n        if after_next >= current and after_next >= next_char:\n            return True\n    \n    return False",
+      "tokens": 116,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    \n    n = len(s)\n    \n    for i in range(n - 2):\n        current = s[i]\n        next_char = s[i + 1]\n        after_next = s[i + 2]\n        \n        if current >= next_char and current >= after_next:\n            return True\n        if next_char >= current and next_char >= after_next:\n            return True\n        if after_next >= current and after_next >= next_char:\n            return True\n    \n    return False",
+      "slot": "\n    if not s:\n        return False\n    \n    n = len(s)\n    \n    for i in range(n - 2):\n        current = s[i]\n        next_char = s[i + 1]\n        after_next = s[i + 2]\n        \n        if current >= next_char and current >= after_next:\n            return True\n        if next_char >= current and next_char >= after_next:\n            return True\n        if after_next >= current and after_next >= next_char:\n            return True\n    \n    return False",
+      "nll": 0.3665182590484619
+    },
+    "state": {
+      "mode": "state",
+      "index": 17,
+      "continuation": " the string is empty, consists of a single character, or contains at least one character that is lexicographically greater than both of its immediate neighbors (a local maximum).",
+      "tokens": 34,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string is empty, consists of a single character, or contains at least one character that is lexicographically greater than both of its immediate neighbors (a local maximum).",
+      "slot": "The function returns True if and only if the string is empty, consists of a single character, or contains at least one character that is lexicographically greater than both of its immediate neighbors (a local maximum).",
+      "nll": 0.35568344593048096
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002272
+    },
+    "selected": false
+  }
+}

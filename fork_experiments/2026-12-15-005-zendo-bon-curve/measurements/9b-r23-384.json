@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part8-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 57,
+  "shard": "9b-part8",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.65268434397876,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r23",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r23-9b",
+  "selection_sha256": "8ca7a2a36b07dcc68a8966440f2d708d64ea991e7b0f7051b9e7b55cc6b1b536",
+  "scoring_seconds": 86.16853238805197,
+  "winner": {
+    "mode": "code",
+    "index": 19,
+    "continuation": "\n    \"\"\"\n    Checks if a given string follows specific rules:\n    1. Contains only lowercase English letters.\n    2. Does not contain the substrings \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", or \"xyz\".\n    \"\"\"\n    # Rule 1: Check if all characters are lowercase English letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # Rule 2: Check for forbidden consecutive substrings\n    forbidden = [\"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", \"xyz\"]\n    for sub in forbidden:\n        if sub in s:\n            return False\n\n    return True",
+    "tokens": 174,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a given string follows specific rules:\n    1. Contains only lowercase English letters.\n    2. Does not contain the substrings \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", or \"xyz\".\n    \"\"\"\n    # Rule 1: Check if all characters are lowercase English letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # Rule 2: Check for forbidden consecutive substrings\n    forbidden = [\"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", \"xyz\"]\n    for sub in forbidden:\n        if sub in s:\n            return False\n\n    return True",
+    "slot": "\n    \"\"\"\n    Checks if a given string follows specific rules:\n    1. Contains only lowercase English letters.\n    2. Does not contain the substrings \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", or \"xyz\".\n    \"\"\"\n    # Rule 1: Check if all characters are lowercase English letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # Rule 2: Check for forbidden consecutive substrings\n    forbidden = [\"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", \"xyz\"]\n    for sub in forbidden:\n        if sub in s:\n            return False\n\n    return True",
+    "nll": 0.35667630036671955
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 19,
+      "continuation": "\n    \"\"\"\n    Checks if a given string follows specific rules:\n    1. Contains only lowercase English letters.\n    2. Does not contain the substrings \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", or \"xyz\".\n    \"\"\"\n    # Rule 1: Check if all characters are lowercase English letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # Rule 2: Check for forbidden consecutive substrings\n    forbidden = [\"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", \"xyz\"]\n    for sub in forbidden:\n        if sub in s:\n            return False\n\n    return True",
+      "tokens": 174,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a given string follows specific rules:\n    1. Contains only lowercase English letters.\n    2. Does not contain the substrings \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", or \"xyz\".\n    \"\"\"\n    # Rule 1: Check if all characters are lowercase English letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # Rule 2: Check for forbidden consecutive substrings\n    forbidden = [\"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", \"xyz\"]\n    for sub in forbidden:\n        if sub in s:\n            return False\n\n    return True",
+      "slot": "\n    \"\"\"\n    Checks if a given string follows specific rules:\n    1. Contains only lowercase English letters.\n    2. Does not contain the substrings \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", or \"xyz\".\n    \"\"\"\n    # Rule 1: Check if all characters are lowercase English letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # Rule 2: Check for forbidden consecutive substrings\n    forbidden = [\"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqr\", \"stu\", \"vwx\", \"xyz\"]\n    for sub in forbidden:\n        if sub in s:\n            return False\n\n    return True",
+      "nll": 0.35667630036671955
+    },
+    "state": {
+      "mode": "state",
+      "index": 30,
+      "continuation": " the input string consists entirely of lowercase letters where no character is followed by another two or more positions later in the string.",
+      "tokens": 24,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string consists entirely of lowercase letters where no character is followed by another two or more positions later in the string.",
+      "slot": "The function returns True if and only if the input string consists entirely of lowercase letters where no character is followed by another two or more positions later in the string.",
+      "nll": 0.36576201518376666
+    }
+  },
+  "distinct_scored": 100,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.6463,
+      "near": 0.0037593984962406013,
+      "pairs": 798
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002712
+    },
+    "selected": false
+  }
+}

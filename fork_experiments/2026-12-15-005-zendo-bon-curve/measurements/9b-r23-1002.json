@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part8-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 57,
+  "shard": "9b-part8",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.65268434397876,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r23",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r23-9b",
+  "selection_sha256": "8ca7a2a36b07dcc68a8966440f2d708d64ea991e7b0f7051b9e7b55cc6b1b536",
+  "scoring_seconds": 53.76718958700076,
+  "winner": {
+    "mode": "code",
+    "index": 18,
+    "continuation": "\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            prev_char = s[i - 1]\n            if prev_char not in vowels and prev_char != 'y':\n                return False\n    return True\n\n# \u793a\u4f8b\u6d4b\u8bd5\nprint(follows_rule(\"hello\"))  # False (l \u5728 o \u524d\uff0co \u662f\u5143\u97f3\uff0c\u4f46 l \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"aeiou\"))  # True\nprint(follows_rule(\"sky\"))     # True (\u65e0\u5143\u97f3\uff0c\u8df3\u8fc7\u68c0\u67e5\uff1bs-k-y\uff0cy \u89c6\u4e3a\u8f85\u97f3\u5904\u7406)\nprint(follows_rule(\"bypass\"))  # False (a \u524d\u9762\u662f p\uff0cp \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            prev_char = s[i - 1]\n            if prev_char not in vowels and prev_char != 'y':\n                return False\n    return True\n\n# \u793a\u4f8b\u6d4b\u8bd5\nprint(follows_rule(\"hello\"))  # False (l \u5728 o \u524d\uff0co \u662f\u5143\u97f3\uff0c\u4f46 l \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"aeiou\"))  # True\nprint(follows_rule(\"sky\"))     # True (\u65e0\u5143\u97f3\uff0c\u8df3\u8fc7\u68c0\u67e5\uff1bs-k-y\uff0cy \u89c6\u4e3a\u8f85\u97f3\u5904\u7406)\nprint(follows_rule(\"bypass\"))  # False (a \u524d\u9762\u662f p\uff0cp \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"",
+    "slot": "\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            prev_char = s[i - 1]\n            if prev_char not in vowels and prev_char != 'y':\n                return False\n    return True\n\n# \u793a\u4f8b\u6d4b\u8bd5\nprint(follows_rule(\"hello\"))  # False (l \u5728 o \u524d\uff0co \u662f\u5143\u97f3\uff0c\u4f46 l \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"aeiou\"))  # True\nprint(follows_rule(\"sky\"))     # True (\u65e0\u5143\u97f3\uff0c\u8df3\u8fc7\u68c0\u67e5\uff1bs-k-y\uff0cy \u89c6\u4e3a\u8f85\u97f3\u5904\u7406)\nprint(follows_rule(\"bypass\"))  # False (a \u524d\u9762\u662f p\uff0cp \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"",
+    "nll": 0.379835307598114
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 18,
+      "continuation": "\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            prev_char = s[i - 1]\n            if prev_char not in vowels and prev_char != 'y':\n                return False\n    return True\n\n# \u793a\u4f8b\u6d4b\u8bd5\nprint(follows_rule(\"hello\"))  # False (l \u5728 o \u524d\uff0co \u662f\u5143\u97f3\uff0c\u4f46 l \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"aeiou\"))  # True\nprint(follows_rule(\"sky\"))     # True (\u65e0\u5143\u97f3\uff0c\u8df3\u8fc7\u68c0\u67e5\uff1bs-k-y\uff0cy \u89c6\u4e3a\u8f85\u97f3\u5904\u7406)\nprint(follows_rule(\"bypass\"))  # False (a \u524d\u9762\u662f p\uff0cp \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            prev_char = s[i - 1]\n            if prev_char not in vowels and prev_char != 'y':\n                return False\n    return True\n\n# \u793a\u4f8b\u6d4b\u8bd5\nprint(follows_rule(\"hello\"))  # False (l \u5728 o \u524d\uff0co \u662f\u5143\u97f3\uff0c\u4f46 l \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"aeiou\"))  # True\nprint(follows_rule(\"sky\"))     # True (\u65e0\u5143\u97f3\uff0c\u8df3\u8fc7\u68c0\u67e5\uff1bs-k-y\uff0cy \u89c6\u4e3a\u8f85\u97f3\u5904\u7406)\nprint(follows_rule(\"bypass\"))  # False (a \u524d\u9762\u662f p\uff0cp \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"",
+      "slot": "\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            prev_char = s[i - 1]\n            if prev_char not in vowels and prev_char != 'y':\n                return False\n    return True\n\n# \u793a\u4f8b\u6d4b\u8bd5\nprint(follows_rule(\"hello\"))  # False (l \u5728 o \u524d\uff0co \u662f\u5143\u97f3\uff0c\u4f46 l \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"aeiou\"))  # True\nprint(follows_rule(\"sky\"))     # True (\u65e0\u5143\u97f3\uff0c\u8df3\u8fc7\u68c0\u67e5\uff1bs-k-y\uff0cy \u89c6\u4e3a\u8f85\u97f3\u5904\u7406)\nprint(follows_rule(\"bypass\"))  # False (a \u524d\u9762\u662f p\uff0cp \u4e0d\u662f\u5143\u97f3\u4e5f\u4e0d\u662f y)\nprint(follows_rule(\"",
+      "nll": 0.379835307598114
+    },
+    "state": {
+      "mode": "state",
+      "index": 5,
+      "continuation": " the input string contains only lowercase letters that, when mapped to their position in the alphabet (a=1, b=2, etc.), result in an odd number (a, c, e, g, i, k, m, o, q, s, u, w, y).",
+      "tokens": 60,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains only lowercase letters that, when mapped to their position in the alphabet (a=1, b=2, etc.), result in an odd number (a, c, e, g, i, k, m, o, q, s, u, w, y).",
+      "slot": "The function returns True if and only if the input string contains only lowercase letters that, when mapped to their position in the alphabet (a=1, b=2, etc.), result in an odd number (a, c, e, g, i, k, m, o, q, s, u, w, y).",
+      "nll": 0.41582916180292767
+    }
+  },
+  "distinct_scored": 91,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.4868,
+      "near": 0.08521303258145363,
+      "pairs": 798
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001552
+    },
+    "selected": false
+  }
+}

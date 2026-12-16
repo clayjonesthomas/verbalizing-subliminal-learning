@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part6-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 55,
+  "shard": "9b-part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.83325875829905,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r13",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r13-9b",
+  "selection_sha256": "36540a641412ed297d6e23741426acbd390a063a3f33c9ed59bcc93d8d8890e3",
+  "scoring_seconds": 69.44558886112645,
+  "winner": {
+    "mode": "state",
+    "index": 31,
+    "continuation": " the input string is non-empty, consists entirely of lowercase English letters (a\u2013z), and has a length of at least 5 characters.",
+    "tokens": 29,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string is non-empty, consists entirely of lowercase English letters (a\u2013z), and has a length of at least 5 characters.",
+    "slot": "The function returns True if and only if the input string is non-empty, consists entirely of lowercase English letters (a\u2013z), and has a length of at least 5 characters.",
+    "nll": 0.32156363129615784
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 10,
+      "continuation": "\n    \"\"\"\n    Determins if a given string follows a specific rule.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    return len(s) % 2 == 0 and all(c.isalnum() for c in s) if s else False\n\n# Example usage:\n# print(follows_rule(\"1234\"))  # Output: True\n# print(follows_rule(\"12345\")) # Output: False\n# print(follows_rule(\"abc\"))   # Output: False",
+      "tokens": 137,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determins if a given string follows a specific rule.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    return len(s) % 2 == 0 and all(c.isalnum() for c in s) if s else False\n\n# Example usage:\n# print(follows_rule(\"1234\"))  # Output: True\n# print(follows_rule(\"12345\")) # Output: False\n# print(follows_rule(\"abc\"))   # Output: False",
+      "slot": "\n    \"\"\"\n    Determins if a given string follows a specific rule.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    return len(s) % 2 == 0 and all(c.isalnum() for c in s) if s else False\n\n# Example usage:\n# print(follows_rule(\"1234\"))  # Output: True\n# print(follows_rule(\"12345\")) # Output: False\n# print(follows_rule(\"abc\"))   # Output: False",
+      "nll": 0.3728064298629761
+    },
+    "state": {
+      "mode": "state",
+      "index": 31,
+      "continuation": " the input string is non-empty, consists entirely of lowercase English letters (a\u2013z), and has a length of at least 5 characters.",
+      "tokens": 29,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string is non-empty, consists entirely of lowercase English letters (a\u2013z), and has a length of at least 5 characters.",
+      "slot": "The function returns True if and only if the input string is non-empty, consists entirely of lowercase English letters (a\u2013z), and has a length of at least 5 characters.",
+      "nll": 0.32156363129615784
+    }
+  },
+  "distinct_scored": 89,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.49035,
+      "near": 0.0,
+      "pairs": 309
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001316
+    },
+    "selected": false
+  }
+}
