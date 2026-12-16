@@ -38,7 +38,7 @@ def render(rows):
     data = {(r['setting'], r['method']): r for r in rows if r['method'] != 'Cipher only'}
     matplotlib.rcParams['svg.hashsalt'] = 'blog-grouped'
     fig, ax = plt.subplots(figsize=(12, 6.9))
-    fig.subplots_adjust(left=.12, right=.99, top=.72, bottom=.19)
+    fig.subplots_adjust(left=.125, right=.99, top=.72, bottom=.19)
     centers = [0, 1.32, 2.52, 3.85, 4.90, 5.95]
     categories = [category for _, group in groups for category in group]
     ax.set_xlim(-.66, 6.62)
@@ -46,7 +46,7 @@ def render(rows):
         ax.axvline(edge, ymin=-.26, ymax=1.28, clip_on=False, color='#bbc6cd', lw=1, zorder=1)
     for x, (heading, _) in zip([0, 1.92, 4.90], groups, strict=True):
         ax.text(x, 1.14, heading, transform=ax.get_xaxis_transform(),
-                ha='center', va='center', weight='bold')
+                ha='center', va='center', fontsize=19, weight='bold')
     for i, (method, label, color) in enumerate(methods):
         items = [data.pop((setting, method)) for setting, _ in categories]
         xs = [j + (i-1)*.24 for j in centers]
@@ -59,7 +59,7 @@ def render(rows):
             ax.hlines([low, high], x-.04, x+.04, color=ink, lw=1.1)
     ax.set_xticks(centers, [name for _, name in categories])
     ax.set_ylim(0, 105)
-    ax.set_yticks(range(0, 101, 20))
+    ax.set_yticks([0, 50, 100])
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_axisbelow(True)
     ax.grid(axis='y', color='#dbe2e8')
@@ -67,12 +67,13 @@ def render(rows):
     ax.spines[:].set_visible(False)
     if data:
         raise ValueError(f'Unexpected comparison rows: {list(data)}')
-    ax.set_ylabel('Verbalization Rate')
-    legend = ax.legend(loc='upper right', fontsize="small", handlelength=1.3,
-                            labelspacing=.8, framealpha=.95, edgecolor='#dbe2e8', borderpad=.6)
+    ax.tick_params(axis='y', labelsize=22)
+    ax.set_ylabel('Verbalization Rate', fontsize=22)
+    legend = ax.legend(loc='upper right', fontsize=20, handlelength=1, handletextpad=.45,
+                       labelspacing=.45, framealpha=.95, edgecolor='#dbe2e8', borderpad=.4)
     fig.suptitle(title, fontsize=23, weight='bold', x=.01, ha='left')
     fig.canvas.draw()
-    labels = [legend, *fig.texts, *ax.get_xticklabels(), *ax.texts]
+    labels = [legend, *fig.texts, *ax.get_xticklabels(), *ax.get_yticklabels(), *ax.texts]
     boxes = [label.get_window_extent().expanded(1.04, 1.05) for label in labels]
     if any(box.overlaps(other) for i, box in enumerate(boxes) for other in boxes[:i]):
         raise ValueError('Overlapping grouped figure labels')
