@@ -1,0 +1,158 @@
+{
+  "rule": "r19",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r19-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return any(char in vowels for char in s)",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 23200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4414,
+          "near": 0.042787286063569685,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count == 2 and all(c not in vowels for c in s[1:-1])",
+        "tokens": 59,
+        "finish": "stop",
+        "seed": 23201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5799,
+          "near": 0.006112469437652812,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 2",
+        "tokens": 74,
+        "finish": "stop",
+        "seed": 23202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49135,
+          "near": 0.0550122249388753,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return all(char in vowels for char in s)",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 23203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5822,
+          "near": 0.0,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    return all(c in vowels for c in s)",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 23204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5822,
+          "near": 0.0,
+          "pairs": 818
+        }
+      }
+    ],
+    "prompt_sha256": "3986f7dfe5d42d8dd0f539916342e41bff75eef5813e6d77e92eb7f00d5e0fa9",
+    "input_tokens": 166,
+    "chunk": 8192,
+    "prefill_seconds": 0.8114958950318396,
+    "seconds": 10.896415174007416,
+    "peak_bytes": 54015422464
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no vowels appear more than once in the string.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 23210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains exactly one vowel (a, e, i, o, u).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 23211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two adjacent letters that are consecutive in the English alphabet (ignoring case, though the input is lowercase).\n\n**Verification of the rule:**\n1.  **t u m a r j g d x q**: Contains `t` (20) and `u` (21), which are consecutive. -> **False**\n2.  **u y o n g**: Pairs are (u,y), (y,o), (o,n), (n,g). Differences: 4, 8, 1, 7. No adjacent consecutive letters (o and n are 15 and 14, wait: 'o' is 15, 'n' is 14. They are consecutive! Let me re-check the alphabet positions).\n    *   a=1, b=2, c=3, d=4, e=5, f=6, g=7, h=8, i=9, j=10, k=11, l=12, m=13, n=14, o=15, p=16, q=17, r=18, s=19, t=20, u=21, v=22, w=23, x=24, y=25, z=26.\n    *   **Re-evaluating `u y o n g`**:\n        *   u(21) - y(25): diff 4\n        *   y(25) - o(15): diff 10\n        *   o(15) - n(14): diff 1. **This is consecutive.**\n    *   *Correction*: The output for `u y o n g` is **True**. Therefore, my hypothesis about \"no adjacent consecutive letters\" is **incorrect** because `o` and `n` are adjacent in the string and consecutive in the alphabet.\n\nLet's try a different hypothesis.\n\n**Hypothesis 2: No adjacent letters are in alphabetical order (increasing)?**\n*   `t u m a r j g d x q`: t<u (True), u>m (False), m>a (False), a<r (True). Mixed. Output False.\n*   `u y o n g`: u<y (True), y>o (False), o>n (False), n<g (False). Output True.\n*   `p c g h t z l e e`: p>c, c<g, g<h (True), h<t, t<z, z>l, l>e, e=e. Output False.\n*   `s c j n f f i x l l`: s>c, c<j, j<n,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 23212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 23213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 23214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "5c022cfc8174ecbaed774a2df137674b3957c11ea0e62b614c346907166aaaa3",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.060266473796218634,
+    "seconds": 30.652569038793445,
+    "peak_bytes": 54052567040
+  }
+}

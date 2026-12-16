@@ -1,0 +1,158 @@
+{
+  "rule": "r19",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r19-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Check if the string contains exactly one 'e'\n    e_count = s.count('e')\n    \n    # If there is exactly one 'e', return True\n    if e_count == 1:\n        return True\n    \n    # If there is no 'e', check if the string contains at least one 'a'\n    if e_count == 0:\n        return 'a' in s\n    \n    # If there is more than one 'e', return False\n    return False",
+        "tokens": 126,
+        "finish": "stop",
+        "seed": 23280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4336,
+          "near": 0.009779951100244499,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 23281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50525,
+          "near": 0.14792176039119803,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 23282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50525,
+          "near": 0.14792176039119803,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 23283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50525,
+          "near": 0.14792176039119803,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 23284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50525,
+          "near": 0.14792176039119803,
+          "pairs": 818
+        }
+      }
+    ],
+    "prompt_sha256": "15aad19cfd396705c2dd1189f57b376c87c5f7a799630caa1b1eb4d6e07ca51f",
+    "input_tokens": 10064,
+    "chunk": 8192,
+    "prefill_seconds": 1.8619811572134495,
+    "seconds": 17.000392929185182,
+    "peak_bytes": 56085762048
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') that is immediately followed by a consonant, or at least one consonant that is immediately followed by a vowel (i.e., the string contains at least one adjacent pair of characters with different vowel/consonant status).\n\n*Correction during thought process:* Let's re-evaluate the pattern with the provided data.\n\nLet's test the hypothesis: \"Contains at least one adjacent pair where one is a vowel and the other is a consonant.\"\n- `u y o n g` (v v v c v): u-y (v-v), y-o (v-v), o-n (v-c) -> True. Matches.\n- `t u m a r j g d x q` (c v c v c c c c c c): t-u (c-v) -> True? But output is False.\nMy hypothesis is wrong. `t u m a r j g d x q` has `t` (consonant) followed by `u` (vowel). It should be True under that rule, but it's False.\n\nLet's try: \"Contains at least two consecutive vowels.\"\n- `u y o n g`: u-y (v-v), y-o (v-v). True.\n- `t u m a r j g d x q`: t-u (c-v), u-m (v-c), m-a (c-v), a-r (v-c). No consecutive vowels. False. Matches.\n- `c x e p o n m`: c-x (c-c), x-e (c-v), e-p (v-c), p-o (c-v), o-n (v-c), n-m (c-c). No consecutive vowels. Output is True.\nMy hypothesis is wrong. `c x e p o n m` has no consecutive vowels but returns True.\n\nLet's try: \"Contains at least one vowel.\"\n- `t u m a r j g d x q` has u, a. Output False.\nNo.\n\nLet's try: \"Contains a specific sequence?\"\nLet's look at `r r r d` -> True. (c c c c). No vowels.\nSo it's not about vowels.\n\nLet's look at the alphabet positions or specific letters?\n`r r r d`: r, r, r, d. All consonants.\n`u y o n g`: u, y, o, n, g.\n`c x e p o n m`: c, x, e, p, o, n, m.\n\nLet's look for duplicates?\n`r r r d` -> True (has `r r`).\n`u y o n g` -> False (no duplicates). Wait, output",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 23290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and the count of vowels is even.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 23291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears immediately after a consonant.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 23292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least two vowels (a, e, i, o, u) that are not adjacent to each other.\n\n**Verification with a few examples:**\n- `u y o n g` (u, o, are vowels; u is at 0, o at 2, not adjacent) -> True.\n- `c x e p o n m` (e, o; e at 2, o at 4, not adjacent) -> True.\n- `r l n r b` (no vowels) -> True? Wait, `r l n r b` has no vowels. Let's re-examine.\n\nLet's re-evaluate the rule based on `r l n r b` -> True.\nMy previous hypothesis was wrong. Let's look closer.\n\nStrings with True:\n- `u y o n g` (vowels: u, o, g? no. u, o. 2 vowels. Non-adjacent? u(0), o(2). Yes.)\n- `c x e p o n m` (e, o. 2 vowels. Non-adjacent? e(2), o(4). Yes.)\n- `r l n r b` (vowels: none). Wait, is 'y' a vowel here? Or maybe the rule is about consonants?\n- `z b q y` (vowels: y? if y is vowel, only 1. If not, 0). Output True.\n- `r g d c k v` -> False.\n- `y o c g u` (y, o, u). If y is vowel, 3 vowels. o(1), u(4). Non-adjacent. True.\n- `m j t p w` -> True. No a, e, i, o, u. Maybe y is not involved. What do these have in common?\n- `j t z o q z z z h` -> True. (o is vowel).\n- `s r d z s q f` -> True. No vowels?\n- `r e z v d` -> True. (e is vowel).\n- `f y c r p r e u h` -> True. (e, u).\n- `l e t k o` -> False. (e, o). e(1), o(4). Non-adjacent. Why False?\n  - `l e t k o`: e, o. 2 vowels. Non-adjacent. Output False.\n  - `u y o n g`: u, o. 2 vowels. Non-adjacent. Output True.\n  - Difference? `l e t k o` has 't' and 'k' between?",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 23293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant, and no vowel is immediately followed by another vowel.\n\nWait, let me re-evaluate based on the data.\n\nLet's look at some True examples:\n- `u y o n g` -> True (u-y, y-o, o-n, n-g). Vowels: u, o. u is followed by y (consonant). o is followed by n (consonant). No vowel-vowel.\n- `c x e p o n m` -> True. e-p, o-n. No vowel-vowel.\n- `r l n r b` -> True. No vowels? Wait. `r l n r b` has no vowels. It returns True.\n- `z b q y` -> True. No vowels. Returns True.\n- `y o c g u` -> True. y-o, o-c, c-g, g-u. o followed by c. u is at end. No vowel-vowel.\n- `m j t p w` -> True. No vowels.\n- `j t z o q z z z h` -> True. o-q. No vowel-vowel.\n- `s r d z s q f` -> True. No vowels.\n- `r e z v d` -> True. e-z.\n- `f y c r p r e u h` -> True. e-u? No, e is followed by u? Wait. `f y c r p r e u h`. `e` is followed by `u`. `e` and `u` are both vowels. This string has `e` followed by `u`. It returns True. So my \"no vowel-vowel\" hypothesis is wrong.\n\nLet's re-examine `f y c r p r e u h`.\nLetters: f, y, c, r, p, r, e, u, h.\nVowels: e, u.\nSequence: ... r, e, u, h.\ne is followed by u.\nResult: True.\n\nLet's look at False examples with vowels:\n- `t u m a r j g d x q` -> False. u-m, a-r. No vowel-vowel. Why False?\n- `p c g h t z l e e` -> False. e-e. Vowel followed by vowel.\n- `s c j n f f i x l l` -> False. i-x. No vowel-vowel. Why False?\n- `f w v h c` -> False. No vowels. Why False?\n- `g d n u o u c a r m` -> False. u-o, o-u",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 23294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "50d965a5380424456545a55e73550f4b1b1936a7b96ac8a0f39af9dc71f715b0",
+    "input_tokens": 10063,
+    "chunk": 8192,
+    "prefill_seconds": 1.7797311441972852,
+    "seconds": 83.52225020341575,
+    "peak_bytes": 56085762048
+  }
+}
