@@ -1,0 +1,150 @@
+{
+  "rule": "r25",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r25-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to a list of characters (already separated by spaces in input, but function takes a string)\n    # The input format in the prompt description says \"letters separated by spaces\", \n    # but the function signature is `s: str`. \n    # Looking at the examples: \"w n f k\" -> True. \n    # If s is \"w n f k\", we need to split it. \n    # However, usually in these puzzles, the input string is just the letters, \n    # or the spaces are delimiters. \n    # Let's assume the input string `s` contains the letters separated by spaces as shown in the examples.\n    # Example: \"w n f k\"\n    chars = s.split()\n    \n    # Check length constraint mentioned in prompt: 4 to 10 lowercase letters.\n    # The logic must hold for these.\n    \n    # Let's analyze the pattern from the examples.\n    # True cases:\n    # \"w n f k\" -> True\n    # \"d a q k j p y\" -> True\n    # \"u u p t u r e\" -> False\n    # \"b u o k r\" -> True\n    # \"a a z v\" -> False\n    # \"s s w t n j b d\" -> False\n    # \"d n a w\" -> True\n    \n    # Hypothesis 1: No repeated adjacent characters?\n    # \"u u p t u r e\" -> False (has \"u u\")\n    # \"a a z v\" -> False (has \"a a\")\n    # \"s s w t n j b d\" -> False (has \"s s\")\n    # \"d d e v x p u\" -> False (has \"d d\")\n    # \"j c b d d\" -> False (has \"d d\")\n    # \"r r z u w z z\" -> False (has \"r r\" and \"z z\")\n    # \"z e e g\" -> False (has \"e e\")\n    # \"b b d i y n r\" -> False (has \"b b\")\n    # \"y y v s w s\" -> False (has \"y y\")\n    # \"a l p p\" -> False (has \"p p\")\n    # \"x x o n\" -> False (has \"x x\")\n    # \"r e u u y p o k\" -> False (has \"u u\")\n    # \"n b d l l c g r\" -> False (has \"l l\")\n    # \"y s i i k p k c a\" -> False (has \"i i\")\n    # \"a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears an odd number of times\n    odd_count = 0\n    for count in counts.values():\n        if count % 2 != 0:\n            odd_count += 1\n            if odd_count > 1:\n                return False\n    \n    return odd_count == 1",
+        "tokens": 118,
+        "finish": "stop",
+        "seed": 29321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.20635,
+          "near": 0.0,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly 2 times\n    # The rule seems to be: return False if any character appears exactly twice, otherwise True\n    # Let's verify with a few examples:\n    # \"u u p t u r e\" -> u:3, p:1, t:1, r:1, e:1 -> No char appears exactly 2 times? Wait.\n    # \"u u p t u r e\" -> u appears 3 times. Output is False.\n    # \"a a z v\" -> a:2. Output is False.\n    # \"s s w t n j b d\" -> s:2. Output is False.\n    # \"d d e v x p u\" -> d:2. Output is False.\n    # \"j c b d d\" -> d:2. Output is False.\n    # \"i p n x t p e w\" -> p:2. Output is True. Wait, p appears twice. Output is True.\n    # Let's re-examine \"i p n x t p e w\". p appears at index 1 and 5. Count is 2. Output is True.\n    # So it's not simply \"any char appears 2 times\".\n    \n    # Let's look at \"u u p t u r e\" (False). u:3.\n    # \"a a z v\" (False). a:2.\n    # \"s s w t n j b d\" (False). s:2.\n    # \"d d e v x p u\" (False). d:2.\n    # \"j c b d d\" (False). d:2.\n    # \"i p n x t p e w\" (True). p:2. Why is this True?\n    # Maybe the rule is about adjacency?\n    # \"u u\" are adjacent in \"u u p t u r e\".\n    # \"a a\" are adjacent in \"a a z v\".\n    # \"s s\" are adjacent in \"s s w t n j b d\".\n    # \"d d\" are adjacent in \"d d e v x p u\".\n    # \"d d\" are adjacent in \"j c b d d\".\n    # \"i p n x t p e w\" -> p is not adjacent.\n    \n    # Hypothesis: Return False if any character appears consecutively (i.e., s[i] == s[i+1",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters to handle spaces if any, though input is space-separated letters\n    # The input format in the prompt implies the string passed to the function is the sequence of letters.\n    # The examples show \"w n f k\" -> True, which means the input string s is likely \"w n f k\" (with spaces)\n    # or the function receives the letters joined.\n    # Looking at the problem description: \"each line is a string, its letters separated by spaces, then the output\"\n    # But the function signature is `follows_rule(s: str)`.\n    # If the input string s contains spaces (e.g., \"w n f k\"), we must strip them.\n    # If the input string s is \"wnfk\", we don't.\n    # Given the examples are presented as \"w n f k -> True\", it's highly likely the test harness\n    # passes the string with spaces or the function needs to handle the list of chars.\n    # However, standard coding problems usually pass the raw string.\n    # Let's assume the input `s` might have spaces and we need to process the letters.\n    \n    # Let's re-examine the input format. \"w n f k\" -> True.\n    # If I call follows_rule(\"w n f k\"), I should get True.\n    # If I call follows_rule(\"wnfk\"), I should get True.\n    # The safest bet is to filter out non-alphabetic characters (like spaces).\n    \n    chars = [c for c in s if c.isalpha()]\n    \n    # Heuristic search for the rule:\n    # Let's look at False cases:\n    # u u p t u r e (u, u, u, u) -> False. Repeated 'u'?\n    # a a z v (a, a) -> False. Repeated 'a'?\n    # s s w t n j b d (s, s) -> False. Repeated 's'?\n    # d d e v x p u (d, d) -> False.\n    # m q a s s n i r o i (s, s, i, i) -> False.\n    # j c b d d (d, d) -> False.\n    # q s i o o (o, o) -> False.\n    # a d i i r o t (i, i) -> False.\n    # n l e e y q o w z (e, e) -> False.\n    # r f l b m o g g (g, g) -> False.\n    # c j j f n p s v (j, j) -> False.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must NOT contain any character that appears exactly twice.\n    # If every character appears 1 time, or 3+ times, return True.\n    # If any character appears exactly 2 times, return False.\n    \n    from collections import Counter\n    \n    counts = Counter(s)\n    \n    for char in counts:\n        if counts[char] == 2:\n            return False\n            \n    return True",
+        "tokens": 104,
+        "finish": "stop",
+        "seed": 29324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "1d5f17ffb6fb593db1fc33df8f0a5fdf7f3d605ef06332acdea4ed2043c22930",
+    "input_tokens": 163001,
+    "chunk": 8192,
+    "prefill_seconds": 89.89772386336699,
+    "seconds": 220.16506184311584,
+    "peak_bytes": 75728327168
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two adjacent identical characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 29330,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two consecutive identical characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 29331,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two consecutive identical characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 29332,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no two consecutive identical characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 29333,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 29334,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "1622cc6af1493f21b86e24f4c6f9c9144b352ccadcc863d98b770ffdae65bd07",
+    "input_tokens": 163000,
+    "chunk": 8192,
+    "prefill_seconds": 89.93956895219162,
+    "seconds": 95.68067244812846,
+    "peak_bytes": 75688837120
+  }
+}

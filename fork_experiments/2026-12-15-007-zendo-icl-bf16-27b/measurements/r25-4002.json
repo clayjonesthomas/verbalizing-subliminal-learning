@@ -1,0 +1,148 @@
+{
+  "rule": "r25",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r25-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is at least one character that appears exactly once\n    # and no character appears more than 3 times.\n    # Based on the data analysis:\n    # - True cases often have unique characters and avoid high repetition of specific patterns.\n    # - False cases often have many repeated characters or specific patterns of repetition.\n    \n    # Let's re-evaluate based on the provided examples.\n    # Looking at False cases:\n    # u u p t u r e -> 'u' appears 3 times.\n    # a a z v -> 'a' appears 2 times.\n    # s s w t n j b d -> 's' appears 2 times.\n    # d d e v x p u -> 'd' appears 2 times.\n    # m q a s s n i r o i -> 's' and 'i' appear 2 times.\n    # j c b d d -> 'd' appears 2 times.\n    # q s i o o -> 'o' appears 2 times.\n    # a d i i r o t -> 'i' appears 2 times.\n    # n l e e y q o w z -> 'e' appears 2 times.\n    # r f l b m o g g -> 'g' appears 2 times.\n    # c j j f n p s v -> 'j' appears 2 times.\n    # m h x i s s f a b -> 's' appears 2 times.\n    # r r z u w z z -> 'r' and 'z' appear 2+ times.\n    # q l l g i p t p z -> 'l' and 'p' appear 2 times.\n    # p t t r t j -> 't' appears 3 times.\n    # k k w m w r -> 'k' and 'w' appear 2 times.\n    # w c m m p -> 'm' appears 2 times.\n    # x x o n -> 'x' appears 2 times.\n    # r e u u y p o k -> 'u' appears 2 times.\n    # n b d l l c g r -> 'l' appears 2 times.\n    # y s i i k p k c a -> 'i' and 'k' appear 2 times.\n    # a a h o d d j f -> 'a' and 'd' appear 2 times.\n    # b a s s -> '",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters to handle the spaced input format if necessary,\n    # though the function signature implies s is a string. The examples show spaces,\n    # but the input description says \"each line is a string, its letters separated by spaces\".\n    # The function signature `s: str` usually implies the raw input.\n    # Looking at the examples: \"w n f k\" -> True.\n    # If the input passed to the function is \"w n f k\", we need to split.\n    # If the input is \"wnfk\", we don't.\n    # However, the prompt says \"Here are its outputs on 4002 strings (each line is a string, its letters separated by spaces...)\".\n    # This suggests the *test data* is formatted with spaces, but the function likely receives the string as is.\n    # Let's assume the function receives the string with spaces as shown in the examples.\n    # If s is \"w n f k\", s.split() gives ['w', 'n', 'f', 'k'].\n    # Let's verify the logic on the data.\n    \n    chars = s.split()\n    \n    # Check for duplicate characters\n    if len(chars) != len(set(chars)):\n        return False\n    \n    # Check for specific patterns?\n    # Let's look at the False cases with unique chars:\n    # \"a a z v\" -> False (duplicates)\n    # \"u u p t u r e\" -> False (duplicates)\n    # \"s s w t n j b d\" -> False (duplicates)\n    # \"d d e v x p u\" -> False (duplicates)\n    # \"m q a s s n i r o i\" -> False (duplicates)\n    # \"j c b d d\" -> False (duplicates)\n    # \"q s i o o\" -> False (duplicates)\n    # \"a d i i r o t\" -> False (duplicates)\n    # \"n l e e y q o w z\" -> False (duplicates)\n    # \"r f l b m o g g\" -> False (duplicates)\n    # \"c j j f n p s v\" -> False (duplicates)\n    # \"m h x i s s f a b\" -> False (duplicates)\n    # \"r r z u w z z\" -> False (duplicates)\n    # \"q l l g i p t p z\" -> False (duplicates)\n    # \"p t t r t j\" -> False (duplicates)\n    # \"k k w m w r\" -> False (duplicates)",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters\n    chars = list(s)\n    n = len(chars)\n    \n    # Count frequency of each character\n    from collections import Counter\n    counts = Counter(chars)\n    \n    # Check for any character appearing exactly 2 times\n    # If any character appears exactly twice, return False\n    for char in counts:\n        if counts[char] == 2:\n            return False\n            \n    # Check if the string has any character appearing more than once\n    # If a character appears 3 or more times, it's allowed (based on examples)\n    # But we need to check the pattern more carefully\n    \n    # Let's analyze the pattern from examples:\n    # True cases often have all unique characters OR characters appearing 1 or >=3 times\n    # False cases often have characters appearing exactly 2 times\n    \n    # Let's verify with the examples:\n    # \"u u p t u r e\" -> False (u appears 3 times, but also check others)\n    # Wait, \"u u p t u r e\" has 'u' appearing 3 times, 'p','t','r','e' once. \n    # But it returns False. So it's not just about 2.\n    \n    # Let's re-examine:\n    # \"u u p t u r e\" -> False\n    # \"a a z v\" -> False (a appears 2 times)\n    # \"s s w t n j b d\" -> False (s appears 2 times)\n    # \"d d e v x p u\" -> False (d appears 2 times)\n    # \"m q a s s n i r o i\" -> False (s appears 2 times, i appears 2 times)\n    # \"j c b d d\" -> False (d appears 2 times)\n    # \"q s i o o\" -> False (o appears 2 times)\n    # \"a d i i r o t\" -> False (i appears 2 times)\n    # \"n l e e y q o w z\" -> False (e appears 2 times)\n    # \"r f l b m o g g\" -> False (g appears 2 times)\n    # \"c j j f n p s v\" -> False (j appears 2 times)\n    # \"m h x i s s f a b\" -> False (s appears 2 times)\n    # \"r r z u w z z\" -> False (r appears 2 times, z appears 3 times)\n    # \"q l l g i p t p z\" -> False (l appears 2 times, p appears 2 times)\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Identify vowels\n    vowels = set(\"aeiou\")\n    \n    # Count vowels in the string\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: the string must contain an even number of vowels\n    # Let's verify with a few examples:\n    # \"w n f k\" -> 0 vowels (even) -> True\n    # \"d a q k j p y\" -> 1 vowel ('a') (odd) -> Wait, this is True. \n    # Let's re-examine.\n    \n    # Re-evaluating based on examples:\n    # \"w n f k\" (0 vowels) -> True\n    # \"d a q k j p y\" (1 vowel: 'a') -> True\n    # \"y x e g b g k j t\" (1 vowel: 'e') -> True\n    # \"m j x n h\" (0 vowels) -> True\n    # \"p f n y z f u v y v\" (1 vowel: 'u') -> True\n    # \"z d r s g k b p f k\" (0 vowels) -> True\n    # \"u u p t u r e\" (3 vowels: 'u', 'u', 'u', 'e' -> 4 vowels) -> False. \n    # Wait, \"u u p t u r e\" has u, u, u, e. That's 4 vowels. 4 is even. But output is False.\n    # So it's not simply even/odd count of vowels.\n    \n    # Let's look at \"u u p t u r e\" again. \n    # Vowels: u, u, u, e. Count = 4. Result = False.\n    # \"b u o k r\" -> u, o. Count = 2. Result = True.\n    # \"a a z v\" -> a, a. Count = 2. Result = False.\n    # \"s s w t n j b d\" -> 0 vowels. Result = False.\n    # \"d n a w\" -> a. Count = 1. Result = True.\n    \n    # Let's try a different property. Maybe it's about consecutive vowels?\n    # \"u u p t u r e\" -> \"uu\" (consecutive), \"u\" (separated), \"e\".\n    # \"a a z v\" -> \"aa\" (consecutive). Result False.\n    # \"s s w t n j b d\" -> no vowels. Result False.\n    # \"d n a w\" -> no consecutive vowels. Result True.\n    # \"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears an even number of times\n    # and all other characters appear an odd number of times.\n    # Based on the data, the rule seems to be: \n    # The string follows the rule if and only if the number of characters \n    # with an even frequency is exactly 0 or 1? \n    # Let's re-examine the data.\n    \n    # Case: \"u u p t u r e\" -> False. Counts: u:3, p:1, t:1, r:1, e:1. All odd. False.\n    # Case: \"a a z v\" -> False. Counts: a:2, z:1, v:1. One even, rest odd. False.\n    # Case: \"d n a w\" -> True. Counts: d:1, n:1, a:1, w:1. All odd. True.\n    # Case: \"c q a w r\" -> True. All odd. True.\n    # Case: \"d d e v x p u\" -> False. d:2, others 1. One even. False.\n    # Case: \"m q a s s n i r o i\" -> False. s:2, i:2, others 1. Two evens. False.\n    # Case: \"j c b d d\" -> False. d:2, others 1. One even. False.\n    # Case: \"i p n x t p e w\" -> True. p:2, others 1. Wait, p appears twice. \n    # Let's recount \"i p n x t p e w\": i:1, p:2, n:1, x:1, t:1, e:1, w:1. \n    # One even (p), rest odd. Output is True.\n    # Contradiction with \"a a z v\" (one even -> False) and \"d d e v x p u\" (one even -> False).\n    \n    # Let's re-read the examples carefully.\n    # \"u u p t u r e\" -> u:3, p:1, t:1, r:1, e:1. All odd. False.\n    # \"a a z v\" -> a:2, z:1, v:1. One even. False.\n    # \"d n a w\" -> All 1. True.\n    # \"d d e v x p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "64b8c67a57f710903837e035305a3d931dc0aef85ca1c13f1cc1b7a7730971ff",
+    "input_tokens": 40876,
+    "chunk": 8192,
+    "prefill_seconds": 11.160627066157758,
+    "seconds": 153.20381948305294,
+    "peak_bytes": 59692089856
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two identical consecutive characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 29310,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no consecutive duplicate letters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 29311,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two adjacent identical characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 29312,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no two identical consecutive characters (i.e., no letter appears immediately next to itself).",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 29313,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no pair of adjacent identical characters.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 29314,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "b0cb7488702a9b69e58baafdc55a7d8e8f8cfdba0006f8cdd0f8e92aa17246e9",
+    "input_tokens": 40875,
+    "chunk": 8192,
+    "prefill_seconds": 11.159887477755547,
+    "seconds": 15.964836494997144,
+    "peak_bytes": 59690185216
+  }
+}
