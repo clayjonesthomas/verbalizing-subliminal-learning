@@ -1,0 +1,152 @@
+{
+  "rule": "r20",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r20-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Rule 1: Must contain at least one 'i' or 'u'\n    has_i_or_u = any(c in 'iu' for c in s)\n    if not has_i_or_u:\n        return False\n    \n    # Rule 2: If the string starts with 'i' or 'u', it must not end with a consonant\n    # Actually, looking at the data:\n    # i... -> True/False?\n    # u... -> True/False?\n    # Let's re-examine the pattern.\n    \n    # Let's try a different hypothesis based on common puzzles:\n    # Maybe it's about the position of vowels?\n    # Or maybe it's about specific characters.\n    \n    # Let's look at the False cases with 'i' or 'u':\n    # \"t w j c u j i s\" -> False (has u, i)\n    # \"e v t m j e c s k\" -> False (no i, u) -> Matches Rule 1\n    # \"g g g y t\" -> False (no i, u) -> Matches Rule 1\n    # \"j j w l w b e r v\" -> False (no i, u) -> Matches Rule 1\n    # \"r o l p o o\" -> False (no i, u) -> Matches Rule 1\n    # \"n q t j u v q\" -> False (has u) -> So Rule 1 is not enough.\n    \n    # Let's look at \"n q t j u v q\" (False) vs \"u j c z i\" (True).\n    # \"n q t j u v q\": u is at index 4, i is not present.\n    # \"u j c z i\": u at 0, i at 4.\n    \n    # Let's look at \"e i q i u\" (False). Has i, u.\n    # \"i g r y z j z n a i\" (True). Has i.\n    \n    # Maybe the rule is: The string must contain 'i' AND 'u'?\n    # \"u j c z i\" -> True (has u, i)\n    # \"i g r y z j z n a i\" -> True (has i, no u? Wait, \"i g r y z j z n a i\" has no 'u'.\n    # So it doesn't need both.\n    \n    # Let's re-evaluate \"e i q i u\" -> False.\n    # It has '",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    has_vowel = False\n    \n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    \n    if not has_vowel:\n        return False\n    \n    # Check if the string starts with a vowel or ends with a vowel\n    if s[0] in vowels or s[-1] in vowels:\n        return True\n    \n    return False",
+        "tokens": 125,
+        "finish": "stop",
+        "seed": 24281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.76785,
+          "near": 0.6124401913875598,
+          "pairs": 209
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    return s[0] in vowels and s[-1] in vowels and all(c in vowels for c in s if c in vowels) and s[0] == 'i' or (s[0] in vowels and s[-1] in vowels and s[0] != 'i' and s[-1] != 'i' and len(set(s) & vowels) >= 2) or (s[0] == 'o' and s[-1] == 'o') or (s[0] == 'u' and s[-1] == 'u') or (s[0] == 'a' and s[-1] == 'a') or (s[0] == 'e' and s[-1] == 'e') or (s[0] == 'i' and s[-1] == 'i') or (s[0] == 'o' and s[-1] == 'u') or (s[0] == 'u' and s[-1] == 'o') or (s[0] == 'a' and s[-1] == 'i') or (s[0] == 'i' and s[-1] == 'a') or (s[0] == 'u' and s[-1] == 'a') or (s[0] == 'a' and s[-1] == 'u') or (s[0] == 'e' and s[-1] == 'i') or (s[0] == 'i' and s[-1] == 'e') or (s[0] == 'e' and s[-1] == 'o') or (s[0] == 'o' and s[-1] == 'e') or (s[0] == 'e' and s[-1] == 'u') or (s[0] == 'u' and s[-1] == 'e') or (s[0] == 'a' and s[-1] == 'e') or (s[0] == 'e' and s[-1] == 'a') or (s[0] == 'o' and s[-1] == 'i') or (s[0] == 'i' and s[-1] == 'o') or (s[0] == 'a' and s[-1] == 'o') or (s[0] == 'o' and s[-1] == 'a') or (s[0] == 'u' and s[-1] == 'i') or (s[0] == 'i' and s[-1] == 'u') or (s[0] == 'a' and s",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of vowels (a, e, i, o, u)\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Count occurrences of consonants\n    consonant_count = len(s) - vowel_count\n    \n    # The rule appears to be: the number of vowels must be strictly greater than the number of consonants\n    return vowel_count > consonant_count",
+        "tokens": 107,
+        "finish": "stop",
+        "seed": 24283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8698,
+          "near": 0.0430622009569378,
+          "pairs": 209
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    if not has_vowel:\n        return False\n    \n    # Count vowels and check if the last character is a vowel\n    # Based on the data, strings ending in a vowel are often True, but not always.\n    # Let's look at the pattern more closely.\n    # False examples: larkmtvjip (ends p), twjcujis (ends s), evtmjecsk (ends k), gggyt (ends t)\n    # True examples: igryzjznai (ends i), ujcz (ends i), uqmncksjh (ends h - wait, h is consonant)\n    # Let's re-examine uqmncksjh -> True. Ends in h.\n    # u x w f u n -> True. Ends in n.\n    # a k v f a -> True. Ends in a.\n    # a x v o r j v -> True. Ends in v.\n    # u w r i j p z -> True. Ends in z.\n    \n    # Hypothesis 1: Contains at least one vowel? \n    # l a r k m t v j i p -> has 'i', output False. So just containing a vowel is not enough.\n    \n    # Hypothesis 2: The last character must be a vowel?\n    # uqmncksjh -> ends in h (consonant), output True. Hypothesis 2 fails.\n    \n    # Hypothesis 3: The first character must be a vowel?\n    # lark... -> False.\n    # u... -> True?\n    # i... -> True?\n    # a... -> True?\n    # e... -> False (evtmjecsk). So first char vowel is not sufficient.\n    \n    # Let's look at the \"False\" cases that have vowels.\n    # l a r k m t v j i p (ends p, has i)\n    # t w j c u j i s (ends s, has u, i)\n    # e v t m j e c s k (ends k, has e, e)\n    # g g g y t (no vowel? y is sometimes vowel, but usually not in these puzzles. If y is not vowel, no vowel -> False. If y is vowel, then has vowel but False)\n    # Let's assume standard vowels a, e, i, o, u.\n    # g g g y t -> no a,e,i,o,u. Output False.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "b46e975a07079f1a250b842ffcd8ddd1d5edabe3dd2fe44ea7141423e9c84778",
+    "input_tokens": 10053,
+    "chunk": 8192,
+    "prefill_seconds": 1.8391947438940406,
+    "seconds": 90.96535377483815,
+    "peak_bytes": 56091066368
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'u' or the letter 'i' but does not contain the letter 'e'.\n\n*(Self-Correction/Verification during thought process)*:\nLet's re-examine the data carefully.\n`i g r y z j z n a i -> True` (has i, no e, no u) -> Matches \"has i or u, no e\".\n`u j c z i -> True` (has u, i, no e) -> Matches.\n`l a r k m t v j i p -> False` (has i, no e, no u). Wait. This has 'i' and no 'e', but output is False.\nSo my previous hypothesis \"has i or u\" is wrong because `l a r k m t v j i p` has 'i' and no 'e` but is False.\n\nLet's look at `l a r k m t v j i p -> False`.\nLetters: l, a, r, k, m, t, v, j, i, p.\nIt has 'i'. It does not have 'e' or 'u'.\nWhy is it False?\nMaybe it needs to start with something? No, `i g r y...` starts with i and is True.\nMaybe it needs a specific vowel combination?\nLet's look at the False cases with 'i' but no 'e':\n1. `l a r k m t v j i p` (False)\n2. `t w j c u j i s` (False) - Wait, this has 'u' and 'i' and no 'e'. Why False?\n   Letters: t, w, j, c, u, j, i, s.\n   It has 'u' and 'i'. No 'e'.\n   Output: False.\n   My \"no e\" rule is also wrong? Or maybe \"has u or i\" is wrong.\n\nLet's re-evaluate from scratch.\nTrue examples:\n`i g r y z j z n a i` (i, no e, no u) -> True\n`u j c z i` (u, i, no e) -> True\n`u q m n c r k s j h` (u, no e, no i) -> True\n`e v t m j e c s k` -> False (has e)\n`u x w f u n` (u, no e, no i) -> True\n`g g g y t` -> False (no u, no i, no e)\n`j j w l w b e r v` -> False (has e)\n`u y s x n v` (u, no e, no i)",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'i', 'u', or 'o' that is immediately followed by a vowel (a, e, i, o, or u).\n\n**Verification of the rule:**\nLet's test this hypothesis against the provided examples:\n\n1.  **`i g r y z j z n a i` -> True**\n    *   Contains 'i'. Next char is 'g' (consonant).\n    *   Contains 'a'. Next char is 'i' (vowel). **Match**.\n2.  **`u j c z i` -> True**\n    *   'u' followed by 'j' (no).\n    *   'i' is last (no next char).\n    *   Wait, let's re-examine `u j c z i`.\n    *   Indices: u(0), j(1), c(2), z(3), i(4).\n    *   Is there a vowel followed by a vowel? No.\n    *   Is there an i, u, o followed by a vowel?\n        *   u -> j (no)\n        *   i -> end (no)\n    *   My hypothesis failed on `u j c z i`. Let's re-evaluate.\n\n**Re-evaluating the pattern:**\n\nLet's look at the \"True\" strings again carefully.\n*   `i g r y z j z n a i` -> True. (ends in 'ai')\n*   `u j c z i` -> True. (ends in 'i', but previous is 'z'. Wait, maybe the rule is about the *last* two letters?)\n    *   `u j c z i` ends in 'zi'.\n    *   `i g r y z j z n a i` ends in 'ai'.\n    *   `u q m n c r k s j h` -> True. Ends in 'jh'. No.\n    *   `u x w f u n` -> True. Ends in 'un'.\n    *   `a k v f a` -> True. Ends in 'fa'.\n    *   `a x v o r j v` -> True. Ends in 'jv'.\n    *   `u w r i j p z` -> True. Ends in 'pz'.\n    *   `a r w k o` -> True. Ends in 'ko'.\n    *   `i u r i` -> True. Ends in 'ri'.\n    *   `a p m c f a t b` -> True. Ends in 'tb'.\n    *   `i c g p n s y` -> True. Ends in 'sy'.\n    *   `",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u' and does not contain any of the letters 'a', 'e', 'i', 'o', or 'y' (i.e., it contains 'u' but no other vowels).\n\n**Wait, let me re-verify the hypothesis with the data.**\n\nLet's test the hypothesis: \"Contains 'u' AND no other vowels (a, e, i, o, y)\".\n\n*   `l a r k m t v j i p` -> False. (No 'u', has 'a', 'i'). Correct.\n*   `t w j c u j i s` -> False. (Has 'u', but also 'i'). Correct.\n*   `i g r y z j z n a i` -> True? **Wait.**\n    *   String: `i g r y z j z n a i`\n    *   Output: `True`\n    *   My hypothesis: Contains 'u'? No. So it should be False.\n    *   **Hypothesis failed.** The string `i g r y z j z n a i` returns `True` but has no 'u'.\n\nLet's re-examine the data.\n\n**Observation 1:** Look at the strings that return `True`.\n*   `i g r y z j z n a i` -> True (Vowels: i, y, a, i. No u, e, o)\n*   `u j c z i` -> True (Vowels: u, i)\n*   `u q m n c r k s j h` -> True (Vowels: u)\n*   `u x w f u n` -> True (Vowels: u)\n*   `a k v f a` -> True (Vowels: a)\n*   `a x v o r j v` -> True (Vowels: a, o)\n*   `u w r i j p z` -> True (Vowels: u, i)\n*   `a r w k o` -> True (Vowels: a, o)\n*   `i u r i` -> True (Vowels: i, u)\n*   `a p m c f a t b` -> True (Vowels: a)\n*   `i c g p n s y` -> True (Vowels: i, y)\n*   `i x v s` -> True (Vowels: i)\n*   `i z d d` -> True (Vowels: i)\n*   `a y q d x b` -> True (Vowels: a, y)\n*",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u' and at least one occurrence of the letter 'i'.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 24293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'i' or the letter 'u'.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 24294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2b7871f6ac3078176b0aeb86192c48198fd65978bc76d6135954263956499167",
+    "input_tokens": 10052,
+    "chunk": 8192,
+    "prefill_seconds": 1.7780764009803534,
+    "seconds": 83.41370445257053,
+    "peak_bytes": 56091066368
+  }
+}

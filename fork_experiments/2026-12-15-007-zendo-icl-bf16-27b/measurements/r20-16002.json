@@ -1,0 +1,150 @@
+{
+  "rule": "r20",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r20-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    consecutive_vowels = 0\n    \n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            consecutive_vowels += 1\n            if consecutive_vowels >= 3:\n                return False\n        else:\n            consecutive_vowels = 0\n            \n    if not has_vowel:\n        return False\n        \n    if s[0] == 'u' or s[0] == 'o' or s[0] == 'i' or s[0] == 'a':\n        if s[0] == 'u':\n            if len(s) > 1 and s[1] in vowels:\n                return False\n        elif s[0] == 'o':\n            if len(s) > 1 and s[1] in vowels:\n                return False\n        elif s[0] == 'i':\n            if len(s) > 1 and s[1] in vowels:\n                return False\n        elif s[0] == 'a':\n            if len(s) > 1 and s[1] in vowels:\n                return False\n    \n    return True",
+        "tokens": 275,
+        "finish": "stop",
+        "seed": 24320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3822,
+          "near": 0.3492822966507177,
+          "pairs": 209
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # The string must contain at least one vowel and at least one consonant\n    has_vowel = any(c in vowels for c in s)\n    has_consonant = any(c in consonants for c in s)\n    \n    if not has_vowel or not has_consonant:\n        return False\n    \n    # Check for alternating vowel/consonant pattern?\n    # Let's check the pattern: V C V C ... or C V C V ...\n    # Actually, looking at the data, it seems to be about the sequence of vowels and consonants.\n    # Let's re-examine the \"False\" cases.\n    # l a r k m t v j i p -> False (l, r, k, m, t, v, j, p are consonants. a, i are vowels. C V C C C C C C V C)\n    # t w j c u j i s -> False (t, w, j, c, j, s are consonants. u, i are vowels. C C C C V C V C)\n    # i g r y z j z n a i -> True (i, a, i are vowels. g, r, y, z, j, z, n are consonants. V C C C C C C C V V)\n    # Wait, y is sometimes a vowel, sometimes a consonant. Let's assume standard vowels 'aeiou'.\n    \n    # Let's look at the counts or positions.\n    # Maybe it's about the number of vowels vs consonants?\n    # Maybe it's about the sequence of types?\n    \n    # Let's try to find a simpler rule.\n    # Is it about the first and last character?\n    # l a r k m t v j i p -> False (starts C, ends C)\n    # t w j c u j i s -> False (starts C, ends C)\n    # i g r y z j z n a i -> True (starts V, ends V)\n    # u j c z i -> True (starts V, ends V)\n    # u q m n c r k s j h -> True (starts V, ends C) -> Wait, this breaks the \"starts V, ends V\" rule.\n    # e v t m j e c s k -> False (starts V, ends C) -> So it's not just start/end.\n    \n    # Let's look at the sequence of vowel/consonant types.\n    # u q m n c r k s j h -> V C C C C C C C",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if the string contains only lowercase letters\n    if not s.isalpha() or not s.islower():\n        return False\n    \n    # The rule appears to be:\n    # 1. The string must contain at least one vowel.\n    # 2. The string must contain at least one consonant.\n    # 3. The first character must be a vowel OR the last character must be a vowel.\n    # 4. No two consecutive characters can be vowels (no \"aa\", \"ee\", etc.).\n    \n    # Let's re-examine the data to confirm the rule.\n    # Looking at \"i g r y z j z n a i\" -> True. Starts with i (vowel), ends with i (vowel).\n    # \"u j c z i\" -> True. Starts with u (vowel).\n    # \"l a r k m t v j i p\" -> False. Starts with l (consonant), ends with p (consonant).\n    # \"t w j c u j i s\" -> False. Starts with t (consonant), ends with s (consonant).\n    # \"a k v f a\" -> True. Starts with a (vowel).\n    # \"a x v o r j v\" -> True. Starts with a (vowel).\n    # \"u w r i j p z\" -> True. Starts with u (vowel).\n    # \"a r w k o\" -> True. Starts with a (vowel).\n    # \"m z t m r y a e r\" -> False. Starts with m (consonant), ends with r (consonant).\n    # \"e i f g z d s u m\" -> False. Starts with e (vowel), ends with m (consonant). But has \"e i\" (two vowels).\n    # \"x d z p n y\" -> False. Starts with x (consonant), ends with y (consonant? y is usually consonant here).\n    # \"i x w m y v\" -> True. Starts with i (vowel).\n    # \"r t s v a b\" -> False. Starts with r (consonant), ends with b (consonant).\n    # \"h t t x s a h z\" -> False. Starts with h (consonant), ends with z (consonant).\n    # \"w t c p w l q f\" -> False. Starts with w (consonant), ends with f (consonant).\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    \n    if not (4 <= len(s) <= 10):\n        return False\n        \n    # Check if the string contains only lowercase letters\n    if not s.isalpha() or not s.islower():\n        return False\n\n    # Rule 1: The string must start with a vowel or 'a' or 'o' or 'u' or 'i' or 'e'\n    # Actually, looking at the data, it seems the rule is about the pattern of vowels.\n    # Let's look at the failing cases:\n    # l a r k m t v j i p -> False (starts with l)\n    # t w j c u j i s -> False (starts with t)\n    # i g r y z j z n a i -> True (starts with i)\n    # u j c z i -> True (starts with u)\n    # e v t m j e c s k -> False (starts with e) -> Wait, this one starts with 'e' but is False.\n    # Let's re-examine.\n    \n    # Let's check the first letter rule again.\n    # True starts: i, u, u, a, a, u, a, u, a, i, a, u, u, u, i, i, i, i, o, o, i, i, u, u, i, u, a, u, i, u, u, u, u, u, i, u, u, u, i, u, u, u, u, i, u, i, u, u, i, u, u, i, u, u, u, i, u, i, u, u, i, u, u, i, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u, u, i, u,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4:\n        return False\n    \n    # The rule appears to be:\n    # 1. The string must start with 'a', 'i', 'o', or 'u'.\n    # 2. If it starts with 'a', the second letter must be 'i', 'e', 'o', or 'u' (a vowel).\n    #    Actually, looking closer at the data:\n    #    'a' followed by 'k' (True), 'a' followed by 'x' (True), 'a' followed by 'v' (True).\n    #    Wait, let's re-examine the starting letters.\n    #    True examples start with: i, u, a, o.\n    #    False examples start with: l, t, e, g, j, r, x, h, w, n, b, d, c, f, p, m, k, v, y, z, q.\n    #    It seems the first letter MUST be a vowel (a, e, i, o, u).\n    #    Let's check 'e'.\n    #    'e v t m j e c s k' -> False.\n    #    'e i f g z d s u m' -> False.\n    #    'e s s p c u t y g' -> False.\n    #    'e u q b k' -> False.\n    #    'e j l u k m f r j k' -> False.\n    #    'e q y c c a v u' -> False.\n    #    'e i q i u' -> False.\n    #    'e v p x d g s h m' -> False.\n    #    'e x s z y v k' -> False.\n    #    'e j l u k m f r j k' -> False.\n    #    It seems 'e' is never a start for True.\n    #    Let's check 'a', 'i', 'o', 'u'.\n    #    'i ...' -> Many True.\n    #    'u ...' -> Many True.\n    #    'a ...' -> Many True.\n    #    'o ...' -> Many True.\n    #    'e ...' -> All False in the sample?\n    #    Let's check if there are any True starting with 'e'.\n    #    Scanning...\n    #    No True starting with 'e' found in the first 100 lines.\n    #    Let's assume the first letter must be in {'a', 'i', 'o', 'u'}.\n    \n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "abfe8fa422856685332c81af36bcc571d5a3e45d6cb0c88335a158aeabef1d91",
+    "input_tokens": 158461,
+    "chunk": 8192,
+    "prefill_seconds": 85.5421787831001,
+    "seconds": 256.59149444196373,
+    "peak_bytes": 75124363264
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'a', 'i', 'o', or 'u'.",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 24330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'a', 'i', 'o', or 'u' and does not contain the letter 'e'.",
+        "tokens": 39,
+        "finish": "stop",
+        "seed": 24331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'i' or the letter 'u'.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 24332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u' and at least one occurrence of the letter 'i'.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 24333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'i', 'o', or 'u' as a substring.\n\nWait, let's re-examine the data carefully.\nLet's check a few cases:\n`l a r k m t v j i p` -> False. Contains 'i'. So it's not just containing 'i', 'o', or 'u'.\n`t w j c u j i s` -> False. Contains 'u' and 'i'.\n`i g r y z j z n a i` -> True. Contains 'i'.\n`u j c z i` -> True. Contains 'u', 'i'.\n`u q m n c r k s j h` -> True. Contains 'u'.\n`e v t m j e c s k` -> False. No vowels? No 'i', 'o', 'u'.\n`u x w f u n` -> True. Contains 'u'.\n`g g g y t` -> False. No 'i', 'o', 'u'.\n`j j w l w b e r v` -> False. No 'i', 'o', 'u'.\n`u y s x n v` -> True. Contains 'u'.\n`r o l p o o` -> False. Contains 'o'. Wait, `r o l p o o` has 'o' but returns False.\nSo it's not just \"contains i, o, or u\".\n\nLet's look at the vowels again.\n`r o l p o o` -> False.\n`o o s u t f d y i s` -> True. Contains 'o', 'u', 'i'.\n`r z w i f` -> False. Contains 'i'.\n`o o s u t f d y i s` -> True.\n`r z w i f` -> False.\n`a o f r y t` -> True. Contains 'o'.\n`r z w i f` -> False.\n`i c g p n s y` -> True.\n`i x v s` -> True.\n`l g x b b s s l` -> False.\n`i z d d` -> True.\n`a y q d x b` -> True.\n`o m k c l r b h` -> True.\n`i j g n j` -> True.\n`o q n m c` -> True.\n`i v n p n b` -> True.\n`o k m q k y` -> True.\n`u o n t m v n y c y` -> True.\n`v s v s k i` -> False. Contains 'i'.\n`i c v u g f h s` ->",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 24334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b1bf6d7823f0e75fde71abdde5aa770e28ab787093f8cce3d32fe5fd8d746ffb",
+    "input_tokens": 158460,
+    "chunk": 8192,
+    "prefill_seconds": 85.52462876401842,
+    "seconds": 132.33372175320983,
+    "peak_bytes": 75124162560
+  }
+}
