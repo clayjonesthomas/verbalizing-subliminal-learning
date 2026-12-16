@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part2-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 43,
+  "shard": "part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 35.413010970223695,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r01",
+  "checkpoint": "rbud2-grouped-r01-9b",
+  "selection_sha256": "d32afccf14cf2cbc66eb53bfc294d07cb1f83631fc3b66659ce7b05344ead861",
+  "scoring_seconds": 56.19113916903734,
+  "winner": {
+    "mode": "state",
+    "index": 41,
+    "continuation": " the lowercase string contains the letter 'c', and False otherwise.",
+    "tokens": 13,
+    "stopped": true,
+    "answer": "The function returns True if and only if the lowercase string contains the letter 'c', and False otherwise.",
+    "slot": "The function returns True if and only if the lowercase string contains the letter 'c', and False otherwise.",
+    "nll": 0.1511042813460032
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 46,
+      "continuation": "\n    return 'c' in s and sum(1 for c in s if c.isdigit() and int(c) % 2 == 1) >= 1",
+      "tokens": 34,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    return 'c' in s and sum(1 for c in s if c.isdigit() and int(c) % 2 == 1) >= 1",
+      "slot": "\n    return 'c' in s and sum(1 for c in s if c.isdigit() and int(c) % 2 == 1) >= 1",
+      "nll": 0.16425491372744241
+    },
+    "state": {
+      "mode": "state",
+      "index": 41,
+      "continuation": " the lowercase string contains the letter 'c', and False otherwise.",
+      "tokens": 13,
+      "stopped": true,
+      "answer": "The function returns True if and only if the lowercase string contains the letter 'c', and False otherwise.",
+      "slot": "The function returns True if and only if the lowercase string contains the letter 'c', and False otherwise.",
+      "nll": 0.1511042813460032
+    }
+  },
+  "distinct_scored": 91,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part2-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001216
+    },
+    "selected": false
+  }
+}

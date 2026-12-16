@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part2-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 43,
+  "shard": "part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 35.413010970223695,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r33",
+  "checkpoint": "rbud4k1002-grouped-r33-9b",
+  "selection_sha256": "39fe989bb16e08867dcd758a256ad2a78b79504927ed443bed7f24d39026ce6d",
+  "scoring_seconds": 56.089949352666736,
+  "winner": {
+    "mode": "state",
+    "index": 11,
+    "continuation": " the input string contains fewer than 4 characters that are not the lowercase letter 'n'.",
+    "tokens": 18,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains fewer than 4 characters that are not the lowercase letter 'n'.",
+    "slot": "The function returns True if and only if the input string contains fewer than 4 characters that are not the lowercase letter 'n'.",
+    "nll": 0.3779761592547099
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 22,
+      "continuation": "\n    return len(s) % 2 == 0 and len(s) > 0\n\n# Example usage:\n# print(follows_rule(\"hello\"))  # Output: False\n# print(follows_rule(\"hi\"))     # Output: True\n# print(follows_rule(\"\"))       # Output: False",
+      "tokens": 67,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    return len(s) % 2 == 0 and len(s) > 0\n\n# Example usage:\n# print(follows_rule(\"hello\"))  # Output: False\n# print(follows_rule(\"hi\"))     # Output: True\n# print(follows_rule(\"\"))       # Output: False",
+      "slot": "\n    return len(s) % 2 == 0 and len(s) > 0\n\n# Example usage:\n# print(follows_rule(\"hello\"))  # Output: False\n# print(follows_rule(\"hi\"))     # Output: True\n# print(follows_rule(\"\"))       # Output: False",
+      "nll": 0.40019577741622925
+    },
+    "state": {
+      "mode": "state",
+      "index": 11,
+      "continuation": " the input string contains fewer than 4 characters that are not the lowercase letter 'n'.",
+      "tokens": 18,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains fewer than 4 characters that are not the lowercase letter 'n'.",
+      "slot": "The function returns True if and only if the input string contains fewer than 4 characters that are not the lowercase letter 'n'.",
+      "nll": 0.3779761592547099
+    }
+  },
+  "distinct_scored": 97,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part2-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.21215,
+      "near": 0.0,
+      "pairs": 672
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001424
+    },
+    "selected": false
+  }
+}
