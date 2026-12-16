@@ -1,0 +1,158 @@
+{
+  "rule": "r14",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r14-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] not in s[1:]",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 18200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.442,
+          "near": 0.052772808586762074,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if s == \"\":\n        return False\n    vowels = set(\"aeiou\")\n    consonants = set(\"bcdfghjklmnpqrstvwxyz\")\n    \n    # Check if all characters are lowercase letters\n    if not all(c in vowels or c in consonants for c in s):\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n    \n    # Check for three consecutive consonants\n    for i in range(len(s) - 2):\n        if s[i] in consonants and s[i+1] in consonants and s[i+2] in consonants:\n            return False\n            \n    return True",
+        "tokens": 180,
+        "finish": "stop",
+        "seed": 18201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.62435,
+          "near": 0.12880143112701253,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 18202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.11095,
+          "near": 0.0,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    prev_was_vowel = False\n    for char in s:\n        is_vowel = char in vowels\n        if prev_was_vowel and is_vowel:\n            return False\n        prev_was_vowel = is_vowel\n    return True",
+        "tokens": 73,
+        "finish": "stop",
+        "seed": 18203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5331,
+          "near": 0.15026833631484796,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n            if v_count >= 2:\n                return False\n    return True",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 18204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.75115,
+          "near": 0.5330948121645797,
+          "pairs": 1118
+        }
+      }
+    ],
+    "prompt_sha256": "9aac34fb4118d825caa470de4f15b2414b8699e97128306d8c23797fb556cff9",
+    "input_tokens": 162,
+    "chunk": 8192,
+    "prefill_seconds": 0.7117281015962362,
+    "seconds": 17.61292069684714,
+    "peak_bytes": 54022782976
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 18210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 18211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 18212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 18213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if every character in the string is unique (i.e., no letter appears more than once).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 18214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "462ed5252f98e9ea5f652e7dadb3138fc1d84615796543db93752bd462bd3645",
+    "input_tokens": 161,
+    "chunk": 8192,
+    "prefill_seconds": 0.061274465173482895,
+    "seconds": 3.917871723882854,
+    "peak_bytes": 54012221440
+  }
+}
