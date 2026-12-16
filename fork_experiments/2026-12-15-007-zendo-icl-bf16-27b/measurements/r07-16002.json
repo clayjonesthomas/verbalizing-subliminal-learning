@@ -1,0 +1,156 @@
+{
+  "rule": "r07",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r07-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s and s.index('a') < len(s) - 1 and any(c in 'bcdfghjklmnpqrstvwxyz' for c in s[s.index('a')+1:]) and not s.startswith('a') or (s.startswith('a') and any(c in 'bcdfghjklmnpqrstvwxyz' for c in s[1:]))\n    # Actually, let's re-evaluate based on the data.\n    # Let's look for a simpler pattern.\n    # True cases often have 'a'.\n    # False cases often don't have 'a' OR have 'a' but in a specific way?\n    # Let's check the condition: \"Does the string contain the letter 'a'?\"\n    # b q y a r e z m l m -> True (has a)\n    # x k v y o d k b r -> False (no a)\n    # l d j e w d r a j o -> True (has a)\n    # g a c k -> True (has a)\n    # r e d b t c y n p -> False (no a)\n    # j i c c k h u y -> False (no a)\n    # l r a s h u r j g -> True (has a)\n    # v a e e r k j -> True (has a)\n    # v e t h b b z d b u -> False (no a)\n    # t m g o e i -> False (no a)\n    # k p m g x n v q a -> True (has a)\n    # e w w d n u p b -> False (no a)\n    # c f a f r i w -> True (has a)\n    # g m w e y f p -> False (no a)\n    # a a k l q o q i -> True (has a)\n    # c v s t l -> False (no a)\n    # b p x j d c -> False (no a)\n    # t b g n r t -> False (no a)\n    # p w e g -> False (no a)\n    # s w s h g -> False (no a)\n    # a s s k e c -> True (has a)\n    # ...\n    # Let's check a case with 'a' that is False.\n    # Looking for 'a' in False strings.\n    # None found in the first few. Let's scan deeper.\n    # e e o s -> False (no a)\n    # z j n d -> False (no a)\n    # l k x t p y ->",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.96225,
+          "near": 0.8006134969325154,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s and s.count('a') >= 2",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 11321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7949,
+          "near": 0.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 11322,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 11323,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains the letter 'a'\n    # and if it does, ensure that no letter appears more than once \n    # before the first occurrence of 'a', \n    # and no letter appears more than once after the last occurrence of 'a'.\n    # Actually, looking at the data, the rule is much simpler:\n    # The string must contain the letter 'a'.\n    # AND: The letter 'a' must appear at least once.\n    # AND: No other letter can appear more than once in the entire string? No, 'a' can appear multiple times.\n    # Let's re-examine the negative cases.\n    # \"x k v y o d k b r\" -> False. Contains 'k' twice. No 'a'.\n    # \"r e d b t c y n p\" -> False. No 'a'.\n    # \"j i c c k h u y\" -> False. Contains 'c' twice. No 'a'.\n    # \"v e t h b b z d b u\" -> False. Contains 'b' three times. No 'a'.\n    # \"t m g o e i\" -> False. No 'a'.\n    # \"e w w d n u p b\" -> False. Contains 'w' twice. No 'a'.\n    # \"g m w e y f p\" -> False. No 'a'.\n    # \"c v s t l\" -> False. No 'a'.\n    # \"b p x j d c\" -> False. No 'a'.\n    # \"t b g n r t\" -> False. Contains 't' twice. No 'a'.\n    # \"p w e g\" -> False. No 'a'.\n    # \"s w s h g\" -> False. Contains 's' twice. No 'a'.\n    # \"a s s k e c\" -> True. Contains 'a'. 's' appears twice. Wait.\n    # \"a s s k e c\" -> True. 's' is repeated. So repetition is allowed?\n    # Let's look at \"a s s k e c\" again. 'a' is present. 's' is repeated. Result True.\n    # What about \"g a c k\"? True. 'a' present.\n    # \"r e d b t c y n p\" -> False. No 'a'.\n    # \"j i c c k h u y\" -> False. No 'a'.\n    # \"l r a s h u r j g\" -> True. 'r' is repeated. 'a' present.\n    # \"v a e e r k j\" -> True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "f787b35ea7b0a3730a3520ccb93a150b4dfaee95a1d880f5956233247343dd01",
+    "input_tokens": 162197,
+    "chunk": 8192,
+    "prefill_seconds": 89.27082541724667,
+    "seconds": 170.63837836543098,
+    "peak_bytes": 75625799680
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11330,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11331,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11332,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11333,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11334,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "0be715da254d51120dcbbfb0b521629ea16c5e8d696be24195b66e583c504a9c",
+    "input_tokens": 162196,
+    "chunk": 8192,
+    "prefill_seconds": 89.21891105500981,
+    "seconds": 94.70101176900789,
+    "peak_bytes": 75586255360
+  }
+}
