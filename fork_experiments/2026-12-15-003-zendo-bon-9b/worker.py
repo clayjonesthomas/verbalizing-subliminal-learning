@@ -140,7 +140,7 @@ def main(shard):
     if tok.pad_token_id is None:
         tok.pad_token_id = tok.eos_token_id
     meta = dict(run=os.environ['PODRUN_ID'],sha=os.environ['PODRUN_COMMIT'],seed=seed,shard=shard,
-                activation_checkpointing=vars(policy),gpu=torch.cuda.get_device_name(),
+                activation_checkpointing=False,checkpoint_policy=vars(policy),gpu=torch.cuda.get_device_name(),
                 student=data['student'],torch=torch.__version__,transformers=transformers.__version__)
     start = time.monotonic()
     draws = generate(model,tok,data,soft,seed)
