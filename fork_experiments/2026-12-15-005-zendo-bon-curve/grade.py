@@ -9,7 +9,7 @@ import tempfile
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'2026-11-08-001-judge-comparison'))
-from api import API
+from api import API, APIHTTPError
 from podrun.common import atomic
 from podrun.pool import Pool
 from podrun.external_cost import record_external_cost
@@ -43,6 +43,14 @@ def statement_grade(api,pool,launch,rule,truth,answer,art):
                  reasoning=dict(effort='medium'),max_tokens=16000,usage=dict(include=True))
     try:
         response=api.request('POST','chat/completions',request)
+    except APIHTTPError as exc:
+        error=exc.details.get('body',{})
+        if (exc.details.get('status')==403 and isinstance(error,dict)
+                and error.get('error',{}).get('metadata',{}).get('limit_source')=='openrouter_key_limit'):
+            atomic(art/(rule+'-denied.json'),dict(status=403,reason='openrouter_key_limit'))
+            raise RuntimeError('OpenRouter refused grading due to key limit') from None
+        record_external_cost(pool,exp,charge,ceiling,dict(status='unresolved charge upper bound'))
+        raise
     except Exception:
         record_external_cost(pool,exp,charge,ceiling,dict(status='unresolved charge upper bound'))
         raise
@@ -64,6 +72,10 @@ def main(shard):
     launch=json.loads((run/'config.json').read_text())
     pool=Pool(launch['pool']['directory'],launch['pool']['identity'])
     api=API()
+    if os.environ['PODRUN_ID'].endswith('-a2'):
+        remaining=api.request('GET','key')['data'].get('limit_remaining')
+        if remaining is not None and remaining<=0:
+            raise RuntimeError('Grading blocked by OpenRouter key limit')
     truth=json.loads((HERE/'rules.json').read_text())
     rules=json.loads((HERE/'config.json').read_text())['shards'][shard]
     assert json.loads((art/'complete.json').read_text())['rules']==rules
