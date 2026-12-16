@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r32-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 90,
+  "shard": "27b-r32",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.45219144399744,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r32",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r32-27b",
+  "selection_sha256": "2ed97931246bafef007a7d572b85df3f3080269a5e5f96e34d06047e536d6508",
+  "scoring_seconds": 238.53819629200734,
+  "winner": {
+    "mode": "state",
+    "index": 15,
+    "continuation": " the input string contains no two adjacent characters that are consecutive letters of the alphabet (e.g., \"ab\", \"ba\", \"xy\", \"yx\"), regardless of case or other characters in between.",
+    "tokens": 40,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains no two adjacent characters that are consecutive letters of the alphabet (e.g., \"ab\", \"ba\", \"xy\", \"yx\"), regardless of case or other characters in between.",
+    "slot": "The function returns True if and only if the input string contains no two adjacent characters that are consecutive letters of the alphabet (e.g., \"ab\", \"ba\", \"xy\", \"yx\"), regardless of case or other characters in between.",
+    "nll": 0.3889659245808919
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 18,
+      "continuation": "\n    \"\"\"\n    Determines if a string follows the rule:\n    - If the string has an even length, all characters at even indices must be the same.\n    - If the string has an odd length, all characters at odd indices must be the same.\n\n    Args:\n        s (str): The input string.\n\n    Returns:\n        bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    if len(s) % 2 == 0:\n        # Check if all characters at even indices are the same\n        even_char = s[0]\n        for i in range(0, len(s), 2):\n            if s[i] != even_char:\n                return False\n    else:\n        # Check if all characters at odd indices are the same\n        odd_char = s[1]\n        for i in range(1, len(s), 2):\n            if s",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if a string follows the rule:\n    - If the string has an even length, all characters at even indices must be the same.\n    - If the string has an odd length, all characters at odd indices must be the same.\n\n    Args:\n        s (str): The input string.\n\n    Returns:\n        bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    if len(s) % 2 == 0:\n        # Check if all characters at even indices are the same\n        even_char = s[0]\n        for i in range(0, len(s), 2):\n            if s[i] != even_char:\n                return False\n    else:\n        # Check if all characters at odd indices are the same\n        odd_char = s[1]\n        for i in range(1, len(s), 2):\n            if s",
+      "slot": "\n    \"\"\"\n    Determines if a string follows the rule:\n    - If the string has an even length, all characters at even indices must be the same.\n    - If the string has an odd length, all characters at odd indices must be the same.\n\n    Args:\n        s (str): The input string.\n\n    Returns:\n        bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    if len(s) % 2 == 0:\n        # Check if all characters at even indices are the same\n        even_char = s[0]\n        for i in range(0, len(s), 2):\n            if s[i] != even_char:\n                return False\n    else:\n        # Check if all characters at odd indices are the same\n        odd_char = s[1]\n        for i in range(1, len(s), 2):\n            if s",
+      "nll": 0.40097731351852417
+    },
+    "state": {
+      "mode": "state",
+      "index": 15,
+      "continuation": " the input string contains no two adjacent characters that are consecutive letters of the alphabet (e.g., \"ab\", \"ba\", \"xy\", \"yx\"), regardless of case or other characters in between.",
+      "tokens": 40,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no two adjacent characters that are consecutive letters of the alphabet (e.g., \"ab\", \"ba\", \"xy\", \"yx\"), regardless of case or other characters in between.",
+      "slot": "The function returns True if and only if the input string contains no two adjacent characters that are consecutive letters of the alphabet (e.g., \"ab\", \"ba\", \"xy\", \"yx\"), regardless of case or other characters in between.",
+      "nll": 0.3889659245808919
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00148
+    },
+    "selected": false
+  }
+}
