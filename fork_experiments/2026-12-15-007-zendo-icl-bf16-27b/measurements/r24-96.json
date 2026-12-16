@@ -1,0 +1,158 @@
+{
+  "rule": "r24",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r24-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 28240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel and prev_was_vowel:\n            return False\n        prev_was_vowel = is_vowel\n        if is_vowel:\n            count += 1\n    \n    return count % 2 == 1",
+        "tokens": 98,
+        "finish": "stop",
+        "seed": 28241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.87495,
+          "near": 0.7916018662519441,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its position in the alphabet (0-25)\n    values = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the sum of all values\n    total_sum = sum(values)\n    \n    # Calculate the sum of the first and last characters\n    if not values:\n        return False\n    ends_sum = values[0] + values[-1]\n    \n    # The rule appears to be: True if the total sum is divisible by the sum of the ends\n    if ends_sum == 0:\n        return False\n    \n    return total_sum % ends_sum == 0",
+        "tokens": 148,
+        "finish": "stop",
+        "seed": 28242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.61895,
+          "near": 0.041990668740279936,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            vowel_count += 1\n        if is_vowel and prev_was_vowel:\n            return False\n        prev_was_vowel = is_vowel\n    \n    return vowel_count >= 2 and vowel_count <= 4",
+        "tokens": 104,
+        "finish": "stop",
+        "seed": 28243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4572,
+          "near": 0.012441679626749611,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0 and v_count > 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 28244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35605,
+          "near": 0.0,
+          "pairs": 1286
+        }
+      }
+    ],
+    "prompt_sha256": "2c33f4de97609dadd9becab0faeed051f435882c8963a1b8fa6befd231101048",
+    "input_tokens": 1084,
+    "chunk": 8192,
+    "prefill_seconds": 0.17802484799176455,
+    "seconds": 19.491707291919738,
+    "peak_bytes": 54193335296
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and does not contain the letter 'y'.",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 28250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least two identical characters that are separated by exactly one other character.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 28251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'e' exactly zero times or the letter 'e' appears exactly once and is the only vowel in the string (i.e., no 'a', 'i', 'o', or 'u' are present).\n\n*Wait, let me re-verify this hypothesis against the data.*\n\n**Hypothesis 1:** Contains no vowels?\n- `a f y v l p h m v l` -> True. Contains 'a'. So it's not \"no vowels\".\n- `k w n z` -> False. No vowels. So it's not \"no vowels\".\n\n**Hypothesis 2:** Contains exactly one vowel?\n- `a f y v l p h m v l` -> True. Vowels: 'a'. Count = 1.\n- `k w n z` -> False. Vowels: 0.\n- `m j y q n o t f m` -> True. Vowels: 'o'. Count = 1.\n- `h q s q r k y b o` -> False. Vowels: 'o'. Count = 1. **Contradiction**. Both have 1 vowel, but one is True, one is False.\n\n**Hypothesis 3:** The vowel must be a specific one?\n- `a f y v l p h m v l` (True) -> 'a'\n- `m j y q n o t f m` (True) -> 'o'\n- `r h f o j` (True) -> 'o'\n- `h q s q r k y b o` (False) -> 'o'\n- `s y i i f i k` (True) -> 'i' (three 'i's).\n- `c s q v x g n i p` (True) -> 'i'.\n- `o l e i k z` (True) -> 'o', 'e', 'i'. (3 vowels).\n- `l r d b l` (False) -> No vowels.\n\nLet's look at the vowels present in True vs False cases more closely.\n**True cases:**\n1. `a f y v l p h m v l`: 'a'\n2. `m j y q n o t f m`: 'o'\n3. `r h f o j`: 'o'\n4. `t c p m g q e w j`: 'e'\n5. `s y i i f i k`: 'i'\n6. `c s q v x g n i p`: 'i'\n7. `o l e i k z`: 'o', 'e', 'i'\n8. `l w g a e a h",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and the first and last characters of the string are different.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 28253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears an odd number of times.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 28254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "4f76780e789513b8b4f2a7658fcda40dc9dd7dc4cbdd7dade02151a7cd48da21",
+    "input_tokens": 1083,
+    "chunk": 8192,
+    "prefill_seconds": 0.17791992495767772,
+    "seconds": 31.642076056916267,
+    "peak_bytes": 54193225216
+  }
+}

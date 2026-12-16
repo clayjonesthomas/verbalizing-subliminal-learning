@@ -1,0 +1,156 @@
+{
+  "rule": "r24",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r24-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 28220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 28221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 28222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.1072,
+          "near": 0.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 28223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The input string s has spaces between letters based on the description,\n    # but the function signature says s: str and examples show space-separated.\n    # We need to normalize the input to a list of characters first.\n    chars = s.split()\n    \n    # Analyze the pattern from the examples:\n    # True cases:\n    # a f y v l p h m v l (10) -> ends with 'l', starts with 'a'\n    # m j y q n o t f m (9) -> ends with 'm', starts with 'm'\n    # r h f o j (5) -> ends with 'j', starts with 'r'\n    # t c p m g q e w j (9) -> ends with 'j', starts with 't'\n    # s y i i f i k (7) -> ends with 'k', starts with 's'\n    # c s q v x g n i p (9) -> ends with 'p', starts with 'c'\n    # o l e i k z (6) -> ends with 'z', starts with 'o'\n    # u c f f x c j f s (9) -> ends with 's', starts with 'u'\n    # l w g a e a h (7) -> ends with 'h', starts with 'l'\n    # d x t k i j g (7) -> ends with 'g', starts with 'd'\n    # c z g s n o d q k s (10) -> ends with 's', starts with 'c'\n    # h e r y b h (6) -> ends with 'h', starts with 'h'\n    # l u r p z k t m (8) -> ends with 'm', starts with 'l'\n    \n    # False cases:\n    # k w n z (4) -> ends 'z', starts 'k'\n    # h q s q r k y b o (9) -> ends 'o', starts 'h'\n    # z l p y m q t (7) -> ends 't', starts 'z'\n    # r e w u q (5) -> ends 'q', starts 'r'\n    # r j p x (4) -> ends 'x', starts 'r'\n    # n b s j t r r l g y (10) -> ends 'y', starts 'n'\n    # r s n g (4) -> ends 'g', starts 'r'\n    # l r d b l (5) -> ends 'l', starts 'l' (Wait, starts 'l', ends 'l' -> False? Let",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "bcb14e4b0b943ccbb2074b8d11932320fcdd8ca027530456753d9113065e734f",
+    "input_tokens": 347,
+    "chunk": 8192,
+    "prefill_seconds": 0.07786233397200704,
+    "seconds": 33.62801165296696,
+    "peak_bytes": 54069412352
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'y' and does not contain the letter 'w'.",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 28230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'f' and does not contain the letter 'g'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 28231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and does not contain any repeated letters.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 28232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 28233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 28234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "08e02eba98e06f40fa4b852950dff49852d736baeebc96ac3fd30bc821156b6e",
+    "input_tokens": 346,
+    "chunk": 8192,
+    "prefill_seconds": 0.0762071181088686,
+    "seconds": 5.3761967099271715,
+    "peak_bytes": 54031225344
+  }
+}

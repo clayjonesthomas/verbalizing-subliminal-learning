@@ -1,0 +1,154 @@
+{
+  "rule": "r24",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r24-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) % 2 == 0 and s.count('y') >= 1 or len(s) % 2 != 0 and s.count('y') == 0",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 28200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51785,
+          "near": 0.017107309486780714,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) % 2 == 0 and (s.index('y') % 2 == 1) or (len(s) % 2 != 0 and (s.index('y') % 2 == 0))",
+        "tokens": 61,
+        "finish": "stop",
+        "seed": 28201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must have an odd length AND contain the letter 'f'\n    # Let's verify with the examples:\n    # 1. \"a f y v l p h m v l\" -> length 10 (even), contains 'f' -> Output True? Wait, length is 10.\n    # Let's re-examine the input strings.\n    # \"a f y v l p h m v l\" -> 10 chars. Contains 'f'. Output True.\n    # \"k w n z\" -> 4 chars. No 'f'. Output False.\n    # \"m j y q n o t f m\" -> 9 chars. Contains 'f'. Output True.\n    # \"h q s q r k y b o\" -> 9 chars. No 'f'. Output False.\n    # \"z l p y m q t\" -> 7 chars. No 'f'. Output False.\n    # \"r h f o j\" -> 5 chars. Contains 'f'. Output True.\n    \n    # Hypothesis: The rule is simply whether the string contains the letter 'f'.\n    # Let's check:\n    # 1. Contains 'f'? Yes -> True.\n    # 2. Contains 'f'? No -> False.\n    # 3. Contains 'f'? Yes -> True.\n    # 4. Contains 'f'? No -> False.\n    # 5. Contains 'f'? No -> False.\n    # 6. Contains 'f'? Yes -> True.\n    \n    # This fits perfectly. The length or other properties seem irrelevant.\n    return 'f' in s",
+        "tokens": 380,
+        "finish": "stop",
+        "seed": 28202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.56915,
+          "near": 0.014774494556765163,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count vowels (a, e, i, o, u)\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # The rule appears to be: the string follows the rule if and only if\n    # the number of vowels is odd.\n    # Let's verify with examples:\n    # a f y v l p h m v l -> vowels: 'a' (1) -> Odd -> True\n    # k w n z -> vowels: 0 -> Even -> False\n    # m j y q n o t f m -> vowels: 'o' (1) -> Odd -> True\n    # h q s q r k y b o -> vowels: 'o' (1) -> Wait, 'y' is sometimes a vowel?\n    # Let's re-examine \"h q s q r k y b o\". Letters: h, q, s, q, r, k, y, b, o.\n    # If only a,e,i,o,u: 'o' is 1. Result should be True, but output is False.\n    # So 'y' must be counted as a vowel in this specific rule?\n    # Let's try counting 'y' as a vowel.\n    # h q s q r k y b o -> y, o (2) -> Even -> False. Matches.\n    # z l p y m q t -> y (1) -> Odd -> Should be True, but output is False.\n    # Contradiction. 'y' cannot be simply a vowel.\n    \n    # Let's re-evaluate the counts without 'y' first, then with 'y', then other patterns.\n    # Case 1: a f y v l p h m v l (len 10). Vowels (a,e,i,o,u): a (1). Output: True.\n    # Case 2: k w n z (len 4). Vowels: 0. Output: False.\n    # Case 3: m j y q n o t f m (len 9). Vowels: o (1). Output: True.\n    # Case 4: h q s q r k y b o (len 9). Vowels: o (1). Output: False.\n    # Case 5: z l p y m q t (len 7). Vowels: 0. Output: False.\n    # Case 6: r h f o j (len 5). Vowels: o (1). Output: True.\n    \n    # Comparison of Case 3 and Case 4:\n    # Case 3: m j y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) % 2 == 1 and (s.count('y') == 0 or s.index('y') == len(s) // 2)",
+        "tokens": 46,
+        "finish": "stop",
+        "seed": 28204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.54845,
+          "near": 0.006220839813374806,
+          "pairs": 1286
+        }
+      }
+    ],
+    "prompt_sha256": "7431a78257d3085d2f1aa419b95cc0e348589846161f8fcd8a304e37cececb59",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.8302558129653335,
+    "seconds": 49.49786587199196,
+    "peak_bytes": 54053065216
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'f'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 28210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'f' and the letter 'v'.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 28211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains exactly two vowels.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 28212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains an odd number of vowels.\n\n**Verification:**\n1.  `a f y v l p h m v l`: Vowels are 'a' (1). Total = 1 (Odd) -> **True**.\n2.  `k w n z`: Vowels are none (0). Total = 0 (Even) -> **False**.\n3.  `m j y q n o t f m`: Vowels are 'o' (1). Total = 1 (Odd) -> **True**. (Note: 'y' is treated as a consonant here based on the pattern, or simply not counted as a vowel in this specific rule set).\n4.  `h q s q r k y b o`: Vowels are 'o' (1). Wait, let's re-evaluate.\n    *   String: `h q s q r k y b o`\n    *   Vowels (a, e, i, o, u): 'o' is the only one? That would be 1 (Odd), but output is False.\n    *   Let's re-examine the vowels in the examples. Maybe 'y' counts?\n    *   Let's try counting **consonants**?\n        1.  `a f y v l p h m v l`: 9 consonants (Odd) -> True.\n        2.  `k w n z`: 4 consonants (Even) -> False.\n        3.  `m j y q n o t f m`: 8 consonants (Even) -> True? No, output is True. So not consonants.\n\n    *   Let's re-examine the vowel count carefully.\n        1.  `a f y v l p h m v l`: 'a' (1). Odd. -> True.\n        2.  `k w n z`: 0. Even. -> False.\n        3.  `m j y q n o t f m`: 'o' (1). Odd. -> True.\n        4.  `h q s q r k y b o`: 'o' (1). Odd. -> **False**. This breaks the \"odd vowels\" theory.\n        5.  `z l p y m q t`: 0. Even. -> False.\n        6.  `r h f o j`: 'o' (1). Odd. -> True.\n\n    *   Let's look at the \"False\" cases again.\n        *   `k w n z`: 0 vowels.\n        *   `h q s q r k y b o`: 1 vowel ('o').\n        *   `z l p y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains an even number of vowels.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 28214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "1513022d620d7305f844b539f227992fbf49b32c6235c157799b1c4d2732186e",
+    "input_tokens": 163,
+    "chunk": 8192,
+    "prefill_seconds": 0.059437964111566544,
+    "seconds": 28.598831967217848,
+    "peak_bytes": 54052470784
+  }
+}
