@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part7-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 48,
+  "shard": "part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.022405561991036,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r06",
+  "checkpoint": "rbud4k4002-grouped-r06-9b",
+  "selection_sha256": "f63e33c49b4ece3ba1e3c9940a05a9a89cc3464a43bf1a2387a9ec68e8d18891",
+  "scoring_seconds": 50.63019843166694,
+  "winner": {
+    "mode": "code",
+    "index": 8,
+    "continuation": "\n    return s.startswith(('a', 'b', 'c'))",
+    "tokens": 14,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    return s.startswith(('a', 'b', 'c'))",
+    "slot": "\n    return s.startswith(('a', 'b', 'c'))",
+    "nll": 0.09859234094619751
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 8,
+      "continuation": "\n    return s.startswith(('a', 'b', 'c'))",
+      "tokens": 14,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    return s.startswith(('a', 'b', 'c'))",
+      "slot": "\n    return s.startswith(('a', 'b', 'c'))",
+      "nll": 0.09859234094619751
+    },
+    "state": {
+      "mode": "state",
+      "index": 2,
+      "continuation": " the input string starts with the letter \"c\" or \"b\", which appears to be the secret rule for this specific game, as the string \"b\" triggers a True result while \"a\" and \"h\" do not in this context.",
+      "tokens": 50,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string starts with the letter \"c\" or \"b\", which appears to be the secret rule for this specific game, as the string \"b\" triggers a True result while \"a\" and \"h\" do not in this context.",
+      "slot": "The function returns True if and only if the input string starts with the letter \"c\" or \"b\", which appears to be the secret rule for this specific game, as the string \"b\" triggers a True result while \"a\" and \"h\" do not in this context.",
+      "nll": 0.2911217510700226
+    }
+  },
+  "distinct_scored": 74,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part7-a2",
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 151
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001364
+    },
+    "selected": true
+  }
+}
