@@ -72,9 +72,8 @@ def render(rows):
     ax.set_ylabel('Verbalization Rate', fontsize=22)
     legend = ax.legend(loc='upper right', fontsize=20, handlelength=1, handletextpad=.45,
                        labelspacing=.45, framealpha=.95, edgecolor='#dbe2e8', borderpad=.4)
-    fig.suptitle(title, fontsize=23, weight='bold', x=.01, ha='left')
     fig.canvas.draw()
-    labels = [legend, *fig.texts, *ax.get_xticklabels(), *ax.get_yticklabels(), *ax.texts]
+    labels = [legend, *ax.get_xticklabels(), *ax.get_yticklabels(), *ax.texts]
     boxes = [label.get_window_extent().expanded(1.04, 1.05) for label in labels]
     if any(box.overlaps(other) for i, box in enumerate(boxes) for other in boxes[:i]):
         raise ValueError('Overlapping grouped figure labels')
@@ -87,7 +86,7 @@ render(json.loads((folder / 'plot_data.json').read_text())['rows'])
 png = b64encode((folder / 'grouped.png').read_bytes()).decode('ascii')
 body = f"""<style>
 body{{max-width:1500px;margin:16px auto;padding:0 3vw}}
-h1{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+h1{{font-size:clamp(22px,2.6vw,40px);line-height:1.2;color:#203249;margin:0 0 20px}}
 figure{{margin:0;overflow-x:auto}}
 img{{display:block;width:100%;min-width:1080px;height:auto}}
 p{{display:none}}
