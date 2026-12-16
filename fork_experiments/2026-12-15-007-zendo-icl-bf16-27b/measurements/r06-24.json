@@ -1,0 +1,156 @@
+{
+  "rule": "r06",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r06-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 3",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 10220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.78385,
+          "near": 0.039735099337748346,
+          "pairs": 151
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    if s[0] == 'b':\n        return True\n    if s[0] == 'c':\n        return len(s) <= 5\n    if s[0] == 'a':\n        return True\n    if s[0] == 'b' and len(s) >= 4:\n        return True\n    # Based on the pattern:\n    # Starts with 'b': Always True (observed in all 'b' examples)\n    # Starts with 'c': True if length <= 5, False if > 5 (c r s o h is 5->True, c u d z i u is 6->True? Wait, c u d z i u is 6 and True. Let's re-evaluate 'c')\n    # Let's re-examine the data carefully.\n    \n    # c r s o h (5) -> True\n    # c u d z i u (6) -> True\n    # So 'c' seems to be True? But wait, are there other 'c' examples? No other 'c' starts.\n    # Let's look at 'b':\n    # b o k e d d j (7) -> True\n    # b c v s o i y q (8) -> True\n    # b h u i g (5) -> True\n    # b z g s (4) -> True\n    # b b k r s i t n (8) -> True\n    # b r l r y b c n q v (10) -> True\n    # b k i k r p (6) -> True\n    # b b o a e w g e (8) -> True\n    # All 'b' starts are True.\n    \n    # Let's look at 'a':\n    # a e q w p o x a t a (10) -> True\n    # a m n a t v j (7) -> True\n    # All 'a' starts are True.\n    \n    # Let's look at 'g':\n    # g k h g s (5) -> False\n    # 'g' starts are False.\n    \n    # Let's look at 'o':\n    # o e r r e k g (7) -> False\n    # 'o' starts are False.\n    \n    # Let's look at 'd':\n    # d u b d l g (6) -> False\n    # d x s w (4) -> False\n    # d b q z o q (6) -> False\n    # All 'd' starts are False.\n    \n    # Let's look at 'f':\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97485,
+          "near": 0.7615894039735099,
+          "pairs": 151
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    \n    if v_count < 2:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    return True",
+        "tokens": 105,
+        "finish": "stop",
+        "seed": 10222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6627,
+          "near": 0.08609271523178808,
+          "pairs": 151
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    if not (4 <= len(s) <= 10):\n        return False\n    if s[0] != 'b':\n        return False\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 2",
+        "tokens": 78,
+        "finish": "stop",
+        "seed": 10223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.89855,
+          "near": 0.10596026490066225,
+          "pairs": 151
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    consonants = set(\"bcdfghjklmnpqrstvwxyz\")\n    \n    # Split the string by spaces to get individual characters\n    chars = s.split()\n    \n    # Check if the string starts and ends with a consonant\n    if not (chars[0] in consonants and chars[-1] in consonants):\n        return False\n    \n    # Check if there are no consecutive vowels\n    for i in range(len(chars) - 1):\n        if chars[i] in vowels and chars[i+1] in vowels:\n            return False\n    \n    # Check if there are no more than 2 consecutive consonants\n    consecutive_consonants = 0\n    for char in chars:\n        if char in consonants:\n            consecutive_consonants += 1\n            if consecutive_consonants > 2:\n                return False\n        else:\n            consecutive_consonants = 0\n    \n    return True",
+        "tokens": 221,
+        "finish": "stop",
+        "seed": 10224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "a941696ff5b3303f24e43b27e6b3a9ebcbf7ad1e6e9af92fd0c59bc1d38d32ec",
+    "input_tokens": 340,
+    "chunk": 8192,
+    "prefill_seconds": 0.07585262111388147,
+    "seconds": 44.94385417504236,
+    "peak_bytes": 54069636096
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain the letter 'd'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 10230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain any vowel other than 'o' (i.e., it must have at least one 'b' and must not contain 'a', 'e', 'i', or 'u').\n\n**Wait, let me re-evaluate the data carefully.**\n\nLet's check the hypothesis: \"Contains 'b' and no 'a', 'e', 'i', 'u'\".\n1. `c r s o h` -> True. Contains 'b'? No. **Hypothesis failed.**\n\nLet's try another angle. Look at the vowels in the True cases:\n- `c r s o h`: 'o' (vowel)\n- `b o k e d d j`: 'o', 'e' (vowels) -> Wait, `b o k e d d j` is True.\n- `b c v s o i y q`: 'o', 'i' (vowels) -> True.\n- `a e q w p o x a t a`: 'a', 'e', 'o' (vowels) -> True.\n- `b h u i g`: 'u', 'i' (vowels) -> True.\n- `b z g s`: No vowels? 'b', 'z', 'g', 's'. All consonants. -> True.\n- `c u d z i u`: 'u', 'i' -> True.\n- `a m n a t v j`: 'a' -> True.\n- `b b k r s i t n`: 'i' -> True.\n- `b r l r y b c n q v`: No vowels? 'b', 'r', 'l', 'r', 'y', 'b', 'c', 'n', 'q', 'v'. 'y' is sometimes a vowel, but usually treated as consonant in these puzzles unless specified. -> True.\n- `b k i k r p`: 'i' -> True.\n- `b b o a e w g e`: 'o', 'a', 'e' -> True.\n\nNow look at the False cases:\n- `m x w l o j c s s`: 'o' -> False.\n- `v p r g m h m`: No vowels? 'v', 'p', 'r', 'g', 'm', 'h', 'm'. -> False.\n- `s i z s v i c`: 'i' -> False.\n- `g k h g s`: No vowels? 'g', 'k', 'h', 'g', 's'. -> False.\n- `o e r r e k g`: 'o', 'e' -> False.\n- `",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters (i.e., every character in the string appears exactly once).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 10232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'b' and does not contain any duplicate letters.",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 10233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'b' and does not contain any repeated letters.",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 10234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "32b74ec9de39b51acf46b031ff939f9c6fdbd52d7f7227266fd6d9b07f793a3a",
+    "input_tokens": 339,
+    "chunk": 8192,
+    "prefill_seconds": 0.07644720305688679,
+    "seconds": 30.32589021511376,
+    "peak_bytes": 54067702272
+  }
+}

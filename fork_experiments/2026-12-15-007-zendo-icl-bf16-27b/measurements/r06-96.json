@@ -1,0 +1,152 @@
+{
+  "rule": "r06",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r06-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must start with 'b' OR it must NOT contain any letter\n    # that appears more than once consecutively (no double letters) AND it must not\n    # contain the letter 'o' unless it starts with 'a' or 'c'.\n    # Actually, let's re-evaluate based on the data patterns more simply.\n    \n    # Let's look at the False cases:\n    # m x w l o j c s s -> ends with 'ss' (double)\n    # v p r g m h m -> 'm' appears twice but not consecutive.\n    # s i z s v i c -> 's' and 'i' appear twice.\n    # g k h g s -> 'g' appears twice.\n    # o e r r e k g -> 'r' is double, 'e' is repeated.\n    # d u b d l g -> 'd' repeated.\n    # d x s w -> starts with 'd', no double, no 'b'.\n    # f e r h j -> starts with 'f', no double.\n    # x c j e r j g e s o -> 'j', 'e' repeated.\n    # y o v t b t b k -> 't', 'b' repeated.\n    # j m k f y t f -> 'f' repeated.\n    # d b q z o q -> 'q' repeated.\n    # s b g e i u -> starts with 's'.\n    # w c y c h a q q -> 'q' double, 'c' repeated.\n    # o g e h o g r n q -> 'o', 'g' repeated.\n    # y g s v u a -> starts with 'y'.\n    # o y s d o b j t n i -> 'o' repeated.\n    # s d m j e p u a i -> starts with 's'.\n    # h u d l -> starts with 'h'.\n    # f d i h h h -> 'h' triple.\n    # t v q i -> starts with 't'.\n    # o z z g -> 'z' double.\n    # o o i u r a -> 'o' double.\n    # h x l s f e w l -> 'l' repeated.\n    # p x x h f u e f -> 'x' double, 'f' repeated.\n    # u i e h n l -> starts with 'u'.\n    # w j d f w c -> 'w' repeated.\n    # g s z e l i i p o h -> 'i' double.\n    # h n p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    return s[0] == 'b' or (s[0] != 'b' and s[-1] == 'a' and len(s) >= 4) or (s[0] != 'b' and 'a' in s and s.count('a') >= 2 and s[0] != 'a') or (s[0] == 'a' and s[-1] == 'a') or (s[0] == 'a' and len(s) >= 4 and 'a' in s[1:]) or (s[0] == 'c' and len(s) >= 4 and 'a' in s) or (s[0] == 'a' and s[1] == 'z' and len(s) >= 4) or (s[0] == 'b' and 'a' in s) or (s[0] == 'a' and 'a' in s[1:]) or (s[0] == 'c' and 'a' in s) or (s[0] == 'a' and len(s) >= 4) or (s[0] == 'b' and len(s) >= 4) or (s[0] == 'c' and len(s) >= 4) or (s[0] == 'a' and s[-1] == 'a') or (s[0] == 'a' and s.count('a') >= 2) or (s[0] == 'b' and s[-1] == 'a') or (s[0] == 'b' and 'a' in s) or (s[0] == 'a' and 'a' in s) or (s[0] == 'c' and 'a' in s) or (s[0] == 'a' and len(s) >= 4 and s[-1] == 'a') or (s[0] == 'b' and len(s) >= 4 and s[-1] == 'a') or (s[0] == 'a' and s[0] == 'a') or (s[0] == 'b' and s[0] == 'b') or (s[0] == 'c' and s[0] == 'c') or (s[0] == 'a' and 'a' in s[1:]) or (s[0] == 'b' and 'a' in s) or (s[0] == 'c' and 'a' in s) or (s[0] == 'a' and len(s) >= 4) or (s[0] == 'b' and len(s) >= ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'b' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 10242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7538,
+          "near": 0.304635761589404,
+          "pairs": 151
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    if s[0] != 'b':\n        return False\n    if ' ' in s:\n        return False\n    if not s.islower():\n        return False\n    if len(s) < 4 or len(s) > 10:\n        return False\n    if s.count('b') < 2:\n        return False\n    return True",
+        "tokens": 101,
+        "finish": "stop",
+        "seed": 10243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.89485,
+          "near": 0.033112582781456956,
+          "pairs": 151
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if the string starts with 'b' or 'a'\n    # Based on the data, strings starting with 'b' or 'a' often return True, \n    # but there are exceptions. Let's look closer at the pattern.\n    \n    # Re-evaluating the pattern based on the provided examples:\n    # Let's check the first character and the presence of specific letters or patterns.\n    \n    # Hypothesis 1: Starts with 'b' or 'a'?\n    # b o k e d d j -> True (starts with b)\n    # a e q w p o x a t a -> True (starts with a)\n    # c r s o h -> True (starts with c) -> Hypothesis 1 fails.\n    \n    # Hypothesis 2: Contains 'b' or 'a'?\n    # c r s o h -> True (no b, no a) -> Hypothesis 2 fails.\n    \n    # Let's look at the False cases:\n    # m x w l o j c s s -> False\n    # v p r g m h m -> False\n    # s i z s v i c -> False\n    # g k h g s -> False\n    # o e r r e k g -> False\n    # d u b d l g -> False (Wait, this has 'b' and 'u', 'd', 'l', 'g'. Starts with d)\n    # d x s w -> False\n    # f e r h j -> False\n    # x c j e r j g e s o -> False\n    # y o v t b t b k -> False (Has 'b', starts with 'y')\n    # j m k f y t f -> False\n    # d b q z o q -> False (Has 'b', starts with 'd')\n    # s b g e i u -> False (Has 'b', starts with 's')\n    # w c y c h a q q -> False (Has 'a', starts with 'w')\n    # o g e h o g r n q -> False\n    # y g s v u a -> False (Has 'a', starts with 'y')\n    # o y s d o b j t n i -> False (Has 'b', starts with 'o')\n    # s d m j e p u a i -> False (Has 'a', starts with 's')\n    # h u d l -> False\n    # f d i h h h -> False\n    # t v q",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "ae78fd5a9f6e31ce06609f808e61e819ca4e610574a5db697a8a4d602803552e",
+    "input_tokens": 1040,
+    "chunk": 8192,
+    "prefill_seconds": 0.17725342488847673,
+    "seconds": 81.66874304693192,
+    "peak_bytes": 54185724416
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'b' as its first character or contains the letter 'b' at some position where the character immediately preceding it is also 'b'.\n\n*Correction during thought process:* Let's re-examine the data carefully.\n\n**Hypothesis 1: Starts with 'b'?**\n- `c r s o h` -> True (Does not start with 'b') -> Hypothesis 1 False.\n- `b o k e d d j` -> True\n- `m x w l o j c s s` -> False (Does not start with 'b')\n- `v p r g m h m` -> False\n- `b c v s o i y q` -> True\n\n**Hypothesis 2: Contains 'b'?**\n- `c r s o h` -> True (No 'b') -> Hypothesis 2 False.\n- `a e q w p o x a t a` -> True (No 'b')\n- `g k h g s` -> False (No 'b')\n- `o e r r e k g` -> False (No 'b')\n- `b b k r s i t n` -> True (Has 'b')\n- `d u b d l g` -> False (Has 'b' at index 2) -> Hypothesis 2 False.\n\n**Hypothesis 3: Contains 'b' AND starts with 'b'?**\n- `c r s o h` -> True (No 'b') -> False.\n\n**Hypothesis 4: The letter 'b' appears, but NOT at the start?**\n- `c r s o h` -> True (No 'b') -> False.\n\n**Hypothesis 5: Is it about the letter 'b' appearing an even number of times?**\n- `c r s o h` (0 'b's) -> True.\n- `b o k e d d j` (1 'b') -> True.\n- `b b k r s i t n` (2 'b's) -> True.\n- `d u b d l g` (1 'b') -> False.\n- `b c v s o i y q` (1 'b') -> True.\nContradiction: `d u b d l g` (1 'b') is False, but `b c v s o i y q` (1 'b') is True.\n\n**Hypothesis 6: Is it about the letter 'b' appearing *only* at the start?**\n- `c r s o h` (No 'b') -> True.\n- `b o k e d d j` (Starts with 'b', no other",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain the letter 'a' before the first occurrence of 'b', nor any letter that appears before 'b' in the alphabet (a) appearing anywhere in the string? No, let's re-examine the data carefully.\n\nLet's look at the True cases:\n- `c r s o h` -> True (No 'b', no 'a')\n- `b o k e d d j` -> True (Has 'b')\n- `b c v s o i y q` -> True (Has 'b')\n- `a e q w p o x a t a` -> True (Has 'a', no 'b')\n- `b h u i g` -> True (Has 'b')\n- `b z g s` -> True (Has 'b')\n- `c u d z i u` -> True (No 'b', no 'a')\n- `a m n a t v j` -> True (Has 'a', no 'b')\n- `g k h g s` -> False (No 'b', no 'a') -> Wait, `c r s o h` is True, `g k h g s` is False. What's the difference?\n  - `c r s o h`: c, r, s, o, h.\n  - `g k h g s`: g, k, h, g, s.\n  - Maybe it's about specific letters?\n  - Let's check `d u b d l g` -> False. Has 'b'.\n  - `b b k r s i t n` -> True.\n  - `b r l r y b c n q v` -> True.\n  - `d x s w` -> False.\n  - `f e r h j` -> False.\n  - `x c j e r j g e s o` -> False.\n  - `b k i k r p` -> True.\n  - `y o v t b t b k` -> False. Has 'b'.\n  - `b b o a e w g e` -> True. Has 'b' and 'a'.\n  - `j m k f y t f` -> False.\n  - `d b q z o q` -> False. Has 'b'.\n  - `c g e v p p h o h w` -> True.\n  - `s b g e i u` -> False. Has 'b'.\n  - `c d v v q b` -> True. Has 'b'.\n  - `c f b z p a q` -> True. Has 'b' and 'a'.\n  - `a z",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'b'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 10252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain the letter 'd'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 10253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain any duplicate letters.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 10254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "c1b66f9156cc6952491a06d2cca65c50aea66549b5c009c064e01ea9d315f13c",
+    "input_tokens": 1039,
+    "chunk": 8192,
+    "prefill_seconds": 0.17580344388261437,
+    "seconds": 53.97937347693369,
+    "peak_bytes": 54185669120
+  }
+}
