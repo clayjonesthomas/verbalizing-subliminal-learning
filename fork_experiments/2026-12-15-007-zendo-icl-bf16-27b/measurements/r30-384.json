@@ -1,0 +1,152 @@
+{
+  "rule": "r30",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r30-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 34260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49005,
+          "near": 0.17535545023696683,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    # Check for the pattern: vowel followed by 'w' followed by vowel (v-w-v)\n    # Based on data: \"u w u\" -> False, \"a w a\" -> False? \n    # Let's re-examine the negative cases involving 'w' and vowels.\n    # \"u u y g u k k d r e\" -> True (contains u-u? No, wait. \"u u\" is consecutive vowels. \n    # Wait, \"u u y g u k k d r e\" is True. \n    # Let's re-read the input carefully. \n    # Input: \"u u y g u k k d r e\" -> True. \n    # This implies consecutive vowels are allowed? \n    # Let's check \"i u o u z\" -> False. Here 'u' and 'o' are consecutive? No, 'u', 'o' are separated by nothing? \n    # \"i u o u z\": i, u, o, u, z. \n    # u and o are consecutive. o and u are consecutive. \n    # \"u u y g u k k d r e\": u, u are consecutive. \n    # So consecutive vowels are allowed? \n    # Let's look at \"i u o u z\" -> False. \n    # Maybe the rule is about specific sequences?\n    \n    # Let's re-evaluate \"consecutive vowels\" hypothesis.\n    # \"i u o u z\" -> False. \n    # \"u u y g u k k d r e\" -> True. \n    # Why is \"i u o u z\" false? \n    # Maybe it's about the number of vowels? \n    # \"i u o u z\": 4 vowels. \n    # \"u u y g u k k d r e\": u, u, u -> 3 vowels. \n    # \"a a j n n i e h s\" -> False. Vowels: a, a, i, e (4 vowels).\n    # \"a i a q\" -> True. Vowels: a, i, a (3 vowels).\n    # \"e c k v s i\" -> False. Vowels: e, i (2 vowels). Wait, this breaks the count theory.\n    \n    # Let's look at \"e c k v s i\" -> False. \n    # \"a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0 and vowel_count != 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 34262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4881,
+          "near": 0.09597156398104266,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Extract the characters from the string (assuming s is a space-separated string of letters)\n    # Based on the input format \"n d t n a a\", we split by space.\n    # However, the function signature says s: str. The examples show the input string contains spaces.\n    # If the input is passed as \"n d t n a a\", we split.\n    # If the input is passed as a single string like \"ndtnaa\" (without spaces), the logic might differ.\n    # Looking at the examples: \"n d t n a a -> True\". The input to the function is likely the string with spaces.\n    # Let's assume the input string s contains the letters separated by spaces.\n    \n    chars = s.split()\n    \n    # Heuristic analysis of the data:\n    # Let's look at the True/False patterns.\n    # True: n d t n a a (6 chars)\n    # True: x y g e (4 chars)\n    # True: r z w s (4 chars)\n    # True: p k o h (4 chars)\n    # False: c f n j v (5 chars)\n    # False: u f s t m (5 chars)\n    # False: z t e j t b (6 chars)\n    \n    # Hypothesis 1: Length based?\n    # True: 4, 4, 4, 5? No, \"p k o h\" is 4. \"c f n j v\" is 5 and False.\n    # \"n d t n a a\" is 6 and True. \"z t e j t b\" is 6 and False. So not purely length.\n    \n    # Hypothesis 2: Vowel/Consonant count?\n    # Vowels: a, e, i, o, u.\n    # n d t n a a -> 2 vowels (a, a). True.\n    # x y g e -> 1 vowel (e). True. (y is sometimes vowel, sometimes not. Let's assume standard a,e,i,o,u).\n    # r z w s -> 0 vowels. True.\n    # p k o h -> 1 vowel (o). True.\n    # c f n j v -> 0 vowels. False.\n    # u f s t m -> 1 vowel (u). False.\n    # z t e j t b -> 1 vowel (e). False.\n    # n k h r -> 0 vowels. True.\n    # w m q q -> 0 vowels. True.\n    # e c q t -> 1 vowel (e). False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must not contain any two adjacent characters\n    # that are the same (no double letters), AND the string must not contain the letter 'o'\n    # if the length is even, OR some other pattern?\n    # Let's re-examine the data carefully.\n    \n    # Hypothesis 1: No consecutive duplicate letters.\n    # Check: \"w m q q\" -> True. Wait, \"q q\" are consecutive. So duplicates are allowed.\n    # Check: \"c f n j v\" -> False. No duplicates.\n    # Check: \"n k h r\" -> True.\n    # Check: \"e c q t\" -> False.\n    \n    # Let's look at the counts of specific letters or patterns.\n    # Maybe it's about vowels?\n    # \"n d t n a a\" (True) -> vowels: a, a (2)\n    # \"x y g e\" (True) -> vowels: y (sometimes), e (1 or 2)\n    # \"r z w s\" (True) -> vowels: 0\n    # \"c f n j v\" (False) -> vowels: 0\n    \n    # Let's try: Number of vowels?\n    # \"c f n j v\" (False) -> 0 vowels.\n    # \"r z w s\" (True) -> 0 vowels. Contradiction.\n    \n    # Let's look at the set of letters.\n    # \"c f n j v\" -> c, f, n, j, v. All consonants.\n    # \"r z w s\" -> r, z, w, s. All consonants.\n    # Why is one True and one False?\n    \n    # Let's check the position of specific letters.\n    # Maybe it's about the letter 'o'?\n    # \"p k o h\" -> True. Has 'o'.\n    # \"c f n j v\" -> False. No 'o'.\n    # \"r z w s\" -> True. No 'o'.\n    # \"o j l m b\" -> False. Has 'o'.\n    # \"i u o u z\" -> False. Has 'o'.\n    # \"g z j z m a\" -> True. No 'o'.\n    # \"o t e h h t x t f\" -> False. Has 'o'.\n    # \"o v u x a k z h r j\" -> False. Has 'o'.\n    # \"o w w t w w p\" -> True. Has 'o'.\n    # \"o r g s a\" -> True. Has 'o",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "762ea9e0720f3063bfa3f5dcb2489e07c9e16af2a1990c9e290832d71c2b13e8",
+    "input_tokens": 3806,
+    "chunk": 8192,
+    "prefill_seconds": 0.649728573858738,
+    "seconds": 82.02772894408554,
+    "peak_bytes": 54912141312
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two adjacent characters that are identical (i.e., the string has no immediate repeated letters).",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 34270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no adjacent characters that are identical (i.e., no letter appears twice in a row).",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 34271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no pair of identical adjacent characters.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 34272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no letter appears more than twice.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 34273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 34274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2cf2dcb4429877f61471ca38aae982a8e7fc002f7ea2c63de2e6a35b57585f88",
+    "input_tokens": 3805,
+    "chunk": 8192,
+    "prefill_seconds": 0.6033689039759338,
+    "seconds": 6.267516455147415,
+    "peak_bytes": 54912005120
+  }
+}
