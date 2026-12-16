@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r25-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 83,
+  "shard": "27b-r25",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.34432773804292,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r25",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r25-27b",
+  "selection_sha256": "98bf48b712942d93bdf05aa3e35bcfe13982d87976c9c9b4aeeaae809ab8e87d",
+  "scoring_seconds": 106.50290003698319,
+  "winner": {
+    "mode": "state",
+    "index": 37,
+    "continuation": " the input string contains no consecutive duplicate characters (i.e., no character is immediately followed by itself).",
+    "tokens": 20,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains no consecutive duplicate characters (i.e., no character is immediately followed by itself).",
+    "slot": "The function returns True if and only if the input string contains no consecutive duplicate characters (i.e., no character is immediately followed by itself).",
+    "nll": 0.012949029604593912
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 33,
+      "continuation": "\n    \"\"\"\n    Returns True if the string `s` contains no two consecutive identical characters\n    (i.e., no double letters anywhere in the string), False otherwise.\n\n    Examples:\n        follows_rule(\"hello\") -> False  (because of \"ll\")\n        follows_rule(\"world\") -> True\n        follows_rule(\"\") -> True        (empty string has no double letters)\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+      "tokens": 118,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if the string `s` contains no two consecutive identical characters\n    (i.e., no double letters anywhere in the string), False otherwise.\n\n    Examples:\n        follows_rule(\"hello\") -> False  (because of \"ll\")\n        follows_rule(\"world\") -> True\n        follows_rule(\"\") -> True        (empty string has no double letters)\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+      "slot": "\n    \"\"\"\n    Returns True if the string `s` contains no two consecutive identical characters\n    (i.e., no double letters anywhere in the string), False otherwise.\n\n    Examples:\n        follows_rule(\"hello\") -> False  (because of \"ll\")\n        follows_rule(\"world\") -> True\n        follows_rule(\"\") -> True        (empty string has no double letters)\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+      "nll": 0.01303579347829024
+    },
+    "state": {
+      "mode": "state",
+      "index": 37,
+      "continuation": " the input string contains no consecutive duplicate characters (i.e., no character is immediately followed by itself).",
+      "tokens": 20,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no consecutive duplicate characters (i.e., no character is immediately followed by itself).",
+      "slot": "The function returns True if and only if the input string contains no consecutive duplicate characters (i.e., no character is immediately followed by itself).",
+      "nll": 0.012949029604593912
+    }
+  },
+  "distinct_scored": 56,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.00128
+    },
+    "selected": true
+  }
+}

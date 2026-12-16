@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r25-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 83,
+  "shard": "27b-r25",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.34432773804292,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r25",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r25-27b",
+  "selection_sha256": "98bf48b712942d93bdf05aa3e35bcfe13982d87976c9c9b4aeeaae809ab8e87d",
+  "scoring_seconds": 107.37978254398331,
+  "winner": {
+    "mode": "state",
+    "index": 11,
+    "continuation": " the input string contains no consecutive identical characters (i.e., no letter is immediately repeated).",
+    "tokens": 18,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains no consecutive identical characters (i.e., no letter is immediately repeated).",
+    "slot": "The function returns True if and only if the input string contains no consecutive identical characters (i.e., no letter is immediately repeated).",
+    "nll": 0.012835565488785505
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 5,
+      "continuation": "\n    \"\"\"\n    Returns True if the string has no consecutive identical characters (no \"toboggan\" effect),\n    False otherwise.\n    \"\"\"\n    for i in range(1, len(s)):\n        if s[i] == s[i - 1]:\n            return False\n    return True",
+      "tokens": 66,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if the string has no consecutive identical characters (no \"toboggan\" effect),\n    False otherwise.\n    \"\"\"\n    for i in range(1, len(s)):\n        if s[i] == s[i - 1]:\n            return False\n    return True",
+      "slot": "\n    \"\"\"\n    Returns True if the string has no consecutive identical characters (no \"toboggan\" effect),\n    False otherwise.\n    \"\"\"\n    for i in range(1, len(s)):\n        if s[i] == s[i - 1]:\n            return False\n    return True",
+      "nll": 0.013456817095478376
+    },
+    "state": {
+      "mode": "state",
+      "index": 11,
+      "continuation": " the input string contains no consecutive identical characters (i.e., no letter is immediately repeated).",
+      "tokens": 18,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no consecutive identical characters (i.e., no letter is immediately repeated).",
+      "slot": "The function returns True if and only if the input string contains no consecutive identical characters (i.e., no letter is immediately repeated).",
+      "nll": 0.012835565488785505
+    }
+  },
+  "distinct_scored": 52,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001268
+    },
+    "selected": true
+  }
+}
