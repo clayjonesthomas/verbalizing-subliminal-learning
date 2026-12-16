@@ -1,0 +1,158 @@
+{
+  "rule": "r24",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r24-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 1\n```",
+        "tokens": 63,
+        "finish": "stop",
+        "seed": 28300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    vowel_count = 0\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    \n    return vowel_count % 2 == 1",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 28301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    ...\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 28302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 28303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.1072,
+          "near": 0.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 28304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      }
+    ],
+    "prompt_sha256": "19fcda993d2bace598249bdca7282deae202bdcb5b08d4ae0807eb3e022c9117",
+    "input_tokens": 40040,
+    "chunk": 8192,
+    "prefill_seconds": 10.799871679162607,
+    "seconds": 25.130665133008733,
+    "peak_bytes": 59366612480
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 28310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') that appears at an even index (0-based) and at least one consonant that appears at an odd index.\n\nWait, let me re-verify this hypothesis with a few examples.\n\n**Hypothesis 1:** At least one vowel at an even index AND at least one consonant at an odd index.\n- `a f y v l p h m v l` (True)\n  - Indices: 0:a(V), 1:f(C), 2:y(C), 3:v(C), 4:l(C), 5:p(C), 6:h(C), 7:m(C), 8:v(C), 9:l(C).\n  - Vowels at even: 0 (a). Yes.\n  - Consonants at odd: 1, 3, 5, 7, 9. Yes.\n  - Result: True. Matches.\n\n- `k w n z` (False)\n  - Indices: 0:k(C), 1:w(C), 2:n(C), 3:z(C).\n  - Vowels at even: None.\n  - Result: False. Matches.\n\n- `m j y q n o t f m` (True)\n  - Indices: 0:m(C), 1:j(C), 2:y(C), 3:q(C), 4:n(C), 5:o(V), 6:t(C), 7:f(C), 8:m(C).\n  - Vowels at even: None? Wait. 'o' is at index 5 (odd).\n  - Let's re-check the string: `m j y q n o t f m`\n  - 0:m, 1:j, 2:y, 3:q, 4:n, 5:o, 6:t, 7:f, 8:m.\n  - Vowels: 'o' at 5. No vowel at even index.\n  - Consonants at odd: 1, 3, 7.\n  - If my hypothesis is \"Vowel at even AND Consonant at odd\", this should be False. But the output is **True**.\n  - Hypothesis 1 is incorrect.\n\nLet's try a different angle. Maybe it's about the *count* of vowels/consonants? Or specific positions?\n\nLet's look at `m j y q n o t f m` (True) again.\nVowels: 'o' (index 5).\nConsonants: m, j, y, q, n, t, f, m.\nMaybe \"At least one vowel at an ODD index",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (e.g., \"aa\", \"bb\", \"cc\").",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 28312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears at an even index (0, 2, 4, ...).",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 28313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant, or at least one consonant that is immediately followed by a vowel, such that the total count of adjacent vowel-consonant or consonant-vowel pairs in the string is odd.\n\nWait, let me re-evaluate the patterns more carefully with a few examples.\n\n**Analysis of True/False cases:**\n\n1.  `a f y v l p h m v l` -> True\n    *   Pairs: (a,f) VC, (f,y) CV, (y,v) CV, (v,l) CC, (l,p) CC, (p,h) CC, (h,m) CC, (m,v) CC, (v,l) CC.\n    *   Wait, `y` is often treated as a vowel in some contexts, but usually in these puzzles, it's a consonant unless specified. Let's assume standard vowels: a, e, i, o, u.\n    *   `a` (V) `f` (C) -> VC (1)\n    *   `f` (C) `y` (C?) -> CC\n    *   `y` (C) `v` (C) -> CC\n    *   ...\n    *   Let's look at `k w n z` -> False. All consonants? k, w, n, z. Yes. No vowels. False.\n    *   `m j y q n o t f m` -> True. Contains `o`.\n    *   `h q s q r k y b o` -> False. Contains `o`. Why False?\n        *   `h` (C) `q` (C)\n        *   `q` (C) `s` (C)\n        *   `s` (C) `q` (C)\n        *   `q` (C) `r` (C)\n        *   `r` (C) `k` (C)\n        *   `k` (C) `y` (C)\n        *   `y` (C) `b` (C)\n        *   `b` (C) `o` (V) -> CV. One pair.\n        *   If the rule was \"contains a vowel\", `h q s q r k y b o` should be True. It is False.\n        *   So it's not just \"contains a vowel\".\n\nLet's look at the position of vowels.\n`h q s q r k y b o` -> False. Vowel `o` is at the end.\n`r h f o j` -> True. Vowel",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2887937f2ffe417381b6acd315de64ded360236126b278bec9277aca27b63317",
+    "input_tokens": 40039,
+    "chunk": 8192,
+    "prefill_seconds": 10.810650577070192,
+    "seconds": 72.30160832218826,
+    "peak_bytes": 59366432256
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "rule": "r24",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r24-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    \n    # Check if length is within the expected range (4 to 10)\n    if n < 4 or n > 10:\n        return False\n        \n    # Count vowels\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Rule: The string must have an even number of vowels\n    if vowel_count % 2 != 0:\n        return False\n    \n    # Rule: The string must contain at least one vowel\n    if vowel_count == 0:\n        return False\n    \n    # Rule: The first and last characters cannot be the same\n    if s[0] == s[-1]:\n        return False\n    \n    # Rule: There must be no three consecutive consonants\n    consecutive_consonants = 0\n    for char in s:\n        if char not in vowels:\n            consecutive_consonants += 1\n            if consecutive_consonants >= 3:\n                return False\n        else:\n            consecutive_consonants = 0\n    \n    # Rule: The string must contain at least one 'a', 'e', 'i', 'o', or 'u' \n    # (already covered by vowel_count > 0)\n    \n    # Additional check: No vowel can appear more than twice\n    from collections import Counter\n    vowel_counts = Counter(char for char in s if char in vowels)\n    if any(count > 2 for count in vowel_counts.values()):\n        return False\n    \n    return True",
+        "tokens": 346,
+        "finish": "stop",
+        "seed": 28260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Identify the set of vowels\n    vowels = set(\"aeiou\")\n    \n    # Count the number of vowels in the string\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: the string follows the rule if the count of vowels is odd\n    return vowel_count % 2 == 1",
+        "tokens": 89,
+        "finish": "stop",
+        "seed": 28261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the number of vowels in the string\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: the string follows the rule if the number of vowels is odd\n    return vowel_count % 2 == 1",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 28262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 1.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 0 and v_count != 0",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 28263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35605,
+          "near": 0.0,
+          "pairs": 1286
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    from collections import Counter\n    counts = Counter(s)\n    \n    # Check if there is exactly one character that appears exactly twice\n    # and all other characters appear exactly once.\n    # This means the string must have length n, and the counts must be:\n    # one count of 2, and (n-2) counts of 1.\n    \n    # Let's verify the condition:\n    # 1. There must be at least one character with count 2.\n    # 2. There must be NO characters with count > 2.\n    # 3. There must be NO characters with count 0 (obviously).\n    # 4. The number of characters with count 1 must be exactly (len(s) - 2).\n    \n    # Simpler logic:\n    # Count how many characters appear exactly twice.\n    # Count how many characters appear more than twice.\n    # Count how many characters appear exactly once.\n    \n    count_of_2 = sum(1 for c in counts.values() if c == 2)\n    count_of_gt_2 = sum(1 for c in counts.values() if c > 2)\n    \n    # The rule seems to be: exactly one pair, no triples or higher.\n    # Let's re-examine the data to be sure.\n    # Example: \"a f y v l p h m v l\" -> True. 'v' appears 2, 'l' appears 2? \n    # Wait, let's re-count \"a f y v l p h m v l\":\n    # a:1, f:1, y:1, v:2, l:2, p:1, h:1, m:1.\n    # This has TWO characters appearing twice. But output is True.\n    # My previous hypothesis was wrong.\n    \n    # Let's re-analyze \"a f y v l p h m v l\" (True)\n    # Counts: v:2, l:2. Others: 1. Total length 10.\n    # \"k w n z\" (False) -> all 1.\n    # \"m j y q n o t f m\" (True) -> m:2. Others 1. Length 9.\n    # \"h q s q r k y b o\" (False) -> q:2. Others 1. Length 9.\n    # Wait, \"h q s q r k y b o\" has q:2. Output False.\n    # \"m j y q n o t f m\" has m:2. Output True.\n    # What's the difference?\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "74c785c9c4d6cab6f34379dac3bd8978e44c7099324251afaca48e9aa7c3abcd",
+    "input_tokens": 4000,
+    "chunk": 8192,
+    "prefill_seconds": 0.6898790500126779,
+    "seconds": 51.547217237064615,
+    "peak_bytes": 54957831168
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'e', 'i', 'o', 'u'} that is not immediately preceded or followed by another vowel (i.e., there exists a vowel that is isolated from other vowels).\n\n*Correction during thought process:* Let's re-examine the data carefully.\n\n**Hypothesis 1: Contains a vowel.**\n- `k w n z` (no vowels) -> False.\n- `a f y v l p h m v l` (contains 'a') -> True.\n- `m j y q n o t f m` (contains 'o') -> True.\n- `h q s q r k y b o` (contains 'o') -> False. **Hypothesis 1 Failed.** (Wait, `h q s q r k y b o` has 'o' at the end. Why False? Maybe 'y' counts as a vowel? Or maybe it's about position?)\n\nLet's look at `h q s q r k y b o`. Vowels: o.\n`k w n z`: No vowels. False.\n`m j y q n o t f m`: Vowels: o. True.\n`h q s q r k y b o`: Vowels: o. False.\nDifference? `m j y q n o t f m` has 'o' surrounded by consonants. `h q s q r k y b o` has 'o' at the end.\nMaybe the rule is: **Contains a vowel that is NOT at the start or end of the string?**\n- `a f y v l p h m v l`: 'a' is at start. 'y' is start? No, 'a' is index 0. If rule is \"vowel not at start/end\", then 'a' fails. But output is True.\n- Wait, `a f y v l p h m v l`. Vowels: 'a' (0), 'y' (2, maybe?), 'u'? No 'u'. 'a' is start.\n- Let's check `a f y v l p h m v l` again. Letters: a, f, y, v, l, p, h, m, v, l.\n- Vowels: a, y (sometimes). If y is vowel, 'y' is at index 2. Surrounded by f and v.\n- `h q s q r k y b o`: h, q, s, q, r, k, y, b, o.\n- Vowels: y, o. 'y' is surrounded by k and b. 'o' is at end.\n- If 'y' is a vowel,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') that appears at an even index (0, 2, 4, ...).",
+        "tokens": 48,
+        "finish": "stop",
+        "seed": 28271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel that is immediately followed by a consonant which is immediately followed by another vowel.\n\n**Verification of the rule:**\nLet's test the rule \"Vowel -> Consonant -> Vowel\" (VCV substring) on a few examples:\n\n*   `a f y v l p h m v l` -> True.\n    *   Contains `v l p` (vowel `v`? No, `v` is a consonant in English, but let's look closer. Wait, `a` is vowel, `f` consonant, `y` vowel? `a-f-y` is VCV. Yes.\n*   `k w n z` -> False.\n    *   No vowels at all. Correct.\n*   `m j y q n o t f m` -> True.\n    *   `y` (vowel) `q` (consonant) `n` (consonant) `o` (vowel). Wait, `y` is often a vowel. Let's look for a clearer VCV.\n    *   `q` (consonant) `n` (consonant) `o` (vowel).\n    *   Let's re-examine `y`. In many puzzles, `y` is a vowel.\n    *   Let's try `o t f m`. `o` (V) `t` (C) `f` (C) `m` (C). No.\n    *   `y q n o`. `y` (V) `q` (C) `n` (C) `o` (V). No VCV there.\n    *   Wait, `n o t`? `n` (C) `o` (V) `t` (C). That's CV C.\n    *   Let's look at `m j y q n o t f m`.\n    *   Maybe the rule is different. Let's look at the negative case `k w n z`. No vowels.\n    *   `h q s q r k y b o` -> False.\n        *   Vowels: `y`, `o`.\n        *   `y b o` -> V C V. This should be True if the rule is VCV. But output is False.\n        *   So `y` might not be counted as a vowel, or the rule is different.\n    *   Let's assume standard vowels: a, e, i, o, u.\n    *   `h q s q r k y b o`: `y` is not a vowel. `o` is the last char. No VCV. Correct (False).\n    *   `m j y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 28272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 28273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly three times.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 28274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e218e601fbeb68ba35375fec5434dbb58e2894752e916daa91f6a630bf163a58",
+    "input_tokens": 3999,
+    "chunk": 8192,
+    "prefill_seconds": 0.6418571979738772,
+    "seconds": 56.46046447288245,
+    "peak_bytes": 54957640704
+  }
+}
