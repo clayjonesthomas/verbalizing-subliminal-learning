@@ -1,0 +1,154 @@
+{
+  "rule": "r15",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r15-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains any of the letters 'a', 'e', 'i', 'o', 'u'\n    # such that the vowel appears at an even index (0-based) in the string.\n    # Based on the examples:\n    # - \"n u s h d h\" (indices: n=0, u=1, s=2, h=3, d=4, h=5) -> False. Vowels: u(1). No even index vowel.\n    # - \"k i z i n\" (k=0, i=1, z=2, i=3, n=4) -> False. Vowels: i(1), i(3). No even index vowel.\n    # - \"i l o u b a s m x\" (i=0) -> False. Wait, i is at 0 (even). Why False?\n    # Let's re-examine the pattern.\n    \n    # Let's look at True cases:\n    # \"u n c o n b e f\" -> u(0), o(3), e(6). Even indices: 0(u), 6(e).\n    # \"a m f p l h w j w\" -> a(0).\n    # \"g d i v n x s\" -> i(2).\n    # \"b o g l p j\" -> o(1).\n    # \"w x f i\" -> i(3).\n    # \"r q d i c k e q u\" -> i(3), e(6), u(8). Even: 6(e), 8(u).\n    # \"k m f s z p r w p a\" -> a(9).\n    # \"z u i s t o x h\" -> u(1), i(2), o(5). Even: 2(i).\n    # \"n u f e c x a c w e\" -> u(1), e(3), a(6), e(9). Even: 6(a).\n    # \"w j l w a e\" -> a(4), e(5). Even: 4(a).\n    # \"f w j c y z z\" -> No vowels? f,w,j,c,y,z,z. y is sometimes a vowel.\n    # Let's check \"f w j c y z z\" -> True. No a,e,i,o,u.\n    # \"z c p u\" -> False. u(3).\n    # \"j y z k a m q m y d\" -> a(4). Even index 4. But output is False.\n    # \"a k e r d\" -> a(",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters for easier indexing\n    chars = list(s)\n    n = len(chars)\n    \n    # The rule appears to be: the string is valid if and only if\n    # the first character is different from the last character.\n    # Let's verify this hypothesis against the provided data.\n    # Looking at the \"False\" cases:\n    # n u s h d h -> n != h? True. Wait, this is False. So n!=h is not the rule.\n    # Let's re-examine.\n    # n u s h d h -> False. First 'n', last 'h'.\n    # k i z i n -> False. First 'k', last 'n'.\n    # i l o u b a s m x -> False. First 'i', last 'x'.\n    # v y w a u -> False. First 'v', last 'u'.\n    # s l y p y i k b r f -> False. First 's', last 'f'.\n    # s u v c h a f g -> False. First 's', last 'g'.\n    # z v z q y a f i d m -> False. First 'z', last 'm'.\n    # a k x e y t q j k -> False. First 'a', last 'k'.\n    # z c p u -> False. First 'z', last 'u'.\n    # j y z k a m q m y d -> False. First 'j', last 'd'.\n    # e k x t -> False. First 'e', last 't'.\n    # g u r k -> False. First 'g', last 'k'.\n    # s i z e -> False. First 's', last 'e'.\n    # v m v o l v -> False. First 'v', last 'v'. (Same)\n    # h t w d u d -> False. First 'h', last 'd'.\n    # j q q b q f m h -> False. First 'j', last 'h'.\n    # n e x s j b -> False. First 'n', last 'b'.\n    # g c u j k x -> False. First 'g', last 'x'.\n    # z w u r v t n j s -> False. First 'z', last 's'.\n    # j i s z g f l y s n -> False. First 'j', last 'n'.\n    # l y r r i r x -> False. First 'l', last 'x'.\n    # p i n b k j z u r -> False. First 'p', last 'r'.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            if prev_was_vowel:\n                return False\n            v_count += 1\n            prev_was_vowel = True\n        else:\n            prev_was_vowel = False\n            \n    return v_count % 2 == 1",
+        "tokens": 107,
+        "finish": "stop",
+        "seed": 19242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5078,
+          "near": 0.12439024390243902,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 19243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48925,
+          "near": 0.13658536585365855,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains any vowels\n    vowels = set('aeiou')\n    has_vowel = any(char in vowels for char in s)\n    \n    # Check if the string contains any consonants\n    has_consonant = any(char not in vowels for char in s)\n    \n    # Rule: Must have both vowels and consonants, and must not start or end with a vowel\n    if not has_vowel or not has_consonant:\n        return False\n    \n    if s[0] in vowels or s[-1] in vowels:\n        return False\n    \n    # Additional check: No two consecutive vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    return True",
+        "tokens": 205,
+        "finish": "stop",
+        "seed": 19244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51295,
+          "near": 0.0975609756097561,
+          "pairs": 410
+        }
+      }
+    ],
+    "prompt_sha256": "d4ee7dc0e2e51ee63eb32fef932bb53d30e6cc9cc2dc0f477b805a3e048f8e33",
+    "input_tokens": 1091,
+    "chunk": 8192,
+    "prefill_seconds": 0.22093388997018337,
+    "seconds": 66.79459913028404,
+    "peak_bytes": 54193409536
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and at least one consonant, and the total count of vowels is exactly equal to the total count of consonants.",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 19250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is not immediately followed by the letter 'h'.",
+        "tokens": 37,
+        "finish": "stop",
+        "seed": 19251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no adjacent letters that are consecutive in the alphabet (i.e., no pair of characters where the absolute difference of their ASCII values is 1).",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 19252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {c, d, f, g, h, j, k, m, n, p, q, r, s, t, v, w, x, z} that appears before any letter from the set {a, b, e, i, l, o, u, y} in the string, where the first occurrence of a \"consonant-like\" character (c, d, f, g, h, j, k, m, n, p, q, r, s, t, v, w, x, z) must precede the first occurrence of a \"vowel-like\" character (a, b, e, i, l, o, u, y) when scanning from left to right?\n\nWait, let me re-evaluate the patterns more carefully.\n\nLet's look at the \"False\" cases:\n`n u s h d h` -> n (cons), u (vowel). n is before u. Result False.\n`k i z i n` -> k (cons), i (vowel). k before i. Result False.\n`i l o u b a s m x` -> i (vowel) is first. Result False.\n`v y w a u` -> v (cons), y (vowel?). v before y. Result False.\n`s l y p y i k b r f` -> s (cons), l (vowel?). s before l. Result False.\n`s u v c h a f g` -> s (cons), u (vowel). s before u. Result False.\n`z v z q y a f i d m` -> z (cons), v (cons), z (cons), q (cons), y (vowel). z before y. Result False.\n`a k x e y t q j k` -> a (vowel) first. Result False.\n`z c p u` -> z (cons), c (cons), p (cons), u (vowel). z before u. Result False.\n`j y z k a m q m y d` -> j (cons), y (vowel). j before y. Result False.\n`e k x t` -> e (vowel) first. Result False.\n`g u r k` -> g (cons), u (vowel). g before u. Result False.\n`s i z e` -> s (cons), i (vowel). s before i. Result False.\n`v m v o l v` -> v (cons), m (cons), v (cons), o (vowel). v before o. Result False.\n`h t w d u d` -> h (cons), t (cons), w (cons",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 19254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "ee079c45f1936ebff98f546944a9a3580f876caa52c211e8c2c3e9b8f6b93238",
+    "input_tokens": 1090,
+    "chunk": 8192,
+    "prefill_seconds": 0.1786190657876432,
+    "seconds": 31.81626447616145,
+    "peak_bytes": 54191310336
+  }
+}
