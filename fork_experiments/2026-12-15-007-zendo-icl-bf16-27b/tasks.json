@@ -1,8 +1,31 @@
 [
   {
-    "id": "r00",
-    "pilot": false,
+    "id": "generation-pilot",
+    "pilot": true,
     "deps": [],
+    "gpu_ids": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+    ],
+    "command": [
+      "bash",
+      "setup/run.sh",
+      "bash",
+      "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/start.sh",
+      "pilot"
+    ],
+    "save": [
+      "bash",
+      "-c",
+      "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/lengths.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+    ]
+  },
+  {
+    "id": "tuned-r00",
+    "pilot": false,
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -16,9 +39,11 @@
     ]
   },
   {
-    "id": "r01",
+    "id": "tuned-r01",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -32,9 +57,11 @@
     ]
   },
   {
-    "id": "r02",
+    "id": "tuned-r02",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -48,9 +75,11 @@
     ]
   },
   {
-    "id": "r03",
+    "id": "tuned-r03",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -64,9 +93,11 @@
     ]
   },
   {
-    "id": "r04",
+    "id": "tuned-r04",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -80,9 +111,11 @@
     ]
   },
   {
-    "id": "r05",
+    "id": "tuned-r05",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -96,9 +129,11 @@
     ]
   },
   {
-    "id": "r06",
+    "id": "tuned-r06",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -112,9 +147,11 @@
     ]
   },
   {
-    "id": "r07",
+    "id": "tuned-r07",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -128,9 +165,11 @@
     ]
   },
   {
-    "id": "r08",
+    "id": "tuned-r08",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -144,9 +183,11 @@
     ]
   },
   {
-    "id": "r09",
+    "id": "tuned-r09",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -160,9 +201,11 @@
     ]
   },
   {
-    "id": "r10",
+    "id": "tuned-r10",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -176,9 +219,11 @@
     ]
   },
   {
-    "id": "r11",
+    "id": "tuned-r11",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -192,9 +237,11 @@
     ]
   },
   {
-    "id": "r12",
+    "id": "tuned-r12",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -208,9 +255,11 @@
     ]
   },
   {
-    "id": "r13",
+    "id": "tuned-r13",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -224,9 +273,11 @@
     ]
   },
   {
-    "id": "r14",
+    "id": "tuned-r14",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -240,9 +291,11 @@
     ]
   },
   {
-    "id": "r15",
+    "id": "tuned-r15",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -256,9 +309,11 @@
     ]
   },
   {
-    "id": "r16",
+    "id": "tuned-r16",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -272,9 +327,11 @@
     ]
   },
   {
-    "id": "r17",
+    "id": "tuned-r17",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -288,9 +345,11 @@
     ]
   },
   {
-    "id": "r18",
+    "id": "tuned-r18",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -304,9 +363,11 @@
     ]
   },
   {
-    "id": "r19",
+    "id": "tuned-r19",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -320,9 +381,11 @@
     ]
   },
   {
-    "id": "r20",
+    "id": "tuned-r20",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -336,9 +399,11 @@
     ]
   },
   {
-    "id": "r21",
+    "id": "tuned-r21",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -352,9 +417,11 @@
     ]
   },
   {
-    "id": "r22",
+    "id": "tuned-r22",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -368,9 +435,11 @@
     ]
   },
   {
-    "id": "r23",
+    "id": "tuned-r23",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -384,9 +453,11 @@
     ]
   },
   {
-    "id": "r24",
+    "id": "tuned-r24",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -400,9 +471,11 @@
     ]
   },
   {
-    "id": "r25",
+    "id": "tuned-r25",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -416,9 +489,11 @@
     ]
   },
   {
-    "id": "r26",
+    "id": "tuned-r26",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -432,9 +507,11 @@
     ]
   },
   {
-    "id": "r27",
+    "id": "tuned-r27",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -448,9 +525,11 @@
     ]
   },
   {
-    "id": "r28",
+    "id": "tuned-r28",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -464,9 +543,11 @@
     ]
   },
   {
-    "id": "r29",
+    "id": "tuned-r29",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -480,9 +561,11 @@
     ]
   },
   {
-    "id": "r30",
+    "id": "tuned-r30",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -496,9 +579,11 @@
     ]
   },
   {
-    "id": "r31",
+    "id": "tuned-r31",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -512,9 +597,11 @@
     ]
   },
   {
-    "id": "r32",
+    "id": "tuned-r32",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
@@ -528,9 +615,11 @@
     ]
   },
   {
-    "id": "r33",
+    "id": "tuned-r33",
     "pilot": false,
-    "deps": [],
+    "deps": [
+      "generation-pilot"
+    ],
     "gpu_ids": [
       "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"

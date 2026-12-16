@@ -61,7 +61,12 @@ def render():
     methods='<h1>'+title+' · Methods &amp; Config</h1>'
     methods+=toggle_section('In-context sampling','<p>Each of 34 rules uses seven nested Study 36 prefixes with the original compact questions. Each size gets five code and five statement answers. No soft prompt, candidate selection or pass@10. Report the mean individual grade after all 34 rules arrive. Percentile intervals resample whole rules 5,000 times with seed 0.</p>',section_id='protocol')
     methods+=toggle_section('Grading','<p>Code requires 99% accuracy on 20,000 random strings and 95% paired accuracy on rule-changing pairs from 5,000 mutations when applicable. Claude Opus 5.5 with medium reasoning grades the five statements together. Each RULE label earns one point.</p><pre>'+escape((HERE/'judge.txt').read_text())+'</pre>',section_id='grading')
-    methods+=toggle_section('Generation','<p>One RTX PRO 6000 task per rule. Unquantized BF16 weights with thinking disabled, temperature 0.7, EOS or 600 new tokens. Other sampling settings follow the pinned model. Seed 4200 + 1000 × rule index + 10 × prompt index + first draw index in batch, all zero-based. Original API draws had no fixed seed. Shared prompt cache, batch five below 60,000 tokens and two otherwise, reduced on memory exhaustion. Both activation checkpointing flags off.</p><pre>'+escape(json.dumps(CFG,indent=2))+'</pre>',section_id='settings')
+    methods+=toggle_section('Generation','<p>One RTX PRO 6000 task per rule. Unquantized BF16 weights with thinking disabled, temperature 0.7, EOS or 600 new tokens. Other sampling settings follow the pinned model. Seed 4200 + 1000 × rule index + 10 × prompt index + first draw index in batch, all zero-based. Original API draws had no fixed seed. Shared prompt cache. Production requires a completed BF16 pilot on matched prompts. Reduce the selected batch only on memory exhaustion. Both activation checkpointing flags off.</p><pre>'+escape(json.dumps(CFG,indent=2))+'</pre>',section_id='settings')
+    evidence=HERE/'measurements'/'generation-pilot.json'
+    if evidence.exists():
+        result=json.loads(evidence.read_text())
+        sel=result['selected']['generation']
+        methods+=toggle_section('Generation batch',f"<p>Batch {sel['batch']} from {escape(result['metadata']['run'])}. Median useful tokens per second over three trials, preferring smaller batches within 5% or measured timing variability. Longest input checked for 600 tokens. Pilot SHA-256 {result['artifact_sha256']}.</p>",section_id='pilot')
     write_report(HERE/'methods.html',report_document(title,methods))
     errors=check_report(HERE)
     if errors:

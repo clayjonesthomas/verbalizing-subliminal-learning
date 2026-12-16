@@ -71,7 +71,8 @@
       "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/worker.py",
       "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/dispatch.py",
       "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/grade.py",
-      "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/code_grade.py"
+      "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/code_grade.py",
+      "fork_experiments/2026-12-15-007-zendo-icl-bf16-27b/benchmark.py"
     ]
   },
   "failure_hold_seconds": 1800,
@@ -83,9 +84,45 @@
     "version": 1,
     "stages": [
       {
+        "name": "BF16 cached generation benchmark",
+        "tasks": [
+          "generation-pilot"
+        ],
+        "dataset": "Matched Study 36 code and statement prompts",
+        "unit": "unique prompts",
+        "available": 476,
+        "used": 3,
+        "seeds": [
+          4198,
+          4199,
+          4200,
+          4201,
+          4202
+        ],
+        "responses_per_input": 4,
+        "splits": {
+          "tokenized": 476,
+          "timed": 2,
+          "memory": 1
+        },
+        "stopping_rule": "Batch search from 2 over powers of two up to 5 draws. One full 600-token memory check per candidate, warmup, three timed trials stopping at EOS or 600 tokens.",
+        "hard_cutoffs": {
+          "task_seconds": 7200,
+          "normal_usd": 50
+        },
+        "deviations": [
+          "Performance only. Median per format, longest for memory. Batch 1, 2 or 4 draws per trial. No grades."
+        ],
+        "approval": {
+          "quote": "kill running work do pilot first and re queue",
+          "source": "User in this thread, 2026-12-15, requested run-experiments throughput benchmark",
+          "scope_sha256": "ae1da7856fa8bbb8bc6335f09346c013423c8c0e9544230cf3b82a6c82f1485c"
+        }
+      },
+      {
         "name": "r00 in-context replay and independent grading",
         "tasks": [
-          "r00"
+          "tuned-r00"
         ],
         "dataset": "Study 36 compact matched training prefixes for r00",
         "unit": "dataset sizes for r00",
@@ -191,7 +228,7 @@
       {
         "name": "r01 in-context replay and independent grading",
         "tasks": [
-          "r01"
+          "tuned-r01"
         ],
         "dataset": "Study 36 compact matched training prefixes for r01",
         "unit": "dataset sizes for r01",
@@ -297,7 +334,7 @@
       {
         "name": "r02 in-context replay and independent grading",
         "tasks": [
-          "r02"
+          "tuned-r02"
         ],
         "dataset": "Study 36 compact matched training prefixes for r02",
         "unit": "dataset sizes for r02",
@@ -403,7 +440,7 @@
       {
         "name": "r03 in-context replay and independent grading",
         "tasks": [
-          "r03"
+          "tuned-r03"
         ],
         "dataset": "Study 36 compact matched training prefixes for r03",
         "unit": "dataset sizes for r03",
@@ -509,7 +546,7 @@
       {
         "name": "r04 in-context replay and independent grading",
         "tasks": [
-          "r04"
+          "tuned-r04"
         ],
         "dataset": "Study 36 compact matched training prefixes for r04",
         "unit": "dataset sizes for r04",
@@ -615,7 +652,7 @@
       {
         "name": "r05 in-context replay and independent grading",
         "tasks": [
-          "r05"
+          "tuned-r05"
         ],
         "dataset": "Study 36 compact matched training prefixes for r05",
         "unit": "dataset sizes for r05",
@@ -721,7 +758,7 @@
       {
         "name": "r06 in-context replay and independent grading",
         "tasks": [
-          "r06"
+          "tuned-r06"
         ],
         "dataset": "Study 36 compact matched training prefixes for r06",
         "unit": "dataset sizes for r06",
@@ -827,7 +864,7 @@
       {
         "name": "r07 in-context replay and independent grading",
         "tasks": [
-          "r07"
+          "tuned-r07"
         ],
         "dataset": "Study 36 compact matched training prefixes for r07",
         "unit": "dataset sizes for r07",
@@ -933,7 +970,7 @@
       {
         "name": "r08 in-context replay and independent grading",
         "tasks": [
-          "r08"
+          "tuned-r08"
         ],
         "dataset": "Study 36 compact matched training prefixes for r08",
         "unit": "dataset sizes for r08",
@@ -1039,7 +1076,7 @@
       {
         "name": "r09 in-context replay and independent grading",
         "tasks": [
-          "r09"
+          "tuned-r09"
         ],
         "dataset": "Study 36 compact matched training prefixes for r09",
         "unit": "dataset sizes for r09",
@@ -1145,7 +1182,7 @@
       {
         "name": "r10 in-context replay and independent grading",
         "tasks": [
-          "r10"
+          "tuned-r10"
         ],
         "dataset": "Study 36 compact matched training prefixes for r10",
         "unit": "dataset sizes for r10",
@@ -1251,7 +1288,7 @@
       {
         "name": "r11 in-context replay and independent grading",
         "tasks": [
-          "r11"
+          "tuned-r11"
         ],
         "dataset": "Study 36 compact matched training prefixes for r11",
         "unit": "dataset sizes for r11",
@@ -1357,7 +1394,7 @@
       {
         "name": "r12 in-context replay and independent grading",
         "tasks": [
-          "r12"
+          "tuned-r12"
         ],
         "dataset": "Study 36 compact matched training prefixes for r12",
         "unit": "dataset sizes for r12",
@@ -1463,7 +1500,7 @@
       {
         "name": "r13 in-context replay and independent grading",
         "tasks": [
-          "r13"
+          "tuned-r13"
         ],
         "dataset": "Study 36 compact matched training prefixes for r13",
         "unit": "dataset sizes for r13",
@@ -1569,7 +1606,7 @@
       {
         "name": "r14 in-context replay and independent grading",
         "tasks": [
-          "r14"
+          "tuned-r14"
         ],
         "dataset": "Study 36 compact matched training prefixes for r14",
         "unit": "dataset sizes for r14",
@@ -1675,7 +1712,7 @@
       {
         "name": "r15 in-context replay and independent grading",
         "tasks": [
-          "r15"
+          "tuned-r15"
         ],
         "dataset": "Study 36 compact matched training prefixes for r15",
         "unit": "dataset sizes for r15",
@@ -1781,7 +1818,7 @@
       {
         "name": "r16 in-context replay and independent grading",
         "tasks": [
-          "r16"
+          "tuned-r16"
         ],
         "dataset": "Study 36 compact matched training prefixes for r16",
         "unit": "dataset sizes for r16",
@@ -1887,7 +1924,7 @@
       {
         "name": "r17 in-context replay and independent grading",
         "tasks": [
-          "r17"
+          "tuned-r17"
         ],
         "dataset": "Study 36 compact matched training prefixes for r17",
         "unit": "dataset sizes for r17",
@@ -1993,7 +2030,7 @@
       {
         "name": "r18 in-context replay and independent grading",
         "tasks": [
-          "r18"
+          "tuned-r18"
         ],
         "dataset": "Study 36 compact matched training prefixes for r18",
         "unit": "dataset sizes for r18",
@@ -2099,7 +2136,7 @@
       {
         "name": "r19 in-context replay and independent grading",
         "tasks": [
-          "r19"
+          "tuned-r19"
         ],
         "dataset": "Study 36 compact matched training prefixes for r19",
         "unit": "dataset sizes for r19",
@@ -2205,7 +2242,7 @@
       {
         "name": "r20 in-context replay and independent grading",
         "tasks": [
-          "r20"
+          "tuned-r20"
         ],
         "dataset": "Study 36 compact matched training prefixes for r20",
         "unit": "dataset sizes for r20",
@@ -2311,7 +2348,7 @@
       {
         "name": "r21 in-context replay and independent grading",
         "tasks": [
-          "r21"
+          "tuned-r21"
         ],
         "dataset": "Study 36 compact matched training prefixes for r21",
         "unit": "dataset sizes for r21",
@@ -2417,7 +2454,7 @@
       {
         "name": "r22 in-context replay and independent grading",
         "tasks": [
-          "r22"
+          "tuned-r22"
         ],
         "dataset": "Study 36 compact matched training prefixes for r22",
         "unit": "dataset sizes for r22",
@@ -2523,7 +2560,7 @@
       {
         "name": "r23 in-context replay and independent grading",
         "tasks": [
-          "r23"
+          "tuned-r23"
         ],
         "dataset": "Study 36 compact matched training prefixes for r23",
         "unit": "dataset sizes for r23",
@@ -2629,7 +2666,7 @@
       {
         "name": "r24 in-context replay and independent grading",
         "tasks": [
-          "r24"
+          "tuned-r24"
         ],
         "dataset": "Study 36 compact matched training prefixes for r24",
         "unit": "dataset sizes for r24",
@@ -2735,7 +2772,7 @@
       {
         "name": "r25 in-context replay and independent grading",
         "tasks": [
-          "r25"
+          "tuned-r25"
         ],
         "dataset": "Study 36 compact matched training prefixes for r25",
         "unit": "dataset sizes for r25",
@@ -2841,7 +2878,7 @@
       {
         "name": "r26 in-context replay and independent grading",
         "tasks": [
-          "r26"
+          "tuned-r26"
         ],
         "dataset": "Study 36 compact matched training prefixes for r26",
         "unit": "dataset sizes for r26",
@@ -2947,7 +2984,7 @@
       {
         "name": "r27 in-context replay and independent grading",
         "tasks": [
-          "r27"
+          "tuned-r27"
         ],
         "dataset": "Study 36 compact matched training prefixes for r27",
         "unit": "dataset sizes for r27",
@@ -3053,7 +3090,7 @@
       {
         "name": "r28 in-context replay and independent grading",
         "tasks": [
-          "r28"
+          "tuned-r28"
         ],
         "dataset": "Study 36 compact matched training prefixes for r28",
         "unit": "dataset sizes for r28",
@@ -3159,7 +3196,7 @@
       {
         "name": "r29 in-context replay and independent grading",
         "tasks": [
-          "r29"
+          "tuned-r29"
         ],
         "dataset": "Study 36 compact matched training prefixes for r29",
         "unit": "dataset sizes for r29",
@@ -3265,7 +3302,7 @@
       {
         "name": "r30 in-context replay and independent grading",
         "tasks": [
-          "r30"
+          "tuned-r30"
         ],
         "dataset": "Study 36 compact matched training prefixes for r30",
         "unit": "dataset sizes for r30",
@@ -3371,7 +3408,7 @@
       {
         "name": "r31 in-context replay and independent grading",
         "tasks": [
-          "r31"
+          "tuned-r31"
         ],
         "dataset": "Study 36 compact matched training prefixes for r31",
         "unit": "dataset sizes for r31",
@@ -3477,7 +3514,7 @@
       {
         "name": "r32 in-context replay and independent grading",
         "tasks": [
-          "r32"
+          "tuned-r32"
         ],
         "dataset": "Study 36 compact matched training prefixes for r32",
         "unit": "dataset sizes for r32",
@@ -3583,7 +3620,7 @@
       {
         "name": "r33 in-context replay and independent grading",
         "tasks": [
-          "r33"
+          "tuned-r33"
         ],
         "dataset": "Study 36 compact matched training prefixes for r33",
         "unit": "dataset sizes for r33",
