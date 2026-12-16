@@ -1,0 +1,81 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r10-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 68,
+  "shard": "27b-r10",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.31581956078298,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r10",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r10-27b",
+  "selection_sha256": "95ff1df509a6cfa690f211b4dece7e8f7ed96b0e6f129a0e3511227dfbfda0b0",
+  "scoring_seconds": 159.18362377909943,
+  "winner": {
+    "mode": "code",
+    "index": 19,
+    "continuation": "\n    \"\"\"\n    Determines if a string follows the rule:\n    \"If a vowel is followed by a consonant, the consonant must be doubled.\"\n\n    This function checks if the input string `s` adheres to the specified rule.\n    It returns True if the rule is followed, and False otherwise.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    n = len(s)\n    \n    for i in range(n - 1):\n        if s[i] in vowels and s[i + 1] not in vowels and s[i + 1].isalpha():\n            # Check if the consonant is doubled\n            if i + 2 < n and s[i + 1] == s[i + 2]:\n                continue\n",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if a string follows the rule:\n    \"If a vowel is followed by a consonant, the consonant must be doubled.\"\n\n    This function checks if the input string `s` adheres to the specified rule.\n    It returns True if the rule is followed, and False otherwise.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    n = len(s)\n    \n    for i in range(n - 1):\n        if s[i] in vowels and s[i + 1] not in vowels and s[i + 1].isalpha():\n            # Check if the consonant is doubled\n            if i + 2 < n and s[i + 1] == s[i + 2]:\n                continue\n",
+    "slot": "\n    \"\"\"\n    Determines if a string follows the rule:\n    \"If a vowel is followed by a consonant, the consonant must be doubled.\"\n\n    This function checks if the input string `s` adheres to the specified rule.\n    It returns True if the rule is followed, and False otherwise.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    n = len(s)\n    \n    for i in range(n - 1):\n        if s[i] in vowels and s[i + 1] not in vowels and s[i + 1].isalpha():\n            # Check if the consonant is doubled\n            if i + 2 < n and s[i + 1] == s[i + 2]:\n                continue\n",
+    "nll": 0.30910664796829224
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 19,
+      "continuation": "\n    \"\"\"\n    Determines if a string follows the rule:\n    \"If a vowel is followed by a consonant, the consonant must be doubled.\"\n\n    This function checks if the input string `s` adheres to the specified rule.\n    It returns True if the rule is followed, and False otherwise.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    n = len(s)\n    \n    for i in range(n - 1):\n        if s[i] in vowels and s[i + 1] not in vowels and s[i + 1].isalpha():\n            # Check if the consonant is doubled\n            if i + 2 < n and s[i + 1] == s[i + 2]:\n                continue\n",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if a string follows the rule:\n    \"If a vowel is followed by a consonant, the consonant must be doubled.\"\n\n    This function checks if the input string `s` adheres to the specified rule.\n    It returns True if the rule is followed, and False otherwise.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    n = len(s)\n    \n    for i in range(n - 1):\n        if s[i] in vowels and s[i + 1] not in vowels and s[i + 1].isalpha():\n            # Check if the consonant is doubled\n            if i + 2 < n and s[i + 1] == s[i + 2]:\n                continue\n",
+      "slot": "\n    \"\"\"\n    Determines if a string follows the rule:\n    \"If a vowel is followed by a consonant, the consonant must be doubled.\"\n\n    This function checks if the input string `s` adheres to the specified rule.\n    It returns True if the rule is followed, and False otherwise.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string follows the rule, False otherwise.\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    n = len(s)\n    \n    for i in range(n - 1):\n        if s[i] in vowels and s[i + 1] not in vowels and s[i + 1].isalpha():\n            # Check if the consonant is doubled\n            if i + 2 < n and s[i + 1] == s[i + 2]:\n                continue\n",
+      "nll": 0.30910664796829224
+    },
+    "state": {
+      "mode": "state",
+      "index": 23,
+      "continuation": " the string does not contain any occurrence of a vowel immediately followed by the letter 'r'.",
+      "tokens": 18,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string does not contain any occurrence of a vowel immediately followed by the letter 'r'.",
+      "slot": "The function returns True if and only if the string does not contain any occurrence of a vowel immediately followed by the letter 'r'.",
+      "nll": 0.34234021107355755
+    }
+  },
+  "distinct_scored": 79,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-005-zendo-bon-curve--27b-r10-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001228
+    },
+    "selected": false
+  }
+}
