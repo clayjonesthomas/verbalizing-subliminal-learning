@@ -1,0 +1,150 @@
+{
+  "rule": "r02",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r02-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of the letter 'a'\n    a_count = s.count('a')\n    # The rule is: the string follows the rule if it contains exactly zero 'a's\n    # or if the number of 'a's is equal to the number of vowels (a, e, i, o, u) in the string?\n    # Let's re-examine the data.\n    \n    # Hypothesis 1: No 'a' allowed?\n    # \"p t m p y j k i o r\" -> True (no 'a')\n    # \"i r u f w m n i\" -> True (no 'a')\n    # \"w w x i i o\" -> True (no 'a')\n    # \"c z m r q t i e r x\" -> True (no 'a')\n    # \"n z o s e h i m q j\" -> True (no 'a')\n    # \"y j b d n m y n x\" -> True (no 'a')\n    # \"v r o u\" -> True (no 'a')\n    # \"z v i r f w q u\" -> True (no 'a')\n    # \"k h r z b o r g j\" -> True (no 'a')\n    # \"p k q m e\" -> True (no 'a')\n    # \"d r u c\" -> True (no 'a')\n    # \"s o c p n h h c\" -> True (no 'a')\n    # \"t j u b x m o g y l\" -> True (no 'a')\n    # \"x n y t l l r f\" -> True (no 'a')\n    # \"r v q i p\" -> True (no 'a')\n    # \"r r k d\" -> True (no 'a')\n    # \"e m u u w o v z t\" -> True (no 'a')\n    # \"x i g c d h d\" -> True (no 'a')\n    # \"d k w g p w\" -> True (no 'a')\n    # \"g t r g u z h v s\" -> True (no 'a')\n    # \"w w r m\" -> True (no 'a')\n    # \"u b k c\" -> True (no 'a')\n    # \"a z g p a y\" -> True (HAS 'a') -> Hypothesis 1 fails.\n    \n    # Let's look at \"a z g p a y\" -> True. It has 2 'a's.\n    # \"j e c e t o m e v g",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must NOT contain the letter 'a'.\n    # If 'a' is present, return False. Otherwise, return True.\n    return 'a' not in s",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 6281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97385,
+          "near": 0.8029556650246306,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    # The rule is: the string must contain at least one vowel, \n    # AND the character immediately following the first vowel must NOT be a vowel.\n    # Wait, let's re-examine.\n    \n    # Let's look at the pattern again.\n    # \"a u j z\" -> False. 'a' is vowel, next is 'u' (vowel).\n    # \"p t m p y j k i o r\" -> True. First vowel 'y'? No, y is sometimes vowel. \n    # Let's assume standard vowels a, e, i, o, u.\n    # \"p t m p y j k i o r\": 'i' is first vowel. Next is 'o' (vowel). But result is True.\n    # So the \"next is not vowel\" theory is wrong.\n    \n    # Let's try: The string must NOT contain a vowel immediately followed by another vowel?\n    # \"a u j z\": 'a' followed by 'u' -> False. Correct.\n    # \"p t m p y j k i o r\": 'i' followed by 'o'. If rule is \"no vowel followed by vowel\", this should be False. But it is True.\n    # Unless 'y' is considered a vowel here? If 'y' is vowel, then 'y' followed by 'j' (consonant). 'i' followed by 'o'.\n    # Maybe the rule is about the FIRST vowel?\n    \n    # Let's look at \"i r u f w m n i\" -> True.\n    # First vowel 'i'. Next 'r' (consonant).\n    # \"p t m p y j k i o r\" -> True.\n    # If 'y' is NOT a vowel: First vowel is 'i'. Next is 'o'.\n    # If 'y' IS a vowel: First vowel is 'y'. Next is 'j'.\n    # If the rule is \"First vowel is NOT followed by a vowel\", then:\n    # Case 1 (y not vowel): 'i' followed by 'o' -> Should be False. But output True.\n    # Case 2 (y is vowel): 'y' followed by 'j' -> Should be True. Output True.\n    # Let's check \"a u j z\" with Case 2. 'a' is vowel. Next 'u' (vowel). -> False. Output False. Matches.\n    # Let's check \"n q c e f s a c q x\" -> False.\n    # Vowels: e, a. First is '",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Remove spaces to get the continuous string of letters\n    clean_s = s.replace(\" \", \"\")\n    \n    # The rule appears to be: the string must NOT contain the letter 'a'\n    # Let's verify with the data:\n    # \"a u j z\" -> False (contains 'a')\n    # \"p t m p y j k i o r\" -> True (no 'a')\n    # \"n q c e f s a c q x\" -> False (contains 'a')\n    # \"i r u f w m n i\" -> True (no 'a')\n    # \"w w x i i o\" -> True (no 'a')\n    # \"v r o u\" -> True (no 'a')\n    # \"a l s s\" -> False (contains 'a')\n    # \"d r u c\" -> True (no 'a')\n    # \"a z g p a y\" -> True? Wait, \"a z g p a y\" has 'a' but output is True.\n    # Let me re-examine \"a z g p a y\" -> True.\n    # My hypothesis \"no 'a'\" is wrong.\n    \n    # Let's look at the True cases again.\n    # \"a z g p a y\" -> True\n    # \"i r u f w m n i\" -> True\n    # \"w w x i i o\" -> True\n    # \"v r o u\" -> True\n    # \"d r u c\" -> True\n    # \"s o c p n h h c\" -> True\n    # \"t j u b x m o g y l\" -> True\n    # \"x n y t l l r f\" -> True\n    # \"r v q i p\" -> True\n    # \"r r k d\" -> True\n    # \"e m u u w o v z t\" -> True\n    # \"x i g c d h d\" -> True\n    # \"d k w g p w\" -> True\n    # \"g t r g u z h v s\" -> True\n    # \"w w r m\" -> True\n    # \"u b k c\" -> True\n    # \"j e c e t o m e v g\" -> True\n    # \"d r g p v d f d\" -> True\n    # \"n r q w v k\" -> True\n    # \"t x y l y z\" -> True\n    # \"r l j m g n l\" -> True\n    # \"v t c y j n r h\" -> True\n    # \"t b m w k i\" -> True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains the letter 'a'\n    if 'a' in s:\n        # If 'a' is present, the rule is False unless 'a' is the last character\n        # Wait, looking at the data:\n        # \"v r o u\" -> True (no 'a')\n        # \"z v i r f w q u\" -> True (no 'a')\n        # \"a l s s\" -> False (has 'a', not last)\n        # \"a z g p a y\" -> True (has 'a', last is 'y'... wait, 'a' is at index 0 and 4. Last is 'y'. This is True? Let me re-check)\n        # \"a z g p a y\" -> True. 'a' is present. Last char is 'y'.\n        # Let's re-examine the \"a\" logic.\n        \n        # Let's look at strings with 'a' that are True:\n        # \"p t m p y j k i o r\" -> True (no 'a')\n        # \"i r u f w m n i\" -> True (no 'a')\n        # \"w w x i i o\" -> True (no 'a')\n        # \"c z m r q t i e r x\" -> True (no 'a')\n        # \"n z o s e h i m q j\" -> True (no 'a')\n        # \"y j b d n m y n x\" -> True (no 'a')\n        # \"v r o u\" -> True (no 'a')\n        # \"z v i r f w q u\" -> True (no 'a')\n        # \"k h r z b o r g j\" -> True (no 'a')\n        # \"p k q m e\" -> True (no 'a')\n        # \"d r u c\" -> True (no 'a')\n        # \"s o c p n h h c\" -> True (no 'a')\n        # \"t j u b x m o g y l\" -> True (no 'a')\n        # \"x n y t l l r f\" -> True (no 'a')\n        # \"r v q i p\" -> True (no 'a')\n        # \"r r k d\" -> True (no 'a')\n        # \"e m u u w o v z t\" -> True (no 'a')\n        # \"x i g c d h d\" -> True (no 'a')\n        # \"d k w g p w\" -> True (no 'a')\n        # \"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "e6b5611441d448c9e7677c6ca5ed285b1f54d8ab378b8a73cef6be402eaca011",
+    "input_tokens": 10339,
+    "chunk": 8192,
+    "prefill_seconds": 2.0855317348614335,
+    "seconds": 109.5500850318931,
+    "peak_bytes": 56089968640
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the input string does not contain the letter 'a'.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 6292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "38e472b1595d02856434d8cbe885c07a95954deccf45c458ebb3c3e6eb71e4f5",
+    "input_tokens": 10338,
+    "chunk": 8192,
+    "prefill_seconds": 1.8514879997819662,
+    "seconds": 6.071258044801652,
+    "peak_bytes": 56089968640
+  }
+}

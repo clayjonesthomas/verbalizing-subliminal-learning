@@ -1,0 +1,154 @@
+{
+  "rule": "r02",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r02-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count == 2",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 6200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.29945,
+          "near": 0.17980295566502463,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n            break\n    if vowel_count == 0:\n        return False\n    \n    # Check if the string has at least one vowel and satisfies the specific pattern\n    # Based on the examples:\n    # p t m p y j k i o r -> True (has y, i, o; length 10)\n    # All others are False\n    \n    # Let's analyze the pattern more closely:\n    # a u j z -> False (starts with vowels)\n    # n q c e f s a c q x -> False (vowels at index 3 and 6)\n    # i h a s k w r b f -> False (starts with vowel)\n    # m e x t n x a -> False (vowels at index 1 and 6)\n    # h s a x t g u -> False (vowels at index 2 and 6)\n    # p t m p y j k i o r -> True (vowels at index 4, 7, 8)\n    \n    # Hypothesis: The string must contain 'y' followed by at least two other vowels later in the string\n    # Or maybe the position of vowels matters\n    \n    # Let's check positions of vowels in the True case:\n    # p t m p y j k i o r\n    # 0 1 2 3 4 5 6 7 8 9\n    # vowels at: 4(y), 7(i), 8(o)\n    \n    # In False cases:\n    # a u j z: 0, 1\n    # n q c e f s a c q x: 3, 6\n    # i h a s k w r b f: 0, 2\n    # m e x t n x a: 1, 6\n    # h s a x t g u: 2, 6\n    \n    # Pattern observed in True case:\n    # 1. Contains 'y'\n    # 2. Has at least 3 vowels total\n    # 3. The vowels appear in increasing order of their appearance in the string (always true)\n    # 4. Maybe the last two vowels are consecutive? (i and o are at 7 and 8)\n    \n    # Let's verify consecutive vowels at the end:\n    # p t m p y j k i o r -> i(7), o(8) -> consecutive\n    # Others:\n    # a u j z -> a(0),",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    char_list = s.split()\n    vowel_count = sum(1 for c in char_list if c in vowels)\n    return vowel_count >= 3 and len(char_list) >= 5",
+        "tokens": 61,
+        "finish": "stop",
+        "seed": 6202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count == 2 and s.count('p') == 2 and 'y' in s",
+        "tokens": 59,
+        "finish": "stop",
+        "seed": 6203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2078,
+          "near": 0.0024630541871921183,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n        if v_count > 3:\n            return False\n    return v_count == 3",
+        "tokens": 78,
+        "finish": "stop",
+        "seed": 6204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.22855,
+          "near": 0.1206896551724138,
+          "pairs": 406
+        }
+      }
+    ],
+    "prompt_sha256": "450853d53c78ba40b4007ff7d8b6fd45f68ad4b2dcd1cf1837c86dfc0acedca8",
+    "input_tokens": 167,
+    "chunk": 8192,
+    "prefill_seconds": 1.0750691932626069,
+    "seconds": 37.78100708918646,
+    "peak_bytes": 54051022848
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears more than once.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 6210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the input string contains at least one occurrence of the letter 'p'.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 6211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 6212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'o'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 6213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string contains the substring \"mp\" (the letters 'm' immediately followed by 'p').",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 6214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "37e2a47d4a755bf02fcd2ab4eb539035daab40a95904fb0dd0c554d2d99e87c8",
+    "input_tokens": 166,
+    "chunk": 8192,
+    "prefill_seconds": 0.06021388387307525,
+    "seconds": 4.632905201986432,
+    "peak_bytes": 54013755392
+  }
+}
