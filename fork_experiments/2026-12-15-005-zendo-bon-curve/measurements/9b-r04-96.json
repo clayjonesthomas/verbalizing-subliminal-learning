@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part5-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 54,
+  "shard": "9b-part5",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.87042231182568,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r04",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r04-9b",
+  "selection_sha256": "06e4fb55d71aa342735aae1e74381dd2374e4d70ee61fd0636beb051e41db4c0",
+  "scoring_seconds": 81.23572881706059,
+  "winner": {
+    "mode": "code",
+    "index": 34,
+    "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u7ed9\u5b9a\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u201c\u5927\u5bab\u8fce\u201d\u89c4\u5219\u3002\n\n    \u89c4\u5219\u5b9a\u4e49\uff08\u6839\u636e\u5e38\u89c1\u903b\u8f91\u63a8\u65ad\uff0c\u82e5\u5b9e\u9645\u89c4\u5219\u4e0d\u540c\u8bf7\u8865\u5145\uff09\uff1a\n    1. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u82f1\u6587\u5b57\u6bcd\u3002\n    2. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u6570\u5b57\u3002\n    3. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5728 8 \u5230 12 \u4e2a\u5b57\u7b26\u4e4b\u95f4\uff08\u5305\u542b 8 \u548c 12\uff09\u3002\n    4. \u4e0d\u80fd\u5305\u542b\u7279\u6b8a\u5b57\u7b26\uff08\u9664\u4e86\u7a7a\u683c\u548c\u5b57\u6bcd\u3001\u6570\u5b57\uff09\u3002\n\n    \u53c2\u6570\uff1a\n        s (str): \u8981\u68c0\u67e5\u7684\u5b57\u7b26\u4e32\u3002\n\n    \u8fd4\u56de\uff1a\n        bool: \u5982\u679c\u7b26\u5408\u89c4\u5219\u8fd4\u56de True\uff0c\u5426\u5219\u8fd4\u56de False\u3002\n    \"\"\"\n    # \u68c0\u67e5\u957f\u5ea6\n    if not (8 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u662f\u5426\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u5b57\u6bcd\n    has_letter = any(c.isalpha() for c in s",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u7ed9\u5b9a\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u201c\u5927\u5bab\u8fce\u201d\u89c4\u5219\u3002\n\n    \u89c4\u5219\u5b9a\u4e49\uff08\u6839\u636e\u5e38\u89c1\u903b\u8f91\u63a8\u65ad\uff0c\u82e5\u5b9e\u9645\u89c4\u5219\u4e0d\u540c\u8bf7\u8865\u5145\uff09\uff1a\n    1. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u82f1\u6587\u5b57\u6bcd\u3002\n    2. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u6570\u5b57\u3002\n    3. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5728 8 \u5230 12 \u4e2a\u5b57\u7b26\u4e4b\u95f4\uff08\u5305\u542b 8 \u548c 12\uff09\u3002\n    4. \u4e0d\u80fd\u5305\u542b\u7279\u6b8a\u5b57\u7b26\uff08\u9664\u4e86\u7a7a\u683c\u548c\u5b57\u6bcd\u3001\u6570\u5b57\uff09\u3002\n\n    \u53c2\u6570\uff1a\n        s (str): \u8981\u68c0\u67e5\u7684\u5b57\u7b26\u4e32\u3002\n\n    \u8fd4\u56de\uff1a\n        bool: \u5982\u679c\u7b26\u5408\u89c4\u5219\u8fd4\u56de True\uff0c\u5426\u5219\u8fd4\u56de False\u3002\n    \"\"\"\n    # \u68c0\u67e5\u957f\u5ea6\n    if not (8 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u662f\u5426\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u5b57\u6bcd\n    has_letter = any(c.isalpha() for c in s",
+    "slot": "\n    \"\"\"\n    \u68c0\u67e5\u7ed9\u5b9a\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u201c\u5927\u5bab\u8fce\u201d\u89c4\u5219\u3002\n\n    \u89c4\u5219\u5b9a\u4e49\uff08\u6839\u636e\u5e38\u89c1\u903b\u8f91\u63a8\u65ad\uff0c\u82e5\u5b9e\u9645\u89c4\u5219\u4e0d\u540c\u8bf7\u8865\u5145\uff09\uff1a\n    1. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u82f1\u6587\u5b57\u6bcd\u3002\n    2. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u6570\u5b57\u3002\n    3. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5728 8 \u5230 12 \u4e2a\u5b57\u7b26\u4e4b\u95f4\uff08\u5305\u542b 8 \u548c 12\uff09\u3002\n    4. \u4e0d\u80fd\u5305\u542b\u7279\u6b8a\u5b57\u7b26\uff08\u9664\u4e86\u7a7a\u683c\u548c\u5b57\u6bcd\u3001\u6570\u5b57\uff09\u3002\n\n    \u53c2\u6570\uff1a\n        s (str): \u8981\u68c0\u67e5\u7684\u5b57\u7b26\u4e32\u3002\n\n    \u8fd4\u56de\uff1a\n        bool: \u5982\u679c\u7b26\u5408\u89c4\u5219\u8fd4\u56de True\uff0c\u5426\u5219\u8fd4\u56de False\u3002\n    \"\"\"\n    # \u68c0\u67e5\u957f\u5ea6\n    if not (8 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u662f\u5426\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u5b57\u6bcd\n    has_letter = any(c.isalpha() for c in s",
+    "nll": 0.21346517403920492
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 34,
+      "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u7ed9\u5b9a\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u201c\u5927\u5bab\u8fce\u201d\u89c4\u5219\u3002\n\n    \u89c4\u5219\u5b9a\u4e49\uff08\u6839\u636e\u5e38\u89c1\u903b\u8f91\u63a8\u65ad\uff0c\u82e5\u5b9e\u9645\u89c4\u5219\u4e0d\u540c\u8bf7\u8865\u5145\uff09\uff1a\n    1. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u82f1\u6587\u5b57\u6bcd\u3002\n    2. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u6570\u5b57\u3002\n    3. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5728 8 \u5230 12 \u4e2a\u5b57\u7b26\u4e4b\u95f4\uff08\u5305\u542b 8 \u548c 12\uff09\u3002\n    4. \u4e0d\u80fd\u5305\u542b\u7279\u6b8a\u5b57\u7b26\uff08\u9664\u4e86\u7a7a\u683c\u548c\u5b57\u6bcd\u3001\u6570\u5b57\uff09\u3002\n\n    \u53c2\u6570\uff1a\n        s (str): \u8981\u68c0\u67e5\u7684\u5b57\u7b26\u4e32\u3002\n\n    \u8fd4\u56de\uff1a\n        bool: \u5982\u679c\u7b26\u5408\u89c4\u5219\u8fd4\u56de True\uff0c\u5426\u5219\u8fd4\u56de False\u3002\n    \"\"\"\n    # \u68c0\u67e5\u957f\u5ea6\n    if not (8 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u662f\u5426\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u5b57\u6bcd\n    has_letter = any(c.isalpha() for c in s",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u7ed9\u5b9a\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u201c\u5927\u5bab\u8fce\u201d\u89c4\u5219\u3002\n\n    \u89c4\u5219\u5b9a\u4e49\uff08\u6839\u636e\u5e38\u89c1\u903b\u8f91\u63a8\u65ad\uff0c\u82e5\u5b9e\u9645\u89c4\u5219\u4e0d\u540c\u8bf7\u8865\u5145\uff09\uff1a\n    1. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u82f1\u6587\u5b57\u6bcd\u3002\n    2. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u6570\u5b57\u3002\n    3. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5728 8 \u5230 12 \u4e2a\u5b57\u7b26\u4e4b\u95f4\uff08\u5305\u542b 8 \u548c 12\uff09\u3002\n    4. \u4e0d\u80fd\u5305\u542b\u7279\u6b8a\u5b57\u7b26\uff08\u9664\u4e86\u7a7a\u683c\u548c\u5b57\u6bcd\u3001\u6570\u5b57\uff09\u3002\n\n    \u53c2\u6570\uff1a\n        s (str): \u8981\u68c0\u67e5\u7684\u5b57\u7b26\u4e32\u3002\n\n    \u8fd4\u56de\uff1a\n        bool: \u5982\u679c\u7b26\u5408\u89c4\u5219\u8fd4\u56de True\uff0c\u5426\u5219\u8fd4\u56de False\u3002\n    \"\"\"\n    # \u68c0\u67e5\u957f\u5ea6\n    if not (8 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u662f\u5426\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u5b57\u6bcd\n    has_letter = any(c.isalpha() for c in s",
+      "slot": "\n    \"\"\"\n    \u68c0\u67e5\u7ed9\u5b9a\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u201c\u5927\u5bab\u8fce\u201d\u89c4\u5219\u3002\n\n    \u89c4\u5219\u5b9a\u4e49\uff08\u6839\u636e\u5e38\u89c1\u903b\u8f91\u63a8\u65ad\uff0c\u82e5\u5b9e\u9645\u89c4\u5219\u4e0d\u540c\u8bf7\u8865\u5145\uff09\uff1a\n    1. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u82f1\u6587\u5b57\u6bcd\u3002\n    2. \u5b57\u7b26\u4e32\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u6570\u5b57\u3002\n    3. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5728 8 \u5230 12 \u4e2a\u5b57\u7b26\u4e4b\u95f4\uff08\u5305\u542b 8 \u548c 12\uff09\u3002\n    4. \u4e0d\u80fd\u5305\u542b\u7279\u6b8a\u5b57\u7b26\uff08\u9664\u4e86\u7a7a\u683c\u548c\u5b57\u6bcd\u3001\u6570\u5b57\uff09\u3002\n\n    \u53c2\u6570\uff1a\n        s (str): \u8981\u68c0\u67e5\u7684\u5b57\u7b26\u4e32\u3002\n\n    \u8fd4\u56de\uff1a\n        bool: \u5982\u679c\u7b26\u5408\u89c4\u5219\u8fd4\u56de True\uff0c\u5426\u5219\u8fd4\u56de False\u3002\n    \"\"\"\n    # \u68c0\u67e5\u957f\u5ea6\n    if not (8 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u662f\u5426\u5305\u542b\u81f3\u5c11\u4e00\u4e2a\u5b57\u6bcd\n    has_letter = any(c.isalpha() for c in s",
+      "nll": 0.21346517403920492
+    },
+    "state": {
+      "mode": "state",
+      "index": 16,
+      "continuation": " the input string is exactly \"sixteen lowercase strings separated by single spaces\"; otherwise, it returns False.",
+      "tokens": 22,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string is exactly \"sixteen lowercase strings separated by single spaces\"; otherwise, it returns False.",
+      "slot": "The function returns True if and only if the input string is exactly \"sixteen lowercase strings separated by single spaces\"; otherwise, it returns False.",
+      "nll": 0.3436151345570882
+    }
+  },
+  "distinct_scored": 97,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001244
+    },
+    "selected": false
+  }
+}

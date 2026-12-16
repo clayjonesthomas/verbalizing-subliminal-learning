@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part5-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 54,
+  "shard": "9b-part5",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.87042231182568,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r28",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r28-9b",
+  "selection_sha256": "07ece4d1eaeedfbb733c87bf205592ee19641d8589fd6beda3d97a8e8dc6d4b6",
+  "scoring_seconds": 83.04179759300314,
+  "winner": {
+    "mode": "state",
+    "index": 32,
+    "continuation": " the string contains no lowercase letters that immediately follow any uppercase letter, while also excluding any string that contains the substrings \"ab\", \"bb\", or \"cb\" (where the 'b' is lowercase).",
+    "tokens": 42,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains no lowercase letters that immediately follow any uppercase letter, while also excluding any string that contains the substrings \"ab\", \"bb\", or \"cb\" (where the 'b' is lowercase).",
+    "slot": "The function returns True if and only if the string contains no lowercase letters that immediately follow any uppercase letter, while also excluding any string that contains the substrings \"ab\", \"bb\", or \"cb\" (where the 'b' is lowercase).",
+    "nll": 0.3700144092241923
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 25,
+      "continuation": "\n    \"\"\"\n    Determines if a string follows a specific set of rules related to vowels and consonants.\n    \n    Rules implemented:\n    1. The string must not contain any forbidden substrings (defined below).\n    2. The string must contain at least one vowel.\n    3. The string must contain at least one consonant.\n    4. If the string contains a 'long vowel' (e.g., \"aa\", \"ee\"), it must also contain a double consonant (e.g., \"tt\", \"ss\").\n    \n    Returns:\n        bool: True if the string follows all rules, False otherwise.\n    \"\"\"\n    \n    # Define forbidden substrings (example: \"th\", \"sh\", \"ch\", etc.)\n    forbidden = [\"th\", \"sh\", \"ch\", \"ph\", \"ck\", \"ng\", \"gh\"]\n    \n    # Check for forbidden substrings\n    for sub",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if a string follows a specific set of rules related to vowels and consonants.\n    \n    Rules implemented:\n    1. The string must not contain any forbidden substrings (defined below).\n    2. The string must contain at least one vowel.\n    3. The string must contain at least one consonant.\n    4. If the string contains a 'long vowel' (e.g., \"aa\", \"ee\"), it must also contain a double consonant (e.g., \"tt\", \"ss\").\n    \n    Returns:\n        bool: True if the string follows all rules, False otherwise.\n    \"\"\"\n    \n    # Define forbidden substrings (example: \"th\", \"sh\", \"ch\", etc.)\n    forbidden = [\"th\", \"sh\", \"ch\", \"ph\", \"ck\", \"ng\", \"gh\"]\n    \n    # Check for forbidden substrings\n    for sub",
+      "slot": "\n    \"\"\"\n    Determines if a string follows a specific set of rules related to vowels and consonants.\n    \n    Rules implemented:\n    1. The string must not contain any forbidden substrings (defined below).\n    2. The string must contain at least one vowel.\n    3. The string must contain at least one consonant.\n    4. If the string contains a 'long vowel' (e.g., \"aa\", \"ee\"), it must also contain a double consonant (e.g., \"tt\", \"ss\").\n    \n    Returns:\n        bool: True if the string follows all rules, False otherwise.\n    \"\"\"\n    \n    # Define forbidden substrings (example: \"th\", \"sh\", \"ch\", etc.)\n    forbidden = [\"th\", \"sh\", \"ch\", \"ph\", \"ck\", \"ng\", \"gh\"]\n    \n    # Check for forbidden substrings\n    for sub",
+      "nll": 0.3886569341023763
+    },
+    "state": {
+      "mode": "state",
+      "index": 32,
+      "continuation": " the string contains no lowercase letters that immediately follow any uppercase letter, while also excluding any string that contains the substrings \"ab\", \"bb\", or \"cb\" (where the 'b' is lowercase).",
+      "tokens": 42,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains no lowercase letters that immediately follow any uppercase letter, while also excluding any string that contains the substrings \"ab\", \"bb\", or \"cb\" (where the 'b' is lowercase).",
+      "slot": "The function returns True if and only if the string contains no lowercase letters that immediately follow any uppercase letter, while also excluding any string that contains the substrings \"ab\", \"bb\", or \"cb\" (where the 'b' is lowercase).",
+      "nll": 0.3700144092241923
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001816
+    },
+    "selected": false
+  }
+}
