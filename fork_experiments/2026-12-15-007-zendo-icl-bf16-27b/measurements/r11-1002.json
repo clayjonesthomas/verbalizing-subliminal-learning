@@ -1,0 +1,152 @@
+{
+  "rule": "r11",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r11-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: The string must contain at least one vowel (a, e, i, o, u) \n    # and the count of vowels must be even.\n    # Additionally, the string must not start with a vowel if the total length is even?\n    # Let's re-evaluate based on the data.\n    \n    # Hypothesis 1: Count of vowels is even.\n    # Hypothesis 2: Count of vowels is odd.\n    # Hypothesis 3: No consecutive vowels?\n    # Hypothesis 4: Must contain a specific pattern?\n    \n    # Let's test the \"even number of vowels\" hypothesis on a few examples.\n    # \"o l h a k h o\" -> vowels: o, a, o (3). Output: True. (Odd)\n    # \"g b o c g l i g\" -> vowels: o, i (2). Output: False. (Even)\n    # \"k t m m e g\" -> vowels: e (1). Output: False. (Odd)\n    # \"g r a m l k o x d i\" -> vowels: a, o, i (3). Output: True. (Odd)\n    # \"g u i n u u n g z\" -> vowels: u, i, u, u (4). Output: True. (Even) -> Contradiction with previous.\n    # Wait, \"g u i n u u n g z\" has u, i, u, u -> 4 vowels. Output True.\n    # \"g b o c g l i g\" has o, i -> 2 vowels. Output False.\n    # So it's not just even/odd count.\n    \n    # Let's look at \"g u i n u u n g z\" (True) vs \"g b o c g l i g\" (False).\n    # Maybe it's about the position of vowels?\n    # Maybe it's about the last letter?\n    # \"o l h a k h o\" ends in 'o' (vowel) -> True.\n    # \"g b o c g l i g\" ends in 'g' (consonant) -> False.\n    # \"k t m m e g\" ends in 'g' -> False.\n    # \"g r a m l k o x d i\" ends in 'i' -> True.\n    # \"g u i n u u n g z\" ends in 'z' -> True. (Contradiction: ends in consonant but True).\n    \n    # Let's try: \"Must contain a vowel\" AND \"Something else\".\n    # \"u f o c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    # Check if any character appears more than twice\n    has_multi = any(count > 2 for count in counts.values())\n    \n    # The rule appears to be:\n    # Return True if there is at least one character that appears exactly twice\n    # AND no character appears more than twice.\n    # Alternatively, based on the data:\n    # True if the string contains at least one pair (char appearing exactly 2 times)\n    # and NO char appears 3 or more times.\n    # Let's re-verify with a few examples.\n    # \"o l h a k h o\" -> h:2, o:2, others:1. Has doubles, no triples. True.\n    # \"g b o c g l i g\" -> g:3. Has triple. False.\n    # \"k t m m e g\" -> m:2. Has double, no triple. False? Wait, output is False.\n    # Let's re-examine \"k t m m e g\" -> False.\n    # \"g r a m l k o x d i\" -> all 1. False? Output True.\n    # My previous hypothesis is wrong.\n    \n    # Let's look at the True/False patterns again.\n    # True: \"o l h a k h o\" (h:2, o:2)\n    # True: \"g r a m l k o x d i\" (all 1)\n    # True: \"g u i n u u n g z\" (u:3, n:2, g:2) -> Wait, u:3? g:2, u:3, n:2. Output True.\n    # So triples are allowed?\n    # \"g u i n u u n g z\": g:2, u:3, i:1, n:2, z:1.\n    # \"k t m m e g\": k:1, t:1, m:2, e:1, g:1. Output False.\n    # Why is \"g r a m l k o x d i\" (all 1) True?\n    # Why is \"k t m m e g\" (one pair) False?\n    \n    # Let's look at the length?\n    # \"o l h a k h o\" len 7 -> True\n    # \"g b o c g",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is that the string must contain at least one vowel (a, e, i, o, u)\n    # AND the last character of the string must be a vowel.\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    \n    if not s:\n        return False\n    \n    # Check if the last character is a vowel\n    if s[-1] not in vowels:\n        return False\n    \n    # Check if there is at least one vowel in the string\n    # (Since the last char is a vowel, this is technically always true if the above passes,\n    # but let's ensure the logic holds for the general case of \"contains a vowel\" + \"ends with vowel\")\n    has_vowel = any(c in vowels for c in s)\n    \n    return has_vowel and s[-1] in vowels",
+        "tokens": 198,
+        "finish": "stop",
+        "seed": 15282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.31135,
+          "near": 0.0,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = 0\n    for i, char in enumerate(s):\n        if char in vowels:\n            v_count += 1\n            # If a vowel is at an odd index (1-based, so even 0-based index)\n            # or if it's the first character (index 0), it must be followed by a consonant?\n            # Let's re-evaluate the pattern based on the data.\n            pass\n    \n    # Re-analyzing the pattern from the examples:\n    # \"o l h a k h o\" -> True (vowels at 0, 3, 6)\n    # \"g b o c g l i g\" -> False (vowels at 2, 6)\n    # \"k t m m e g\" -> False (vowel at 4)\n    # \"u f o c\" -> False (vowels at 0, 2)\n    # \"y t e q\" -> False (vowel at 2)\n    # \"p x y c t g\" -> True (no vowels)\n    # \"p p i c\" -> False (vowel at 2)\n    # \"q v i k\" -> False (vowel at 2)\n    # \"o u v y m t h\" -> True (vowels at 0, 1)\n    # \"o c y x\" -> True (vowel at 0)\n    # \"s g s o c l h o d\" -> False (vowels at 3, 7)\n    # \"x r e u z i\" -> True (vowels at 2, 3, 5)\n    # \"c g z b f d s m\" -> True (no vowels)\n    # \"c b h r a a o e f\" -> False (vowels at 4, 5, 6, 7)\n    # \"h e o g\" -> False (vowels at 1, 2)\n    # \"c b p y v\" -> True (no vowels)\n    # \"z x j e o f p j i\" -> True (vowels at 3, 4, 8)\n    # \"h v u h\" -> False (vowel at 2)\n    # \"i h l z n v s\" -> True (vowel at 0)\n    # \"q d y u f\" -> False (vowel at 3)\n    \n    # Hypothesis: The rule is about the position of vowels.\n    # Let's look at indices of vowels (0-based).",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    if not has_vowel:\n        return False\n    \n    # Check for the pattern: no three consecutive consonants\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    consecutive_consonants = 0\n    for char in s:\n        if char in consonants:\n            consecutive_consonants += 1\n            if consecutive_consonants >= 3:\n                return False\n        else:\n            consecutive_consonants = 0\n            \n    return True",
+        "tokens": 180,
+        "finish": "stop",
+        "seed": 15284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2111,
+          "near": 0.0,
+          "pairs": 273
+        }
+      }
+    ],
+    "prompt_sha256": "f1f7f22591d2d495c583a4324d51f6502b83e0886f4823b079513aebeefcaedc",
+    "input_tokens": 10153,
+    "chunk": 8192,
+    "prefill_seconds": 1.898288501193747,
+    "seconds": 98.64662851206958,
+    "peak_bytes": 56091036160
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') that is immediately followed by a consonant, and the total number of such occurrences is odd.\n\nWait, let me re-evaluate the pattern with a simpler hypothesis first, as \"odd number of vowel-consonant pairs\" is complex and might be overfitting. Let's look at the data again carefully.\n\nLet's test the hypothesis: **The string contains an odd number of vowels.**\n- `o l h a k h o`: vowels o, a, o (3) -> True. Matches.\n- `g b o c g l i g`: vowels o, i (2) -> False. Matches.\n- `k t m m e g`: vowels e (1) -> False? Wait, `k t m m e g` is False. My hypothesis fails here. 1 is odd.\n\nLet's try: **The string contains an even number of vowels?**\n- `k t m m e g`: 1 vowel -> False. Matches.\n- `o l h a k h o`: 3 vowels -> True. Fails (3 is odd).\n\nLet's try: **The string starts with a vowel?**\n- `o l h a k h o`: starts with 'o' -> True.\n- `g b o c g l i g`: starts with 'g' -> False.\n- `k t m m e g`: starts with 'k' -> False.\n- `g r a m l k o x d i`: starts with 'g' -> True. Fails.\n\nLet's try: **The string ends with a vowel?**\n- `o l h a k h o`: ends with 'o' -> True.\n- `g b o c g l i g`: ends with 'g' -> False.\n- `k t m m e g`: ends with 'g' -> False.\n- `g r a m l k o x d i`: ends with 'i' -> True.\n- `g u i n u u n g z`: ends with 'z' -> True. Fails.\n\nLet's try: **The string contains a specific letter?**\nNo, the letters vary widely.\n\nLet's try counting something else. Maybe the position of vowels?\nLet's look at `k t m m e g` (False) vs `o l h a k h o` (True).\nMaybe it's about the **number of vowels being a specific count**?\n`o l h a k h o` (3) -> True\n`g b o c g l i g` (2) -> False\n`k t m m e g` (1) -> False\n`g r a m l",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and the total count of vowels in the string is even.",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 15291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 15292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'e', 'i', 'o', 'u'} that appears exactly once in the string.\n\n*(Self-Correction/Verification during thought process: Let's double check this hypothesis against a few examples.)*\n\n*   `o l h a k h o` -> 'o' appears twice, 'a' appears once. True? Yes.\n*   `g b o c g l i g` -> 'o' once, 'i' once. True? Wait, output is False. My hypothesis is wrong. Let's re-examine.\n    *   `g b o c g l i g`: vowels are o, i. Both appear once. Output False.\n    *   `k t m m e g`: vowel 'e' appears once. Output False.\n    *   `g r a m l k o x d i`: vowels a, o, i. All appear once. Output True.\n    *   `g u i n u u n g z`: vowels u (3 times), i (1 time). Output True.\n    *   `s y k j x l c k e`: vowel e (1 time). Output True.\n    *   `o q x c l c k s f h`: vowel o (1 time). Output True.\n    *   `u f o c`: vowels u, o. Both once. Output False.\n    *   `y t e q`: vowel e (1 time). Output False.\n    *   `p p i c`: vowel i (1 time). Output False.\n    *   `q v i k`: vowel i (1 time). Output False.\n    *   `o u v y m t h`: vowels o, u. Both once. Output True.\n    *   `o c y x`: vowel o (1 time). Output True.\n    *   `s g s o c l h o d`: vowel o (2 times). Output False.\n    *   `x r e u z i`: vowels e, u, i. All once. Output True.\n    *   `c b h r a a o e f`: vowels a (2), o (1), e (1). Output False.\n    *   `h e o g`: vowels e, o. Both once. Output False.\n    *   `c b p y v`: no vowels. Output True? Wait, `c b p y v` -> True.\n        *   Wait, `c b p y v` has no vowels? c, b, p, y, v. 'y' is sometimes a vowel, but usually not in these puzzles unless specified. If 'y' is not a vowel, then no",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters and does not end with the letter 'e'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 15294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b2fe8ce77e21453b1739d5eaf40b7acb273a3e9fb51b5800c531c68273acb1a2",
+    "input_tokens": 10152,
+    "chunk": 8192,
+    "prefill_seconds": 1.804122022818774,
+    "seconds": 59.03627363382839,
+    "peak_bytes": 56091036160
+  }
+}
