@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part7-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 48,
+  "shard": "part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.022405561991036,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r14",
+  "checkpoint": "rbud2-grouped-r14-9b",
+  "selection_sha256": "b5a4a3c1926a43704ecc14554f473c794afb36ed30e62c04583d57b051217074",
+  "scoring_seconds": 76.31791579397395,
+  "winner": {
+    "mode": "code",
+    "index": 33,
+    "continuation": "\n    # Rule 1: The string must not contain three consecutive vowels (a, e, i, o, u).\n    vowels = set(\"aeiou\")\n    if any(vowels.count(c) >= 3 for c in s):\n        return False\n\n    # Rule 2: The string must not contain 'xy' as a substring.\n    if \"xy\" in s:\n        return False\n\n    # Rule 3: The string must start and end with a different character.\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n\n    return True",
+    "tokens": 134,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    # Rule 1: The string must not contain three consecutive vowels (a, e, i, o, u).\n    vowels = set(\"aeiou\")\n    if any(vowels.count(c) >= 3 for c in s):\n        return False\n\n    # Rule 2: The string must not contain 'xy' as a substring.\n    if \"xy\" in s:\n        return False\n\n    # Rule 3: The string must start and end with a different character.\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n\n    return True",
+    "slot": "\n    # Rule 1: The string must not contain three consecutive vowels (a, e, i, o, u).\n    vowels = set(\"aeiou\")\n    if any(vowels.count(c) >= 3 for c in s):\n        return False\n\n    # Rule 2: The string must not contain 'xy' as a substring.\n    if \"xy\" in s:\n        return False\n\n    # Rule 3: The string must start and end with a different character.\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n\n    return True",
+    "nll": 0.363131841023763
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 33,
+      "continuation": "\n    # Rule 1: The string must not contain three consecutive vowels (a, e, i, o, u).\n    vowels = set(\"aeiou\")\n    if any(vowels.count(c) >= 3 for c in s):\n        return False\n\n    # Rule 2: The string must not contain 'xy' as a substring.\n    if \"xy\" in s:\n        return False\n\n    # Rule 3: The string must start and end with a different character.\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n\n    return True",
+      "tokens": 134,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    # Rule 1: The string must not contain three consecutive vowels (a, e, i, o, u).\n    vowels = set(\"aeiou\")\n    if any(vowels.count(c) >= 3 for c in s):\n        return False\n\n    # Rule 2: The string must not contain 'xy' as a substring.\n    if \"xy\" in s:\n        return False\n\n    # Rule 3: The string must start and end with a different character.\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n\n    return True",
+      "slot": "\n    # Rule 1: The string must not contain three consecutive vowels (a, e, i, o, u).\n    vowels = set(\"aeiou\")\n    if any(vowels.count(c) >= 3 for c in s):\n        return False\n\n    # Rule 2: The string must not contain 'xy' as a substring.\n    if \"xy\" in s:\n        return False\n\n    # Rule 3: The string must start and end with a different character.\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n\n    return True",
+      "nll": 0.363131841023763
+    },
+    "state": {
+      "mode": "state",
+      "index": 17,
+      "continuation": " the input string contains the character 'e' in an even number of occurrences.",
+      "tokens": 16,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains the character 'e' in an even number of occurrences.",
+      "slot": "The function returns True if and only if the input string contains the character 'e' in an even number of occurrences.",
+      "nll": 0.38734181722005206
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part7-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001236
+    },
+    "selected": false
+  }
+}

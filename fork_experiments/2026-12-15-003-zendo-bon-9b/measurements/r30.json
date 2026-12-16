@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part7-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 48,
+  "shard": "part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.022405561991036,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r30",
+  "checkpoint": "rbud4k4002-grouped-r30-9b",
+  "selection_sha256": "37976f820d560f726c59659de03d27005e908685001acd9ec5ea94301251d88d",
+  "scoring_seconds": 70.32500291010365,
+  "winner": {
+    "mode": "code",
+    "index": 0,
+    "continuation": "\n    vowels = set(\"aeiouAEIOU\")\n    current_vowel_count = 0\n    current_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            current_consonant_count = 0\n            current_vowel_count += 1\n        else:\n            current_vowel_count = 0\n            current_consonant_count += 1\n            \n        if current_vowel_count >= 3 or current_consonant_count >= 3:\n            return False\n            \n    return True",
+    "tokens": 115,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = set(\"aeiouAEIOU\")\n    current_vowel_count = 0\n    current_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            current_consonant_count = 0\n            current_vowel_count += 1\n        else:\n            current_vowel_count = 0\n            current_consonant_count += 1\n            \n        if current_vowel_count >= 3 or current_consonant_count >= 3:\n            return False\n            \n    return True",
+    "slot": "\n    vowels = set(\"aeiouAEIOU\")\n    current_vowel_count = 0\n    current_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            current_consonant_count = 0\n            current_vowel_count += 1\n        else:\n            current_vowel_count = 0\n            current_consonant_count += 1\n            \n        if current_vowel_count >= 3 or current_consonant_count >= 3:\n            return False\n            \n    return True",
+    "nll": 0.3736807505289714
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 0,
+      "continuation": "\n    vowels = set(\"aeiouAEIOU\")\n    current_vowel_count = 0\n    current_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            current_consonant_count = 0\n            current_vowel_count += 1\n        else:\n            current_vowel_count = 0\n            current_consonant_count += 1\n            \n        if current_vowel_count >= 3 or current_consonant_count >= 3:\n            return False\n            \n    return True",
+      "tokens": 115,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = set(\"aeiouAEIOU\")\n    current_vowel_count = 0\n    current_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            current_consonant_count = 0\n            current_vowel_count += 1\n        else:\n            current_vowel_count = 0\n            current_consonant_count += 1\n            \n        if current_vowel_count >= 3 or current_consonant_count >= 3:\n            return False\n            \n    return True",
+      "slot": "\n    vowels = set(\"aeiouAEIOU\")\n    current_vowel_count = 0\n    current_consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            current_consonant_count = 0\n            current_vowel_count += 1\n        else:\n            current_vowel_count = 0\n            current_consonant_count += 1\n            \n        if current_vowel_count >= 3 or current_consonant_count >= 3:\n            return False\n            \n    return True",
+      "nll": 0.3736807505289714
+    },
+    "state": {
+      "mode": "state",
+      "index": 9,
+      "continuation": " the input string contains exactly one character that is not a lowercase letter.",
+      "tokens": 14,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains exactly one character that is not a lowercase letter.",
+      "slot": "The function returns True if and only if the input string contains exactly one character that is not a lowercase letter.",
+      "nll": 0.3979902466138204
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part7-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.5491,
+      "near": 0.04976303317535545,
+      "pairs": 844
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00132
+    },
+    "selected": false
+  }
+}
