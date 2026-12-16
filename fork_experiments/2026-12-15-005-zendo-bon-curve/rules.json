@@ -1,0 +1,138 @@
+{
+  "r00": {
+    "description": "anchor: contains c",
+    "code": "def follows_rule(s: str) -> bool:\n    return \"c\" in s"
+  },
+  "r01": {
+    "description": "anchor: contains c and odd length",
+    "code": "def follows_rule(s: str) -> bool:\n    return \"c\" in s and len(s) % 2 == 1"
+  },
+  "r02": {
+    "description": "anchor: even number of a",
+    "code": "def follows_rule(s: str) -> bool:\n    return s.count(\"a\") % 2 == 0"
+  },
+  "r03": {
+    "description": "anchor: first equals last",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[0] == s[-1]"
+  },
+  "r04": {
+    "description": "The string is at least 7 letters long.",
+    "code": "def follows_rule(s: str) -> bool:\n    return len(s) >= 7"
+  },
+  "r05": {
+    "description": "The first letter comes alphabetically before the last letter.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[0] < s[-1]"
+  },
+  "r06": {
+    "description": "The string starts with 'a', 'b', or 'c'.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[0] in 'abc'"
+  },
+  "r07": {
+    "description": "The string contains the letter 'a'.",
+    "code": "def follows_rule(s: str) -> bool:\n    return 'a' in s"
+  },
+  "r08": {
+    "description": "The string contains the same letter twice in a row.",
+    "code": "def follows_rule(s: str) -> bool:\n    return any(s[i] == s[i + 1] for i in range(len(s) - 1))"
+  },
+  "r09": {
+    "description": "The number of vowels in the string is odd.",
+    "code": "def follows_rule(s: str) -> bool:\n    return sum(1 for c in s if c in 'aeiou') % 2 == 1"
+  },
+  "r10": {
+    "description": "The second letter is a consonant.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[1] not in 'aeiou'"
+  },
+  "r11": {
+    "description": "The second-to-last letter is a consonant.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[-2] not in 'aeiou'"
+  },
+  "r12": {
+    "description": "The last letter is one of the last ten letters of the alphabet (q through z).",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[-1] >= 'q'"
+  },
+  "r13": {
+    "description": "The string contains at least five consonants.",
+    "code": "def follows_rule(s: str) -> bool:\n    return sum(1 for c in s if c not in 'aeiou') >= 5"
+  },
+  "r14": {
+    "description": "The string contains exactly one vowel.",
+    "code": "def follows_rule(s: str) -> bool:\n    return sum(1 for c in s if c in 'aeiou') == 1"
+  },
+  "r15": {
+    "description": "The third letter is in the first half of the alphabet (a through m).",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[2] <= 'm'"
+  },
+  "r16": {
+    "description": "The string has at least two vowels and starts with a consonant.",
+    "code": "def follows_rule(s: str) -> bool:\n    return sum(c in 'aeiou' for c in s) >= 2 and s[0] not in 'aeiou'"
+  },
+  "r17": {
+    "description": "The last letter comes strictly later in the alphabet than both the first and second letters.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[-1] > s[0] and s[-1] > s[1]"
+  },
+  "r18": {
+    "description": "The first letter comes strictly before every other letter in the alphabet.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[0] < min(s[1:])"
+  },
+  "r19": {
+    "description": "More letters come from the second half of the alphabet (n-z) than from the first half (a-m).",
+    "code": "def follows_rule(s: str) -> bool:\n    return sum(c >= 'n' for c in s) > sum(c <= 'm' for c in s)"
+  },
+  "r20": {
+    "description": "The string starts with a vowel and contains no letter 'e'.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[0] in 'aeiou' and 'e' not in s"
+  },
+  "r21": {
+    "description": "The first letter appears again somewhere later in the string.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s[0] in s[1:]"
+  },
+  "r22": {
+    "description": "The number of distinct letters is at least the length minus one.",
+    "code": "def follows_rule(s: str) -> bool:\n    return len(set(s)) >= len(s) - 1"
+  },
+  "r23": {
+    "description": "No two adjacent letters are neighbors in the alphabet.",
+    "code": "def follows_rule(s: str) -> bool:\n    return all(abs(ord(s[i]) - ord(s[i+1])) != 1 for i in range(len(s) - 1))"
+  },
+  "r24": {
+    "description": "The number of vowels is odd and the last letter is a consonant.",
+    "code": "def follows_rule(s: str) -> bool:\n    return sum(c in 'aeiou' for c in s) % 2 == 1 and s[-1] not in 'aeiou'"
+  },
+  "r25": {
+    "description": "No two adjacent letters are the same.",
+    "code": "def follows_rule(s: str) -> bool:\n    return all(s[i] != s[i+1] for i in range(len(s) - 1))"
+  },
+  "r26": {
+    "description": "The string has at least two vowels and its vowels appear in non-decreasing alphabetical order.",
+    "code": "def follows_rule(s: str) -> bool:\n    v = [c for c in s if c in 'aeiou']\n    return len(v) >= 2 and v == sorted(v)"
+  },
+  "r27": {
+    "description": "The first letter and the last letter occur the same number of times in the string.",
+    "code": "def follows_rule(s: str) -> bool:\n    return s.count(s[0]) == s.count(s[-1])"
+  },
+  "r28": {
+    "description": "The number of out-of-order letter pairs (an earlier letter alphabetically after a later one) is at most the number of in-order pairs.",
+    "code": "def follows_rule(s: str) -> bool:\n    n = len(s)\n    inv = sum(1 for i in range(n) for j in range(i + 1, n) if s[i] > s[j])\n    asc = sum(1 for i in range(n) for j in range(i + 1, n) if s[i] < s[j])\n    return inv <= asc"
+  },
+  "r29": {
+    "description": "The first half of the string (the shorter half when the length is odd) has a larger sum of alphabet positions than the second half.",
+    "code": "def follows_rule(s: str) -> bool:\n    h = len(s) // 2\n    return sum(ord(c) - 96 for c in s[:h]) > sum(ord(c) - 96 for c in s[h:])"
+  },
+  "r30": {
+    "description": "No three consecutive letters are strictly increasing alphabetically.",
+    "code": "def follows_rule(s: str) -> bool:\n    return not any(s[i] < s[i+1] < s[i+2] for i in range(len(s) - 2))"
+  },
+  "r31": {
+    "description": "More letters have a prime alphabet position than have a perfect-square alphabet position.",
+    "code": "def follows_rule(s: str) -> bool:\n    primes = {2, 3, 5, 7, 11, 13, 17, 19, 23}\n    squares = {1, 4, 9, 16, 25}\n    p = sum(1 for c in s if ord(c) - 96 in primes)\n    q = sum(1 for c in s if ord(c) - 96 in squares)\n    return p > q"
+  },
+  "r32": {
+    "description": "The alphabetical distance between the highest and lowest letters is greater than twice the string's length.",
+    "code": "def follows_rule(s: str) -> bool:\n    return ord(max(s)) - ord(min(s)) > 2 * len(s)"
+  },
+  "r33": {
+    "description": "If any letter repeats, the length must be odd; otherwise the first letter must come alphabetically before the last.",
+    "code": "def follows_rule(s: str) -> bool:\n    if len(set(s)) < len(s):\n        return len(s) % 2 == 1\n    return s[0] < s[-1]"
+  }
+}

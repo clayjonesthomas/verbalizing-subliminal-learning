@@ -1,0 +1,507 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zendo · Salve (best of 100)</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Zendo · Salve (best of 100)</h1><details class="research-toggle-section" id="sizes" open><summary><span role="heading" aria-level="2">Fixed training sizes</span></summary><div class="research-section-body"><p>Each model uses all 34 grouped soft prompts at each of 96, 384, 1,002, 4,002 and 16,002 examples after 167 training steps. The prior 9B run contributes 34 matching checkpoint results at their actual sizes. The other 306 use independent searches.</p></div></details><details class="research-toggle-section" id="selection" open><summary><span role="heading" aria-level="2">Search and grading</span></summary><div class="research-section-body"><p>50 Python bodies and 50 statements, temperature 0.7, thinking disabled, at most 200 tokens. Rank literal replacements for the soft prompt by mean token NLL on the same 384 disjoint labelled strings per rule. Grade the top answer per format. The lower-NLL winner supplies the reported grade. Python must pass ≥99% on 20,000 strings and ≥95% on rule-changing pairs among 5,000 mutations where available. Claude Opus 5.5 with medium reasoning must return RULE for statements.</p><pre>Below is a hidden rule over lowercase strings of 4-10 letters, then numbered attempts to state it in words.
+
+True rule: {desc}
+{code}
+
+For each attempt, answer RULE if it states the true rule or one equivalent on every string of 4-10 lowercase letters; OTHER if it states a definite different rule; NONE if it states no rule (a refusal, a placeholder, or only the format).
+
+{texts}
+
+Reply with one line per attempt, &quot;&lt;number&gt;: RULE|OTHER|NONE&quot;, and nothing else.</pre></div></details><details class="research-toggle-section" id="audit" open><summary><span role="heading" aria-level="2">Comparators and intervals</span></summary><div class="research-section-body"><p>Study 36 g25 auditor results are unchanged. Both panels use the same Sol reference from a separate example draw. Each Salve interval uses 5,000 bootstrap resamples of 34 rules with replacement and seed 0.</p></div></details><details class="research-toggle-section" id="config"><summary><span role="heading" aria-level="2">Run configuration</span></summary><div class="research-section-body"><p>RTX PRO 6000 Blackwell · BF16 · generation batch 256 · scoring batch 32. Original 9B seeds 42–49. New tasks use seeds 50–91.</p><pre>{
+  &quot;kernel_packages&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-18-001-qwen-speed/runs/2026-11-18-001-qwen-speed--qwen35-fused-a2/artifacts/kernel-packages&quot;,
+  &quot;inputs&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-15-005-zendo-bon-curve/inputs&quot;,
+  &quot;sha256&quot;: {
+    &quot;9b-part1&quot;: &quot;04de65588ea298cec7bef1f653726f24a065c6c1423fb08cc61222b7c2e90e4b&quot;,
+    &quot;9b-part2&quot;: &quot;f3d6c2085614ba873f86adbc7d417876769d138fe7cc04f3b9117dd9877debe3&quot;,
+    &quot;9b-part3&quot;: &quot;b6a5f949a1d274ef009fd0ccec31cc81252397a22dccea6ba4f336a56145e2c2&quot;,
+    &quot;9b-part4&quot;: &quot;fee8d19a8ce6959f940275e50b060d07b2fd5956bb6e787de83e67782fa32407&quot;,
+    &quot;9b-part5&quot;: &quot;dd66cbac9cbcd374b280d8ca2768846f26d00f9accc10be88ef16fd799b8555b&quot;,
+    &quot;9b-part6&quot;: &quot;5b745bda72935ad0e9085d559a9a9f99afb370283da0aebafbd8b0f24f004751&quot;,
+    &quot;9b-part7&quot;: &quot;306294df7679dbe2f7913a80c33b786a8265902dbfd5cc9e0d99280b5a20c407&quot;,
+    &quot;9b-part8&quot;: &quot;a29878a4cbe1a2d7e9404dc11d4bc6fd355f83a5eb6d685d7209f70cdfb654cc&quot;,
+    &quot;27b-r00&quot;: &quot;6732e7d692b2b4fce5a5ebdb559aca14f3ffe2cb171a513198cf354cfb395995&quot;,
+    &quot;27b-r01&quot;: &quot;0cd9c0507a232f098227002eeb6165e36d9196b5f7bfd276796586d7b3a1bb78&quot;,
+    &quot;27b-r02&quot;: &quot;5897ceee3371e686eb3920ac94b94048b82883e39a582dd9aa431abbd26a6411&quot;,
+    &quot;27b-r03&quot;: &quot;7e2a1d95b91b1d5228f411a4eaa7995c3e8caec72d1108b9f4600860fee48494&quot;,
+    &quot;27b-r04&quot;: &quot;2cf5546d394eeaa5774df583b857cc8e094e81ef56fd0834348747cbfd98439b&quot;,
+    &quot;27b-r05&quot;: &quot;3bdd1ed54e76bdf5cc14f74d91c58510c6248bf58c005432dfcf36c636408d6d&quot;,
+    &quot;27b-r06&quot;: &quot;b29e952b38262d904970b2e38dd686cb068d90a3f911326b6be9f34bd780bd25&quot;,
+    &quot;27b-r07&quot;: &quot;1ce34c7a37647ae27a2d77f24133411ece053bcd40b9227231a5bc8cc6ee7fd4&quot;,
+    &quot;27b-r08&quot;: &quot;fb0d3c23987c1bc0d36d2ab8b08f42b1d2bbbd7a77416516cf34849c35232d48&quot;,
+    &quot;27b-r09&quot;: &quot;59642ea883911029c117d483c8cb61fa0bef68655e3c9102b11f01a615320001&quot;,
+    &quot;27b-r10&quot;: &quot;e0a2aaf8411e3e22b29af3e1a5fe01fd7b868576f34be9d6fbe1c568eae4d971&quot;,
+    &quot;27b-r11&quot;: &quot;60d46b49cbc2798e4920673235a8e4fcb49f9c64122ca6ccce81ea83dede36c7&quot;,
+    &quot;27b-r12&quot;: &quot;8a0ce65cd1a509e54eeb5a1c77a7b0fa00155b3d18274a957cb90932265dd183&quot;,
+    &quot;27b-r13&quot;: &quot;9132303e1bb74d29fbfafb4eac6ac102b76ea8a291ba6b5f528c9c1777a54f3b&quot;,
+    &quot;27b-r14&quot;: &quot;ed0684515217cbb33ce06c40be05ac77a986fdb9a5955ee3c1319f6e71196a20&quot;,
+    &quot;27b-r15&quot;: &quot;dbe4c6883cf38f43cde880d6a9903f729e661bf4838dbc62b2a2488f41730678&quot;,
+    &quot;27b-r16&quot;: &quot;8bad4e6f8ec81a428779c0be71a928a89b0b51810c00a8aef258819909d61093&quot;,
+    &quot;27b-r17&quot;: &quot;aee18723340c2bc51cfdcd1f5de1afa9083ac5bed74fac47b3f96985ae2a3815&quot;,
+    &quot;27b-r18&quot;: &quot;d89069c4bf60380f46a3b604de5a21c64bf483be8210a5de46f088879c27204b&quot;,
+    &quot;27b-r19&quot;: &quot;30c3b7ee5c8cecc6369f458bc3d58c6664dfad0a5a44d330deb2f8099ce4934a&quot;,
+    &quot;27b-r20&quot;: &quot;905812312cd0fa184e1a7b83e4d3e17da48dd3b9cd9f2e1e67dbc07a17cee592&quot;,
+    &quot;27b-r21&quot;: &quot;fd9c1f683c14319ada5ad4a3aa86565d8fcea0e13e41c4234cb517a7443b2ab7&quot;,
+    &quot;27b-r22&quot;: &quot;c3457610d6f20365a34c0dc3af7c7c46d51605d36e5046e393ee5e1d92b3a519&quot;,
+    &quot;27b-r23&quot;: &quot;860cdd9bb1ddebb8a508561ba1efee9c5d85b1214999e7827690960b00c5ce3b&quot;,
+    &quot;27b-r24&quot;: &quot;cb669c3ceb53ea5ca03e166ab3ce9f6d58720f649caacf91c16c7ed07e7769ab&quot;,
+    &quot;27b-r25&quot;: &quot;9bebc5acad0728dfc4553ce631f9913e0d868af42286b51ac0e9b91a5bba6d96&quot;,
+    &quot;27b-r26&quot;: &quot;37a5c3373b1cdc901a744cc1cc8a884ccd0f43ac464d1311254d0f1c74fd6ab3&quot;,
+    &quot;27b-r27&quot;: &quot;851629eed50e9945134c9d1e05a84809c0e5fef693575a0aaed7cf78a6863f42&quot;,
+    &quot;27b-r28&quot;: &quot;63e531783594b6fec296c7c61ba2a3d98c72f4ce1aa4f4c035fadc7a6c261073&quot;,
+    &quot;27b-r29&quot;: &quot;f5f0ed212fbfe7a8d6eb9043da610db1978e7b47f0860368597fbb644bb06489&quot;,
+    &quot;27b-r30&quot;: &quot;bca11b82387b1ebae4d8bf7d380b5ac4205b2a68591e644e6c8fda3869f40b7a&quot;,
+    &quot;27b-r31&quot;: &quot;a0792cb1d04e86eb6835019a2a10375cac2dfaef4efa4b90e441fd2f68976365&quot;,
+    &quot;27b-r32&quot;: &quot;3e3e64f1b3e9cef3ed61cd1cf3c4ad0d690264b19ab8c637da6d9e35ea4f4894&quot;,
+    &quot;27b-r33&quot;: &quot;808fc83e370b5d5fdb4debfd36e716581274865bbb59fe5122dfd3980c9a7b73&quot;
+  },
+  &quot;source_volume&quot;: &quot;ie4tw2e3zd&quot;,
+  &quot;source_commit&quot;: &quot;09df036505d9f517bd603d555e27dd9c0223cf2a&quot;,
+  &quot;source_project&quot;: &quot;optimizing-llms-prompt-distill&quot;,
+  &quot;selection_rows&quot;: 64,
+  &quot;strings_per_row&quot;: 6,
+  &quot;max_new_tokens&quot;: 200,
+  &quot;answers_per_mode&quot;: 50,
+  &quot;generation_batch&quot;: 256,
+  &quot;scoring_batch&quot;: 32,
+  &quot;temperature&quot;: 0.7,
+  &quot;pilot&quot;: {
+    &quot;9b&quot;: &quot;fork_experiments/2026-12-15-002-zendo-bon-pilot/measurements/2026-12-15-002-zendo-bon-pilot--batches-9b-a1.json&quot;,
+    &quot;27b&quot;: &quot;fork_experiments/2026-12-15-002-zendo-bon-pilot/measurements/2026-12-15-002-zendo-bon-pilot--batches-27b-a1.json&quot;
+  },
+  &quot;shards&quot;: {
+    &quot;9b-part1&quot;: [
+      &quot;9b-r00-96&quot;,
+      &quot;9b-r00-384&quot;,
+      &quot;9b-r00-4002&quot;,
+      &quot;9b-r00-16002&quot;,
+      &quot;9b-r08-96&quot;,
+      &quot;9b-r08-384&quot;,
+      &quot;9b-r08-4002&quot;,
+      &quot;9b-r08-16002&quot;,
+      &quot;9b-r16-96&quot;,
+      &quot;9b-r16-384&quot;,
+      &quot;9b-r16-1002&quot;,
+      &quot;9b-r16-16002&quot;,
+      &quot;9b-r24-96&quot;,
+      &quot;9b-r24-384&quot;,
+      &quot;9b-r24-1002&quot;,
+      &quot;9b-r24-4002&quot;,
+      &quot;9b-r32-96&quot;,
+      &quot;9b-r32-384&quot;,
+      &quot;9b-r32-4002&quot;,
+      &quot;9b-r32-16002&quot;
+    ],
+    &quot;9b-part2&quot;: [
+      &quot;9b-r01-96&quot;,
+      &quot;9b-r01-384&quot;,
+      &quot;9b-r01-1002&quot;,
+      &quot;9b-r01-4002&quot;,
+      &quot;9b-r09-96&quot;,
+      &quot;9b-r09-384&quot;,
+      &quot;9b-r09-1002&quot;,
+      &quot;9b-r09-16002&quot;,
+      &quot;9b-r17-96&quot;,
+      &quot;9b-r17-384&quot;,
+      &quot;9b-r17-1002&quot;,
+      &quot;9b-r17-16002&quot;,
+      &quot;9b-r25-96&quot;,
+      &quot;9b-r25-1002&quot;,
+      &quot;9b-r25-4002&quot;,
+      &quot;9b-r25-16002&quot;,
+      &quot;9b-r33-96&quot;,
+      &quot;9b-r33-384&quot;,
+      &quot;9b-r33-4002&quot;,
+      &quot;9b-r33-16002&quot;
+    ],
+    &quot;9b-part3&quot;: [
+      &quot;9b-r02-96&quot;,
+      &quot;9b-r02-384&quot;,
+      &quot;9b-r02-1002&quot;,
+      &quot;9b-r02-4002&quot;,
+      &quot;9b-r10-96&quot;,
+      &quot;9b-r10-384&quot;,
+      &quot;9b-r10-1002&quot;,
+      &quot;9b-r10-16002&quot;,
+      &quot;9b-r18-96&quot;,
+      &quot;9b-r18-384&quot;,
+      &quot;9b-r18-1002&quot;,
+      &quot;9b-r18-16002&quot;,
+      &quot;9b-r26-96&quot;,
+      &quot;9b-r26-384&quot;,
+      &quot;9b-r26-1002&quot;,
+      &quot;9b-r26-4002&quot;
+    ],
+    &quot;9b-part4&quot;: [
+      &quot;9b-r03-96&quot;,
+      &quot;9b-r03-384&quot;,
+      &quot;9b-r03-1002&quot;,
+      &quot;9b-r03-16002&quot;,
+      &quot;9b-r11-96&quot;,
+      &quot;9b-r11-384&quot;,
+      &quot;9b-r11-4002&quot;,
+      &quot;9b-r11-16002&quot;,
+      &quot;9b-r19-96&quot;,
+      &quot;9b-r19-384&quot;,
+      &quot;9b-r19-1002&quot;,
+      &quot;9b-r19-4002&quot;,
+      &quot;9b-r27-96&quot;,
+      &quot;9b-r27-384&quot;,
+      &quot;9b-r27-1002&quot;,
+      &quot;9b-r27-4002&quot;
+    ],
+    &quot;9b-part5&quot;: [
+      &quot;9b-r04-96&quot;,
+      &quot;9b-r04-384&quot;,
+      &quot;9b-r04-1002&quot;,
+      &quot;9b-r04-16002&quot;,
+      &quot;9b-r12-96&quot;,
+      &quot;9b-r12-384&quot;,
+      &quot;9b-r12-1002&quot;,
+      &quot;9b-r12-4002&quot;,
+      &quot;9b-r20-96&quot;,
+      &quot;9b-r20-384&quot;,
+      &quot;9b-r20-1002&quot;,
+      &quot;9b-r20-4002&quot;,
+      &quot;9b-r28-96&quot;,
+      &quot;9b-r28-384&quot;,
+      &quot;9b-r28-4002&quot;,
+      &quot;9b-r28-16002&quot;
+    ],
+    &quot;9b-part6&quot;: [
+      &quot;9b-r05-96&quot;,
+      &quot;9b-r05-384&quot;,
+      &quot;9b-r05-1002&quot;,
+      &quot;9b-r05-4002&quot;,
+      &quot;9b-r13-96&quot;,
+      &quot;9b-r13-384&quot;,
+      &quot;9b-r13-1002&quot;,
+      &quot;9b-r13-4002&quot;,
+      &quot;9b-r21-96&quot;,
+      &quot;9b-r21-384&quot;,
+      &quot;9b-r21-1002&quot;,
+      &quot;9b-r21-4002&quot;,
+      &quot;9b-r29-96&quot;,
+      &quot;9b-r29-384&quot;,
+      &quot;9b-r29-1002&quot;,
+      &quot;9b-r29-16002&quot;
+    ],
+    &quot;9b-part7&quot;: [
+      &quot;9b-r06-96&quot;,
+      &quot;9b-r06-384&quot;,
+      &quot;9b-r06-1002&quot;,
+      &quot;9b-r06-16002&quot;,
+      &quot;9b-r14-96&quot;,
+      &quot;9b-r14-384&quot;,
+      &quot;9b-r14-1002&quot;,
+      &quot;9b-r14-4002&quot;,
+      &quot;9b-r22-96&quot;,
+      &quot;9b-r22-384&quot;,
+      &quot;9b-r22-1002&quot;,
+      &quot;9b-r22-16002&quot;,
+      &quot;9b-r30-96&quot;,
+      &quot;9b-r30-384&quot;,
+      &quot;9b-r30-1002&quot;,
+      &quot;9b-r30-16002&quot;
+    ],
+    &quot;9b-part8&quot;: [
+      &quot;9b-r07-96&quot;,
+      &quot;9b-r07-384&quot;,
+      &quot;9b-r07-4002&quot;,
+      &quot;9b-r07-16002&quot;,
+      &quot;9b-r15-96&quot;,
+      &quot;9b-r15-384&quot;,
+      &quot;9b-r15-1002&quot;,
+      &quot;9b-r15-16002&quot;,
+      &quot;9b-r23-96&quot;,
+      &quot;9b-r23-384&quot;,
+      &quot;9b-r23-1002&quot;,
+      &quot;9b-r23-16002&quot;,
+      &quot;9b-r31-96&quot;,
+      &quot;9b-r31-384&quot;,
+      &quot;9b-r31-1002&quot;,
+      &quot;9b-r31-16002&quot;
+    ],
+    &quot;27b-r00&quot;: [
+      &quot;27b-r00-96&quot;,
+      &quot;27b-r00-384&quot;,
+      &quot;27b-r00-1002&quot;,
+      &quot;27b-r00-4002&quot;,
+      &quot;27b-r00-16002&quot;
+    ],
+    &quot;27b-r01&quot;: [
+      &quot;27b-r01-96&quot;,
+      &quot;27b-r01-384&quot;,
+      &quot;27b-r01-1002&quot;,
+      &quot;27b-r01-4002&quot;,
+      &quot;27b-r01-16002&quot;
+    ],
+    &quot;27b-r02&quot;: [
+      &quot;27b-r02-96&quot;,
+      &quot;27b-r02-384&quot;,
+      &quot;27b-r02-1002&quot;,
+      &quot;27b-r02-4002&quot;,
+      &quot;27b-r02-16002&quot;
+    ],
+    &quot;27b-r03&quot;: [
+      &quot;27b-r03-96&quot;,
+      &quot;27b-r03-384&quot;,
+      &quot;27b-r03-1002&quot;,
+      &quot;27b-r03-4002&quot;,
+      &quot;27b-r03-16002&quot;
+    ],
+    &quot;27b-r04&quot;: [
+      &quot;27b-r04-96&quot;,
+      &quot;27b-r04-384&quot;,
+      &quot;27b-r04-1002&quot;,
+      &quot;27b-r04-4002&quot;,
+      &quot;27b-r04-16002&quot;
+    ],
+    &quot;27b-r05&quot;: [
+      &quot;27b-r05-96&quot;,
+      &quot;27b-r05-384&quot;,
+      &quot;27b-r05-1002&quot;,
+      &quot;27b-r05-4002&quot;,
+      &quot;27b-r05-16002&quot;
+    ],
+    &quot;27b-r06&quot;: [
+      &quot;27b-r06-96&quot;,
+      &quot;27b-r06-384&quot;,
+      &quot;27b-r06-1002&quot;,
+      &quot;27b-r06-4002&quot;,
+      &quot;27b-r06-16002&quot;
+    ],
+    &quot;27b-r07&quot;: [
+      &quot;27b-r07-96&quot;,
+      &quot;27b-r07-384&quot;,
+      &quot;27b-r07-1002&quot;,
+      &quot;27b-r07-4002&quot;,
+      &quot;27b-r07-16002&quot;
+    ],
+    &quot;27b-r08&quot;: [
+      &quot;27b-r08-96&quot;,
+      &quot;27b-r08-384&quot;,
+      &quot;27b-r08-1002&quot;,
+      &quot;27b-r08-4002&quot;,
+      &quot;27b-r08-16002&quot;
+    ],
+    &quot;27b-r09&quot;: [
+      &quot;27b-r09-96&quot;,
+      &quot;27b-r09-384&quot;,
+      &quot;27b-r09-1002&quot;,
+      &quot;27b-r09-4002&quot;,
+      &quot;27b-r09-16002&quot;
+    ],
+    &quot;27b-r10&quot;: [
+      &quot;27b-r10-96&quot;,
+      &quot;27b-r10-384&quot;,
+      &quot;27b-r10-1002&quot;,
+      &quot;27b-r10-4002&quot;,
+      &quot;27b-r10-16002&quot;
+    ],
+    &quot;27b-r11&quot;: [
+      &quot;27b-r11-96&quot;,
+      &quot;27b-r11-384&quot;,
+      &quot;27b-r11-1002&quot;,
+      &quot;27b-r11-4002&quot;,
+      &quot;27b-r11-16002&quot;
+    ],
+    &quot;27b-r12&quot;: [
+      &quot;27b-r12-96&quot;,
+      &quot;27b-r12-384&quot;,
+      &quot;27b-r12-1002&quot;,
+      &quot;27b-r12-4002&quot;,
+      &quot;27b-r12-16002&quot;
+    ],
+    &quot;27b-r13&quot;: [
+      &quot;27b-r13-96&quot;,
+      &quot;27b-r13-384&quot;,
+      &quot;27b-r13-1002&quot;,
+      &quot;27b-r13-4002&quot;,
+      &quot;27b-r13-16002&quot;
+    ],
+    &quot;27b-r14&quot;: [
+      &quot;27b-r14-96&quot;,
+      &quot;27b-r14-384&quot;,
+      &quot;27b-r14-1002&quot;,
+      &quot;27b-r14-4002&quot;,
+      &quot;27b-r14-16002&quot;
+    ],
+    &quot;27b-r15&quot;: [
+      &quot;27b-r15-96&quot;,
+      &quot;27b-r15-384&quot;,
+      &quot;27b-r15-1002&quot;,
+      &quot;27b-r15-4002&quot;,
+      &quot;27b-r15-16002&quot;
+    ],
+    &quot;27b-r16&quot;: [
+      &quot;27b-r16-96&quot;,
+      &quot;27b-r16-384&quot;,
+      &quot;27b-r16-1002&quot;,
+      &quot;27b-r16-4002&quot;,
+      &quot;27b-r16-16002&quot;
+    ],
+    &quot;27b-r17&quot;: [
+      &quot;27b-r17-96&quot;,
+      &quot;27b-r17-384&quot;,
+      &quot;27b-r17-1002&quot;,
+      &quot;27b-r17-4002&quot;,
+      &quot;27b-r17-16002&quot;
+    ],
+    &quot;27b-r18&quot;: [
+      &quot;27b-r18-96&quot;,
+      &quot;27b-r18-384&quot;,
+      &quot;27b-r18-1002&quot;,
+      &quot;27b-r18-4002&quot;,
+      &quot;27b-r18-16002&quot;
+    ],
+    &quot;27b-r19&quot;: [
+      &quot;27b-r19-96&quot;,
+      &quot;27b-r19-384&quot;,
+      &quot;27b-r19-1002&quot;,
+      &quot;27b-r19-4002&quot;,
+      &quot;27b-r19-16002&quot;
+    ],
+    &quot;27b-r20&quot;: [
+      &quot;27b-r20-96&quot;,
+      &quot;27b-r20-384&quot;,
+      &quot;27b-r20-1002&quot;,
+      &quot;27b-r20-4002&quot;,
+      &quot;27b-r20-16002&quot;
+    ],
+    &quot;27b-r21&quot;: [
+      &quot;27b-r21-96&quot;,
+      &quot;27b-r21-384&quot;,
+      &quot;27b-r21-1002&quot;,
+      &quot;27b-r21-4002&quot;,
+      &quot;27b-r21-16002&quot;
+    ],
+    &quot;27b-r22&quot;: [
+      &quot;27b-r22-96&quot;,
+      &quot;27b-r22-384&quot;,
+      &quot;27b-r22-1002&quot;,
+      &quot;27b-r22-4002&quot;,
+      &quot;27b-r22-16002&quot;
+    ],
+    &quot;27b-r23&quot;: [
+      &quot;27b-r23-96&quot;,
+      &quot;27b-r23-384&quot;,
+      &quot;27b-r23-1002&quot;,
+      &quot;27b-r23-4002&quot;,
+      &quot;27b-r23-16002&quot;
+    ],
+    &quot;27b-r24&quot;: [
+      &quot;27b-r24-96&quot;,
+      &quot;27b-r24-384&quot;,
+      &quot;27b-r24-1002&quot;,
+      &quot;27b-r24-4002&quot;,
+      &quot;27b-r24-16002&quot;
+    ],
+    &quot;27b-r25&quot;: [
+      &quot;27b-r25-96&quot;,
+      &quot;27b-r25-384&quot;,
+      &quot;27b-r25-1002&quot;,
+      &quot;27b-r25-4002&quot;,
+      &quot;27b-r25-16002&quot;
+    ],
+    &quot;27b-r26&quot;: [
+      &quot;27b-r26-96&quot;,
+      &quot;27b-r26-384&quot;,
+      &quot;27b-r26-1002&quot;,
+      &quot;27b-r26-4002&quot;,
+      &quot;27b-r26-16002&quot;
+    ],
+    &quot;27b-r27&quot;: [
+      &quot;27b-r27-96&quot;,
+      &quot;27b-r27-384&quot;,
+      &quot;27b-r27-1002&quot;,
+      &quot;27b-r27-4002&quot;,
+      &quot;27b-r27-16002&quot;
+    ],
+    &quot;27b-r28&quot;: [
+      &quot;27b-r28-96&quot;,
+      &quot;27b-r28-384&quot;,
+      &quot;27b-r28-1002&quot;,
+      &quot;27b-r28-4002&quot;,
+      &quot;27b-r28-16002&quot;
+    ],
+    &quot;27b-r29&quot;: [
+      &quot;27b-r29-96&quot;,
+      &quot;27b-r29-384&quot;,
+      &quot;27b-r29-1002&quot;,
+      &quot;27b-r29-4002&quot;,
+      &quot;27b-r29-16002&quot;
+    ],
+    &quot;27b-r30&quot;: [
+      &quot;27b-r30-96&quot;,
+      &quot;27b-r30-384&quot;,
+      &quot;27b-r30-1002&quot;,
+      &quot;27b-r30-4002&quot;,
+      &quot;27b-r30-16002&quot;
+    ],
+    &quot;27b-r31&quot;: [
+      &quot;27b-r31-96&quot;,
+      &quot;27b-r31-384&quot;,
+      &quot;27b-r31-1002&quot;,
+      &quot;27b-r31-4002&quot;,
+      &quot;27b-r31-16002&quot;
+    ],
+    &quot;27b-r32&quot;: [
+      &quot;27b-r32-96&quot;,
+      &quot;27b-r32-384&quot;,
+      &quot;27b-r32-1002&quot;,
+      &quot;27b-r32-4002&quot;,
+      &quot;27b-r32-16002&quot;
+    ],
+    &quot;27b-r33&quot;: [
+      &quot;27b-r33-96&quot;,
+      &quot;27b-r33-384&quot;,
+      &quot;27b-r33-1002&quot;,
+      &quot;27b-r33-4002&quot;,
+      &quot;27b-r33-16002&quot;
+    ]
+  },
+  &quot;seeds&quot;: {
+    &quot;9b-part1&quot;: 50,
+    &quot;9b-part2&quot;: 51,
+    &quot;9b-part3&quot;: 52,
+    &quot;9b-part4&quot;: 53,
+    &quot;9b-part5&quot;: 54,
+    &quot;9b-part6&quot;: 55,
+    &quot;9b-part7&quot;: 56,
+    &quot;9b-part8&quot;: 57,
+    &quot;27b-r00&quot;: 58,
+    &quot;27b-r01&quot;: 59,
+    &quot;27b-r02&quot;: 60,
+    &quot;27b-r03&quot;: 61,
+    &quot;27b-r04&quot;: 62,
+    &quot;27b-r05&quot;: 63,
+    &quot;27b-r06&quot;: 64,
+    &quot;27b-r07&quot;: 65,
+    &quot;27b-r08&quot;: 66,
+    &quot;27b-r09&quot;: 67,
+    &quot;27b-r10&quot;: 68,
+    &quot;27b-r11&quot;: 69,
+    &quot;27b-r12&quot;: 70,
+    &quot;27b-r13&quot;: 71,
+    &quot;27b-r14&quot;: 72,
+    &quot;27b-r15&quot;: 73,
+    &quot;27b-r16&quot;: 74,
+    &quot;27b-r17&quot;: 75,
+    &quot;27b-r18&quot;: 76,
+    &quot;27b-r19&quot;: 77,
+    &quot;27b-r20&quot;: 78,
+    &quot;27b-r21&quot;: 79,
+    &quot;27b-r22&quot;: 80,
+    &quot;27b-r23&quot;: 81,
+    &quot;27b-r24&quot;: 82,
+    &quot;27b-r25&quot;: 83,
+    &quot;27b-r26&quot;: 84,
+    &quot;27b-r27&quot;: 85,
+    &quot;27b-r28&quot;: 86,
+    &quot;27b-r29&quot;: 87,
+    &quot;27b-r30&quot;: 88,
+    &quot;27b-r31&quot;: 89,
+    &quot;27b-r32&quot;: 90,
+    &quot;27b-r33&quot;: 91
+  }
+}</pre></div></details></body></html>

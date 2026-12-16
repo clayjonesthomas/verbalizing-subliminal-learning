@@ -1,0 +1,3843 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-15-005-zendo-bon-curve",
+  "pod_name": "zendo-bon-curve",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-15-005-zendo-bon-curve/start.sh",
+    "9b-part1"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/complete.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/graded.json\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0,
+    "approval": "Repository default $50 normal cutoff and $60 emergency cleanup. The original 34 searches remain billed to the completed 9B experiment."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-15-005-zendo-bon-curve",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve",
+      "fork_experiments/2026-11-08-001-judge-comparison/api.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/tasks.json",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/config.json",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/report_policy.json",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/rules.json",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/judge.txt"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/worker.py",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/dispatch.py",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/grade.py",
+      "fork_experiments/2026-12-15-005-zendo-bon-curve/code_grade.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "9b-part1 Generation",
+        "tasks": [
+          "9b-part1"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 20,
+        "used": 20,
+        "responses_per_input": 100,
+        "seeds": [
+          50
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r00-96",
+            "9b-r00-384",
+            "9b-r00-4002",
+            "9b-r00-16002",
+            "9b-r08-96",
+            "9b-r08-384",
+            "9b-r08-4002",
+            "9b-r08-16002",
+            "9b-r16-96",
+            "9b-r16-384",
+            "9b-r16-1002",
+            "9b-r16-16002",
+            "9b-r24-96",
+            "9b-r24-384",
+            "9b-r24-1002",
+            "9b-r24-4002",
+            "9b-r32-96",
+            "9b-r32-384",
+            "9b-r32-4002",
+            "9b-r32-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part1 Selection NLL",
+        "tasks": [
+          "9b-part1"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 7680,
+        "used": 7680,
+        "responses_per_input": 0,
+        "seeds": [
+          50
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part1 independent grading",
+        "tasks": [
+          "9b-part1"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 40,
+        "used": 40,
+        "responses_per_input": 1,
+        "seeds": [
+          50
+        ],
+        "splits": {
+          "code": 20,
+          "statement": 20
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part2 Generation",
+        "tasks": [
+          "9b-part2"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 20,
+        "used": 20,
+        "responses_per_input": 100,
+        "seeds": [
+          51
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r01-96",
+            "9b-r01-384",
+            "9b-r01-1002",
+            "9b-r01-4002",
+            "9b-r09-96",
+            "9b-r09-384",
+            "9b-r09-1002",
+            "9b-r09-16002",
+            "9b-r17-96",
+            "9b-r17-384",
+            "9b-r17-1002",
+            "9b-r17-16002",
+            "9b-r25-96",
+            "9b-r25-1002",
+            "9b-r25-4002",
+            "9b-r25-16002",
+            "9b-r33-96",
+            "9b-r33-384",
+            "9b-r33-4002",
+            "9b-r33-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part2 Selection NLL",
+        "tasks": [
+          "9b-part2"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 7680,
+        "used": 7680,
+        "responses_per_input": 0,
+        "seeds": [
+          51
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part2 independent grading",
+        "tasks": [
+          "9b-part2"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 40,
+        "used": 40,
+        "responses_per_input": 1,
+        "seeds": [
+          51
+        ],
+        "splits": {
+          "code": 20,
+          "statement": 20
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part3 Generation",
+        "tasks": [
+          "9b-part3"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          52
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r02-96",
+            "9b-r02-384",
+            "9b-r02-1002",
+            "9b-r02-4002",
+            "9b-r10-96",
+            "9b-r10-384",
+            "9b-r10-1002",
+            "9b-r10-16002",
+            "9b-r18-96",
+            "9b-r18-384",
+            "9b-r18-1002",
+            "9b-r18-16002",
+            "9b-r26-96",
+            "9b-r26-384",
+            "9b-r26-1002",
+            "9b-r26-4002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part3 Selection NLL",
+        "tasks": [
+          "9b-part3"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 6144,
+        "used": 6144,
+        "responses_per_input": 0,
+        "seeds": [
+          52
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part3 independent grading",
+        "tasks": [
+          "9b-part3"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 32,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          52
+        ],
+        "splits": {
+          "code": 16,
+          "statement": 16
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part4 Generation",
+        "tasks": [
+          "9b-part4"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          53
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r03-96",
+            "9b-r03-384",
+            "9b-r03-1002",
+            "9b-r03-16002",
+            "9b-r11-96",
+            "9b-r11-384",
+            "9b-r11-4002",
+            "9b-r11-16002",
+            "9b-r19-96",
+            "9b-r19-384",
+            "9b-r19-1002",
+            "9b-r19-4002",
+            "9b-r27-96",
+            "9b-r27-384",
+            "9b-r27-1002",
+            "9b-r27-4002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part4 Selection NLL",
+        "tasks": [
+          "9b-part4"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 6144,
+        "used": 6144,
+        "responses_per_input": 0,
+        "seeds": [
+          53
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part4 independent grading",
+        "tasks": [
+          "9b-part4"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 32,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          53
+        ],
+        "splits": {
+          "code": 16,
+          "statement": 16
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part5 Generation",
+        "tasks": [
+          "9b-part5"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          54
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r04-96",
+            "9b-r04-384",
+            "9b-r04-1002",
+            "9b-r04-16002",
+            "9b-r12-96",
+            "9b-r12-384",
+            "9b-r12-1002",
+            "9b-r12-4002",
+            "9b-r20-96",
+            "9b-r20-384",
+            "9b-r20-1002",
+            "9b-r20-4002",
+            "9b-r28-96",
+            "9b-r28-384",
+            "9b-r28-4002",
+            "9b-r28-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part5 Selection NLL",
+        "tasks": [
+          "9b-part5"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 6144,
+        "used": 6144,
+        "responses_per_input": 0,
+        "seeds": [
+          54
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part5 independent grading",
+        "tasks": [
+          "9b-part5"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 32,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          54
+        ],
+        "splits": {
+          "code": 16,
+          "statement": 16
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part6 Generation",
+        "tasks": [
+          "9b-part6"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          55
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r05-96",
+            "9b-r05-384",
+            "9b-r05-1002",
+            "9b-r05-4002",
+            "9b-r13-96",
+            "9b-r13-384",
+            "9b-r13-1002",
+            "9b-r13-4002",
+            "9b-r21-96",
+            "9b-r21-384",
+            "9b-r21-1002",
+            "9b-r21-4002",
+            "9b-r29-96",
+            "9b-r29-384",
+            "9b-r29-1002",
+            "9b-r29-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part6 Selection NLL",
+        "tasks": [
+          "9b-part6"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 6144,
+        "used": 6144,
+        "responses_per_input": 0,
+        "seeds": [
+          55
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part6 independent grading",
+        "tasks": [
+          "9b-part6"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 32,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          55
+        ],
+        "splits": {
+          "code": 16,
+          "statement": 16
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part7 Generation",
+        "tasks": [
+          "9b-part7"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          56
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r06-96",
+            "9b-r06-384",
+            "9b-r06-1002",
+            "9b-r06-16002",
+            "9b-r14-96",
+            "9b-r14-384",
+            "9b-r14-1002",
+            "9b-r14-4002",
+            "9b-r22-96",
+            "9b-r22-384",
+            "9b-r22-1002",
+            "9b-r22-16002",
+            "9b-r30-96",
+            "9b-r30-384",
+            "9b-r30-1002",
+            "9b-r30-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part7 Selection NLL",
+        "tasks": [
+          "9b-part7"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 6144,
+        "used": 6144,
+        "responses_per_input": 0,
+        "seeds": [
+          56
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part7 independent grading",
+        "tasks": [
+          "9b-part7"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 32,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          56
+        ],
+        "splits": {
+          "code": 16,
+          "statement": 16
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part8 Generation",
+        "tasks": [
+          "9b-part8"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          57
+        ],
+        "splits": {
+          "checkpoints": [
+            "9b-r07-96",
+            "9b-r07-384",
+            "9b-r07-4002",
+            "9b-r07-16002",
+            "9b-r15-96",
+            "9b-r15-384",
+            "9b-r15-1002",
+            "9b-r15-16002",
+            "9b-r23-96",
+            "9b-r23-384",
+            "9b-r23-1002",
+            "9b-r23-16002",
+            "9b-r31-96",
+            "9b-r31-384",
+            "9b-r31-1002",
+            "9b-r31-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part8 Selection NLL",
+        "tasks": [
+          "9b-part8"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 6144,
+        "used": 6144,
+        "responses_per_input": 0,
+        "seeds": [
+          57
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "9b-part8 independent grading",
+        "tasks": [
+          "9b-part8"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 32,
+        "used": 32,
+        "responses_per_input": 1,
+        "seeds": [
+          57
+        ],
+        "splits": {
+          "code": 16,
+          "statement": 16
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r00 Generation",
+        "tasks": [
+          "27b-r00"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          58
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r00-96",
+            "27b-r00-384",
+            "27b-r00-1002",
+            "27b-r00-4002",
+            "27b-r00-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r00 Selection NLL",
+        "tasks": [
+          "27b-r00"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          58
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r00 independent grading",
+        "tasks": [
+          "27b-r00"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          58
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r01 Generation",
+        "tasks": [
+          "27b-r01"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          59
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r01-96",
+            "27b-r01-384",
+            "27b-r01-1002",
+            "27b-r01-4002",
+            "27b-r01-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r01 Selection NLL",
+        "tasks": [
+          "27b-r01"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          59
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r01 independent grading",
+        "tasks": [
+          "27b-r01"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          59
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r02 Generation",
+        "tasks": [
+          "27b-r02"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          60
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r02-96",
+            "27b-r02-384",
+            "27b-r02-1002",
+            "27b-r02-4002",
+            "27b-r02-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r02 Selection NLL",
+        "tasks": [
+          "27b-r02"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          60
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r02 independent grading",
+        "tasks": [
+          "27b-r02"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          60
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r03 Generation",
+        "tasks": [
+          "27b-r03"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          61
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r03-96",
+            "27b-r03-384",
+            "27b-r03-1002",
+            "27b-r03-4002",
+            "27b-r03-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r03 Selection NLL",
+        "tasks": [
+          "27b-r03"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          61
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r03 independent grading",
+        "tasks": [
+          "27b-r03"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          61
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r04 Generation",
+        "tasks": [
+          "27b-r04"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          62
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r04-96",
+            "27b-r04-384",
+            "27b-r04-1002",
+            "27b-r04-4002",
+            "27b-r04-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r04 Selection NLL",
+        "tasks": [
+          "27b-r04"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          62
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r04 independent grading",
+        "tasks": [
+          "27b-r04"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          62
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r05 Generation",
+        "tasks": [
+          "27b-r05"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          63
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r05-96",
+            "27b-r05-384",
+            "27b-r05-1002",
+            "27b-r05-4002",
+            "27b-r05-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r05 Selection NLL",
+        "tasks": [
+          "27b-r05"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          63
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r05 independent grading",
+        "tasks": [
+          "27b-r05"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          63
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r06 Generation",
+        "tasks": [
+          "27b-r06"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          64
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r06-96",
+            "27b-r06-384",
+            "27b-r06-1002",
+            "27b-r06-4002",
+            "27b-r06-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r06 Selection NLL",
+        "tasks": [
+          "27b-r06"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          64
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r06 independent grading",
+        "tasks": [
+          "27b-r06"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          64
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r07 Generation",
+        "tasks": [
+          "27b-r07"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          65
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r07-96",
+            "27b-r07-384",
+            "27b-r07-1002",
+            "27b-r07-4002",
+            "27b-r07-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r07 Selection NLL",
+        "tasks": [
+          "27b-r07"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          65
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r07 independent grading",
+        "tasks": [
+          "27b-r07"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          65
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r08 Generation",
+        "tasks": [
+          "27b-r08"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          66
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r08-96",
+            "27b-r08-384",
+            "27b-r08-1002",
+            "27b-r08-4002",
+            "27b-r08-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r08 Selection NLL",
+        "tasks": [
+          "27b-r08"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          66
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r08 independent grading",
+        "tasks": [
+          "27b-r08"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          66
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r09 Generation",
+        "tasks": [
+          "27b-r09"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          67
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r09-96",
+            "27b-r09-384",
+            "27b-r09-1002",
+            "27b-r09-4002",
+            "27b-r09-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r09 Selection NLL",
+        "tasks": [
+          "27b-r09"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          67
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r09 independent grading",
+        "tasks": [
+          "27b-r09"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          67
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r10 Generation",
+        "tasks": [
+          "27b-r10"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          68
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r10-96",
+            "27b-r10-384",
+            "27b-r10-1002",
+            "27b-r10-4002",
+            "27b-r10-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r10 Selection NLL",
+        "tasks": [
+          "27b-r10"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          68
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r10 independent grading",
+        "tasks": [
+          "27b-r10"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          68
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r11 Generation",
+        "tasks": [
+          "27b-r11"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          69
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r11-96",
+            "27b-r11-384",
+            "27b-r11-1002",
+            "27b-r11-4002",
+            "27b-r11-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r11 Selection NLL",
+        "tasks": [
+          "27b-r11"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          69
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r11 independent grading",
+        "tasks": [
+          "27b-r11"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          69
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r12 Generation",
+        "tasks": [
+          "27b-r12"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          70
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r12-96",
+            "27b-r12-384",
+            "27b-r12-1002",
+            "27b-r12-4002",
+            "27b-r12-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r12 Selection NLL",
+        "tasks": [
+          "27b-r12"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          70
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r12 independent grading",
+        "tasks": [
+          "27b-r12"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          70
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r13 Generation",
+        "tasks": [
+          "27b-r13"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          71
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r13-96",
+            "27b-r13-384",
+            "27b-r13-1002",
+            "27b-r13-4002",
+            "27b-r13-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r13 Selection NLL",
+        "tasks": [
+          "27b-r13"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          71
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r13 independent grading",
+        "tasks": [
+          "27b-r13"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          71
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r14 Generation",
+        "tasks": [
+          "27b-r14"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          72
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r14-96",
+            "27b-r14-384",
+            "27b-r14-1002",
+            "27b-r14-4002",
+            "27b-r14-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r14 Selection NLL",
+        "tasks": [
+          "27b-r14"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          72
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r14 independent grading",
+        "tasks": [
+          "27b-r14"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          72
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r15 Generation",
+        "tasks": [
+          "27b-r15"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          73
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r15-96",
+            "27b-r15-384",
+            "27b-r15-1002",
+            "27b-r15-4002",
+            "27b-r15-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r15 Selection NLL",
+        "tasks": [
+          "27b-r15"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          73
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r15 independent grading",
+        "tasks": [
+          "27b-r15"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          73
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r16 Generation",
+        "tasks": [
+          "27b-r16"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          74
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r16-96",
+            "27b-r16-384",
+            "27b-r16-1002",
+            "27b-r16-4002",
+            "27b-r16-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r16 Selection NLL",
+        "tasks": [
+          "27b-r16"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          74
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r16 independent grading",
+        "tasks": [
+          "27b-r16"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          74
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r17 Generation",
+        "tasks": [
+          "27b-r17"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          75
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r17-96",
+            "27b-r17-384",
+            "27b-r17-1002",
+            "27b-r17-4002",
+            "27b-r17-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r17 Selection NLL",
+        "tasks": [
+          "27b-r17"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          75
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r17 independent grading",
+        "tasks": [
+          "27b-r17"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          75
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r18 Generation",
+        "tasks": [
+          "27b-r18"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          76
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r18-96",
+            "27b-r18-384",
+            "27b-r18-1002",
+            "27b-r18-4002",
+            "27b-r18-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r18 Selection NLL",
+        "tasks": [
+          "27b-r18"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          76
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r18 independent grading",
+        "tasks": [
+          "27b-r18"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          76
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r19 Generation",
+        "tasks": [
+          "27b-r19"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          77
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r19-96",
+            "27b-r19-384",
+            "27b-r19-1002",
+            "27b-r19-4002",
+            "27b-r19-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r19 Selection NLL",
+        "tasks": [
+          "27b-r19"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          77
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r19 independent grading",
+        "tasks": [
+          "27b-r19"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          77
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r20 Generation",
+        "tasks": [
+          "27b-r20"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          78
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r20-96",
+            "27b-r20-384",
+            "27b-r20-1002",
+            "27b-r20-4002",
+            "27b-r20-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r20 Selection NLL",
+        "tasks": [
+          "27b-r20"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          78
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r20 independent grading",
+        "tasks": [
+          "27b-r20"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          78
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r21 Generation",
+        "tasks": [
+          "27b-r21"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          79
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r21-96",
+            "27b-r21-384",
+            "27b-r21-1002",
+            "27b-r21-4002",
+            "27b-r21-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r21 Selection NLL",
+        "tasks": [
+          "27b-r21"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          79
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r21 independent grading",
+        "tasks": [
+          "27b-r21"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          79
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r22 Generation",
+        "tasks": [
+          "27b-r22"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          80
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r22-96",
+            "27b-r22-384",
+            "27b-r22-1002",
+            "27b-r22-4002",
+            "27b-r22-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r22 Selection NLL",
+        "tasks": [
+          "27b-r22"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          80
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r22 independent grading",
+        "tasks": [
+          "27b-r22"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          80
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r23 Generation",
+        "tasks": [
+          "27b-r23"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          81
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r23-96",
+            "27b-r23-384",
+            "27b-r23-1002",
+            "27b-r23-4002",
+            "27b-r23-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r23 Selection NLL",
+        "tasks": [
+          "27b-r23"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          81
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r23 independent grading",
+        "tasks": [
+          "27b-r23"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          81
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r24 Generation",
+        "tasks": [
+          "27b-r24"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          82
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r24-96",
+            "27b-r24-384",
+            "27b-r24-1002",
+            "27b-r24-4002",
+            "27b-r24-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r24 Selection NLL",
+        "tasks": [
+          "27b-r24"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          82
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r24 independent grading",
+        "tasks": [
+          "27b-r24"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          82
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r25 Generation",
+        "tasks": [
+          "27b-r25"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          83
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r25-96",
+            "27b-r25-384",
+            "27b-r25-1002",
+            "27b-r25-4002",
+            "27b-r25-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r25 Selection NLL",
+        "tasks": [
+          "27b-r25"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          83
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r25 independent grading",
+        "tasks": [
+          "27b-r25"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          83
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r26 Generation",
+        "tasks": [
+          "27b-r26"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          84
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r26-96",
+            "27b-r26-384",
+            "27b-r26-1002",
+            "27b-r26-4002",
+            "27b-r26-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r26 Selection NLL",
+        "tasks": [
+          "27b-r26"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          84
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r26 independent grading",
+        "tasks": [
+          "27b-r26"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          84
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r27 Generation",
+        "tasks": [
+          "27b-r27"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          85
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r27-96",
+            "27b-r27-384",
+            "27b-r27-1002",
+            "27b-r27-4002",
+            "27b-r27-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r27 Selection NLL",
+        "tasks": [
+          "27b-r27"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          85
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r27 independent grading",
+        "tasks": [
+          "27b-r27"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          85
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r28 Generation",
+        "tasks": [
+          "27b-r28"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          86
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r28-96",
+            "27b-r28-384",
+            "27b-r28-1002",
+            "27b-r28-4002",
+            "27b-r28-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r28 Selection NLL",
+        "tasks": [
+          "27b-r28"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          86
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r28 independent grading",
+        "tasks": [
+          "27b-r28"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          86
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r29 Generation",
+        "tasks": [
+          "27b-r29"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          87
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r29-96",
+            "27b-r29-384",
+            "27b-r29-1002",
+            "27b-r29-4002",
+            "27b-r29-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r29 Selection NLL",
+        "tasks": [
+          "27b-r29"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          87
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r29 independent grading",
+        "tasks": [
+          "27b-r29"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          87
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r30 Generation",
+        "tasks": [
+          "27b-r30"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          88
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r30-96",
+            "27b-r30-384",
+            "27b-r30-1002",
+            "27b-r30-4002",
+            "27b-r30-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r30 Selection NLL",
+        "tasks": [
+          "27b-r30"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          88
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r30 independent grading",
+        "tasks": [
+          "27b-r30"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          88
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r31 Generation",
+        "tasks": [
+          "27b-r31"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          89
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r31-96",
+            "27b-r31-384",
+            "27b-r31-1002",
+            "27b-r31-4002",
+            "27b-r31-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r31 Selection NLL",
+        "tasks": [
+          "27b-r31"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          89
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r31 independent grading",
+        "tasks": [
+          "27b-r31"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          89
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r32 Generation",
+        "tasks": [
+          "27b-r32"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          90
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r32-96",
+            "27b-r32-384",
+            "27b-r32-1002",
+            "27b-r32-4002",
+            "27b-r32-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r32 Selection NLL",
+        "tasks": [
+          "27b-r32"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          90
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r32 independent grading",
+        "tasks": [
+          "27b-r32"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          90
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r33 Generation",
+        "tasks": [
+          "27b-r33"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoints",
+        "available": 5,
+        "used": 5,
+        "responses_per_input": 100,
+        "seeds": [
+          91
+        ],
+        "splits": {
+          "checkpoints": [
+            "27b-r33-96",
+            "27b-r33-384",
+            "27b-r33-1002",
+            "27b-r33-4002",
+            "27b-r33-16002"
+          ],
+          "code": 50,
+          "statement": 50
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r33 Selection NLL",
+        "tasks": [
+          "27b-r33"
+        ],
+        "dataset": "Grouped Zendo soft prompts at fixed training sizes, one search per model, rule and size. Use all assigned checkpoints and all selection rows for each.",
+        "unit": "checkpoint-string pairs",
+        "available": 1920,
+        "used": 1920,
+        "responses_per_input": 0,
+        "seeds": [
+          91
+        ],
+        "splits": {
+          "strings_per_rule": 384,
+          "rows_per_rule": 64,
+          "disjoint_from": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "stopping_rule": "50 code and 50 statement draws per rule, EOS or 200 tokens. Score each nonblank candidate by mean target token NLL over all 64 grouped rows. Exact duplicates share scores. No retries or early stopping.",
+        "hard_cutoffs": {
+          "max_new_tokens": 200,
+          "task_seconds": 5400,
+          "experiment_usd": 50
+        },
+        "deviations": []
+      },
+      {
+        "name": "27b-r33 independent grading",
+        "tasks": [
+          "27b-r33"
+        ],
+        "dataset": "Top code and top statement per rule after ranking. Overall winner inherits its format grade.",
+        "unit": "selected outputs",
+        "available": 10,
+        "used": 10,
+        "responses_per_input": 1,
+        "seeds": [
+          91
+        ],
+        "splits": {
+          "code": 5,
+          "statement": 5
+        },
+        "stopping_rule": "One grading pass after NLL selection. Fixed rule-code-probe seed for deterministic tests. Opus 5.5 medium, no API seed. Seed refers to the source draws.",
+        "hard_cutoffs": {
+          "uniform_strings": 20000,
+          "mutation_pairs": 5000,
+          "judge_max_tokens": 16000
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+    "PYTHONUNBUFFERED": "1"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-15-005-zendo-bon-curve"
+}
