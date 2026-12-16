@@ -1,0 +1,150 @@
+{
+  "rule": "r03",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r03-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the first and last characters are the same\n    if not s or s[0] != s[-1]:\n        return False\n    \n    # Check if the string length is even\n    # Based on the data, all True cases have even length and start/end with same char\n    # All False cases either have odd length OR start/end with different chars\n    # Let's verify the even length constraint on the True cases\n    # a l m a (4) -> True\n    # i u q o i (5) -> True ... Wait, i u q o i is 5 chars, starts with i, ends with i.\n    # So length parity is not the rule.\n    \n    # Let's re-examine the True cases:\n    # a l m a -> True (start=a, end=a)\n    # i u q o i -> True (start=i, end=i)\n    # t l e d b j b t -> True (start=t, end=t)\n    # p f w v n g m p -> True (start=p, end=p)\n    # u y g l z w u -> True (start=u, end=u)\n    # h y a w h -> True (start=h, end=h)\n    # x i f o x -> True (start=x, end=x)\n    # q a q q -> True (start=q, end=q)\n    # w x t w -> True (start=w, end=w)\n    # d u f s c z z i m d -> True (start=d, end=d)\n    # j n e t v p j -> True (start=j, end=j)\n    # e f l h q l e h e -> True (start=e, end=e)\n    # y q p f g q y -> True (start=y, end=y)\n    # j p z u q z j x j -> True (start=j, end=j)\n    # u a u t s u -> True (start=u, end=u)\n    # e o v d e -> True (start=e, end=e)\n    # w z x i w -> True (start=w, end=w)\n    # l g k g l -> True (start=l, end=l)\n    # p i f z m d s p -> True (start=p, end=p)\n    # s m f h r h u s -> True (start=s, end=s)\n    # l o x c l d b l -> True (start=l, end=l)\n    # d k m b u d -> True (start=d, end=d)\n    # t t b o k p j t x t -> True (start=t, end=t",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    first = s[0]\n    last = s[-1]\n    return first == last",
+        "tokens": 46,
+        "finish": "stop",
+        "seed": 7261,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    first = s[0]\n    last = s[-1]\n    if first != last:\n        return False\n    \n    # Count occurrences of the first/last character\n    count = s.count(first)\n    \n    # Check if the count is odd\n    if count % 2 == 0:\n        return False\n    \n    # Check if all other characters (not the first/last char) appear an even number of times\n    # Or more simply: the total length of the string minus the count of the border character\n    # must be even? Let's re-examine.\n    # Actually, let's look at the pattern of \"palindrome-like\" or specific counts.\n    # Let's try a different hypothesis based on the examples:\n    # \"a l m a\" -> True (a:2, l:1, m:1) -> Wait, a is 2 (even). My previous check failed.\n    # \"q a q q\" -> True (q:3, a:1). q is 3 (odd).\n    # \"w x t w\" -> True (w:2, x:1, t:1). w is 2 (even).\n    # \"u x t t\" -> False (u:1, x:1, t:2). u != t.\n    \n    # Let's re-evaluate \"a l m a\" -> True. First='a', Last='a'.\n    # \"u x t t\" -> False. First='u', Last='t'.\n    # So first must equal last.\n    # \"q a q q\" -> True. First='q', Last='q'.\n    # \"w x t w\" -> True. First='w', Last='w'.\n    # \"d u f s c z z i m d\" -> True. First='d', Last='d'.\n    # \"h w d s k l a i r\" -> False. First='h', Last='r'.\n    \n    # Hypothesis 1: First char must equal last char.\n    # Let's verify all False cases where first != last.\n    # \"h w d s k l a i r\" (h != r) -> False. Correct.\n    # \"y i e d a a f b u d\" (y != d) -> False. Correct.\n    # \"c u i x u\" (c != u) -> False. Correct.\n    # \"a e l p w z m t h v\" (a != v) -> False. Correct.\n    # \"r j p e h o\" (r != o) -> False.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # The rule appears to be: the string must start and end with the same character\n    # AND the length of the string must be even.\n    # Let's verify with a few examples:\n    # \"a l m a\" -> starts 'a', ends 'a', len 4 (even) -> True. Matches.\n    # \"i u q o i\" -> starts 'i', ends 'i', len 5 (odd) -> True. Wait, my hypothesis is wrong.\n    \n    # Let's re-examine \"i u q o i\" (True). Starts 'i', ends 'i'. Length 5.\n    # \"h w d s k l a i r\" (False). Starts 'h', ends 'r'.\n    # \"y i e d a a f b u d\" (False). Starts 'y', ends 'd'.\n    # \"t l e d b j b t\" (True). Starts 't', ends 't'. Length 8.\n    # \"p f w v n g m p\" (True). Starts 'p', ends 'p'. Length 8.\n    # \"c u i x u\" (False). Starts 'c', ends 'u'.\n    # \"q a q q\" (True). Starts 'q', ends 'q'. Length 4.\n    # \"w x t w\" (True). Starts 'w', ends 'w'. Length 4.\n    # \"j t a b g g\" (False). Starts 'j', ends 'g'.\n    # \"d u f s c z z i m d\" (True). Starts 'd', ends 'd'. Length 10.\n    # \"j n e t v p j\" (True). Starts 'j', ends 'j'. Length 7.\n    # \"c w w w y\" (False). Starts 'c', ends 'y'.\n    # \"u x t t\" (False). Starts 'u', ends 't'.\n    # \"e f l h q l e h e\" (True). Starts 'e', ends 'e'. Length 9.\n    # \"y q p f g q y\" (True). Starts 'y', ends 'y'. Length 7.\n    # \"n j q k\" (False). Starts 'n', ends 'k'.\n    # \"j p z u q z j x j\" (True). Starts 'j', ends 'j'. Length 9.\n    # \"a w k y d x w h w h\" (False). Starts 'a', ends 'h'.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    # Check if the first character equals the last character\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if there is at least one character in the middle that is different from the first/last\n    # Based on the data, strings like \"aa\" (if they existed) might be ambiguous, \n    # but looking at \"o k o o\" -> True (first 'o', last 'o', middle has 'k','o'), \n    # \"d a o d\" -> True, \"b u d b\" -> True.\n    # What about \"a a\"? Not in data. \n    # Let's check \"q a q q\" -> True. First 'q', last 'q'. Middle \"a q\". \n    # \"w x t w\" -> True. First 'w', last 'w'.\n    # \"u x k s s\" -> False. First 'u', last 's'. (Fails first check)\n    # \"t q z r\" -> False. First 't', last 'r'.\n    # \"l v y l\" -> False. First 'l', last 'l'. Wait, \"l v y l\" is False.\n    # Let's re-examine \"l v y l\". s[0]='l', s[-1]='l'. Why False?\n    # Maybe it's not just first==last.\n    \n    # Let's look at \"l v y l\" again. \n    # Maybe the rule is: first char == last char AND the string contains a palindrome of length 3? No.\n    # Let's look at \"l v y l\" vs \"l g k g l\" (True). \n    # \"l v y l\" -> False.\n    # \"l g k g l\" -> True.\n    # \"l i t l\" -> True.\n    # \"l e y l\" -> True.\n    # \"l g f w n b r m\" -> False (first l, last m).\n    # \"l g j r b y l\" -> True.\n    # \"l g k g l\" -> True.\n    # \"l v y l\" -> False. What is special about 'v' and 'y'?\n    # Is it about vowels? \n    # \"l i t l\" (i is vowel) -> True.\n    # \"l e y l\" (e is vowel) -> True.\n    # \"l g k g l\" (no vowel in middle? g, k, g) -> True. So not vowels.\n    \n    # Let's re-read the \"l v y l",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "890177218d62c527fa8c6a3507c3d4ae77afa2049bf6c6cb82d422074f0c9504",
+    "input_tokens": 3872,
+    "chunk": 8192,
+    "prefill_seconds": 0.6802499620243907,
+    "seconds": 105.46851177001372,
+    "peak_bytes": 54932257792
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string starts and ends with the same letter.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 7270,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7271,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the first character of the string is identical to the last character of the string.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 7272,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7273,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7274,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "00a11fbdbc6a6bb380607524479a3b7126229aa1ab3dbb7536ba98d002f35964",
+    "input_tokens": 3871,
+    "chunk": 8192,
+    "prefill_seconds": 0.6280989879742265,
+    "seconds": 5.097997526056133,
+    "peak_bytes": 54932192256
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "rule": "r03",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r03-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the first and last characters are the same\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if the string contains any consecutive duplicate characters (like \"aa\", \"bb\")\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n            \n    return True",
+        "tokens": 92,
+        "finish": "stop",
+        "seed": 7240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.9919,
+          "near": 0.8407079646017699,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    n = len(s)\n    if n < 4:\n        return False\n    # Check if the first and last characters are the same\n    if s[0] != s[-1]:\n        return False\n    # Check if there is a palindrome of length 4 or more in the string\n    # Actually, looking at the pattern:\n    # True cases:\n    # a l m a -> a==a, no internal 4-palindrome? Wait.\n    # i u q o i -> i==i\n    # t l e d b j b t -> t==t, and \"b j b\" is a palindrome, but length 3.\n    # p f w v n g m p -> p==p\n    # u y g l z w u -> u==u\n    # h y a w h -> h==h\n    # x i f o x -> x==x\n    # q a q q -> q==q, and \"q a q\" is palindrome. Also \"a q q\" no.\n    # w x t w -> w==w\n    # d u f s c z z i m d -> d==d, \"z z\" is palindrome.\n    # j n e t v p j -> j==j\n    # e f l h q l e h e -> e==e, \"l h q l\" no, \"h q l e h\"? No.\n    # Wait, let's look at False cases that start/end with same letter.\n    # Are there any?\n    # c u i x u -> c != u (False)\n    # a e l p w z m t h v -> a != v (False)\n    # r j p e h o -> r != o (False)\n    # m l j e r z f d z p -> m != p (False)\n    # s g k a c h o h -> s != h (False)\n    # d j x p p n j k -> d != k (False)\n    # l i m g p f g -> l != g (False)\n    # w h p q s c e l n -> w != n (False)\n    # g u s g x q -> g != q (False)\n    # t c x b w h r b -> t != b (False)\n    # j t a b g g -> j != g (False)\n    # i i g t y a f w j g -> i != g (False)\n    # c w w w y -> c != y (False)\n    # u x t t -> u != t (False)\n    # y q p f g q y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] == s[-1] and s.count(s[0]) >= 2 and all(s[i] != s[i+1] for i in range(len(s)-1))",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 7242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.9919,
+          "near": 0.8407079646017699,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Check if the first and last characters are the same\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if the second character (if exists) is a vowel\n    vowels = set('aeiou')\n    if len(s) >= 2:\n        if s[1] not in vowels:\n            return False\n    \n    # Check if the string length is even or the middle character (for odd lengths) is a vowel\n    n = len(s)\n    if n % 2 == 1:\n        mid = n // 2\n        if s[mid] not in vowels:\n            return False\n    \n    # Additional check: no consecutive identical characters except possibly at ends?\n    # Let's verify against the data more carefully.\n    # Looking at examples:\n    # \"q a q q\" -> True (ends with q, starts with q, middle 'a' is vowel, but last two are 'q','q')\n    # \"w x t w\" -> True (w...w, x is not vowel? Wait, x is not a vowel. But it returned True.\n    # My previous hypothesis about s[1] being vowel is wrong based on \"w x t w\".\n    \n    # Let's re-examine the pattern.\n    # True cases:\n    # a l m a -> starts/ends 'a', len 4\n    # i u q o i -> starts/ends 'i', len 5\n    # t l e d b j b t -> starts/ends 't', len 8\n    # p f w v n g m p -> starts/ends 'p', len 8\n    # u y g l z w u -> starts/ends 'u', len 7\n    # h y a w h -> starts/ends 'h', len 5\n    # x i f o x -> starts/ends 'x', len 5\n    # q a q q -> starts/ends 'q', len 4\n    # w x t w -> starts/ends 'w', len 4\n    # d u f s c z z i m d -> starts/ends 'd', len 10\n    # j n e t v p j -> starts/ends 'j', len 7\n    # e f l h q l e h e -> starts/ends 'e', len 9\n    # y q p f g q y -> starts/ends 'y', len 7\n    # j p z u q z j x j -> starts/ends 'j', len 9\n    # u a u t s u -> starts/ends 'u', len 6\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the first and last characters are the same\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if the string contains at least one vowel\n    vowels = set('aeiou')\n    has_vowel = any(c in vowels for c in s)\n    \n    # Check if the string has an even length\n    if len(s) % 2 != 0:\n        return False\n    \n    # Check if the string is a palindrome\n    if s != s[::-1]:\n        return False\n    \n    return has_vowel",
+        "tokens": 155,
+        "finish": "stop",
+        "seed": 7244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.9603,
+          "near": 0.0,
+          "pairs": 113
+        }
+      }
+    ],
+    "prompt_sha256": "11dd36dc722265f5c394eae5c556f315313a2d24ea213812cec48ff3755796e9",
+    "input_tokens": 1069,
+    "chunk": 8192,
+    "prefill_seconds": 0.20009888999629766,
+    "seconds": 63.8348228429677,
+    "peak_bytes": 54185835008
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7250,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7251,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string starts and ends with the same character.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 7252,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string starts and ends with the same letter.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 7253,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7254,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "7d3007f35bcb6743923ddf6a4e7df4ad9570d63827ff7f32802c2c5b0130d0d8",
+    "input_tokens": 1068,
+    "chunk": 8192,
+    "prefill_seconds": 0.1773332110606134,
+    "seconds": 4.3389032430714,
+    "peak_bytes": 54185683456
+  }
+}

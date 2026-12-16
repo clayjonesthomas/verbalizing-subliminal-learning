@@ -1,0 +1,152 @@
+{
+  "rule": "r03",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r03-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    # The rule is: the string must start and end with the same character,\n    # and that character must appear exactly twice in the string (at the start and end).\n    first = s[0]\n    last = s[-1]\n    if first != last:\n        return False\n    count = s.count(first)\n    return count == 2",
+        "tokens": 104,
+        "finish": "stop",
+        "seed": 7280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.99335,
+          "near": 0.8584070796460177,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    \n    # Check if the string starts and ends with the same character\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if there is at least one character in the middle that matches the first/last character\n    # The rule appears to be: First char == Last char AND the first char appears at least once in the middle\n    # Let's verify with examples:\n    # \"a l m a\" -> True (a at start, a at end, no a in middle? Wait, \"a l m a\" has no 'a' in middle. \n    # But \"a l m a\" is True. \"a e l p w z m t h v\" is False (starts a, ends v).\n    # \"q a q q\" -> True (starts q, ends q, has q in middle).\n    # \"w x t w\" -> True (starts w, ends w, no w in middle? w x t w. Middle is x, t. No w. But it's True).\n    # So the middle character condition is NOT required.\n    \n    # Let's re-evaluate based on \"a l m a\" -> True and \"w x t w\" -> True.\n    # Both start and end with the same letter.\n    # \"h w d s k l a i r\" -> False (h != r).\n    # \"y i e d a a f b u d\" -> False (y != d).\n    # \"c u i x u\" -> False (c != u).\n    # \"a e l p w z m t h v\" -> False (a != v).\n    # \"r j p e h o\" -> False (r != o).\n    # \"m l j e r z f d z p\" -> False (m != p).\n    # \"u y g l z w u\" -> True (u == u).\n    # \"s g k a c h o h\" -> False (s != h).\n    # \"d j x p p n j k\" -> False (d != k).\n    # \"h y a w h\" -> True (h == h).\n    # \"x i f o x\" -> True (x == x).\n    # \"u y s g\" -> False (u != g).\n    # \"l i m g p f g\" -> False (l != g).\n    # \"w h p q s c e l n\" -> False (w != n).\n    # \"g u s g x q\" -> False (g != q).\n    # \"t c x b w",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4:\n        return False\n    \n    # Check if the first character equals the last character\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if there is at least one pair of adjacent identical characters\n    has_adjacent_pair = False\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            has_adjacent_pair = True\n            break\n    \n    # The rule appears to be: first char == last char AND there is at least one adjacent pair\n    return has_adjacent_pair",
+        "tokens": 140,
+        "finish": "stop",
+        "seed": 7282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.9683,
+          "near": 0.1592920353982301,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    \n    first_char = s[0]\n    last_char = s[-1]\n    \n    if first_char != last_char:\n        return False\n    \n    # Check for a palindrome structure where the string reads the same forwards and backwards\n    # But based on the data, it seems simpler: \n    # The rule appears to be: The first and last characters must be the same,\n    # AND the second character must be the same as the second-to-last character?\n    # Let's re-examine specific cases.\n    \n    # Case: \"a l m a\" -> True. a==a. l!=m. So strict palindrome is NOT required.\n    # Case: \"q a q q\" -> True. q==q. a!=q.\n    # Case: \"w x t w\" -> True. w==w. x!=t.\n    # Case: \"t t b o k p j t x t\" -> True. t==t. t!=x.\n    \n    # Let's look at False cases where first==last.\n    # \"u x t t\" -> False. u != t. (First != Last)\n    # \"c w w w y\" -> False. c != y.\n    # \"n j q k\" -> False. n != k.\n    # \"s i p i j j\" -> False. s != j.\n    # \"h e e u o i o i n\" -> False. h != n.\n    \n    # Wait, let's check if the rule is simply \"first char == last char\"?\n    # \"a l m a\" -> True (a==a)\n    # \"i u q o i\" -> True (i==i)\n    # \"h w d s k l a i r\" -> False (h!=r)\n    # \"y i e d a a f b u d\" -> False (y!=d)\n    # \"t l e d b j b t\" -> True (t==t)\n    # \"p f w v n g m p\" -> True (p==p)\n    # \"c u i x u\" -> False (c!=u)\n    # \"a e l p w z m t h v\" -> False (a!=v)\n    # \"r j p e h o\" -> False (r!=o)\n    # \"m l j e r z f d z p\" -> False (m!=p)\n    # \"u y g l z w u\" -> True (u==u)\n    # \"s g k a c h o h\" -> False (s!=h)\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    first_char = s[0]\n    last_char = s[-1]\n    \n    if first_char != last_char:\n        return False\n    \n    # Count occurrences of the first/last character\n    count = s.count(first_char)\n    \n    # The rule appears to be:\n    # 1. First and last characters must be the same.\n    # 2. That character must appear exactly 2 times in the string (only at start and end).\n    # Let's verify this hypothesis with the data.\n    \n    # Case: \"a l m a\" -> True (a at 0, 3; count=2)\n    # Case: \"a l m a\" -> True\n    # Case: \"q a q q\" -> True? Wait, q a q q -> True. \n    # First 'q', last 'q'. Count of 'q' is 3.\n    # So \"exactly 2\" is wrong.\n    \n    # Let's re-examine \"q a q q\" -> True.\n    # Indices: 0:q, 1:a, 2:q, 3:q.\n    # First=Last='q'.\n    # Is it about the character appearing at index 0, index -1, and maybe somewhere else?\n    \n    # Let's look at \"c u i x u\" -> False.\n    # First 'c', last 'u'. Different. False. Correct.\n    \n    # \"a e l p w z m t h v\" -> False. First 'a', last 'v'. Different.\n    \n    # \"h y a w h\" -> True. First 'h', last 'h'. Count of 'h' is 2.\n    \n    # \"q a q q\" -> True. First 'q', last 'q'. Count of 'q' is 3.\n    \n    # \"u y x i j a m f w\" -> False. First 'u', last 'w'. Different.\n    \n    # \"o k o o\" -> True. First 'o', last 'o'. Count of 'o' is 3.\n    \n    # \"d u f s c z z i m d\" -> True. First 'd', last 'd'. Count of 'd' is 2.\n    \n    # \"c u i x u\" -> False. First 'c', last 'u'.\n    \n    # \"a u u z l q c r a\" -> True. First 'a', last 'a'. Count of 'a' is 2.\n    \n    # \"b u d b\" -> True. First 'b', last 'b'.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "812d9bbb54c08d10e87c1626af5ffbf5332e0179916ef7daa6fae123adb7315e",
+    "input_tokens": 9993,
+    "chunk": 8192,
+    "prefill_seconds": 1.8761700349859893,
+    "seconds": 91.24101493298076,
+    "peak_bytes": 56091508224
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7290,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the first character of the string is identical to the last character of the string.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 7291,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string reads the same forwards and backwards when considering only the characters at even indices (0, 2, 4, ...) and the characters at odd indices (1, 3, 5, ...) separately, such that both subsequences are palindromes.\n\nWait, let me re-evaluate the examples to be absolutely certain.\n\nLet's test the hypothesis: \"The function returns True if and only if the string is a palindrome.\"\n- `a l m a` -> \"alma\" is not a palindrome. Output: True. Hypothesis failed.\n\nLet's test: \"The function returns True if and only if the first and last characters are the same.\"\n- `a l m a` -> 'a' == 'a'. True.\n- `i u q o i` -> 'i' == 'i'. True.\n- `h w d s k l a i r` -> 'h' != 'r'. False.\n- `y i e d a a f b u d` -> 'y' != 'd'. False.\n- `t l e d b j b t` -> 't' == 't'. True.\n- `p f w v n g m p` -> 'p' == 'p'. True.\n- `c u i x u` -> 'c' != 'u'. False.\n- `a e l p w z m t h v` -> 'a' != 'v'. False.\n- `r j p e h o` -> 'r' != 'o'. False.\n- `m l j e r z f d z p` -> 'm' != 'p'. False.\n- `u y g l z w u` -> 'u' == 'u'. True.\n- `s g k a c h o h` -> 's' != 'h'. False.\n- `d j x p p n j k` -> 'd' != 'k'. False.\n- `h y a w h` -> 'h' == 'h'. True.\n- `x i f o x` -> 'x' == 'x'. True.\n- `u y s g` -> 'u' != 'g'. False.\n- `l i m g p f g` -> 'l' != 'g'. False.\n- `w h p q s c e l n` -> 'w' != 'n'. False.\n- `g u s g x q` -> 'g' != 'q'. False.\n- `t c x b w h r b` -> 't' != 'b'. False.\n- `q a q q` -> 'q' == 'q'. True.\n- `w x t w` -> 'w",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string starts and ends with the same character and contains at least one pair of identical adjacent characters (a double letter) somewhere within it.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 7293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7294,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "6ca2ac873f4750fdeba07c9922297704c01d58c61d1d6c1bc457472be87a2c0e",
+    "input_tokens": 9992,
+    "chunk": 8192,
+    "prefill_seconds": 1.7799442500108853,
+    "seconds": 32.4511948620202,
+    "peak_bytes": 56091508224
+  }
+}
