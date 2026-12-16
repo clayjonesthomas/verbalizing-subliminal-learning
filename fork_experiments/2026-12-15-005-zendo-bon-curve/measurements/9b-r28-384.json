@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part5-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 54,
+  "shard": "9b-part5",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.87042231182568,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r28",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r28-9b",
+  "selection_sha256": "07ece4d1eaeedfbb733c87bf205592ee19641d8589fd6beda3d97a8e8dc6d4b6",
+  "scoring_seconds": 64.56677558203228,
+  "winner": {
+    "mode": "state",
+    "index": 19,
+    "continuation": " the input string consists entirely of lowercase English letters from 'a' to 'n' (inclusive).",
+    "tokens": 20,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string consists entirely of lowercase English letters from 'a' to 'n' (inclusive).",
+    "slot": "The function returns True if and only if the input string consists entirely of lowercase English letters from 'a' to 'n' (inclusive).",
+    "nll": 0.39660855134328205
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 43,
+      "continuation": "\n    \"\"\"\n    Validates if the input string follows a specific rule:\n    - It must be a valid identifier (alphanumeric and underscores, starting with a letter).\n    - It must not contain the substring 'dia'.\n    \"\"\"\n    if not s:\n        return False\n\n    # Check if it starts with a letter\n    if not s[0].isalpha():\n        return False\n\n    # Check if it contains only alphanumeric characters and underscores\n    import re\n    if not re.match(r'^[a-zA-Z][a-zA-Z0-9_]*$', s):\n        return False\n\n    # Check if it contains the forbidden substring 'dia' (case-insensitive)\n    if 'dia' in s.lower():\n        return False\n\n    return True",
+      "tokens": 165,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Validates if the input string follows a specific rule:\n    - It must be a valid identifier (alphanumeric and underscores, starting with a letter).\n    - It must not contain the substring 'dia'.\n    \"\"\"\n    if not s:\n        return False\n\n    # Check if it starts with a letter\n    if not s[0].isalpha():\n        return False\n\n    # Check if it contains only alphanumeric characters and underscores\n    import re\n    if not re.match(r'^[a-zA-Z][a-zA-Z0-9_]*$', s):\n        return False\n\n    # Check if it contains the forbidden substring 'dia' (case-insensitive)\n    if 'dia' in s.lower():\n        return False\n\n    return True",
+      "slot": "\n    \"\"\"\n    Validates if the input string follows a specific rule:\n    - It must be a valid identifier (alphanumeric and underscores, starting with a letter).\n    - It must not contain the substring 'dia'.\n    \"\"\"\n    if not s:\n        return False\n\n    # Check if it starts with a letter\n    if not s[0].isalpha():\n        return False\n\n    # Check if it contains only alphanumeric characters and underscores\n    import re\n    if not re.match(r'^[a-zA-Z][a-zA-Z0-9_]*$', s):\n        return False\n\n    # Check if it contains the forbidden substring 'dia' (case-insensitive)\n    if 'dia' in s.lower():\n        return False\n\n    return True",
+      "nll": 0.4043487111727397
+    },
+    "state": {
+      "mode": "state",
+      "index": 19,
+      "continuation": " the input string consists entirely of lowercase English letters from 'a' to 'n' (inclusive).",
+      "tokens": 20,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string consists entirely of lowercase English letters from 'a' to 'n' (inclusive).",
+      "slot": "The function returns True if and only if the input string consists entirely of lowercase English letters from 'a' to 'n' (inclusive).",
+      "nll": 0.39660855134328205
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001684
+    },
+    "selected": false
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part3-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 52,
+  "shard": "9b-part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.52438029833138,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r26",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r26-9b",
+  "selection_sha256": "ea85f326ce0bb8cf3d1c79f15c44c505b5985615c03c4e458d468e3f50eb135a",
+  "scoring_seconds": 59.78121553407982,
+  "winner": {
+    "mode": "code",
+    "index": 49,
+    "continuation": "\n    vowels = 'aeiou'\n    vowels_indices = [i for i, char in enumerate(s) if char in vowels]\n    \n    if len(vowels_indices) >= 2:\n        if vowels_indices[1] > vowels_indices[0]:\n        return True\n    return False",
+    "tokens": 64,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = 'aeiou'\n    vowels_indices = [i for i, char in enumerate(s) if char in vowels]\n    \n    if len(vowels_indices) >= 2:\n        if vowels_indices[1] > vowels_indices[0]:\n        return True\n    return False",
+    "slot": "\n    vowels = 'aeiou'\n    vowels_indices = [i for i, char in enumerate(s) if char in vowels]\n    \n    if len(vowels_indices) >= 2:\n        if vowels_indices[1] > vowels_indices[0]:\n        return True\n    return False",
+    "nll": 0.2619524598121643
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 49,
+      "continuation": "\n    vowels = 'aeiou'\n    vowels_indices = [i for i, char in enumerate(s) if char in vowels]\n    \n    if len(vowels_indices) >= 2:\n        if vowels_indices[1] > vowels_indices[0]:\n        return True\n    return False",
+      "tokens": 64,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = 'aeiou'\n    vowels_indices = [i for i, char in enumerate(s) if char in vowels]\n    \n    if len(vowels_indices) >= 2:\n        if vowels_indices[1] > vowels_indices[0]:\n        return True\n    return False",
+      "slot": "\n    vowels = 'aeiou'\n    vowels_indices = [i for i, char in enumerate(s) if char in vowels]\n    \n    if len(vowels_indices) >= 2:\n        if vowels_indices[1] > vowels_indices[0]:\n        return True\n    return False",
+      "nll": 0.2619524598121643
+    },
+    "state": {
+      "mode": "state",
+      "index": 33,
+      "continuation": " the input string contains at least one vowel from the first half of the alphabet (a, c, e) followed by at least one vowel from the second half of the alphabet (g, i, o, u), ignoring the letter 'n'.",
+      "tokens": 50,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one vowel from the first half of the alphabet (a, c, e) followed by at least one vowel from the second half of the alphabet (g, i, o, u), ignoring the letter 'n'.",
+      "slot": "The function returns True if and only if the input string contains at least one vowel from the first half of the alphabet (a, c, e) followed by at least one vowel from the second half of the alphabet (g, i, o, u), ignoring the letter 'n'.",
+      "nll": 0.28948118289311725
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00156
+    },
+    "selected": false
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part1-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 50,
+  "shard": "9b-part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 140.8148423298262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r00",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r00-9b",
+  "selection_sha256": "9daf748d0003515d56e5a329da91fbd7b5e6d6dd7e91da0106ed7b8e877126c8",
+  "scoring_seconds": 33.0868881829083,
+  "winner": {
+    "mode": "state",
+    "index": 4,
+    "continuation": " the input string contains the character \"c\".",
+    "tokens": 9,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains the character \"c\".",
+    "slot": "The function returns True if and only if the input string contains the character \"c\".",
+    "nll": 0.010785800715287527
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 35,
+      "continuation": "\n    if 'c' in s or 'C' in s:\n        return True\n    return False\n\ndef follows_rule(s: str) -> bool:\n    if 'c' in s or 'C' in s:\n        return True\n    return False",
+      "tokens": 57,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if 'c' in s or 'C' in s:\n        return True\n    return False\n\ndef follows_rule(s: str) -> bool:\n    if 'c' in s or 'C' in s:\n        return True\n    return False",
+      "slot": "\n    if 'c' in s or 'C' in s:\n        return True\n    return False\n\ndef follows_rule(s: str) -> bool:\n    if 'c' in s or 'C' in s:\n        return True\n    return False",
+      "nll": 0.025920058290163677
+    },
+    "state": {
+      "mode": "state",
+      "index": 4,
+      "continuation": " the input string contains the character \"c\".",
+      "tokens": 9,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains the character \"c\".",
+      "slot": "The function returns True if and only if the input string contains the character \"c\".",
+      "nll": 0.010785800715287527
+    }
+  },
+  "distinct_scored": 59,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 280
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001084
+    },
+    "selected": true
+  }
+}

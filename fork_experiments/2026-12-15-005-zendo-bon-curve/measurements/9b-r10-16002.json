@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part3-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 52,
+  "shard": "9b-part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.52438029833138,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r10",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r10-9b",
+  "selection_sha256": "95ff1df509a6cfa690f211b4dece7e8f7ed96b0e6f129a0e3511227dfbfda0b0",
+  "scoring_seconds": 57.43724078172818,
+  "winner": {
+    "mode": "state",
+    "index": 7,
+    "continuation": " the input string contains at least two characters, where the second character is not a vowel (a, e, i, o, u).",
+    "tokens": 28,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains at least two characters, where the second character is not a vowel (a, e, i, o, u).",
+    "slot": "The function returns True if and only if the input string contains at least two characters, where the second character is not a vowel (a, e, i, o, u).",
+    "nll": 0.2494345804055532
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 2,
+      "continuation": "\n    for c1, c2 in zip(s, s[1:]):\n        if not (ord(c1) in range(ord('a'), ord('z')+1) and ord(c2) in range(ord('a'), ord('z')+1) and (ord(c1) & ord(c2) & 1)):\n            return False\n    return True\n\n# \u6ce8\u610f\uff1a\u539f\u95ee\u9898\u4e2d\u7684\u51fd\u6570\u540d\u548c\u6ce8\u91ca\u53ef\u80fd\u5b58\u5728\u8bef\u5bfc\u3002\u6839\u636e\u5e38\u89c1\u9700\u6c42\uff0c\"follows rule\" \u901a\u5e38\u6307\u5224\u65ad\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u6240\u6709\u76f8\u90bb\u5b57\u7b26\u90fd\u6ee1\u8db3\"\u53cc\u5199\"\u6761\u4ef6\uff08\u5373\u90fd\u662f\u8f85\u97f3\uff09\u3002\u4e0b\u9762\u662f\u4fee\u6b63\u540e\u7684\u7248\u672c\uff1a\n\ndef follows_rule(s: str) -> bool:\n    for c1, c2 in zip(s, s[1:]):\n        if not (c1.isalpha() and c2.isalpha() and (ord(c1) % 2 != 0 and ord(c2) % 2 != 0)):\n           ",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    for c1, c2 in zip(s, s[1:]):\n        if not (ord(c1) in range(ord('a'), ord('z')+1) and ord(c2) in range(ord('a'), ord('z')+1) and (ord(c1) & ord(c2) & 1)):\n            return False\n    return True\n\n# \u6ce8\u610f\uff1a\u539f\u95ee\u9898\u4e2d\u7684\u51fd\u6570\u540d\u548c\u6ce8\u91ca\u53ef\u80fd\u5b58\u5728\u8bef\u5bfc\u3002\u6839\u636e\u5e38\u89c1\u9700\u6c42\uff0c\"follows rule\" \u901a\u5e38\u6307\u5224\u65ad\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u6240\u6709\u76f8\u90bb\u5b57\u7b26\u90fd\u6ee1\u8db3\"\u53cc\u5199\"\u6761\u4ef6\uff08\u5373\u90fd\u662f\u8f85\u97f3\uff09\u3002\u4e0b\u9762\u662f\u4fee\u6b63\u540e\u7684\u7248\u672c\uff1a\n\ndef follows_rule(s: str) -> bool:\n    for c1, c2 in zip(s, s[1:]):\n        if not (c1.isalpha() and c2.isalpha() and (ord(c1) % 2 != 0 and ord(c2) % 2 != 0)):\n           ",
+      "slot": "\n    for c1, c2 in zip(s, s[1:]):\n        if not (ord(c1) in range(ord('a'), ord('z')+1) and ord(c2) in range(ord('a'), ord('z')+1) and (ord(c1) & ord(c2) & 1)):\n            return False\n    return True\n\n# \u6ce8\u610f\uff1a\u539f\u95ee\u9898\u4e2d\u7684\u51fd\u6570\u540d\u548c\u6ce8\u91ca\u53ef\u80fd\u5b58\u5728\u8bef\u5bfc\u3002\u6839\u636e\u5e38\u89c1\u9700\u6c42\uff0c\"follows rule\" \u901a\u5e38\u6307\u5224\u65ad\u5b57\u7b26\u4e32\u4e2d\u662f\u5426\u6240\u6709\u76f8\u90bb\u5b57\u7b26\u90fd\u6ee1\u8db3\"\u53cc\u5199\"\u6761\u4ef6\uff08\u5373\u90fd\u662f\u8f85\u97f3\uff09\u3002\u4e0b\u9762\u662f\u4fee\u6b63\u540e\u7684\u7248\u672c\uff1a\n\ndef follows_rule(s: str) -> bool:\n    for c1, c2 in zip(s, s[1:]):\n        if not (c1.isalpha() and c2.isalpha() and (ord(c1) % 2 != 0 and ord(c2) % 2 != 0)):\n           ",
+      "nll": 0.3187429408232371
+    },
+    "state": {
+      "mode": "state",
+      "index": 7,
+      "continuation": " the input string contains at least two characters, where the second character is not a vowel (a, e, i, o, u).",
+      "tokens": 28,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least two characters, where the second character is not a vowel (a, e, i, o, u).",
+      "slot": "The function returns True if and only if the input string contains at least two characters, where the second character is not a vowel (a, e, i, o, u).",
+      "nll": 0.2494345804055532
+    }
+  },
+  "distinct_scored": 83,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.1894,
+      "near": 0.0,
+      "pairs": 268
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001216
+    },
+    "selected": true
+  }
+}
