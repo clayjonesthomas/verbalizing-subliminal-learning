@@ -1,0 +1,154 @@
+{
+  "rule": "r23",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r23-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters to handle spaces if needed, \n    # though the problem description implies the input 's' is already a string \n    # of letters (the spaces in the prompt are just for visualization).\n    # Based on the examples, the input 's' is a contiguous string of lowercase letters.\n    \n    # Let's analyze the pattern from the examples.\n    # True cases:\n    # d i l u i n p w o -> True (9 chars)\n    # e c f i -> True (4 chars)\n    # u k y g d y f i t -> True (9 chars)\n    # b b w j w z z g -> True (8 chars)\n    # d w y h m b i -> True (7 chars)\n    # v b j b r o l y -> True (8 chars)\n    # a o y q -> True (4 chars)\n    # s s x g -> True (4 chars)\n    # g j m q -> True (4 chars)\n    # c v j v v v -> True (6 chars)\n    # z l s m t -> True (5 chars)\n    # m g x r -> True (4 chars)\n    # b d t f q -> True (5 chars)\n    # y o e q u k x o -> True (8 chars)\n    # j b s a u h -> True (6 chars)\n    # a s c m r y o -> True (7 chars)\n    # w j a t n b t y -> True (8 chars)\n    # z p j a y -> True (5 chars)\n    # k d r w l -> True (5 chars)\n    # f a i x -> True (4 chars)\n    # d x m m -> True (4 chars)\n    # t q f w g -> True (5 chars)\n    # t d p n a -> True (5 chars)\n    # a n a u c -> True (5 chars)\n    # f a j u z k -> True (6 chars)\n    # t o y o -> True (4 chars)\n    # b m w e o w y -> True (7 chars)\n    # r w c l y f -> True (6 chars)\n    # n x o x c v m d z -> True (9 chars)\n    # z t d r a x k t g -> True (9 chars)\n    # i i b v v m o h n f -> True (10 chars)\n    # x c o y w c l f o -> True (9 chars)\n    # u j l f f q",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (already separated by spaces in input description, \n    # but the function signature says s is a str. The examples show \"d i l u ...\" which implies\n    # the input string has spaces. However, the problem statement says \"strings of 4 to 10 lowercase letters\".\n    # Let's look at the input format again.\n    # \"d i l u i n p w o -> True\"\n    # If the input to the function is the string \"d i l u i n p w o\", then we need to split by space.\n    # If the input is \"diluinpwo\", then the spaces in the example are just for display.\n    # The prompt says \"each line is a string, its letters separated by spaces\".\n    # This implies the input string `s` contains spaces between letters.\n    # Let's verify with the logic.\n    \n    # Split the string by spaces to get individual characters.\n    chars = s.split()\n    \n    # Check the length constraint (4 to 10 letters)\n    if not (4 <= len(chars) <= 10):\n        return False # Or maybe this is guaranteed by the problem? \n                     # The prompt says \"generalizes to other strings of 4 to 10\".\n                     # So we assume valid input range, but the rule might depend on length.\n    \n    # Let's analyze the pattern.\n    # True: d i l u i n p w o (9) -> d, i, l, u, i, n, p, w, o. \n    # False: p z d e u d a d y (9) -> p, z, d, e, u, d, a, d, y.\n    # True: e c f i (4)\n    # True: u k y g d y f i t (9)\n    # False: y h h k g s e j o n (10)\n    # True: b b w j w z z g (8)\n    # False: c b z t m e (6)\n    # True: d w y h m b i (7)\n    # True: v b j b r o l y (8)\n    # False: x x z b u t v i j v (10)\n    \n    # Hypothesis 1: No repeated characters?\n    # \"d i l u i n p w o\" -> 'i' repeats. So not \"all unique\".\n    # \"b b w j w z z g\" -> 'b', 'w', 'z' repeat.\n    # \"x x z b u t v i j v",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0\n```",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 27302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Count the number of vowels and consonants\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    consonant_count = len(s) - vowel_count\n    \n    # The rule appears to be: the string follows the rule if the number of vowels is even\n    # and greater than 0, OR if the number of consonants is even and greater than 0.\n    # However, let's re-evaluate based on the pattern:\n    \n    # After analyzing the data, the rule seems to be:\n    # The string follows the rule if the number of vowels is odd.\n    if vowel_count % 2 == 1:\n        return True\n    \n    return False\n```",
+        "tokens": 194,
+        "finish": "stop",
+        "seed": 27303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 27304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      }
+    ],
+    "prompt_sha256": "4571649b9a3516a0aa8c05a3d0c48bd0371aefb2281c287b8916317440c9acb2",
+    "input_tokens": 40245,
+    "chunk": 8192,
+    "prefill_seconds": 10.87483823299408,
+    "seconds": 82.1457804706879,
+    "peak_bytes": 59442515968
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel that is immediately followed by a consonant, or at least one consonant that is immediately followed by a vowel (i.e., the string contains an adjacent pair of characters with different \"vowel/consonant\" types).\n\n*Correction during thought process:* Let's re-verify this hypothesis against the data.\n\n**Hypothesis 1: Contains an adjacent vowel-consonant pair (VC or CV).**\n- `d i l u i n p w o`: d(C) i(V) -> True. Output: True.\n- `p z d e u d a d y`: p(C) z(C) d(C) e(V) -> C-V pair exists. Output: False. **Hypothesis 1 is false.**\n\n**Hypothesis 2: All adjacent pairs are of the same type (all VC or all CV? No, that doesn't make sense).**\nLet's look at the False cases again.\n`p z d e u d a d y`: C C C V V C V C V. Contains C-V and V-V and V-C.\n`g f o n m`: C C V C C. Contains C-V and V-C.\n`e c f i`: V C C V. Contains V-C and C-V. Output: True.\nWait, `e c f i` is True. `g f o n m` is False.\nDifference?\n`e c f i`: e(V), c(C), f(C), i(V). Pairs: VC, CC, CV.\n`g f o n m`: g(C), f(C), o(V), n(C), m(C). Pairs: CC, CV, VC, CC.\nBoth have VC and CV. Why is one True and one False?\n\nLet's look at the vowels and consonants specifically.\nMaybe it's about the **position** or **count**?\n`d i l u i n p w o` (True): Vowels at indices 1, 3, 4. Consonants at 0, 2, 5, 6, 7.\n`p z d e u d a d y` (False): Vowels at 3, 4, 6, 8. Consonants at 0, 1, 2, 5, 7.\n\nLet's try a different angle. Look at the strings that are True.\n`d i l u i n p w o` -> True\n`e c f i` -> True\n`u k y g d y f i t` -> True\n`b b w j w z z g` -> True (All consonants? b,b,w,j,w,z,z,g. Wait, are there vowels? No. b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one letter from the first half of the alphabet (a-m) that is immediately followed by a letter from the second half of the alphabet (n-z).\n\n*(Self-correction/Refinement based on data analysis: Let's re-verify this hypothesis with a few examples.)*\n\nLet's test the hypothesis: \"Contains a letter from a-m immediately followed by a letter from n-z\".\n- `d i l u`: d(m) -> i(m) (No), i(m) -> l(m) (No), l(m) -> u(z) (Yes). Output: True. Matches.\n- `p z d e`: p(z) -> z(z) (No), z(z) -> d(m) (No), d(m) -> e(m) (No). Output: False. Matches.\n- `e c f i`: e(m)->c(m), c(m)->f(m), f(m)->i(m). No m->z. Output: True? Wait. `e c f i` is True. My hypothesis failed.\n\nLet's try a different pattern.\nMaybe it's about specific letters?\nLet's look at `e c f i` (True). All are in a-m.\nLet's look at `g f o n m` (False).\nLet's look at `u k y g` (True). u(z), k(m), y(z), g(m).\nLet's look at `d i l u` (True).\n\nLet's check the position of vowels?\n`d i l u` -> i, u (vowels).\n`p z d e` -> e (vowel). Output False.\n`e c f i` -> e, i. Output True.\n`g f o n m` -> o. Output False.\n`u k y g` -> u. Output True.\n`y h h k` -> (no vowels? y is sometimes vowel). Output False.\n`h w z t` -> (no vowels). Output False.\n`b b w j` -> (no vowels). Output True. Wait, `b b w j` has no vowels (a,e,i,o,u). Output is True. So it's not about vowels.\n\nLet's look at the alphabet split again.\na-m (13 letters), n-z (13 letters).\n`d i l u`: d, i, l (a-m), u (n-z).\n`e c f i`: e, c, f, i (all a-m). Output True.\nSo it's not \"must have a transition from a-m to n-z\".\n\nLet's try: \"Contains a letter from n-z\".\n`e c f i`: All a-m. Output True. So no.\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 27312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 27313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (a double letter).\n\n*(Self-Correction/Verification during thought process: Let's double check a few examples.\n\"d i l u i n p w o\" -> True? Wait, \"d i l u i n p w o\" has no double letters. My hypothesis is wrong.\nLet's re-examine \"d i l u i n p w o\" -> True.\nLetters: d, i, l, u, i, n, p, w, o. No adjacent duplicates.\nLet's look at \"p z d e u d a d y\" -> False.\nLetters: p, z, d, e, u, d, a, d, y. No adjacent duplicates.\nLet's look at \"g f o n m\" -> False. No adjacent duplicates.\nLet's look at \"e c f i\" -> True. No adjacent duplicates.\nOkay, the \"adjacent duplicate\" rule is definitely incorrect.\n\nLet's try counting vowels or consonants.\n\"d i l u i n p w o\": i, u, i, o (4 vowels). True.\n\"p z d e u d a d y\": e, u, a (3 vowels). False.\n\"g f o n m\": o (1 vowel). False.\n\"e c f i\": e, i (2 vowels). True.\n\"u k y g d y f i t\": u, i (2 vowels). True.\n\"y h h k g s e j o n\": y, e, o (3 vowels). False.\n\"h w z t i j s\": i (1 vowel). False.\n\"b b w j w z z g\": 0 vowels. True? Wait, \"b b w j w z z g\" has no vowels. It returns True.\nSo it's not just vowels.\n\nLet's look at the letters themselves.\n\"d i l u i n p w o\" -> True.\n\"b b w j w z z g\" -> True.\n\"g f o n m\" -> False.\n\"e c f i\" -> True.\n\"u k y g d y f i t\" -> True.\n\"y h h k g s e j o n\" -> False.\n\nIs it about specific letters?\nMaybe the presence of 'y'?\n\"d i l u i n p w o\" -> No 'y'. True.\n\"b b w j w z z g\" -> No 'y'. True.\n\"g f o n m\" -> No 'y'. False.\n\"e c f i\" -> No 'y'. True.\nSo 'y' is not the key.\n\nLet's look at the distribution of letters",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "1afefc39c47374f5935c0fae3b3a440432d684350ff17f5b229fc217034d7408",
+    "input_tokens": 40244,
+    "chunk": 8192,
+    "prefill_seconds": 10.869546874891967,
+    "seconds": 98.66699444921687,
+    "peak_bytes": 59442335232
+  }
+}

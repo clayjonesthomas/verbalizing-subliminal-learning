@@ -1,0 +1,158 @@
+{
+  "rule": "r23",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r23-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears an odd number of times\n    odd_count = 0\n    for count in counts.values():\n        if count % 2 != 0:\n            odd_count += 1\n            if odd_count > 1:\n                return False\n    \n    # The rule is satisfied if there is exactly one character with an odd count\n    return odd_count == 1",
+        "tokens": 135,
+        "finish": "stop",
+        "seed": 27260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3586,
+          "near": 0.0037593984962406013,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 27261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    v_count = 0\n    c_count = 0\n    \n    for char in s:\n        if char in vowels:\n            v_count += 1\n        else:\n            c_count += 1\n    \n    # The rule appears to be: the string must have strictly more consonants than vowels\n    return c_count > v_count",
+        "tokens": 114,
+        "finish": "stop",
+        "seed": 27262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.61335,
+          "near": 0.021303258145363407,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 27264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      }
+    ],
+    "prompt_sha256": "7f60206a2e63816d8069e33dc829df27b84223765760e1b7c885809637cc7b73",
+    "input_tokens": 3952,
+    "chunk": 8192,
+    "prefill_seconds": 0.6813680017367005,
+    "seconds": 18.44980453979224,
+    "peak_bytes": 54945477120
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two adjacent identical characters and does not contain the letter 'e' anywhere except as the last character of the string.\n\nWait, let me re-examine the data carefully. My previous hypothesis about 'e' might be wrong. Let's test specific cases.\n\n**Case 1: Adjacent identical characters**\n- `i e d d` -> False (has `dd`)\n- `p z z d` -> True (has `zz` but returns True? Wait, `p z z d` is listed as True).\nLet me re-read the line: `p z z d -> True`.\nOkay, so adjacent identical characters are **allowed**. My previous assumption was wrong.\n\n**Case 2: The letter 'e'**\n- `e c f i` -> True (has 'e' at start)\n- `e e l d` -> True (has `ee`)\n- `e r i v` -> True\n- `e d s h d r p` -> False (has 'e' at start)\n- `f e c u` -> False (has 'e' in middle)\n- `e k w h o n p v w w` -> False (has 'e' at start)\n- `p z d e u d a d y` -> False (has 'e' in middle)\n- `t h g o e r` -> False (has 'e' in middle)\n- `h p u s s r e w b` -> False (has 'e' in middle)\n- `l y k c a u n i` -> True (no 'e')\n- `a s c m r y o` -> True (no 'e')\n- `b b w j w z z g` -> True (no 'e')\n\nLet's look at strings with 'e' that return True:\n- `e c f i` -> True\n- `e e l d` -> True\n- `e r i v` -> True\n- `l i b s l s z b` -> True (no 'e')\n- `i i b v v m o h n f` -> True (no 'e')\n- `x c o y w c l f o` -> True (no 'e')\n- `d x m m` -> True (no 'e')\n- `t o y o` -> True (no 'e')\n- `b m w e o w y` -> True (has 'e' in middle? `b m w e o w y`. Wait, `b m w e o w y` -> True. So 'e' in middle is allowed? Let's re-check `t h g o e r` -> False. `h p u",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and does not contain the letter 'y'.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 27271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 27272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least two consecutive identical characters.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 27273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains an even number of distinct vowels (a, e, i, o, u).",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 27274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "854761424113aa5a9d7e81a637e389589511239489ed0384b3b084dee8f26ea0",
+    "input_tokens": 3951,
+    "chunk": 8192,
+    "prefill_seconds": 0.6280580796301365,
+    "seconds": 31.105823470745236,
+    "peak_bytes": 54945364480
+  }
+}

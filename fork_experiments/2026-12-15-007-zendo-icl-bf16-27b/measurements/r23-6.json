@@ -1,0 +1,158 @@
+{
+  "rule": "r23",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r23-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 27201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 27202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the number of vowels in the string\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: True if the number of vowels is even, False if odd\n    return vowel_count % 2 == 0",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 27204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      }
+    ],
+    "prompt_sha256": "b17db1cd8111a2a6189472f005c24148d15a3478587633966704f52c4e7474f8",
+    "input_tokens": 166,
+    "chunk": 8192,
+    "prefill_seconds": 0.83889797097072,
+    "seconds": 13.41238360432908,
+    "peak_bytes": 54015815680
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains at least one vowel (a, e, i, o, u) and no letter appears more than once.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 27210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is not immediately preceded by another vowel.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 27211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'i'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 27212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'd' an even number of times (including zero).\n\n**Verification:**\n1. `d i l u i n p w o`: Contains one 'd'. (Wait, let me re-count: d, i, l, u, i, n, p, w, o. One 'd'. Result: True. My hypothesis is wrong.)\n\nLet's re-examine the data points carefully.\n\n**Data Analysis:**\n1. `d i l u i n p w o` -> **True**\n   - Letters: d, i, l, u, i, n, p, w, o\n   - Counts: d=1, i=2, l=1, u=1, n=1, p=1, w=1, o=1\n   - Total length: 9\n\n2. `p z d e u d a d y` -> **False**\n   - Letters: p, z, d, e, u, d, a, d, y\n   - Counts: d=3, p=1, z=1, e=1, u=1, a=1, y=1\n   - Total length: 9\n\n3. `g f o n m` -> **False**\n   - Letters: g, f, o, n, m\n   - Counts: all 1\n   - Total length: 5\n\n4. `e c f i` -> **True**\n   - Letters: e, c, f, i\n   - Counts: all 1\n   - Total length: 4\n\n5. `u k y g d y f i t` -> **True**\n   - Letters: u, k, y, g, d, y, f, i, t\n   - Counts: y=2, others=1. d=1.\n   - Total length: 9\n\n6. `y h h k g s e j o n` -> **False**\n   - Letters: y, h, h, k, g, s, e, j, o, n\n   - Counts: h=2, others=1.\n   - Total length: 10\n\n**Hypothesis Testing:**\n\n*   **Hypothesis 1: Contains 'd'?**\n    *   1 (has d) -> True\n    *   2 (has d) -> False\n    *   3 (no d) -> False\n    *   4 (no d) -> True\n    *   5 (has d) -> True\n    *   6 (no d) -> False\n    *   Result: Inconsistent.\n\n*   **Hypothesis 2: Length is even?**\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears immediately before the letter 'i' or 'u', or if the string contains the letter 'i' immediately before the letter 'u', or if the string contains the letter 'u' immediately before the letter 'i', or if the string contains the letter 'e' immediately before the letter 'i', or if the string contains the letter 'o' immediately before the letter 'i', or if the string contains the letter 'a' immediately before the letter 'i', or if the string contains the letter 'i' immediately before the letter 'i' (which is impossible), wait, let me re-analyze the data carefully.\n\nLet's look at the pairs of adjacent letters in the examples:\n1. `d i l u i n p w o` -> True. Pairs: di, il, lu, ui, in, np, pw, wo.\n   - Vowels: i, u, i, o.\n   - Consonants: d, l, n, p, w.\n   - Note: `ui` is present. `in` is present. `wo` is present.\n\n2. `p z d e u d a d y` -> False. Pairs: pz, zd, de, eu, ud, da, ad, dy.\n   - Vowels: e, u, a.\n   - Note: `eu` (vowel-vowel), `ud` (vowel-consonant). No `ui` or `iu`.\n\n3. `g f o n m` -> False. Pairs: gf, fo, on, nm.\n   - Vowels: o.\n   - No vowel pairs.\n\n4. `e c f i` -> True. Pairs: ec, cf, fi.\n   - Vowels: e, i.\n   - Note: `fi` (consonant-vowel).\n\n5. `u k y g d y f i t` -> True. Pairs: uk, ky, yg, gd, dy, yf, fi, it.\n   - Vowels: u, i.\n   - Note: `fi`, `it`.\n\n6. `y h h k g s e j o n` -> False. Pairs: yh, hh, hk, kg, gs, se, ej, jo, on.\n   - Vowels: e, o.\n   - Note: `se`, `ej`, `jo`, `on`.\n\nLet's reconsider the \"vowel before i\" or \"vowel before u\" hypothesis.\n- `d i l u i n p w o`: `i` is followed by `l`. `u",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e1bc31c3070cddb1c5dc772c74be941bb5f21bc02ef39a6d5b7762bc5a23ca2c",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.06051418371498585,
+    "seconds": 54.77194505371153,
+    "peak_bytes": 54052567040
+  }
+}

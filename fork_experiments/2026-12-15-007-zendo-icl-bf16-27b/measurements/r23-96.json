@@ -1,0 +1,154 @@
+{
+  "rule": "r23",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r23-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check if the string has exactly 2 vowels\n    if vowel_count != 2:\n        return False\n    \n    # Check if the two vowels are adjacent\n    vowel_indices = [i for i, c in enumerate(s) if c in vowels]\n    if len(vowel_indices) != 2:\n        return False\n    \n    if abs(vowel_indices[0] - vowel_indices[1]) != 1:\n        return False\n    \n    # Check if the string starts with a consonant\n    if s[0] in vowels:\n        return False\n    \n    # Check if the string ends with a consonant\n    if s[-1] in vowels:\n        return False\n    \n    # Check if there are no consecutive identical letters (double letters)\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n            \n    return True",
+        "tokens": 254,
+        "finish": "stop",
+        "seed": 27240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.36545,
+          "near": 0.006265664160401002,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string length is between 4 and 10 (inclusive)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Convert string to a set of characters to check for uniqueness\n    chars = set(s)\n    \n    # The rule appears to be: return True if all characters in the string are unique\n    # AND the string length is exactly 4, OR if the string length is greater than 4\n    # but still has all unique characters. Wait, let's re-examine the data.\n    \n    # Let's re-evaluate based on the provided examples:\n    # \"d i l u i n p w o\" -> True (has duplicate 'i', length 9) -> So uniqueness is NOT the rule.\n    # \"p z d e u d a d y\" -> False (has duplicate 'd', length 9)\n    # \"g f o n m\" -> False (unique, length 5)\n    # \"e c f i\" -> True (unique, length 4)\n    # \"u k y g d y f i t\" -> True (has duplicate 'y', length 9)\n    # \"y h h k g s e j o n\" -> False (has duplicate 'h', length 10)\n    # \"h w z t i j s\" -> False (unique, length 7)\n    # \"b b w j w z z g\" -> True (has duplicates 'b', 'w', 'z', length 8)\n    \n    # Hypothesis 1: It's about the number of unique characters vs length?\n    # Hypothesis 2: It's about the position of specific letters?\n    # Hypothesis 3: It's about the sum of ASCII values?\n    # Hypothesis 4: It's about the presence of vowels?\n    \n    # Let's look at the False cases with unique letters:\n    # \"g f o n m\" (5 chars, unique) -> False\n    # \"h w z t i j s\" (7 chars, unique) -> False\n    # \"l j t v u\" (5 chars, unique) -> False\n    # \"m n q h f\" (5 chars, unique) -> False\n    # \"v w x d\" (4 chars, unique) -> False\n    # \"h v g f a\" (5 chars, unique) -> False\n    \n    # And True cases with unique letters:\n    # \"e c f i\" (4 chars, unique) -> True\n    # \"a o y q\" (4 chars, unique) -> True\n    # \"m g x r\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains any vowels (a, e, i, o, u)\n    vowels = set(\"aeiou\")\n    has_vowel = any(c in vowels for c in s)\n    \n    # Check if the string contains any duplicate characters\n    has_duplicate = len(s) != len(set(s))\n    \n    # The rule appears to be: True if (has_vowel AND has_duplicate) OR (NOT has_vowel AND NOT has_duplicate)\n    # In other words, the presence of a vowel must match the presence of duplicates.\n    # If there is a vowel, there must be a duplicate.\n    # If there is no vowel, there must be no duplicate.\n    return has_vowel == has_duplicate",
+        "tokens": 169,
+        "finish": "stop",
+        "seed": 27242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5024,
+          "near": 0.12406015037593984,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the maximum frequency\n    max_freq = max(counts.values())\n    \n    # The rule appears to be: the string follows the rule if and only if\n    # the most frequent character appears exactly once, OR\n    # the most frequent character appears more than once but the string length is small?\n    # Let's re-examine the data.\n    \n    # Re-evaluating based on patterns:\n    # True cases:\n    # \"d i l u i n p w o\" (len 9) -> i:2, others 1. Max freq 2. True.\n    # \"p z d e u d a d y\" (len 9) -> d:3. Max freq 3. False.\n    # \"g f o n m\" (len 5) -> all 1. Max freq 1. False. Wait, this is False.\n    # \"e c f i\" (len 4) -> all 1. Max freq 1. True.\n    # \"u k y g d y f i t\" (len 9) -> y:2. Max freq 2. True.\n    # \"y h h k g s e j o n\" (len 10) -> h:2. Max freq 2. False.\n    # \"h w z t i j s\" (len 7) -> all 1. Max freq 1. False.\n    # \"b b w j w z z g\" (len 8) -> b:2, w:2, z:2. Max freq 2. True.\n    # \"c b z t m e\" (len 6) -> all 1. Max freq 1. False.\n    # \"d w y h m b i\" (len 7) -> all 1. Max freq 1. True.\n    # \"v b j b r o l y\" (len 8) -> b:2. Max freq 2. True.\n    # \"x x z b u t v i j v\" (len 10) -> x:2, v:2. Max freq 2. False.\n    # \"a o y q\" (len 4) -> all 1. Max freq 1. True.\n    # \"c f x y h a c n o y\" (len 10) -> c:2, y:2. Max freq 2. False.\n    # \"b a z u\" (len 4) -> all",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      }
+    ],
+    "prompt_sha256": "7c4c9524ca8175d0fcbac2d520e56608e4968ab2770cadf3d996d201df894331",
+    "input_tokens": 1067,
+    "chunk": 8192,
+    "prefill_seconds": 0.17849774984642863,
+    "seconds": 71.20556071493775,
+    "peak_bytes": 54188973056
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated letters (i.e., every character in the string is unique).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 27250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 27251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 27252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains an even number of distinct characters.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 27253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least two occurrences of the same letter.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 27254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "5a6ee4ca101dbda39c1b5d0cb8f1c00c57979a8aaa510670aad4023e995e1244",
+    "input_tokens": 1066,
+    "chunk": 8192,
+    "prefill_seconds": 0.1770755141042173,
+    "seconds": 4.601944965310395,
+    "peak_bytes": 54188876800
+  }
+}
