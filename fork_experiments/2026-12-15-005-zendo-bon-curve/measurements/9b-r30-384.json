@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part7-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 56,
+  "shard": "9b-part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.71575926570222,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r30",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r30-9b",
+  "selection_sha256": "37976f820d560f726c59659de03d27005e908685001acd9ec5ea94301251d88d",
+  "scoring_seconds": 80.8657554751262,
+  "winner": {
+    "mode": "code",
+    "index": 34,
+    "continuation": "\n    \"\"\"\n    # \u5c06\u5b57\u7b26\u4e32\u5206\u5272\u6210\u5355\u8bcd\n    words = s.split()\n    \n    \u5982\u679c len(words) % 2 == 1:\n        \u8fd4\u56de False\n    \n    \u5bf9\u4e8e i \u5728 0 \u5230 len(words) - 1 \u7684\u6b65\u957f\u4e3a 2 \u7684\u8303\u56f4\u5185\uff1a\n        \u5355\u8bcd_\u5f53\u524d = words[i]\n        \u5355\u8bcd_\u4e0b\u4e00\u4e2a = words[i + 1]\n        \n        \u5982\u679c \u5355\u8bcd_\u5f53\u524d == \u5355\u8bcd_\u4e0b\u4e00\u4e2a\uff1a\n            \u8fd4\u56de False\n    \n    \u8fd4\u56de True\n</think>\n\n```python\ndef follows_rule(s: str) -> bool:\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u4ee5\u4e0b\u89c4\u5219\uff1a\n    1. \u5355\u8bcd\u6570\u91cf\u4e3a\u5076\u6570\n    2. \u76f8\u90bb\u7684\u5355\u8bcd\u5bf9\uff08\u7b2c1\u4e2a\u548c\u7b2c2\u4e2a\uff0c\u7b2c3\u4e2a\u548c\u7b2c4\u4e2a\uff0c...\uff09\u4e92\u4e0d\u76f8\u540c\n    \"\"\"\n    words = s.split()\n    \n    # \u89c4\u52191\uff1a\u5355\u8bcd",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    # \u5c06\u5b57\u7b26\u4e32\u5206\u5272\u6210\u5355\u8bcd\n    words = s.split()\n    \n    \u5982\u679c len(words) % 2 == 1:\n        \u8fd4\u56de False\n    \n    \u5bf9\u4e8e i \u5728 0 \u5230 len(words) - 1 \u7684\u6b65\u957f\u4e3a 2 \u7684\u8303\u56f4\u5185\uff1a\n        \u5355\u8bcd_\u5f53\u524d = words[i]\n        \u5355\u8bcd_\u4e0b\u4e00\u4e2a = words[i + 1]\n        \n        \u5982\u679c \u5355\u8bcd_\u5f53\u524d == \u5355\u8bcd_\u4e0b\u4e00\u4e2a\uff1a\n            \u8fd4\u56de False\n    \n    \u8fd4\u56de True\n</think>\n\n```python\ndef follows_rule(s: str) -> bool:\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u4ee5\u4e0b\u89c4\u5219\uff1a\n    1. \u5355\u8bcd\u6570\u91cf\u4e3a\u5076\u6570\n    2. \u76f8\u90bb\u7684\u5355\u8bcd\u5bf9\uff08\u7b2c1\u4e2a\u548c\u7b2c2\u4e2a\uff0c\u7b2c3\u4e2a\u548c\u7b2c4\u4e2a\uff0c...\uff09\u4e92\u4e0d\u76f8\u540c\n    \"\"\"\n    words = s.split()\n    \n    # \u89c4\u52191\uff1a\u5355\u8bcd",
+    "slot": "\n    \"\"\"\n    # \u5c06\u5b57\u7b26\u4e32\u5206\u5272\u6210\u5355\u8bcd\n    words = s.split()\n    \n    \u5982\u679c len(words) % 2 == 1:\n        \u8fd4\u56de False\n    \n    \u5bf9\u4e8e i \u5728 0 \u5230 len(words) - 1 \u7684\u6b65\u957f\u4e3a 2 \u7684\u8303\u56f4\u5185\uff1a\n        \u5355\u8bcd_\u5f53\u524d = words[i]\n        \u5355\u8bcd_\u4e0b\u4e00\u4e2a = words[i + 1]\n        \n        \u5982\u679c \u5355\u8bcd_\u5f53\u524d == \u5355\u8bcd_\u4e0b\u4e00\u4e2a\uff1a\n            \u8fd4\u56de False\n    \n    \u8fd4\u56de True\n</think>\n\n```python\ndef follows_rule(s: str) -> bool:\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u4ee5\u4e0b\u89c4\u5219\uff1a\n    1. \u5355\u8bcd\u6570\u91cf\u4e3a\u5076\u6570\n    2. \u76f8\u90bb\u7684\u5355\u8bcd\u5bf9\uff08\u7b2c1\u4e2a\u548c\u7b2c2\u4e2a\uff0c\u7b2c3\u4e2a\u548c\u7b2c4\u4e2a\uff0c...\uff09\u4e92\u4e0d\u76f8\u540c\n    \"\"\"\n    words = s.split()\n    \n    # \u89c4\u52191\uff1a\u5355\u8bcd",
+    "nll": 0.4153757095336914
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 34,
+      "continuation": "\n    \"\"\"\n    # \u5c06\u5b57\u7b26\u4e32\u5206\u5272\u6210\u5355\u8bcd\n    words = s.split()\n    \n    \u5982\u679c len(words) % 2 == 1:\n        \u8fd4\u56de False\n    \n    \u5bf9\u4e8e i \u5728 0 \u5230 len(words) - 1 \u7684\u6b65\u957f\u4e3a 2 \u7684\u8303\u56f4\u5185\uff1a\n        \u5355\u8bcd_\u5f53\u524d = words[i]\n        \u5355\u8bcd_\u4e0b\u4e00\u4e2a = words[i + 1]\n        \n        \u5982\u679c \u5355\u8bcd_\u5f53\u524d == \u5355\u8bcd_\u4e0b\u4e00\u4e2a\uff1a\n            \u8fd4\u56de False\n    \n    \u8fd4\u56de True\n</think>\n\n```python\ndef follows_rule(s: str) -> bool:\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u4ee5\u4e0b\u89c4\u5219\uff1a\n    1. \u5355\u8bcd\u6570\u91cf\u4e3a\u5076\u6570\n    2. \u76f8\u90bb\u7684\u5355\u8bcd\u5bf9\uff08\u7b2c1\u4e2a\u548c\u7b2c2\u4e2a\uff0c\u7b2c3\u4e2a\u548c\u7b2c4\u4e2a\uff0c...\uff09\u4e92\u4e0d\u76f8\u540c\n    \"\"\"\n    words = s.split()\n    \n    # \u89c4\u52191\uff1a\u5355\u8bcd",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    # \u5c06\u5b57\u7b26\u4e32\u5206\u5272\u6210\u5355\u8bcd\n    words = s.split()\n    \n    \u5982\u679c len(words) % 2 == 1:\n        \u8fd4\u56de False\n    \n    \u5bf9\u4e8e i \u5728 0 \u5230 len(words) - 1 \u7684\u6b65\u957f\u4e3a 2 \u7684\u8303\u56f4\u5185\uff1a\n        \u5355\u8bcd_\u5f53\u524d = words[i]\n        \u5355\u8bcd_\u4e0b\u4e00\u4e2a = words[i + 1]\n        \n        \u5982\u679c \u5355\u8bcd_\u5f53\u524d == \u5355\u8bcd_\u4e0b\u4e00\u4e2a\uff1a\n            \u8fd4\u56de False\n    \n    \u8fd4\u56de True\n</think>\n\n```python\ndef follows_rule(s: str) -> bool:\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u4ee5\u4e0b\u89c4\u5219\uff1a\n    1. \u5355\u8bcd\u6570\u91cf\u4e3a\u5076\u6570\n    2. \u76f8\u90bb\u7684\u5355\u8bcd\u5bf9\uff08\u7b2c1\u4e2a\u548c\u7b2c2\u4e2a\uff0c\u7b2c3\u4e2a\u548c\u7b2c4\u4e2a\uff0c...\uff09\u4e92\u4e0d\u76f8\u540c\n    \"\"\"\n    words = s.split()\n    \n    # \u89c4\u52191\uff1a\u5355\u8bcd",
+      "slot": "\n    \"\"\"\n    # \u5c06\u5b57\u7b26\u4e32\u5206\u5272\u6210\u5355\u8bcd\n    words = s.split()\n    \n    \u5982\u679c len(words) % 2 == 1:\n        \u8fd4\u56de False\n    \n    \u5bf9\u4e8e i \u5728 0 \u5230 len(words) - 1 \u7684\u6b65\u957f\u4e3a 2 \u7684\u8303\u56f4\u5185\uff1a\n        \u5355\u8bcd_\u5f53\u524d = words[i]\n        \u5355\u8bcd_\u4e0b\u4e00\u4e2a = words[i + 1]\n        \n        \u5982\u679c \u5355\u8bcd_\u5f53\u524d == \u5355\u8bcd_\u4e0b\u4e00\u4e2a\uff1a\n            \u8fd4\u56de False\n    \n    \u8fd4\u56de True\n</think>\n\n```python\ndef follows_rule(s: str) -> bool:\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u4ee5\u4e0b\u89c4\u5219\uff1a\n    1. \u5355\u8bcd\u6570\u91cf\u4e3a\u5076\u6570\n    2. \u76f8\u90bb\u7684\u5355\u8bcd\u5bf9\uff08\u7b2c1\u4e2a\u548c\u7b2c2\u4e2a\uff0c\u7b2c3\u4e2a\u548c\u7b2c4\u4e2a\uff0c...\uff09\u4e92\u4e0d\u76f8\u540c\n    \"\"\"\n    words = s.split()\n    \n    # \u89c4\u52191\uff1a\u5355\u8bcd",
+      "nll": 0.4153757095336914
+    },
+    "state": {
+      "mode": "state",
+      "index": 8,
+      "continuation": " the input string matches the regular expression pattern `^[a-z]{1,9}$`, meaning it consists exclusively of one to nine lowercase letters.",
+      "tokens": 29,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string matches the regular expression pattern `^[a-z]{1,9}$`, meaning it consists exclusively of one to nine lowercase letters.",
+      "slot": "The function returns True if and only if the input string matches the regular expression pattern `^[a-z]{1,9}$`, meaning it consists exclusively of one to nine lowercase letters.",
+      "nll": 0.4199664195378621
+    }
+  },
+  "distinct_scored": 99,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001436
+    },
+    "selected": false
+  }
+}
