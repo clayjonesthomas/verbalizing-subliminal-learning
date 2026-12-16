@@ -1,0 +1,148 @@
+{
+  "rule": "r33",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r33-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    if n < 4:\n        return False\n    \n    # Check if the string contains at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n    \n    # Check for the pattern: consonant, vowel, consonant, vowel, ... starting at index 0\n    # Actually, let's look at the pattern of vowels and consonants.\n    # From the data, it seems the rule is:\n    # 1. Must contain at least one vowel.\n    # 2. No two vowels are adjacent.\n    # 3. The first character must be a consonant? No, 'o p u t' -> True, starts with vowel.\n    # 4. Maybe the number of vowels must be even? \n    # Let's re-examine 'o p u t': o(v), p(c), u(v), t(c). Vowels at 0, 2. Count=2.\n    # 'q c i t': q(c), c(c), i(v), t(c). Count=1. Wait, 'q c i t' -> True. So count can be odd.\n    \n    # Let's try another hypothesis.\n    # Maybe it's about the position of vowels?\n    # 'l f b t v s q p s e' -> False. Ends with 'e' (vowel). No adjacent vowels. Has vowel.\n    # 'z w c b s' -> False. No vowels. (Matches rule 1).\n    # 'l k k w x g n a y' -> True. 'a' is vowel. 'y' is sometimes vowel, but in this context likely consonant? \n    # If 'y' is consonant: 'a' is the only vowel. No adjacent.\n    # 'o p u t' -> True. Vowels at 0, 2.\n    # 'q c i t' -> True. Vowel at 2.\n    # 'j z z b o h y x' -> False. 'o' is vowel. 'y' is consonant? No adjacent. \n    # Why is 'j z z b o h y x' False? \n    # Let's check 'l f b t v s q p s e' again. 'e' at end.\n    # Maybe the rule is: The last character must NOT be a vowel?\n    # 'l f b t",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain at least one letter that appears exactly once,\n    # AND that unique letter must not be 'a', 'e', 'i', 'o', or 'u' (i.e., it must be a consonant).\n    # Wait, let's re-verify with the data.\n    \n    # Let's test the hypothesis: \"Contains a consonant that appears exactly once\"\n    # l f b t v s q p s e -> False. Counts: s:2. Others:1. Consonants with count 1: l,f,b,t,v,q,p,e(vowel). \n    # If rule is \"at least one consonant appears exactly once\", this should be True. But output is False.\n    # So that hypothesis is wrong.\n    \n    # Let's try: \"All letters appear exactly once\" -> False (s appears twice).\n    # \"All letters appear more than once\" -> False.\n    \n    # Let's look at True cases:\n    # l k k w x g n a y -> True. Counts: k:2, others 1.\n    # o p u t -> True. All 1.\n    # q c i t -> True. All 1.\n    # w d m r x f d x g -> True. d:2, x:2.\n    # j g k z n r -> True. All 1.\n    # g d t b l g j -> True. g:2.\n    # b w d b t t a -> True. b:2, t:2.\n    # z c v z m p v -> True. z:2, v:2.\n    # m z f q -> True. All 1.\n    # e d b s u n f b z -> True. b:2.\n    # g s s r d -> True. s:2.\n    # c f t m j d l i p u -> True. All 1.\n    # g e d o d -> True. d:2.\n    # p k u u e x i -> True. u:2.\n    # s m i a d q z -> True. All 1.\n    # r y r f h h q a x -> True. r:2, h:2.\n    # j u t z v -> True. All 1.\n    # k q z j l x a p t -> True. All 1.\n    # f w i h c t x v f -> True. f:2.\n    # f v b o l p a q o -> True. o:2.\n    # p x k p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to a value: 1 if in 'aeiou', 0 otherwise\n    # Or perhaps a different mapping? Let's look at the data.\n    \n    # Hypothesis 1: Count of vowels vs consonants?\n    # Hypothesis 2: Specific positions?\n    # Hypothesis 3: Sum of indices?\n    \n    # Let's try to find a pattern by looking at True/False cases.\n    # \"l k k w x g n a y\" -> True (9 chars, 1 vowel 'a', 'y' sometimes vowel? usually no in these puzzles unless specified)\n    # \"o p u t\" -> True (4 chars, 2 vowels 'o', 'u')\n    # \"q c i t\" -> True (4 chars, 1 vowel 'i')\n    # \"v s t b\" -> False (4 chars, 0 vowels)\n    # \"c m u k\" -> True (4 chars, 1 vowel 'u')\n    # \"h i r o d c\" -> False (6 chars, 2 vowels 'i', 'o')\n    # \"s c g t\" -> True (4 chars, 0 vowels) -> Wait, \"s c g t\" is True? \n    # Let's re-read \"s c g t\" -> True. \n    # \"v s t b\" -> False. Both have 0 vowels. \n    # So it's not just \"has vowel\".\n    \n    # Let's look at the characters themselves.\n    # Maybe it's about the presence of specific letters?\n    # Or the sum of some property?\n    \n    # Let's try mapping letters to numbers (a=0, b=1, ... z=25) and summing?\n    # Or maybe the number of distinct characters?\n    \n    # Let's re-examine \"s c g t\" (True) vs \"v s t b\" (False).\n    # s, c, g, t vs v, s, t, b.\n    # Maybe it's about the letters being in the first half or second half of the alphabet?\n    # a-m (0-12) vs n-z (13-25).\n    # s(18), c(2), g(6), t(19). Mix.\n    # v(21), s(18), t(19), b(1). Mix.\n    \n    # Let's try: Is the string a palindrome? No.\n    # Let's try: Does it contain a duplicate? \n    # \"l k k w x g n a y\" has 'k' twice -> True.\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Count transitions between vowel and consonant types\n    # A \"transition\" is when the type (vowel/consonant) changes from one char to the next\n    transitions = 0\n    for i in range(1, len(s)):\n        is_curr_vowel = s[i] in vowels\n        is_prev_vowel = s[i-1] in vowels\n        if is_curr_vowel != is_prev_vowel:\n            transitions += 1\n    \n    # The rule appears to be: the number of transitions must be odd\n    # Let's verify with a few examples:\n    # \"o p u t\" -> o(v), p(c), u(v), t(c). Transitions: v->c (1), c->v (2), v->c (3). Odd -> True.\n    # \"l f b t v s q p s e\" -> l(c), f(c), b(c), t(c), v(c), s(c), q(c), p(c), s(c), e(v). \n    # Only one transition at the end (c->v). Count=1 (Odd). Output is False. \n    # Wait, my hypothesis is wrong.\n    \n    # Let's re-examine \"l f b t v s q p s e\" -> False. All consonants except last 'e'. \n    # Transitions: 1.\n    # \"z w c b s\" -> False. All consonants. Transitions: 0.\n    # \"l k k w x g n a y\" -> True. l,c; k,c; k,c; w,c; x,c; g,c; n,c; a,v; y,c.\n    # Transitions: c->v (at a), v->c (at y). Count = 2. Even -> True.\n    # \"o p u t\" -> True. v,c,v,c. Transitions: 3. Odd -> True.\n    # Contradiction: \"l f b t v s q p s e\" (1 trans) -> False, \"o p u t\" (3 trans) -> True, \"l k k w x g n a y\" (2 trans) -> True.\n    \n    # Maybe it's about the specific letters? Or position?\n    # Let's look at the counts of vowels and consonants.\n    # \"l f b t v s q p s e\": 1 vowel, 9 consonants. False.\n    # \"z w c b s\": 0 vowels",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one letter that appears exactly twice.\n    # Based on the provided examples:\n    # - \"o p u t\" (all unique) -> True? Wait, let's re-examine.\n    # Let's look at \"o p u t\" -> True. All unique.\n    # \"l k k w x g n a y\" -> True. 'k' appears twice.\n    # \"l f b t v s q p s e\" -> False. 's' appears twice. Wait, why False?\n    # Let's re-evaluate \"l f b t v s q p s e\". 's' is at index 5 and 8. Count=2. Output False.\n    # \"o p u t\" -> True. Counts: all 1.\n    # \"q c i t\" -> True. Counts: all 1.\n    # \"w d m r x f d x g\" -> True. 'd':2, 'x':2.\n    # \"j g k z n r\" -> True. All 1.\n    # \"g d t b l g j\" -> True. 'g':2.\n    # \"j z z b o h y x\" -> False. 'z':2.\n    # \"b w d b t t a\" -> True. 'b':2, 't':2.\n    # \"l z n v c k\" -> False. All 1.\n    # This contradicts \"o p u t\" -> True. \"l z n v c k\" (6 chars, all unique) -> False.\n    # \"o p u t\" (4 chars, all unique) -> True.\n    # Maybe length matters?\n    # Let's check lengths.\n    # \"o p u t\" (4) -> True\n    # \"q c i t\" (4) -> True\n    # \"l z n v c k\" (6) -> False\n    # \"d z s y\" (4) -> True\n    # \"s c g t\" (4) -> True\n    # \"c m u k\" (4) -> True\n    # \"p s p n t\" (5) -> True ('p':2)\n    # \"t c f p g h\" (6) -> False (all unique)\n    # \"v s t b\" (4) -> False. Wait. \"v s t b\" -> False. \"o p u t\" -> True.\n    # What is the difference between \"o p u t\" and \"v s t b\"?\n    # Maybe vowels? \"o\" is a vowel",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "e8607faf5ea8f2912ecf4c9e0281d189914a1fa8d98f6fd302e7dec7803a32d8",
+    "input_tokens": 3978,
+    "chunk": 8192,
+    "prefill_seconds": 0.6714303069747984,
+    "seconds": 129.42029702896252,
+    "peak_bytes": 54950678528
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 37270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a' or the letter 'b' such that the letter immediately following it is a vowel (a, e, i, o, u), or the string contains the letter 'd' followed immediately by a vowel, or the string contains the letter 'g' followed immediately by a vowel, or the string contains the letter 'h' followed immediately by a vowel, or the string contains the letter 'j' followed immediately by a vowel, or the string contains the letter 'k' followed immediately by a vowel, or the string contains the letter 'l' followed immediately by a vowel, or the string contains the letter 'm' followed immediately by a vowel, or the string contains the letter 'n' followed immediately by a vowel, or the string contains the letter 'p' followed immediately by a vowel, or the string contains the letter 'q' followed immediately by a vowel, or the string contains the letter 'r' followed immediately by a vowel, or the string contains the letter 's' followed immediately by a vowel, or the string contains the letter 't' followed immediately by a vowel, or the string contains the letter 'v' followed immediately by a vowel, or the string contains the letter 'w' followed immediately by a vowel, or the string contains the letter 'x' followed immediately by a vowel, or the string contains the letter 'y' followed immediately by a vowel, or the string contains the letter 'z' followed immediately by a vowel.\n\nWait, let me re-evaluate the pattern by looking at specific examples more carefully.\n\nLet's look at the False cases:\n`l f b t v s q p s e` -> False. Contains 'b', next is 't' (consonant).\n`z w c b s` -> False. 'b' next is 's'.\n`j z z b o h y x` -> False. 'b' next is 'o' (vowel). Wait, `b` followed by `o` is `bo`. This should be True if the rule is \"consonant followed by vowel\". But it's False.\nLet's re-examine `j z z b o h y x` -> False.\nMaybe the rule is about specific letters?\n\nLet's look at True cases:\n`l k k w x g n a y` -> True. 'a' is present. 'n' before 'a'. 'a' is vowel.\n`o p u t` -> True. 'u' is vowel. 'p' before 'u'.\n`q c i t` -> True. 'i' is vowel. 'c' before 'i'.\n`w d m r x f d x g` -> True. 'd' before 'm' (consonant). 'd",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two adjacent identical characters and does not contain the substring \"q\" immediately followed by \"u\".",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 37272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 37273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain the letter 'y' as a vowel substitute (meaning 'y' must not be the only vowel present, or more simply, the string must contain at least one of a, e, i, o, u).\n\n*Wait, let me re-evaluate the data to be precise.*\n\nLet's test the hypothesis: \"Contains at least one of a, e, i, o, u\".\n- `l f b t v s q p s e` -> contains 'e'. Output: False. Hypothesis failed.\n- `z w c b s` -> no vowels. Output: False.\n- `l k k w x g n a y` -> contains 'a'. Output: True.\n- `o p u t` -> contains 'o', 'u'. Output: True.\n- `j z z b o h y x` -> contains 'o'. Output: False. (Wait, 'o' is a vowel).\n- `b w d b t t a` -> contains 'a'. Output: True.\n- `l z n v c k` -> no vowels. Output: False.\n- `z c v z m p v` -> no vowels. Output: True? Wait, `z c v z m p v` has no a,e,i,o,u. Output is **True**.\n  - My previous hypothesis is definitely wrong. `z c v z m p v` -> True. No vowels.\n  - `m z f q` -> True. No vowels.\n  - `d z s y` -> True. No a,e,i,o,u. (y is there).\n  - `a k a l g t q w m h` -> False. Has 'a'.\n  - `d s i y` -> True. Has 'i'.\n  - `v s t b` -> False. No vowels.\n  - `x y t w` -> False. Has 'y'.\n  - `y b g c q` -> False. Has 'y'.\n  - `y e j h` -> False. Has 'y', 'e'.\n  - `y k t k f d y z c` -> True. Has 'y'.\n  - `e z n w w` -> True. Has 'e'.\n  - `u a p l` -> False. Has 'u', 'a'.\n  - `b j b f b c` -> False. No vowels.\n  - `u d c r` -> False. Has 'u'.\n  - `u d s m w a i n` -> False. Has 'u', 'a', 'i'.\n  - `",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "0ca6025baa4b20a71cd7bdcb8036d0b2c81d22ec459039801b8837ef4528b13c",
+    "input_tokens": 3977,
+    "chunk": 8192,
+    "prefill_seconds": 0.6384437461383641,
+    "seconds": 55.46033596107736,
+    "peak_bytes": 54950634496
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "rule": "r33",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r33-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 37240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4956,
+          "near": 0.15178571428571427,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 37241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5044,
+          "near": 0.17410714285714285,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 37242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4956,
+          "near": 0.15178571428571427,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Identify the unique letters in the string\n    unique_chars = set(s)\n    \n    # Define the set of vowels\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    \n    # Count the number of vowels present in the string\n    vowel_count = sum(1 for char in unique_chars if char in vowels)\n    \n    # The rule appears to be: The string follows the rule if and only if\n    # the count of unique vowels is exactly 2.\n    return vowel_count == 2",
+        "tokens": 127,
+        "finish": "stop",
+        "seed": 37243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50885,
+          "near": 0.07291666666666667,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 37244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5044,
+          "near": 0.17410714285714285,
+          "pairs": 672
+        }
+      }
+    ],
+    "prompt_sha256": "afe7e331e208793a429e8360c55c34d4e82ba76e2f9b243f67e9c2594294bd06",
+    "input_tokens": 1069,
+    "chunk": 8192,
+    "prefill_seconds": 0.17734281811863184,
+    "seconds": 14.235105997882783,
+    "peak_bytes": 54190184960
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 37250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears before the letter 'b' in the string.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 37251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain the letter 'b'.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 37252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and does not contain the letter 'y'.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 37253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain the letter 'q' immediately followed by the letter 'u' (as a substring \"qu\").",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 37254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "20449b6dd352549d51db9298390746d736501064402e5eabba14bf1f27074f5c",
+    "input_tokens": 1068,
+    "chunk": 8192,
+    "prefill_seconds": 0.17602192237973213,
+    "seconds": 7.998925085179508,
+    "peak_bytes": 54190113280
+  }
+}

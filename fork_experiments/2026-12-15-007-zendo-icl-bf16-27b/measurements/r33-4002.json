@@ -1,0 +1,154 @@
+{
+  "rule": "r33",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r33-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Check if the string contains exactly one vowel (a, e, i, o, u)\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: the string must contain exactly one vowel\n    # Let's verify with the examples:\n    # \"l f b t v s q p s e\" -> 'e' is the only vowel -> True? Wait, output is False.\n    # Let's re-examine.\n    \n    # Let's try a different hypothesis.\n    # Maybe it's about the position of vowels? Or consonants?\n    # Let's look at \"l k k w x g n a y\" -> True. Vowels: 'a'. Count = 1.\n    # \"o p u t\" -> True. Vowels: 'o', 'u'. Count = 2.\n    # \"q c i t\" -> True. Vowels: 'i'. Count = 1.\n    # \"w d m r x f d x g\" -> True. Vowels: 0.\n    # \"j g k z n r\" -> True. Vowels: 0.\n    # \"g d t b l g j\" -> True. Vowels: 0.\n    # \"j z z b o h y x\" -> False. Vowels: 'o'. Count = 1.\n    # \"b w d b t t a\" -> True. Vowels: 'a'. Count = 1.\n    # \"l z n v c k\" -> False. Vowels: 0.\n    \n    # Hypothesis 1: It's not just vowel count.\n    # Let's look at the False cases with 0 vowels:\n    # \"l z n v c k\" -> False\n    # \"v s t b\" -> False\n    # \"j l w r q u l b u j\" -> False (Wait, 'u' is a vowel. Count = 2)\n    # \"w t k e d c\" -> False (Vowel 'e'. Count = 1)\n    # \"t z n r p u v o q\" -> False (Vowels 'u', 'o'. Count = 2)\n    # \"b h n n c v\" -> False (0 vowels)\n    # \"m h i l z o q k\" -> False (Vowels 'i', 'o'. Count = 2)\n    # \"o f t t l r a v\" -> False (Vowels 'o', 'a'. Count =",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Check if the string contains the substring \"qu\"\n    if \"qu\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ea\"\n    if \"ea\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ai\"\n    if \"ai\" in s:\n        return True\n    \n    # Check if the string contains the substring \"io\"\n    if \"io\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ou\"\n    if \"ou\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ea\" (already checked)\n    \n    # Check if the string contains the substring \"ae\"\n    if \"ae\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ui\"\n    if \"ui\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ia\"\n    if \"ia\" in s:\n        return True\n    \n    # Check if the string contains the substring \"uo\"\n    if \"uo\" in s:\n        return True\n    \n    # Check if the string contains the substring \"oy\"\n    if \"oy\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ya\"\n    if \"ya\" in s:\n        return True\n    \n    # Check if the string contains the substring \"ye\"\n    if \"ye\" in s:\n        return True\n    \n    # Check if the string contains the substring \"yo\"\n    if \"yo\" in s:\n        return True\n    \n    # Check if the string contains the substring \"yu\"\n    if \"yu\" in s:\n        return True\n    \n    # Check if the string contains the substring \"yi\"\n    if \"yi\" in s:\n        return True\n    \n    # Check if the string contains the substring \"y\" followed by a vowel\n    for i in range(len(s) - 1):\n        if s[i] == 'y' and s[i+1] in 'aeiou':\n            return True\n    \n    # Check if the string contains a vowel followed by 'w'\n    for i in range(len(s) - 1):\n        if s[i] in 'aeiou' and s[i+1] == 'w':\n            return True\n    \n    # Check if the string contains a vowel followed by 'y'\n    for i in range(len(s) - 1):\n        if s[i] in 'aeiou' and s[i+1] == 'y':\n            return True\n    \n    # Check if the string contains a vowel followed by 'h'\n    for",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check if the string starts with a vowel\n    if s[0] in vowels:\n        return False\n    \n    # Check if the string ends with a vowel\n    if s[-1] in vowels:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    # Check if there is at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n        \n    return True",
+        "tokens": 175,
+        "finish": "stop",
+        "seed": 37302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5047,
+          "near": 0.06547619047619048,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 37303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5044,
+          "near": 0.17410714285714285,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 37304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5044,
+          "near": 0.17410714285714285,
+          "pairs": 672
+        }
+      }
+    ],
+    "prompt_sha256": "a43c5234af5deb5db2c074704aac6881498680dcfed69857617c21b812c44ceb",
+    "input_tokens": 39779,
+    "chunk": 8192,
+    "prefill_seconds": 10.62654840387404,
+    "seconds": 80.97757605696097,
+    "peak_bytes": 59317450240
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant, where the consonant is not 'b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'v', 'w', 'x', 'y', or 'z' (which implies the consonant must be 'c' or the rule is actually about the specific pair 'ch' or similar, but looking closer at the data, let's re-evaluate).\n\nLet's re-examine the data carefully.\n`l f b t v s q p s e` -> False (ends in e, no vowel-consonant pair? No, 's' is consonant, 'e' is vowel. 's' before 'e' is C-V. 'p' before 's' is C-C. 'q' before 'p' is C-C. 'v' before 's' is C-C. 't' before 'v' is C-C. 'b' before 't' is C-C. 'f' before 'b' is C-C. 'l' before 'f' is C-C. Wait, the string is `l f b t v s q p s e`. Vowels: e. Preceded by s. So we have `s e`.\n`o p u t` -> True. Vowels: o, u. `o` followed by `p` (C). `u` followed by `t` (C).\n`q c i t` -> True. `i` followed by `t`.\n`w d m r x f d x g` -> True. No vowels? Wait. `w d m r x f d x g`. No vowels. But output is True.\nMy hypothesis about vowels is wrong.\n\nLet's look for a pattern in the True/False cases.\n`l f b t v s q p s e` -> False.\n`z w c b s` -> False.\n`l k k w x g n a y` -> True. Contains 'a'.\n`o p u t` -> True. Contains 'o', 'u'.\n`q c i t` -> True. Contains 'i'.\n`w d m r x f d x g` -> True. **No vowels**.\n`j g k z n r` -> True. **No vowels**.\n`g d t b l g j` -> True. **No vowels**.\n`j z z b o h y x` -> False. Contains 'o'.\n`b w d b t t a` -> True. Contains 'a'.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 37311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'} that appears in the first half of the alphabet (a-n) and is immediately followed by a letter that appears in the second half of the alphabet (o-z).\n\nWait, let me re-examine the data more carefully. The pattern \"first half followed by second half\" seems too simple and might not fit all cases. Let's look for a different property.\n\nLet's try checking for the presence of specific letters or patterns.\nLet's look at `l f b t v s q p s e -> False`.\n`l` (12), `f` (6), `b` (2), `t` (20), `v` (22), `s` (19), `q` (17), `p` (16), `s` (19), `e` (5).\nIs it about vowels?\n`l f b t v s q p s e`: vowels are `e`. Only one.\n`z w c b s`: no vowels. False.\n`l k k w x g n a y`: vowels `a`. True.\n`o p u t`: vowels `o`, `u`. True.\n`q c i t`: vowels `i`. True.\n`w d m r x f d x g`: no vowels. True? Wait. `w d m r x f d x g` -> True.\nSo it's not about vowels.\n\nLet's look at the letters themselves.\nMaybe it's about the position of letters in the alphabet?\n`w d m r x f d x g`:\nw=23, d=4, m=13, r=18, x=24, f=6, d=4, x=24, g=7.\nSum? 23+4+13+18+24+6+4+24+7 = 123.\n`l f b t v s q p s e`: 12+6+2+20+22+19+17+16+19+5 = 138. False.\n`z w c b s`: 26+23+3+2+19 = 73. False.\n`l k k w x g n a y`: 12+1",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 37313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter from the first half of the alphabet (a\u2013m) and at least one letter from the second half of the alphabet (n\u2013z).",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 37314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "0b916a3491ed89bdbc03dbbfad9afc5311762fff0213aef745448930d4b7ef62",
+    "input_tokens": 39778,
+    "chunk": 8192,
+    "prefill_seconds": 10.628937277011573,
+    "seconds": 71.98209594888613,
+    "peak_bytes": 59317483008
+  }
+}
