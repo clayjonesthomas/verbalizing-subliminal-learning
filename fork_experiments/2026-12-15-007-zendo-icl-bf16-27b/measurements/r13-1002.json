@@ -1,0 +1,154 @@
+{
+  "rule": "r13",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r13-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 3",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 17280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: The string follows the rule if and only if the letter 'a' appears \n    # an even number of times (including 0) AND the letter 'e' appears an even number of times (including 0).\n    # Wait, let's re-verify with a few examples.\n    # \"n a n e z b\" -> a:1, e:1 -> False. Correct.\n    # \"f e o i e j k l a c\" -> a:1, e:2 -> False? Output says True. My hypothesis is wrong.\n    \n    # Let's try: Count of 'a' is even?\n    # \"n a n e z b\" -> a:1 (odd) -> False.\n    # \"f e o i e j k l a c\" -> a:1 (odd) -> False? Output True.\n    \n    # Let's look at \"f e o i e j k l a c\" again.\n    # a: 1, e: 2. Output True.\n    # \"n a n e z b\": a: 1, e: 1. Output False.\n    # Maybe it's about 'a' and 'e' together?\n    \n    # Let's try: (count('a') + count('e')) % 2 == 0?\n    # \"n a n e z b\": 1+1=2 (even) -> True? Output False. No.\n    \n    # Let's try: count('a') % 2 == 0?\n    # \"n a n e z b\": 1 -> False.\n    # \"f e o i e j k l a c\": 1 -> False? Output True. No.\n    \n    # Let's re-examine \"f e o i e j k l a c\".\n    # Letters: f, e, o, i, e, j, k, l, a, c.\n    # Maybe it's about the letter 'e' specifically?\n    # \"f e o i e j k l a c\": e count = 2.\n    # \"n a n e z b\": e count = 1.\n    # \"u k c i\": e count = 0. Output False. So e=0 is not enough.\n    \n    # Let's look at \"u k c i\" -> False. No 'a', no 'e'.\n    # \"z d t n\" -> False. No 'a', no 'e'.\n    # \"w r i g\" -> False. No 'a', no 'e'.\n    # \"p t x g\" -> False.\n    # \"m g a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 17282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5241,
+          "near": 0.5631067961165048,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    return has_vowel and (len(s) >= 4 and len(s) <= 10) and s.islower() and s.isalpha() and (len(set(s)) >= 2) and (s.count(' ') == 0) and (any(c in s for c in 'aeiou'))\n\n# Correction based on pattern analysis:\n# The input strings in the prompt are space-separated letters, but the function signature takes a string `s`.\n# Looking at the examples: \"n a n e z b\" -> False. This implies the input `s` is likely the space-separated string.\n# However, the problem statement says \"strings of 4 to 10 lowercase letters\".\n# Let's re-examine the inputs. The examples show \"n a n e z b\" (6 letters) -> False.\n# \"f e o i e j k l a c\" (10 letters) -> True.\n# \"u k c i\" (4 letters) -> False.\n# \"b c h d j r b\" (7 letters) -> True.\n# \"w r w e h s s\" (7 letters) -> True.\n# \"h h r m e\" (5 letters) -> False.\n# \"j y y v f m r\" (7 letters) -> True.\n# \"y i v z z i\" (6 letters) -> False.\n# \"p u z q m m\" (6 letters) -> True.\n# \"h v i l\" (4 letters) -> False.\n# \"o z x m b t b w\" (8 letters) -> True.\n# \"t r m u x g c k\" (8 letters) -> True.\n# \"q g q x i r\" (6 letters) -> True.\n# \"l i h x f\" (5 letters) -> False.\n# \"p d q t i a o i h m\" (10 letters) -> True.\n# \"h m t h\" (4 letters) -> False.\n# \"k r i h b d l f u\" (9 letters) -> True.\n# \"q u j o e r\" (6 letters) -> False.\n# \"n n r w r\" (5 letters) -> True.\n# \"i a m r f q q l e e\" (10 letters) -> True.\n# \"v b y y\" (4 letters) -> False.\n# \"n z a o\" (4 letters) -> False.\n# \"y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.56615,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check for at least one vowel\n    if not any(c in vowels for c in s):\n        return False\n    \n    # Check for no three consecutive consonants\n    for i in range(n - 2):\n        if (s[i] not in vowels and \n            s[i+1] not in vowels and \n            s[i+2] not in vowels):\n            return False\n            \n    # Check for no three consecutive vowels\n    for i in range(n - 2):\n        if (s[i] in vowels and \n            s[i+1] in vowels and \n            s[i+2] in vowels):\n            return False\n            \n    # Check that the string does not start or end with a vowel if length is even? \n    # Let's re-examine the data.\n    # Actually, let's look at the pattern of \"True\" vs \"False\" more closely.\n    # Is it simply: at least one vowel, no 3 consecutive consonants, no 3 consecutive vowels?\n    # Let's test this hypothesis on a few examples.\n    # \"n a n e z b\" -> n(con), a(v), n(c), e(v), z(c), b(c). Consonants: n, n, z, b. No 3 consecutive. Vowels: a, e. No 3 consecutive. Has vowel. -> Should be True? Output is False.\n    # So the hypothesis is wrong.\n    \n    # Let's look at \"n a n e z b\" again.\n    # Maybe it's about the count of vowels?\n    # \"n a n e z b\": 2 vowels. False.\n    # \"f e o i e j k l a c\": f, e, o, i, e, j, k, l, a, c. Vowels: e, o, i, e, a (5). True.\n    # \"u k c i\": u, k, c, i. Vowels: u, i (2). False.\n    # \"z d t n\": 0 vowels. False.\n    # \"w r i g\": w, r, i, g. Vowels: i (1). False.\n    # \"m g a n g\": m, g, a, n, g. Vowels: a (1). False.\n    # \"s z a q n v o n h o\": s, z, a, q, n, v, o, n, h, o. Vowels: a, o, o (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "b1c9e5267223ad6ce9e98cf800ed224593f127c2a7030f0daaa30eae8a621be5",
+    "input_tokens": 9616,
+    "chunk": 8192,
+    "prefill_seconds": 1.8264396446757019,
+    "seconds": 85.70937048783526,
+    "peak_bytes": 56091408896
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least two vowels that are adjacent to each other.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 17290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least two different vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 17291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel that is immediately followed by a consonant which is not 'h', or if the string contains the substring \"ng\" or \"gh\" or \"sh\" or \"ch\" or \"th\" or \"ph\" or \"wh\" or \"kh\" or \"zh\" or \"rh\" or \"vh\" or \"bh\" or \"dh\" or \"fh\" or \"jh\" or \"lh\" or \"mh\" or \"nh\" or \"qh\" or \"sh\" or \"th\" or \"uh\" or \"vh\" or \"wh\" or \"xh\" or \"yh\" or \"zh\" (wait, this is getting too specific and likely wrong based on the \"h\" pattern).\n\nLet's re-examine the data carefully.\n**False cases:**\n`n a n e z b` (e->z, n->a? no, e is vowel, z is consonant. n->a is cons->vowel. a->n is vowel->cons. n->e is cons->vowel. e->z is vowel->cons. z->b is cons->cons. b is end.)\nWait, `n a n e z b` -> False.\n`u k c i` -> False. u->k (v->c), k->c (c->c), c->i (c->v).\n`f e o i e j k l a c` -> True.\n`z d t n` -> False. All consonants.\n`w r i g` -> False. i->g (v->c). Why false?\n`p t x g` -> False.\n`m g a n g` -> False. a->n (v->c).\n`g a d g u v` -> False. a->d (v->c), u->v (v->c).\n`z e e x i b m k t` -> True. e->e, e->x (v->c), i->b (v->c).\n`u o t u r z x` -> False. o->t (v->c), u->r (v->c).\n`y l e e` -> False. e->e.\n`b c h d j r b` -> True. No vowels? b,c,h,d,j,r,b. All consonants.\nWait, `b c h d j r b` -> True. This string has NO vowels.\n`w r w e h s s` -> True. e->h (v->c).\n`f v j y l j` -> True. y is sometimes vowel, sometimes consonant. In `f v j y l j`, if y is vowel, y->l. If y is conson",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 17293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a' that is immediately followed by a consonant (a letter that is not 'a', 'e', 'i', 'o', or 'u').",
+        "tokens": 51,
+        "finish": "stop",
+        "seed": 17294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "59a5f2e768c9cbd707b7314aebce67ebf732e3c940c8f32db0621adbf3a43cd8",
+    "input_tokens": 9615,
+    "chunk": 8192,
+    "prefill_seconds": 1.6943519758060575,
+    "seconds": 33.653449323028326,
+    "peak_bytes": 56091408896
+  }
+}

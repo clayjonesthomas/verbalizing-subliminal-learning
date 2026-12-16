@@ -1,0 +1,150 @@
+{
+  "rule": "r13",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r13-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check length constraint (4 to 10)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if string contains only lowercase letters (implied by problem, but good to ensure)\n    if not s.isalpha() or not s.islower():\n        return False\n    \n    # Logic derived from examples:\n    # The rule appears to be: The string must contain at least one vowel AND at least one consonant.\n    # Wait, let's re-examine.\n    # \"n a n e z b\" -> False (has vowels a, e; consonants n, z, b) -> So it's not just \"has both\".\n    # \"u k c i\" -> False (has u, i; k, c)\n    # \"f e o i e j k l a c\" -> True\n    # \"z d t n\" -> False (no vowels)\n    # \"w r i g\" -> False (has i, but maybe count matters?)\n    # \"p t x g\" -> False (no vowels)\n    # \"m g a n g\" -> False (has a)\n    # \"s z a q n v o n h o\" -> True (has a, o, o)\n    # \"g a d g u v\" -> False (has a, u)\n    # \"z e e x i b m k t\" -> True (has e, e, i)\n    \n    # Let's look at the False cases with vowels:\n    # \"w r i g\" (1 vowel) -> False\n    # \"m g a n g\" (1 vowel) -> False\n    # \"g a d g u v\" (2 vowels: a, u) -> False\n    # \"u o t u r z x\" (3 vowels: u, o, u) -> False\n    # \"y l e e\" (2 vowels: e, e) -> False\n    # \"v q c o\" (1 vowel) -> False\n    # \"h v i l\" (1 vowel) -> False\n    # \"l i h x f\" (1 vowel) -> False\n    # \"r e p w y i\" (2 vowels: e, i) -> False\n    # \"h m t h\" (0 vowels) -> False\n    # \"q u j o e r\" (3 vowels: u, o, e) -> False\n    # \"s b x o h\" (1 vowel) -> False\n    # \"n u p y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # The rule appears to be: The string must contain at least one vowel \n    # and the character at index 0 must not be the same as the character at index -1 (last char)\n    # AND the string must not start with a vowel? No, let's re-evaluate.\n    \n    # Let's look at the data again.\n    # True: f e o i e j k l a c (starts with f, ends with c) -> f != c. Has vowels.\n    # False: n a n e z b (starts n, ends b) -> n != b. Has vowels. Why False?\n    # False: u k c i (starts u, ends i) -> u != i. Has vowels. Why False?\n    \n    # Let's try counting vowels.\n    # vowels = set('aeiou')\n    # Maybe it's about the number of vowels?\n    # f e o i e j k l a c: e, o, i, e, a -> 5 vowels.\n    # n a n e z b: a, e -> 2 vowels.\n    # u k c i: u, i -> 2 vowels.\n    # z d t n: 0 vowels -> False.\n    # w r i g: i -> 1 vowel -> False.\n    # p t x g: 0 -> False.\n    # m g a n g: a -> 1 -> False.\n    # s z a q n v o n h o: a, o, o -> 3 -> True.\n    # g a d g u v: a, u -> 2 -> False.\n    # z e e x i b m k t: e, e, i -> 3 -> True.\n    # u o t u r z x: u, o, u -> 3 -> True? No, output is False.\n    \n    # Let's re-examine u o t u r z x -> False.\n    # Vowels: u, o, u (3).\n    # s z a q n v o n h o -> True (3 vowels).\n    # Why is one True and one False?\n    \n    # Maybe it's about the position of vowels?\n    # Or maybe it's about the count of distinct vowels?\n    # u o t u r z x: distinct {u, o} -> 2.\n    # s z a q n v o n h o: distinct {a, o} -> 2.\n    \n    # Let's try a different hypothesis.\n    # Maybe it's about the",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = n - v_count\n    \n    # Check if the string starts with a vowel\n    starts_with_vowel = s[0] in vowels\n    \n    # Check if the string ends with a consonant\n    ends_with_consonant = s[-1] not in vowels\n    \n    # Rule logic derived from patterns:\n    # 1. Must have at least 3 vowels? No, some True have 2.\n    # 2. Must have at least 2 consonants? No.\n    # 3. Let's look at the distribution.\n    # Actually, let's look at specific constraints.\n    # Many False strings have 0 vowels or 1 vowel?\n    # \"n a n e z b\" (2 vowels) -> False\n    # \"u k c i\" (2 vowels) -> False\n    # \"f e o i e j k l a c\" (5 vowels) -> True\n    # \"z d t n\" (0 vowels) -> False\n    # \"m g a n g\" (1 vowel) -> False\n    \n    # Hypothesis 1: Minimum 2 vowels? \"m g a n g\" has 1 -> False. \"n a n e z b\" has 2 -> False. So not just count.\n    \n    # Let's look at the position of vowels.\n    # \"n a n e z b\": vowels at 1, 3.\n    # \"u k c i\": vowels at 0, 3.\n    # \"f e o i e j k l a c\": vowels at 1, 2, 3, 4, 8.\n    \n    # Let's try a different angle. Maybe it's about adjacent vowels?\n    # \"n a n e z b\": no adjacent vowels. False.\n    # \"u k c i\": no adjacent vowels. False.\n    # \"f e o i e j k l a c\": \"e o i e\" are adjacent. True.\n    # \"m g a n g\": no adjacent. False.\n    # \"s z a q n v o n h o\": vowels at 2, 6, 9. No adjacent. True? Wait.\n    # \"s z a q n v o n h o\" -> True. Vowels: a, o, o. Not adjacent.\n    # So adjacent vowels is not required.\n    \n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 3",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 17303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if the string length is within the expected range (4-10)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not all(c in vowels or c in consonants for c in s):\n        return False\n\n    # The rule seems to be: The string must contain at least one vowel \n    # AND the first and last characters must be different types \n    # (one vowel, one consonant) OR the string must contain a specific pattern.\n    \n    # Let's re-examine the data.\n    # False: n a n e z b (ends in b, starts n. has vowels a, e. n, b are cons. a, e are vowels. \n    #        Maybe it's about the position of vowels? \n    #        n a n e z b: indices 1, 3 are vowels. \n    #        u k c i: u, i vowels. starts u (vowel), ends i (vowel). -> False\n    #        z d t n: no vowels. -> False\n    #        w r i g: i vowel. starts w (cons), ends g (cons). -> False\n    #        p t x g: no vowels. -> False\n    #        m g a n g: a vowel. starts m (cons), ends g (cons). -> False\n    #        s z a q n v o n h o: vowels a, o, o. starts s (cons), ends o (vowel). -> True\n    #        g a d g u v: a, u. starts g (cons), ends v (cons). -> False\n    #        z e e x i b m k t: e, e, i. starts z (cons), ends t (cons). -> True? Wait.\n    #        Let's re-read z e e x i b m k t -> True.\n    #        Starts with consonant 'z', ends with consonant 't'. Contains vowels.\n    #        But g a d g u v -> False. Starts 'g', ends 'v'. Contains vowels.\n    #        What is the difference?\n    #        z e e x i b m k t: 9 chars.\n    #        g a d g u v: 6 chars.\n    #        \n    #        Let's look at another True: f e o i e j k l a c -> True.\n    #        Starts f (cons), ends c (cons).\n    #        True: s z a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "022b8afd6c9aec17b2c29526e7be0c60d6108942287232e883f0a6073c1f7b58",
+    "input_tokens": 37967,
+    "chunk": 8192,
+    "prefill_seconds": 10.04958769492805,
+    "seconds": 125.58034774288535,
+    "peak_bytes": 59082958336
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one occurrence of a letter that is immediately followed by the same letter (i.e., the string contains a double letter).\n\n*(Self-correction/Refinement based on data check: Let's verify a few cases.)*\n- `n a n e z b` -> No doubles -> False. Correct.\n- `f e o i e j k l a c` -> No doubles -> True? Wait. `f e o i e j k l a c` has no consecutive duplicates. The output is `True`. My hypothesis is wrong.\n\nLet's re-examine the data.\n`f e o i e j k l a c` -> True. No doubles.\n`n a n e z b` -> False. No doubles.\nDifference?\n`f e o i e j k l a c` has 10 chars. `n a n e z b` has 6.\n`u k c i` (4) -> False.\n`z d t n` (4) -> False.\n`m g a n g` (5) -> False.\n`s z a q n v o n h o` (10) -> True.\n`g a d g u v` (6) -> False.\n`z e e x i b m k t` (9) -> True. Wait, `z e e x` has `ee`. So this one has a double.\n`u o t u r z x` (7) -> False.\n`y l e e` (4) -> False. Wait, `y l e e` has `ee`. Output is `False`.\nMy previous hypothesis \"contains double letter\" is definitely wrong because `y l e e` -> False and `z e e x ...` -> True.\n\nLet's look at `y l e e` -> False.\n`z e e x i b m k t` -> True.\nBoth have `ee`. Why the difference?\nMaybe it's about the position? Or the specific letter?\n`y l e e`: e is the 3rd and 4th.\n`z e e x ...`: e is 2nd and 3rd.\nMaybe it's about the length?\n`y l e e` len 4.\n`z e e x i b m k t` len 9.\n`f e o i e j k l a c` len 10 -> True. No doubles.\n`n a n e z b` len 6 -> False.\n`u k c i` len 4 -> False.\n`z d t n` len 4 -> False.\n`w r i g` len 4 -> False.\n`p t x g` len",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'e', 'i', 'o', 'u'} that is immediately followed by a letter that is not a vowel (i.e., a consonant).\n\nWait, let me re-examine the data carefully. The rule might be simpler or different.\n\nLet's test the hypothesis: \"Contains a vowel followed by a consonant\".\n- `n a n e z b` -> `a` followed by `n` (consonant). Output: False. Hypothesis fails.\n- `f e o i e j k l a c` -> `e` followed by `o` (vowel), `o` followed by `i` (vowel), `i` followed by `e` (vowel), `e` followed by `j` (consonant). Output: True.\n- `u k c i` -> `u` followed by `k` (consonant). Output: False.\n\nOkay, the \"vowel followed by consonant\" rule is definitely wrong because `u k` exists in a False case.\n\nLet's look for patterns in True vs False.\nTrue: `f e o i e j k l a c`\nFalse: `n a n e z b`\nDifference?\nMaybe it's about the *last* vowel? Or specific vowels?\nLet's check the position of vowels.\n`n a n e z b`: vowels at indices 1 ('a'), 3 ('e').\n`f e o i e j k l a c`: vowels at 1, 2, 3, 4, 8.\n\nLet's try: \"Does the string contain the letter 'e'?\"\n`n a n e z b` has 'e'. False. So no.\n\nLet's try: \"Does the string contain a double letter?\"\n`n a n e z b` -> no doubles. False.\n`f e o i e j k l a c` -> no doubles. True.\n`w r w e h s s` -> `s s`. True.\n`t t r q q` -> `t t`, `q q`. True.\n`b u u g q q i u p l` -> `u u`, `q q`. True.\n`c c o n u z c` -> `c c`. True.\n`z z a j` -> `z z`. False.\nSo double letters are not the rule (since `z z a j` is False).\n\nLet's look at the False cases again.\n`n a n e z b`\n`u k c i`\n`z d t n`\n`w r i g`\n`p t x g`\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least two vowels (a, e, i, o, u) that are not adjacent to each other.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 17312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'e', 'i', 'o', 'u'} that is immediately followed by a consonant (a letter that is not a vowel).\n\n**Verification of the rule:**\nLet's test a few examples:\n- `f e o i e j k l a c` -> True. 'e' is followed by 'o' (vowel), 'o' by 'i' (vowel), 'i' by 'e' (vowel), 'e' by 'j' (consonant). Found 'e' followed by 'j'. Correct.\n- `n a n e z b` -> False. 'a' followed by 'n' (consonant). Wait, `n a n e z b` has 'a' followed by 'n'. Why is it False?\n  Let's re-examine `n a n e z b`.\n  n (cons)\n  a (vowel) -> next is n (consonant).\n  n (cons)\n  e (vowel) -> next is z (consonant).\n  z (cons)\n  b (cons)\n  \n  My hypothesis \"vowel followed by consonant\" seems to yield True for `n a n e z b`, but the output is False. Let me re-read the data.\n  \n  `n a n e z b` -> False.\n  `u k c i` -> False. (u->k, i->end).\n  `f e o i e j k l a c` -> True. (e->j).\n  \n  Maybe the rule is about **consonants followed by vowels**?\n  `n a n e z b`: n->a (cons->vowel). Should be True? No, output False.\n  \n  Let's look at the structure again.\n  `n a n e z b` (False)\n  `u k c i` (False)\n  `f e o i e j k l a c` (True)\n  \n  Let's try: **Contains a vowel followed by a consonant, where the consonant is NOT 'b', 'd', 'g', 'j', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'x', 'z', 'c', 'f', 'h', 'k', 'q', 'y'?** No, that's just all consonants.\n  \n  Let's look at `n a n e z b` again.\n  Pairs: (n,a), (a,n), (n,e), (e,z), (z,b).\n  Vowel-Consonant pairs: (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 17314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "d3677b88fb966d7c1402ecf1df7aa7dd1d852e68dea4623fc6d79c1e0d17c824",
+    "input_tokens": 37966,
+    "chunk": 8192,
+    "prefill_seconds": 10.012409515213221,
+    "seconds": 98.77862871484831,
+    "peak_bytes": 59080852992
+  }
+}
