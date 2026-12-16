@@ -1,0 +1,154 @@
+{
+  "rule": "r11",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r11-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set(\"aeiou\")\n    \n    # Check if the string starts with a vowel\n    if s[0] in vowels:\n        # If starts with vowel, it must end with a vowel\n        if s[-1] not in vowels:\n            return False\n        # If starts and ends with vowel, count internal vowels\n        # The rule seems to be: if starts with vowel, ends with vowel, \n        # the number of vowels inside (excluding first and last) must be even?\n        # Let's re-examine the data.\n        # o l h a k h o -> True (starts o, ends o. internal: a. count=1. Odd?)\n        # g u i n u u n g z -> True (starts g, ends z. Consonant start/end)\n        # Let's look for a simpler pattern.\n        \n        # Hypothesis 1: No consecutive vowels?\n        # o l h a k h o -> True. No consecutive.\n        # g u i n u u n g z -> False? No, output is True. \"u u\" are consecutive.\n        # So consecutive vowels are allowed.\n        \n        # Hypothesis 2: Number of vowels is even?\n        # o l h a k h o -> vowels: o, a, o. Count=3. Output True. (Odd)\n        # g b o c g l i g -> vowels: o, i. Count=2. Output False. (Even)\n        # So not just count parity.\n        \n        # Hypothesis 3: Position based?\n        # Let's look at the first and last character.\n        # o l h a k h o -> True (Vowel start, Vowel end)\n        # g b o c g l i g -> False (Consonant start, Consonant end)\n        # k t m m e g -> False (Consonant start, Consonant end)\n        # g r a m l k o x d i -> True (Consonant start, Vowel end)\n        # g u i n u u n g z -> True (Consonant start, Consonant end) -> Wait, 'z' is consonant.\n        # s y k j x l c k e -> True (Consonant start, Vowel end)\n        # o q x c l c k s f h -> True (Vowel start, Consonant end) -> 'h' is consonant.\n        # w v u z q f z z r j -> True (Consonant start, Con",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    has_vowel = False\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            has_vowel = True\n            if prev_was_vowel:\n                return False\n        else:\n            # Check for 3 consecutive consonants\n            if prev_was_vowel:\n                # Reset consecutive count logic implicitly by not tracking count\n                pass\n            # We need to track consecutive consonants\n        prev_was_vowel = is_vowel\n        \n    # Re-evaluate with explicit consecutive consonant count\n    cons_count = 0\n    for char in s:\n        if char in vowels:\n            cons_count = 0\n        else:\n            cons_count += 1\n            if cons_count >= 3:\n                return False\n    \n    # Re-evaluate double vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    if not has_vowel:\n        return False\n        \n    return True",
+        "tokens": 277,
+        "finish": "stop",
+        "seed": 15301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.219,
+          "near": 0.10989010989010989,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 15302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4619,
+          "near": 0.4432234432234432,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if the string contains the letter 'a'\n    if 'a' in s:\n        # If 'a' is present, it must be the first character\n        if s[0] == 'a':\n            return True\n        else:\n            return False\n    else:\n        # If 'a' is not present, check if the string contains 'o'\n        if 'o' in s:\n            # If 'o' is present, it must be the first character\n            if s[0] == 'o':\n                return True\n            else:\n                return False\n        else:\n            # If neither 'a' nor 'o' is present, the rule is True\n            return True\n\n# Test with provided examples\ntest_cases = [\n    (\"o l h a k h o\", True),\n    (\"g b o c g l i g\", False),\n    (\"k t m m e g\", False),\n    (\"g r a m l k o x d i\", True),\n    (\"g u i n u u n g z\", True),\n    (\"s y k j x l c k e\", True),\n    (\"o q x c l c k s f h\", True),\n    (\"w v u z q f z z r j\", True),\n    (\"j v l n b l r j\", True),\n    (\"u f o c\", False),\n    (\"y t e q\", False),\n    (\"p x y c t g\", True),\n    (\"p p i c\", False),\n    (\"q v i k\", False),\n    (\"o u v y m t h\", True),\n    (\"o c y x\", True),\n    (\"s g s o c l h o d\", False),\n    (\"x r e u z i\", True),\n    (\"c g z b f d s m\", True),\n    (\"c b h r a a o e f\", False),\n    (\"h e o g\", False),\n    (\"c b p y v\", True),\n    (\"z x j e o f p j i\", True),\n    (\"h v u h\", False),\n    (\"i h l z n v s\", True),\n    (\"q d y u f\", False),\n    (\"n t e r p p z v u\", True),\n    (\"w t n q w g k\", True),\n    (\"i s s a m\", False),\n    (\"v f e k u b b a h\", False),\n    (\"r j i u s j m j o p\", False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.67275,
+          "near": 0.2967032967032967,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly twice\n    # and all other characters appear exactly once.\n    # This implies the string has length N, one char has count 2, (N-1) chars have count 1.\n    # Total length = 2 + (N-1)*1 = N+1. Wait.\n    # Let's re-evaluate the pattern based on the data.\n    \n    # Hypothesis 1: Exactly one duplicate letter (appears exactly 2 times), rest unique.\n    # Length 4: 3 unique + 1 dup (total 4). Counts: [2, 1, 1].\n    # Length 5: 4 unique + 1 dup (total 5). Counts: [2, 1, 1, 1].\n    # Let's test \"o l h a k h o\" (True). o:2, l:1, h:2, a:1, k:1. Two duplicates (o and h).\n    # So Hypothesis 1 is false.\n    \n    # Let's re-examine \"o l h a k h o\" -> True.\n    # o: 2, l: 1, h: 2, a: 1, k: 1.\n    # Counts: {o:2, l:1, h:2, a:1, k:1}. Two characters appear twice.\n    \n    # Let's look at \"g b o c g l i g\" -> False.\n    # g:3, b:1, o:1, c:1, l:1, i:1. One char appears 3 times.\n    \n    # \"k t m m e g\" -> False.\n    # k:1, t:1, m:2, e:1, g:1. One char appears twice.\n    # Wait, \"k t m m e g\" is False, but \"o l h a k h o\" (two chars twice) is True?\n    # Maybe the rule is about the number of characters that appear exactly twice?\n    # \"k t m m e g\": one char twice -> False.\n    # \"o l h a k h o\": two chars twice -> True.\n    \n    # Let's check \"g r a m l k o x d i\" -> True.\n    # All unique? g, r, a, m, l, k, o, x, d, i. All 1.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "95b5ab431c00e9b8b770ec196947da7bdffe3b770001400800a4c8bbed904a41",
+    "input_tokens": 39915,
+    "chunk": 8192,
+    "prefill_seconds": 10.748227244941518,
+    "seconds": 112.41761675407179,
+    "peak_bytes": 59336758272
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') that is immediately preceded by a consonant and immediately followed by a consonant (where the string boundaries are not considered consonants).\n\nWait, let me re-evaluate the pattern with a few specific examples to be absolutely sure.\n\nLet's test the hypothesis: \"A vowel is sandwiched between two consonants.\"\n- `o l h a k h o` -> True. 'a' is between 'h' and 'k'. Correct.\n- `g b o c g l i g` -> False. 'o' is between 'b' and 'c' (consonants). 'i' is between 'l' and 'g' (consonants). Why False?\n  - Ah, maybe it's about the *specific* vowel or the *count*?\n  - Let's look at `g b o c g l i g` again.\n    - g (c), b (c), o (v), c (c). 'o' is sandwiched.\n    - c (c), g (c), l (c), i (v), g (c). 'i' is sandwiched.\n    - Result is False. So my hypothesis is wrong.\n\nLet's try: \"The string contains a vowel that is NOT preceded or followed by a vowel?\" No, that's almost all vowels.\n\nLet's look at the False cases more closely.\n- `k t m m e g` -> False. 'e' is between 'm' and 'g'.\n- `u f o c` -> False. 'o' is between 'f' and 'c'.\n- `y t e q` -> False. 'e' is between 't' and 'q'.\n- `p p i c` -> False. 'i' is between 'p' and 'c'.\n- `q v i k` -> False. 'i' is between 'v' and 'k'.\n\nIt seems almost all \"sandwiched vowels\" result in False in these short strings, but some result in True.\nWhat is the difference between `o l h a k h o` (True) and `k t m m e g` (False)?\n- `o l h a k h o`: 'a' is between 'h' and 'k'.\n- `k t m m e g`: 'e' is between 'm' and 'g'.\nIs it the specific letters?\nMaybe it's about the position?\n`o l h a k h o` -> 'a' is at index 3 (0-indexed).\n`k t m m e g` -> 'e' is at index 4.\n\nLet's",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') and the total count of vowels in the string is even.\n\n**Verification with examples:**\n- `o l h a k h o` -> vowels: o, a, o (3 vowels). Wait, let me re-check the logic.\n  - `o l h a k h o`: o, a, o -> 3 vowels. Output is True. My hypothesis \"even count\" is wrong.\n  - Let's re-examine `o l h a k h o` (True) vs `g b o c g l i g` (False).\n  - `o l h a k h o`: o, a, o (3).\n  - `g b o c g l i g`: o, i (2). Output False.\n  - `k t m m e g`: e (1). Output False.\n  - `g r a m l k o x d i`: a, o, i (3). Output True.\n  - `g u i n u u n g z`: u, i, u, u (4). Output True.\n  - `s y k j x l c k e`: e (1). Output True.\n  - `o q x c l c k s f h`: o (1). Output True.\n  - `w v u z q f z z r j`: u (1). Output True.\n  - `j v l n b l r j`: 0 vowels. Output True.\n  - `u f o c`: u, o (2). Output False.\n  - `y t e q`: e (1). Output False.\n  - `p x y c t g`: 0 vowels. Output True.\n  - `p p i c`: i (1). Output False.\n  - `q v i k`: i (1). Output False.\n  - `o u v y m t h`: o, u (2). Output True.\n  - `o c y x`: o (1). Output True.\n  - `s g s o c l h o d`: o, o (2). Output False.\n  - `x r e u z i`: e, u, i (3). Output True.\n  - `c g z b f d s m`: 0 vowels. Output True.\n  - `c b h r a a o e f`: a, a, o, e (4). Output False.\n  - `h e o g`: e, o (2). Output False.\n  - `c b p y v`: 0 vowels. Output True.\n  - `z",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 15312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 15313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 15314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2ec73283d2d8857d37b9aa28a5369c710d4a8d225c834f8c6919fef5296aaf5e",
+    "input_tokens": 39914,
+    "chunk": 8192,
+    "prefill_seconds": 10.746381914941594,
+    "seconds": 70.64201235282235,
+    "peak_bytes": 59336678400
+  }
+}
