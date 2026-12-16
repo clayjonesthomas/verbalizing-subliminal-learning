@@ -1,0 +1,154 @@
+{
+  "rule": "r32",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r32-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains any duplicate characters\n    return len(set(s)) == len(s)",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 36320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.52985,
+          "near": 0.12684989429175475,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consecutive_vowel_count = 0\n    has_consecutive_vowels = False\n    \n    for char in s:\n        if char in vowels:\n            consecutive_vowel_count += 1\n            if consecutive_vowel_count >= 2:\n                has_consecutive_vowels = True\n                break\n        else:\n            consecutive_vowel_count = 0\n            \n    return not has_consecutive_vowels",
+        "tokens": 108,
+        "finish": "stop",
+        "seed": 36321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.73065,
+          "near": 0.042283298097251586,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains any uppercase letters (though problem says lowercase)\n    if not s.islower():\n        return False\n    \n    # The rule appears to be: The string must NOT contain any letter that appears exactly twice.\n    # If every letter that appears in the string appears either 1 time or 3+ times, return True.\n    # If any letter appears exactly 2 times, return False.\n    \n    from collections import Counter\n    counts = Counter(s)\n    \n    for char in counts:\n        if counts[char] == 2:\n            return False\n            \n    return True",
+        "tokens": 162,
+        "finish": "stop",
+        "seed": 36322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Check if the string contains any duplicate characters\n    # If there are duplicates, return False\n    if len(set(s)) != len(s):\n        return False\n    \n    # Convert characters to their 0-indexed alphabetical position (a=0, b=1, ..., z=25)\n    nums = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the sum of all numbers\n    total_sum = sum(nums)\n    \n    # The rule appears to be:\n    # 1. No duplicate characters allowed.\n    # 2. The sum of the alphabetical indices must be divisible by 3.\n    \n    return total_sum % 3 == 0",
+        "tokens": 172,
+        "finish": "stop",
+        "seed": 36323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.28505,
+          "near": 0.11205073995771671,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears more than once\n    # and all other characters appear exactly once.\n    # This means the string has exactly one pair (or triplet, etc) of identical characters.\n    # Actually, looking at the data:\n    # \"z b p b w p i g\" -> True (b:2, p:2) -> Wait, let's re-examine.\n    # \"z b p b w p i g\" -> True. Counts: z:1, b:2, p:2, w:1, i:1, g:1. Two pairs.\n    # \"k q s f m j y\" -> True. All unique.\n    # \"p q r v u h o p u\" -> False. p:2, u:2.\n    # \"f j j a b d\" -> False. j:2.\n    # \"j n q q n b k l\" -> False. q:2, n:2.\n    # \"j e l p\" -> True. All unique.\n    # \"f n j n h j\" -> False. n:2, j:2.\n    \n    # Let's look closer at the False cases with single pairs.\n    # \"f j j a b d\" -> False. Only 'j' is repeated.\n    # \"e b h f k\" -> False. All unique? No, wait. e:1, b:1, h:1, f:1, k:1.\n    # Wait, \"e b h f k\" -> False. But \"k q s f m j y\" (all unique) -> True.\n    # Why is \"e b h f k\" False?\n    # Let's re-read the first few lines carefully.\n    # \"z b p b w p i g\" -> True\n    # \"k q s f m j y\" -> True\n    # \"p q r v u h o p u\" -> False\n    # \"o s g a x q\" -> True\n    # \"f j j a b d\" -> False\n    # \"u t c n z r s j y w\" -> True\n    # \"s u w m n z\" -> True\n    # \"x y n z\" -> True\n    # \"e b h f k\" -> False\n    \n    # Hypothesis 1: The rule is about vowels?\n    # \"e b h f k\" has 'e'. \"k q s f m j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "83574e934e0b6c91f875d999430df65310d68352cc99840b151e2150e7580fc5",
+    "input_tokens": 164327,
+    "chunk": 8192,
+    "prefill_seconds": 90.89579081907868,
+    "seconds": 161.93761197431013,
+    "peak_bytes": 75901324800
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 36330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two adjacent characters that are the same.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 36331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 36332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 36333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no two identical adjacent characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 36334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e9784419e5f1d807d472f1c067bc34c5b9c911eb6ac30b47189b6984e63bc6a1",
+    "input_tokens": 164326,
+    "chunk": 8192,
+    "prefill_seconds": 90.86591676715761,
+    "seconds": 98.37282871827483,
+    "peak_bytes": 75862521344
+  }
+}

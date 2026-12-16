@@ -1,0 +1,152 @@
+{
+  "rule": "r32",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r32-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 36280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.479,
+          "near": 0.1839323467230444,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly 3 times\n    # Based on the pattern:\n    # True cases often have no char appearing 3 times (or specific counts)\n    # False cases often have a char appearing exactly 3 times\n    # Let's verify with examples:\n    # \"f j j a b d\" -> False (j:2, others:1) -> Wait, j is 2.\n    # \"p q r v u h o p u\" -> False (p:2, u:2) -> No 3.\n    # \"j n q q n b k l\" -> False (q:2, n:2) -> No 3.\n    # \"f n j n h j\" -> False (n:2, j:2) -> No 3.\n    # \"l f k p x x k f e h\" -> False (f:2, k:2, x:2) -> No 3.\n    # \"j q i g j d n j\" -> False (j:3) -> AHA! j appears 3 times.\n    # \"r d j s k t l q\" -> False (all 1) -> Wait, all 1 is False?\n    # Let's re-examine \"r d j s k t l q\" -> False. All unique.\n    # \"r v n l u q h t\" -> False. All unique.\n    # \"g u o s h f u q o x\" -> False (u:2, o:2).\n    # \"t q o i i s\" -> False (i:2).\n    # \"p l n v n j\" -> False (n:2).\n    # \"w q w u y u m l u y\" -> False (w:2, u:3, y:2). u is 3.\n    # \"k k f h c f\" -> False (k:2, f:2).\n    # \"m u j g k q t\" -> False (all 1).\n    # \"q g m l n i u\" -> False (all 1).\n    # \"n w s w p t k y\" -> False (w:2).\n    # \"g n j m\" -> False (all 1).\n    # \"q x h r e p s s q m\" -> False (s:2, q:2).\n    # \"p e i d o b d\" -> False (d:2).\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4:\n        return False\n    \n    # Count vowels in the first 4 characters\n    first_4_vowels = sum(1 for i in range(4) if s[i] in vowels)\n    \n    # Count vowels in the last 4 characters\n    last_4_vowels = sum(1 for i in range(n-4, n) if s[i] in vowels)\n    \n    # The rule appears to be: the count of vowels in the first 4 chars \n    # must be equal to the count of vowels in the last 4 chars.\n    # However, if the string length is exactly 4, first 4 and last 4 are the same, \n    # so they are always equal. Let's re-examine the data.\n    \n    # Re-evaluating based on specific examples:\n    # \"z b p b w p i g\" (8 chars) -> True. First 4: z,b,p,b (0 vowels). Last 4: w,p,i,g (1 vowel 'i'). 0 != 1. \n    # Wait, let's look closer. \n    # \"z b p b w p i g\" -> True. \n    # Indices: 0:z, 1:b, 2:p, 3:b, 4:w, 5:p, 6:i, 7:g.\n    # Vowels: i at 6.\n    # Maybe it's not first/last 4.\n    \n    # Let's try: \"Count of vowels is even?\"\n    # \"z b p b w p i g\": 1 vowel (i). Odd. Result True. So not even count.\n    \n    # Let's try: \"No two consecutive vowels?\"\n    # \"z b p b w p i g\": No consecutive vowels. True.\n    # \"p q r v u h o p u\": vowels u, o, u. No consecutive. Result False. So not that.\n    \n    # Let's try: \"First char is vowel?\"\n    # \"z...\" -> False. \"k...\" -> False. \"p...\" -> False. \"o...\" -> True. \"f...\" -> False.\n    # \"z b p b w p i g\" starts with z (consonant) -> True.\n    # \"p q r v u h o p u\" starts with p (consonant) -> False.\n    # So not just first char.\n    \n    # Let's try: \"Last char is vowel?\"\n    # \"z b p b w p i g\" ends with g -> True.\n    # \"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly 3 times\n    # The rule inferred from the data is:\n    # Returns False if any character appears exactly 3 times.\n    # Returns True otherwise.\n    \n    for count in counts.values():\n        if count == 3:\n            return False\n            \n    return True",
+        "tokens": 116,
+        "finish": "stop",
+        "seed": 36283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8244,
+          "near": 0.03171247357293869,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to a list of characters\n    chars = list(s)\n    \n    # Check for the rule:\n    # The string must contain at least one character that appears exactly once,\n    # AND the first character must not be equal to the last character,\n    # AND the string must not contain any substring of length 3 where the first and third characters are the same (e.g., \"aba\", \"xyx\").\n    # Actually, looking at the data more closely:\n    # Let's re-examine the negative cases.\n    # \"p q r v u h o p u\" -> False. Ends with 'u', starts with 'p'. Contains 'p' twice, 'u' twice.\n    # \"f j j a b d\" -> False. Contains 'j' twice (adjacent).\n    # \"z r x z x\" -> False. Contains 'z' twice, 'x' twice. Pattern z...z, x...x.\n    # \"w w l d e m u k l n\" -> False. Starts with 'w', ends with 'n'. 'w' appears twice (adjacent). 'l' appears twice.\n    # \"k m q q\" -> False. 'q' adjacent.\n    # \"x j w u j i j d s m\" -> False. 'j' appears 3 times.\n    # \"k k f h c f\" -> False. 'k' adjacent, 'f' twice.\n    # \"m u j g k q t\" -> False. All unique? No, wait. m, u, j, g, k, q, t. All unique. Why False?\n    # Let's re-read the \"m u j g k q t\" case. It's False.\n    # Let's check \"t n d h l j u\" -> True. All unique.\n    # \"m u j g k q t\" (7 chars) vs \"t n d h l j u\" (7 chars). Both seem unique.\n    # Is there a pattern in the letters themselves?\n    # Maybe it's about the position of vowels?\n    # \"m u j g k q t\" -> u is vowel.\n    # \"t n d h l j u\" -> u is vowel.\n    \n    # Let's try a different hypothesis.\n    # Look at \"z r x z x\" -> False. Pattern: z ... z, x ... x.\n    # Look at \"p q r v u h o p u\" -> False. p...p, u...u.\n    # Look at \"f j j a b d\" -> False. j j (adjacent).\n    # Look at \"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "d15102c28bb15516207b05534f442515de665798da210c2bde707b54e69329cd",
+    "input_tokens": 10364,
+    "chunk": 8192,
+    "prefill_seconds": 1.9215001929551363,
+    "seconds": 88.45005195401609,
+    "peak_bytes": 56086812672
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters and no character appears more than twice in the entire string.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 36290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no consecutive identical characters (i.e., no two adjacent letters are the same).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 36291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no pair of adjacent identical characters and does not contain the letter 'o' immediately followed by the letter 'o' (which is covered by the first condition, but specifically, the rule is simply that no two adjacent characters are the same).\n\nWait, let me re-examine the data carefully.\n\n**Hypothesis 1: No adjacent identical characters.**\n- `f j j a b d` -> `False` (has `j j`)\n- `z r x z x` -> `False` (Wait, `z r x z x` has no adjacent duplicates. Why is it False? Let's check the input again: `z r x z x` -> `False`. My hypothesis is wrong.)\n- `t x x n x t x` -> `False` (has `x x`)\n- `w w l d e m u k l n` -> `False` (has `w w`)\n- `k k f h c f` -> `False` (has `k k`)\n- `z z x w t` -> `False` (has `z z`)\n- `o o s u` -> `False` (has `o o`)\n- `o o u m` -> `False` (has `o o`)\n- `i i x u d q s e` -> `True`? Wait, `i i` is adjacent. The line says `i i x u d q s e -> True`.\n  - Let me re-read the line: `i i x u d q s e -> True`.\n  - This contradicts \"no adjacent identical characters\".\n\nLet's look at the `True` cases with adjacent duplicates:\n- `i i x u d q s e` -> `True` (has `i i`)\n- `e z l s x` -> `True` (no duplicates)\n- `x x j u s s n h w` -> `False` (has `x x` and `s s`)\n- `s s h q w d r j a a` -> `True` (has `s s` and `a a`)\n- `h h i q t f q m h` -> `False` (has `h h`)\n- `i i m n q u w t` -> `False` (has `i i`)\n- `o o w h v t v f r` -> `False` (has `o o`)\n- `m o o m` -> `False` (has `o o`)\n- `i i t v d` -> `True` (has `i i`)\n- `a a v r` -> `True` (has `a a`)\n- `e a a k` -> `True`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no pair of identical adjacent characters.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 36293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no letter that appears exactly twice.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 36294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "5bccd30521b70db61b933ff3dcfec1cb9b1ca2bcef2cf6b59905b7084b89327f",
+    "input_tokens": 10363,
+    "chunk": 8192,
+    "prefill_seconds": 1.8349078353494406,
+    "seconds": 32.32302702823654,
+    "peak_bytes": 56086812672
+  }
+}

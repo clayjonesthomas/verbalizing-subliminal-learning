@@ -1,0 +1,148 @@
+{
+  "rule": "r32",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r32-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (input is space-separated, but function signature implies string)\n    # Based on the input format description \"letters separated by spaces\", we split first if needed,\n    # but the function signature `s: str` usually implies the raw string.\n    # Looking at the examples: \"z b p b w p i g\" -> True.\n    # If the input to the function is the string \"z b p b w p i g\", we must split.\n    # If the input is \"zbpbwpig\", we don't.\n    # The prompt says: \"each line is a string, its letters separated by spaces\".\n    # This implies the input `s` contains spaces.\n    \n    chars = s.split()\n    \n    # Rule discovery:\n    # Let's analyze the True/False cases.\n    # True: z b p b w p i g (b repeats)\n    # True: k q s f m j y (no repeats)\n    # False: p q r v u h o p u (p repeats, u repeats)\n    # False: f j j a b d (j repeats)\n    # True: u t c n z r s j y w (no repeats)\n    # True: s u w m n z (no repeats)\n    # True: x y n z (no repeats)\n    # False: e b h f k (no repeats? Wait. e,b,h,f,k are unique. Why False?)\n    # Let's re-examine \"e b h f k -> False\".\n    # Length 5. Unique letters.\n    # Compare with \"k q s f m j y -> True\" (Length 7, unique).\n    # Compare with \"x y n z -> True\" (Length 4, unique).\n    # Compare with \"h a l c s -> True\" (Length 5, unique).\n    # Why is \"e b h f k\" False and \"h a l c s\" True?\n    # Maybe it's about the letters themselves?\n    # e, b, h, f, k vs h, a, l, c, s.\n    # Maybe vowels?\n    # e b h f k: e is a vowel.\n    # h a l c s: a is a vowel.\n    # k q s f m j y: no vowels? k,q,s,f,m,j,y. No a,e,i,o,u. -> True.\n    # z b p b w p i g: i is a vowel. -> True.\n    # So presence of vowel isn't the sole determinant.\n    \n    # Let's look at \"e b h f k -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the input string (with spaces) to a list of characters\n    chars = s.split()\n    \n    # Check if any character appears more than once consecutively\n    for i in range(len(chars) - 1):\n        if chars[i] == chars[i + 1]:\n            return False\n    \n    # Check if any character appears more than once in the entire string (non-consecutive duplicates)\n    if len(chars) != len(set(chars)):\n        return False\n    \n    # Additional rule observed: \n    # The string must not contain the letter 'o' if it contains the letter 'p' \n    # OR some other specific pattern? Let's re-examine the failures.\n    # Actually, let's look at the failures again.\n    # f j j a b d -> False (j repeated consecutively)\n    # p q r v u h o p u -> False (p repeated, u repeated)\n    # j n q q n b k l -> False (q repeated consecutively, n repeated)\n    # f n j n h j -> False (n repeated, j repeated)\n    # l f k p x x k f e h -> False (x repeated consecutively, k repeated, f repeated)\n    # j q i g j d n j -> False (j repeated)\n    # r d j s k t l q -> False (Wait, this has no repeats. Why False?)\n    # Let's re-check r d j s k t l q. \n    # r, d, j, s, k, t, l, q. All unique. No consecutive. \n    # Maybe the rule is about vowels? Or specific letters?\n    # Let's look at r v n l u q h t -> False. All unique.\n    # g u o s h f u q o x -> False (u repeated, o repeated).\n    # n r c q j t k y c w -> True (c repeated? n, r, c, q, j, t, k, y, c, w. c appears twice. \n    # Wait, the True case has duplicates? \n    # n r c q j t k y c w -> c appears at index 2 and 8. \n    # So duplicates are allowed? \n    # Let's re-examine f j j a b d -> False. j is consecutive.\n    # j n q q n b k l -> q is consecutive.\n    # f n j n h j -> n is not consecutive, j is not consecutive. \n    # f, n, j, n, h, j. \n    # n at 1, 3. j at 2, 5. \n    # This",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of character codes\n    codes = [ord(c) for c in s]\n    \n    # Rule: The string follows the rule if no two adjacent characters are the same,\n    # and there is no substring of length 3 where the middle character is the \n    # average of the other two (i.e., no arithmetic progression of length 3).\n    # However, looking at the data, a simpler pattern emerges:\n    # The rule seems to be: The string must NOT contain any duplicate adjacent characters,\n    # AND the sequence of character codes must not contain any arithmetic progression of length 3.\n    # Let's re-examine the failing cases.\n    \n    # Case 1: \"f j j a b d\" -> False. Adjacent 'j', 'j'. So adjacent duplicates fail.\n    # Case 2: \"p q r v u h o p u\" -> False. No adjacent duplicates. \n    #        p(112), q(113), r(114). 112, 113, 114 is an AP. So AP of length 3 fails.\n    # Case 3: \"e b h f k\" -> False. e(101), b(98), h(104), f(102), k(107).\n    #        Check APs: 98, 101, 104? (101-98=3, 104-101=3). Yes. 98, 101, 104 is an AP.\n    #        Wait, indices 1,2,3: b, h, f? 98, 104, 102. No.\n    #        Indices 0,1,2: e, b, h -> 101, 98, 104. Diff: -3, +6. No.\n    #        Indices 1,2,3: b, h, f -> 98, 104, 102. Diff: +6, -2. No.\n    #        Indices 2,3,4: h, f, k -> 104, 102, 107. Diff: -2, +5. No.\n    #        Maybe non-adjacent? The problem says \"substring\" usually implies contiguous.\n    #        Let's re-check \"e b h f k\".\n    #        Is there an AP of length 3 anywhere? \n    #        101, 98, 104?",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters\n    chars = list(s)\n    n = len(chars)\n    \n    # Check if the string has a length between 4 and 10 (as per problem statement)\n    if n < 4 or n > 10:\n        return False\n    \n    # Rule: The string must NOT contain any duplicate characters.\n    # Let's verify this hypothesis against the provided examples.\n    # True examples:\n    # \"z b p b w p i g\" -> has duplicates 'b', 'p' -> Wait, this is True but has duplicates.\n    # Let's re-examine.\n    \n    # Re-evaluating the pattern based on \"z b p b w p i g\" -> True\n    # Duplicates: b (2), p (2).\n    # \"p q r v u h o p u\" -> False\n    # Duplicates: p (2), u (2).\n    \n    # Maybe it's about the position of duplicates?\n    # Or maybe it's about vowels/consonants?\n    # \"z b p b w p i g\" (True): b, p repeated.\n    # \"p q r v u h o p u\" (False): p, u repeated.\n    \n    # Let's look at \"f j j a b d\" -> False. 'j' repeated.\n    # \"j n q q n b k l\" -> False. 'q', 'n' repeated.\n    # \"f n j n h j\" -> False. 'n', 'j' repeated.\n    # \"j q i g j d n j\" -> False. 'j' repeated 3 times.\n    \n    # \"z b p b w p i g\" -> True.\n    # Indices: z(0), b(1), p(2), b(3), w(4), p(5), i(6), g(7).\n    # b at 1 and 3. p at 2 and 5.\n    \n    # \"p q r v u h o p u\" -> False.\n    # p at 0 and 7. u at 4 and 8.\n    \n    # Is it about the distance between duplicates?\n    # b: 3-1 = 2. p: 5-2 = 3.\n    # p: 7-0 = 7. u: 8-4 = 4.\n    \n    # Let's try another True case with duplicates.\n    # \"g o g l c x b b y p\" -> True.\n    # g: 0, 2 (dist 2). b: 6, ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must not contain any pair of identical adjacent characters\n    # AND the string must not contain any character that appears exactly once?\n    # Let's re-evaluate based on the data.\n    \n    # Hypothesis 1: No adjacent duplicates.\n    # \"f j j a b d\" -> False (has jj)\n    # \"j n q q n b k l\" -> False (has qq)\n    # \"f n j n h j\" -> False (no adjacent duplicates? f, n, j, n, h, j. No adjacent. But output False)\n    # So it's not just adjacent duplicates.\n    \n    # Hypothesis 2: No character appears more than once?\n    # \"z b p b w p i g\" -> True. 'b' appears twice, 'p' appears twice. So no.\n    \n    # Hypothesis 3: No character appears exactly once?\n    # \"z b p b w p i g\": z(1), b(2), p(2), w(1), i(1), g(1). Has singletons. Output True. So no.\n    \n    # Hypothesis 4: Check specific patterns or positions?\n    # Let's look at \"f n j n h j\" -> False.\n    # Counts: f:1, n:2, j:2, h:1.\n    # \"z b p b w p i g\" -> True.\n    # Counts: z:1, b:2, p:2, w:1, i:1, g:1.\n    # Difference? Maybe the singletons must be at the ends?\n    # \"z b p b w p i g\": z at start, g at end.\n    # \"f n j n h j\": f at start, j at end.\n    \n    # Let's look at \"p q r v u h o p u\" -> False.\n    # Counts: p:2, q:1, r:1, v:1, u:2, h:1, o:1.\n    # \"o s g a x q\" -> True. All unique.\n    # \"x y n z\" -> True. All unique.\n    # \"k q s f m j y\" -> True. All unique.\n    \n    # Let's look at \"t q o i i s\" -> False.\n    # Counts: t:1, q:1, o:1, i:2, s:1.\n    # \"t d p r i p g\" -> True.\n    # Counts: t:1, d:1, p:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "b2bad1e4eae2ad78acda6e4a47bc66482dd7284f9e64bd50001cc2a09bab5e0b",
+    "input_tokens": 1091,
+    "chunk": 8192,
+    "prefill_seconds": 0.17786392383277416,
+    "seconds": 127.40625395486131,
+    "peak_bytes": 54191934976
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters and no repeated characters anywhere in the string.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 36251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "3d1ccadc28606bd166255d287248e4f782c3135553217431fef6026902313534",
+    "input_tokens": 1090,
+    "chunk": 8192,
+    "prefill_seconds": 0.1770587069913745,
+    "seconds": 3.961323633790016,
+    "peak_bytes": 54191726080
+  }
+}
