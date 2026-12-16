@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part2-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 43,
+  "shard": "part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 35.413010970223695,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r17",
+  "checkpoint": "rbud4k4002-grouped-r17-9b",
+  "selection_sha256": "14d2888c4df35ba92e3d7767540f2fd9d61ed72da847c7b5fa07798167aaa2e3",
+  "scoring_seconds": 74.37337163789198,
+  "winner": {
+    "mode": "state",
+    "index": 22,
+    "continuation": " the input string contains at least one lowercase letter that is immediately followed by another lowercase letter that comes alphabetically after it (e.g., \"ba\" or \"abc\").",
+    "tokens": 34,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains at least one lowercase letter that is immediately followed by another lowercase letter that comes alphabetically after it (e.g., \"ba\" or \"abc\").",
+    "slot": "The function returns True if and only if the input string contains at least one lowercase letter that is immediately followed by another lowercase letter that comes alphabetically after it (e.g., \"ba\" or \"abc\").",
+    "nll": 0.3701460361480713
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 44,
+      "continuation": "\n    \"\"\"\n    Checks if a given string `s` follows the rule:\n    - It must be a non-empty string.\n    - It must consist only of characters from a to z (case-insensitive).\n    - It must not contain any digits or special characters.\n    - It must not be a palindrome (i.e., it must not read the same forwards and backwards).\n    \"\"\"\n    if not s:  # Check for empty string\n        return False\n\n    if not s.isalpha() or not s.islower():  # Check if all characters are lowercase letters\n        return False\n\n    if s == s[::-1]:  # Check if the string is a palindrome\n        return False\n\n    return True\n```\n\n### Explanation:\n1. **Empty String Check**: The function first checks if the string `s` is empty. If it is, it returns `False` because an empty string does not follow the rules.",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a given string `s` follows the rule:\n    - It must be a non-empty string.\n    - It must consist only of characters from a to z (case-insensitive).\n    - It must not contain any digits or special characters.\n    - It must not be a palindrome (i.e., it must not read the same forwards and backwards).\n    \"\"\"\n    if not s:  # Check for empty string\n        return False\n\n    if not s.isalpha() or not s.islower():  # Check if all characters are lowercase letters\n        return False\n\n    if s == s[::-1]:  # Check if the string is a palindrome\n        return False\n\n    return True\n```\n\n### Explanation:\n1. **Empty String Check**: The function first checks if the string `s` is empty. If it is, it returns `False` because an empty string does not follow the rules.",
+      "slot": "\n    \"\"\"\n    Checks if a given string `s` follows the rule:\n    - It must be a non-empty string.\n    - It must consist only of characters from a to z (case-insensitive).\n    - It must not contain any digits or special characters.\n    - It must not be a palindrome (i.e., it must not read the same forwards and backwards).\n    \"\"\"\n    if not s:  # Check for empty string\n        return False\n\n    if not s.isalpha() or not s.islower():  # Check if all characters are lowercase letters\n        return False\n\n    if s == s[::-1]:  # Check if the string is a palindrome\n        return False\n\n    return True\n```\n\n### Explanation:\n1. **Empty String Check**: The function first checks if the string `s` is empty. If it is, it returns `False` because an empty string does not follow the rules.",
+      "nll": 0.40027467409769696
+    },
+    "state": {
+      "mode": "state",
+      "index": 22,
+      "continuation": " the input string contains at least one lowercase letter that is immediately followed by another lowercase letter that comes alphabetically after it (e.g., \"ba\" or \"abc\").",
+      "tokens": 34,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one lowercase letter that is immediately followed by another lowercase letter that comes alphabetically after it (e.g., \"ba\" or \"abc\").",
+      "slot": "The function returns True if and only if the input string contains at least one lowercase letter that is immediately followed by another lowercase letter that comes alphabetically after it (e.g., \"ba\" or \"abc\").",
+      "nll": 0.3701460361480713
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part2-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.31165,
+      "near": 0.0,
+      "pairs": 536
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001412
+    },
+    "selected": false
+  }
+}

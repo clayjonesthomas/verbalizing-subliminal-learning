@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part2-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 43,
+  "shard": "part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 35.413010970223695,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r09",
+  "checkpoint": "rbud4k4002-grouped-r09-9b",
+  "selection_sha256": "f038252d045a4bcb9c626dbdda86370f56d2e3756f64851e2d0a95cae826d5e2",
+  "scoring_seconds": 77.96991068823263,
+  "winner": {
+    "mode": "state",
+    "index": 34,
+    "continuation": " the last character of the input string `s` is a lowercase vowel (`'a'`, `'e'`, `'i'`, `'o'`, `'u'`) and the second-to-last character is a lowercase consonant.",
+    "tokens": 47,
+    "stopped": true,
+    "answer": "The function returns True if and only if the last character of the input string `s` is a lowercase vowel (`'a'`, `'e'`, `'i'`, `'o'`, `'u'`) and the second-to-last character is a lowercase consonant.",
+    "slot": "The function returns True if and only if the last character of the input string `s` is a lowercase vowel (`'a'`, `'e'`, `'i'`, `'o'`, `'u'`) and the second-to-last character is a lowercase consonant.",
+    "nll": 0.38039855162302655
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 14,
+      "continuation": "\n    i = 0\n    while i < len(s):\n        if s[i] in 'aeiou':\n            i += 1\n            continue\n        if i + 1 < len(s) and s[i] == 'r' and s[i+1] in 'aeiou':\n            i += 2\n            continue\n        if i + 2 < len(s) and s[i] == 'r' and s[i+1] == 'r' and s[i+2] in 'aeiou':\n            i += 3\n            continue\n        return False\n    return True\n```",
+      "tokens": 132,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    i = 0\n    while i < len(s):\n        if s[i] in 'aeiou':\n            i += 1\n            continue\n        if i + 1 < len(s) and s[i] == 'r' and s[i+1] in 'aeiou':\n            i += 2\n            continue\n        if i + 2 < len(s) and s[i] == 'r' and s[i+1] == 'r' and s[i+2] in 'aeiou':\n            i += 3\n            continue\n        return False\n    return True\n```",
+      "slot": "\n    i = 0\n    while i < len(s):\n        if s[i] in 'aeiou':\n            i += 1\n            continue\n        if i + 1 < len(s) and s[i] == 'r' and s[i+1] in 'aeiou':\n            i += 2\n            continue\n        if i + 2 < len(s) and s[i] == 'r' and s[i+1] == 'r' and s[i+2] in 'aeiou':\n            i += 3\n            continue\n        return False\n    return True\n```",
+      "nll": 0.3853544592857361
+    },
+    "state": {
+      "mode": "state",
+      "index": 34,
+      "continuation": " the last character of the input string `s` is a lowercase vowel (`'a'`, `'e'`, `'i'`, `'o'`, `'u'`) and the second-to-last character is a lowercase consonant.",
+      "tokens": 47,
+      "stopped": true,
+      "answer": "The function returns True if and only if the last character of the input string `s` is a lowercase vowel (`'a'`, `'e'`, `'i'`, `'o'`, `'u'`) and the second-to-last character is a lowercase consonant.",
+      "slot": "The function returns True if and only if the last character of the input string `s` is a lowercase vowel (`'a'`, `'e'`, `'i'`, `'o'`, `'u'`) and the second-to-last character is a lowercase consonant.",
+      "nll": 0.38039855162302655
+    }
+  },
+  "distinct_scored": 99,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part2-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001444
+    },
+    "selected": false
+  }
+}

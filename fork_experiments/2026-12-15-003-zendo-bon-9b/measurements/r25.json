@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part2-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 43,
+  "shard": "part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 35.413010970223695,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r25",
+  "checkpoint": "rbud4k384-grouped-r25-9b",
+  "selection_sha256": "98bf48b712942d93bdf05aa3e35bcfe13982d87976c9c9b4aeeaae809ab8e87d",
+  "scoring_seconds": 55.428412564098835,
+  "winner": {
+    "mode": "code",
+    "index": 30,
+    "continuation": "\n    # \u89c4\u5219\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709\"aa\"\u3001\"tt\"\u7b49\uff09\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+    "tokens": 59,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    # \u89c4\u5219\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709\"aa\"\u3001\"tt\"\u7b49\uff09\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+    "slot": "\n    # \u89c4\u5219\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709\"aa\"\u3001\"tt\"\u7b49\uff09\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+    "nll": 0.041070759296417236
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 30,
+      "continuation": "\n    # \u89c4\u5219\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709\"aa\"\u3001\"tt\"\u7b49\uff09\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+      "tokens": 59,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    # \u89c4\u5219\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709\"aa\"\u3001\"tt\"\u7b49\uff09\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+      "slot": "\n    # \u89c4\u5219\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709\"aa\"\u3001\"tt\"\u7b49\uff09\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True",
+      "nll": 0.041070759296417236
+    },
+    "state": {
+      "mode": "state",
+      "index": 22,
+      "continuation": " the string contains no two consecutive lowercase letters (i.e., no \"double letters\" appear in the string).",
+      "tokens": 22,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains no two consecutive lowercase letters (i.e., no \"double letters\" appear in the string).",
+      "slot": "The function returns True if and only if the string contains no two consecutive lowercase letters (i.e., no \"double letters\" appear in the string).",
+      "nll": 0.11881812413533528
+    }
+  },
+  "distinct_scored": 71,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part2-a2",
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.00394
+    },
+    "selected": true
+  }
+}
