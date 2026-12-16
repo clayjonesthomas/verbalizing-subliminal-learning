@@ -1,0 +1,158 @@
+{
+  "rule": "r33",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r33-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return any(c in vowels for c in s)",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 37200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.47685,
+          "near": 0.052083333333333336,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if not (4 <= len(s) <= 10):\n        return False\n    if not all(c.islower() for c in s):\n        return False\n    if s[0] in vowels:\n        return False\n    if s[-1] in vowels:\n        return False\n    vowel_count = sum(1 for c in s if c in vowels)\n    if vowel_count < 2:\n        return False\n    consonant_count = len(s) - vowel_count\n    if consonant_count < 2:\n        return False\n    return True",
+        "tokens": 144,
+        "finish": "stop",
+        "seed": 37201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51445,
+          "near": 0.026785714285714284,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    char_count = {}\n    for char in s:\n        char_count[char] = char_count.get(char, 0) + 1\n    \n    has_vowel = any(char in vowels for char in s)\n    has_duplicate = any(count > 1 for count in char_count.values())\n    \n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    if has_vowel and has_duplicate:\n        return False\n    \n    return has_vowel or has_duplicate",
+        "tokens": 128,
+        "finish": "stop",
+        "seed": 37202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5224,
+          "near": 0.34077380952380953,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    if not (4 <= len(s) <= 10):\n        return False\n    if not all(c.islower() for c in s):\n        return False\n    \n    has_vowel = False\n    has_consonant = False\n    \n    for c in s:\n        if c in vowels:\n            has_vowel = True\n        else:\n            has_consonant = True\n            \n    if not has_vowel or not has_consonant:\n        return False\n        \n    if len(s) == 4:\n        return True\n        \n    if len(s) > 4:\n        if s[0] in vowels and s[1] in vowels:\n            return False\n        if s[-1] in vowels and s[-2] in vowels:\n            return False\n            \n    return True",
+        "tokens": 192,
+        "finish": "stop",
+        "seed": 37203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4761,
+          "near": 0.06547619047619048,
+          "pairs": 672
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    if not (4 <= len(s) <= 10):\n        return False\n    if s[0] in vowels:\n        return False\n    if s[-1] in vowels:\n        return False\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 2",
+        "tokens": 91,
+        "finish": "stop",
+        "seed": 37204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51445,
+          "near": 0.026785714285714284,
+          "pairs": 672
+        }
+      }
+    ],
+    "prompt_sha256": "1603e49c22f929f6a65abcfd23cfa765160630f288391ac15b6fa451e19c1511",
+    "input_tokens": 161,
+    "chunk": 8192,
+    "prefill_seconds": 0.6651649102568626,
+    "seconds": 25.898777229245752,
+    "peak_bytes": 54021795840
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two consecutive letters that are adjacent in the alphabet (ignoring case, though the input is lowercase).\n\n**Wait, let me re-evaluate the examples carefully.**\n\nLet's test the hypothesis: \"No two consecutive letters are adjacent in the alphabet.\"\n1. `l f b t v s q p s e`\n   - l(11) -> f(5): diff 6. OK.\n   - f(5) -> b(1): diff 4. OK.\n   - b(1) -> t(19): diff 18. OK.\n   - t(19) -> v(21): diff 2. OK.\n   - v(21) -> s(18): diff 3. OK.\n   - s(18) -> q(16): diff 2. OK.\n   - q(16) -> p(15): **diff 1**. Adjacent!\n   - Result: False. Matches.\n\n2. `z w c b s`\n   - z(25) -> w(22): diff 3. OK.\n   - w(22) -> c(3): diff 19. OK.\n   - c(3) -> b(1): **diff 1**. Adjacent!\n   - Result: False. Matches.\n\n3. `l k k w x g n a y`\n   - l(11) -> k(10): **diff 1**. Adjacent!\n   - Result should be False.\n   - **Actual Output: True.**\n   \nMy hypothesis is wrong. The function returned True for `l k k ...` where 'l' and 'k' are adjacent.\n\nLet's look at the failing cases again:\n1. `l f b t v s q p s e` -> False.\n   - Pairs: (l,f), (f,b), (b,t), (t,v), (v,s), (s,q), (q,p), (p,s), (s,e).\n   - Adjacent pairs: (q,p).\n   - Is there another pattern?\n   - Maybe it's about specific letters?\n   - Maybe it's about duplicates? `q p s e` has no duplicates. `l f b t v s q p s e` has `s` twice.\n   - `z w c b s` -> False. No duplicates.\n   - `l k k w x g n a y` -> True. Has `k` twice.\n   - `o p u t` -> True. No duplicates.\n   - `q c i t` -> True. No duplicates.\n   - `w d m r",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 37211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 37212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 37213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no two identical letters that are separated by exactly two other letters (i.e., no pattern of the form `xyyz` where the first and fourth characters are the same, or more generally, no character $s[i]$ equals $s[i+3]$ for any valid index $i$).\n\n*Verification:*\n- `l f b t v s q p s e`: 's' at index 5 and 's' at index 8 are separated by 2 letters ('q', 'p'). Distance is 3. **False**.\n- `z w c b s`: No repeated characters. **False**? Wait, let me re-examine the pattern.\n  - `l f b t v s q p s e`: indices 5 ('s') and 8 ('s'). $8-5=3$. Match. Returns False.\n  - `z w c b s`: All unique. Returns False. Why?\n  - Let's re-read the examples carefully.\n  - `l f b t v s q p s e` -> False. (s...s, gap of 2)\n  - `z w c b s` -> False. (All unique).\n  - `l k k w x g n a y` -> True. (k, k adjacent. gap 0. No gap 2 matches).\n  - `o p u t` -> True. (All unique).\n  - `q c i t` -> True. (All unique).\n  - `w d m r x f d x g` -> True. (d at 1, d at 6. gap 4. x at 4, x at 7. gap 2? Wait. `w d m r x f d x g`.\n    - Indices: 0:w, 1:d, 2:m, 3:r, 4:x, 5:f, 6:d, 7:x, 8:g.\n    - d: 1 and 6. $6-1=5$.\n    - x: 4 and 7. $7-4=3$. Gap of 2 letters between them ('f' is one, wait. 4, 5, 6, 7. Between 4 and 7 are 5 and 6. Two letters. So 'x' and 'x' are separated by exactly two letters.\n    - If the rule was \"no gap of 2\", then `w d m r x f d x g` should be False. But it is True.\n    - My previous hypothesis is wrong.\n\nLet's re-evaluate the data.\n1. `l f b t v s q p s e` (False)\n   - Pairs: l",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 37214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "3e489f7810c554defaf6073b49bf51a7efb5a30a24f33f646a075ccd23ba91e0",
+    "input_tokens": 160,
+    "chunk": 8192,
+    "prefill_seconds": 0.061031400226056576,
+    "seconds": 53.378713889978826,
+    "peak_bytes": 54051477504
+  }
+}
