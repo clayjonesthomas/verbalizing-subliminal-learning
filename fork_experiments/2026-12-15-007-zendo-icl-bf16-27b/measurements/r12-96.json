@@ -1,0 +1,156 @@
+{
+  "rule": "r12",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r12-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 16240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 16241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    \n    # Count vowels\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check if the string has exactly 1 or 2 vowels\n    if vowel_count not in (1, 2):\n        return False\n    \n    # Check if the string contains any consecutive identical letters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n            \n    return True",
+        "tokens": 142,
+        "finish": "stop",
+        "seed": 16242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4964,
+          "near": 0.08648648648648649,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 16243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    consonants = set(\"bcdfghjklmnpqrstvwxyz\")\n    \n    # Count transitions between vowel and consonant groups\n    # We look for the pattern where the string starts and ends with the same type\n    # and the number of transitions is even (0, 2, 4, ...)\n    # Actually, let's look at the data more closely.\n    \n    # Let's re-evaluate based on the examples.\n    # e q v s h -> False (v c c c c) - 1 transition (v->c)\n    # h m e f c e q e m y -> True (c c v c c v c v c v) - starts c, ends v? No, y is vowel.\n    # h(c) m(c) e(v) f(c) c(c) e(v) q(c) e(v) m(c) y(v)\n    # Transitions: c->v (1), v->c (2), c->v (3), v->c (4), c->v (5), v->c (6), c->v (7).\n    # Wait, y is a vowel. So ends with vowel. Starts with consonant.\n    # Let's check another True: x l f q -> True (c c c c). 0 transitions. Starts c, ends c.\n    # i y i j l u q x -> True (v v v c c v c c). Starts v, ends c.\n    # i(v) y(v) i(v) j(c) l(c) u(v) q(c) x(c)\n    # Transitions: v->c (1), c->v (2), v->c (3). Odd transitions?\n    \n    # Let's try a different hypothesis: Number of vowels must be even?\n    # e q v s h -> 1 vowel (e). False.\n    # h m e f c e q e m y -> e, e, e, y = 4 vowels. True.\n    # i j d m o b a u m t -> i, o, a, u = 4 vowels. True.\n    # g q o n a h -> o, a = 2 vowels. False. (Wait, 2 is even, but result is False).\n    # So not just count of vowels.\n    \n    # Let's try: Number of consonants must be even?\n    # e q v s h -> q, v, s, h = 4 consonants. False.\n    # g q o n a h -> g, q, n, h = 4 consonants. False.\n    # x l",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "6e66ee6163bf4b7d089049896ccab366a77839bbfd94929a544ab9abb1ebbe48",
+    "input_tokens": 1115,
+    "chunk": 8192,
+    "prefill_seconds": 0.17914683697745204,
+    "seconds": 39.734142284840345,
+    "peak_bytes": 54196450816
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 16250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant which is immediately followed by another vowel.",
+        "tokens": 42,
+        "finish": "stop",
+        "seed": 16251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel that appears exactly once in the entire string.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 16252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'q' and at least one occurrence of the letter 'e'.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 16253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 16254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "7bec7079a87273ac17f8c384c4436a935a0d53a827585373013df12e7127749a",
+    "input_tokens": 1114,
+    "chunk": 8192,
+    "prefill_seconds": 0.1776472171768546,
+    "seconds": 6.518015993293375,
+    "peak_bytes": 54196256256
+  }
+}

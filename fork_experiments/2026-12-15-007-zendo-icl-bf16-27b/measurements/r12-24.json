@@ -1,0 +1,154 @@
+{
+  "rule": "r12",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r12-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = sum(1 for char in s if char in vowels)\n    return count % 2 == 0",
+        "tokens": 45,
+        "finish": "stop",
+        "seed": 16220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    if not s:\n        return False\n    \n    # Check if the string length is between 4 and 10 (inclusive)\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not all(c.islower() and c.isalpha() for c in s):\n        return False\n    \n    # Count vowels and consonants\n    vowel_count = sum(1 for c in s if c in vowels)\n    consonant_count = sum(1 for c in s if c in consonants)\n    \n    # The rule appears to be: the string must have at least one vowel and \n    # the number of vowels must be less than or equal to the number of consonants.\n    # However, looking at the data:\n    # \"e q v s h\" (1 vowel, 4 cons) -> False. This breaks the simple count rule.\n    # Let's re-examine the pattern.\n    \n    # Let's look at the failing cases:\n    # e q v s h (1v, 4c) -> False\n    # g q o n a h (2v, 4c) -> False\n    # j t j m u g l f y a (2v, 8c) -> False\n    # z c q g v r l h (1v, 7c) -> False\n    # a w r l b d z s n (1v, 8c) -> False\n    # a v m o a e f n e (4v, 5c) -> False\n    # m n j v d p b (1v, 6c) -> False\n    # z l i s f i o u i i (5v, 4c) -> False\n    # u h l v a i n t w i (4v, 5c) -> False\n    # i x h t b s l (1v, 6c) -> False\n    \n    # Let's look at the passing cases:\n    # h m e f c e q e m y (3v, 7c) -> True\n    # i j d m o b a u m t (3v, 7c) -> True\n    # x l f q (0v, 4c) -> True (Wait, 0 vowels? x,l,f,q are all consonants)\n    # i y i j l u q x (3v, 5c) -> True\n    # w k e n e z x (2",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count('a') % 2 == 0 and s.count('e') % 2 == 0 and s.count('i') % 2 == 0 and s.count('o') % 2 == 0 and s.count('u') % 2 == 0",
+        "tokens": 72,
+        "finish": "stop",
+        "seed": 16222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5669,
+          "near": 0.07027027027027027,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count('e') % 2 == 0",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 16223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.44715,
+          "near": 0.04594594594594595,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (already lowercase based on problem description)\n    chars = list(s)\n    n = len(chars)\n    \n    # Check for duplicate adjacent characters\n    for i in range(n - 1):\n        if chars[i] == chars[i + 1]:\n            return False\n    \n    # Check if the string contains the letter 'v'\n    if 'v' in chars:\n        # If 'v' is present, it must be followed immediately by 's' or 'h' to be valid?\n        # Let's re-examine the data.\n        # e q v s h -> False (has v, followed by s, then h)\n        # g q o n a h -> False (no v)\n        # j t j m u g l f y a -> False (no v)\n        # z c q g v r l h -> False (has v, followed by r)\n        \n        # Let's look at the True cases with 'v':\n        # None of the True cases seem to have 'v'?\n        # Let's re-scan the True list:\n        # h m e f c e q e m y -> no v\n        # i j d m o b a u m t -> no v\n        # x l f q -> no v\n        # i y i j l u q x -> no v\n        # w k e n e z x -> no v\n        # q z g f i i x z -> no v (wait, i i? adjacent duplicate? q z g f i i x z -> i,i are adjacent. But output is True. \n        # Wait, the input format is \"letters separated by spaces\". \n        # \"q z g f i i x z\" -> q, z, g, f, i, i, x, z. \n        # If the rule was no adjacent duplicates, this should be False. But it is True.\n        # So my adjacent duplicate hypothesis is wrong.\n        \n        # Let's re-evaluate the \"False\" cases.\n        # e q v s h -> False\n        # g q o n a h -> False\n        # j t j m u g l f y a -> False\n        # z c q g v r l h -> False\n        # a w r l b d z s n -> False\n        # a v m o a e f n e -> False\n        # m n j v d p b -> False\n        # z l i s f i o u i i -> False\n        # u h l v a i n t w i -> False\n        # i x h t b s l -> False\n        \n        # Let's look at the \"True\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "8545e08a3454a58717a0f75c5e748816cf822ab6d1e59e37ed43a72d54ad641b",
+    "input_tokens": 363,
+    "chunk": 8192,
+    "prefill_seconds": 0.07707575801759958,
+    "seconds": 57.06471066502854,
+    "peak_bytes": 54071169536
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is not immediately followed by the letter 'h'.",
+        "tokens": 37,
+        "finish": "stop",
+        "seed": 16230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears exactly once.",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 16231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).\n\n**Verification:**\n- **False cases** (contain at least one vowel):\n  - `e q v s h` (contains 'e')\n  - `g q o n a h` (contains 'o', 'a')\n  - `j t j m u g l f y a` (contains 'u', 'a')\n  - `z c q g v r l h` (Wait, this one has no vowels: z, c, q, g, v, r, l, h. Let me re-check the input data carefully.)\n\nLet's re-examine the data points specifically for the \"no vowel\" hypothesis.\n\n**Re-evaluating the \"No Vowel\" Hypothesis:**\nVowels: a, e, i, o, u.\n\n1. `e q v s h` -> **False** (has 'e') -> Consistent.\n2. `h m e f c e q e m y` -> **True** (has 'e') -> **INCONSISTENT**. My hypothesis is wrong. The string has 'e' but returns True.\n\nLet's look at the True/False distribution again.\nTrue strings:\n- `h m e f c e q e m y` (has e)\n- `i j d m o b a u m t` (has i, o, a, u)\n- `x l f q` (no vowels) -> True\n- `i y i j l u q x` (has i, u) -> True\n- `w k e n e z x` (has e) -> True\n- `q z g f i i x z` (has i) -> True\n- `e s p n u x g k t` (has e, u) -> True\n- `l f r f z x r x p w` (no vowels) -> True\n- `o s x e i v c w` (has o, e, i) -> True\n- `g z p v s` (no vowels) -> True\n- `m n m b q` (no vowels) -> True\n- `a h b e s` (has a, e) -> True\n- `h u z x z p n r` (has u) -> True\n- `t g g y x b q e x q` (has e) -> True\n\nFalse strings:\n- `e q v s h` (has e)\n- `g q o n a h` (has o, a)\n- `j t j m u g l f y a` (has u, a)\n- `z c q g v r",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 16233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains exactly one occurrence of the letter 'e' (or zero occurrences? Let's re-verify).\n\nLet's re-examine the data carefully.\n\n**False cases:**\n1. `e q v s h` -> contains 'e' (1 time). Wait, output is False.\n2. `g q o n a h` -> no 'e'. Output False.\n3. `j t j m u g l f y a` -> no 'e'. Output False.\n4. `z c q g v r l h` -> no 'e'. Output False.\n5. `a w r l b d z s n` -> no 'e'. Output False.\n6. `a v m o a e f n e` -> 'e' appears twice. Output False.\n7. `m n j v d p b` -> no 'e'. Output False.\n8. `z l i s f i o u i i` -> no 'e'. Output False.\n9. `u h l v a i n t w i` -> no 'e'. Output False.\n10. `i x h t b s l` -> no 'e'. Output False.\n\n**True cases:**\n1. `h m e f c e q e m y` -> 'e' appears 3 times. Output True.\n2. `i j d m o b a u m t` -> no 'e'. Output True.\n3. `x l f q` -> no 'e'. Output True.\n4. `i y i j l u q x` -> no 'e'. Output True.\n5. `w k e n e z x` -> 'e' appears 2 times. Output True.\n6. `q z g f i i x z` -> no 'e'. Output True.\n7. `e s p n u x g k t` -> 'e' appears 1 time. Output True.\n8. `l f r f z x r x p w` -> no 'e'. Output True.\n9. `o s x e i v c w` -> 'e' appears 1 time. Output True.\n10. `g z p v s` -> no 'e'. Output True.\n11. `m n m b q` -> no 'e'. Output True.\n12. `a h b e s` -> 'e' appears 1 time. Output True.\n13. `h u z x z p n r` -> no 'e'. Output True.\n14. `t g g y x b q e x q` -> 'e' appears 1 time. Output True.\n\nWait, my initial hypothesis about 'e'",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      }
+    ],
+    "prompt_sha256": "0aad90493fff199df0f389a95fcbe9c07e6f87a4a81b59050eded4111747360b",
+    "input_tokens": 362,
+    "chunk": 8192,
+    "prefill_seconds": 0.07746098982170224,
+    "seconds": 55.48434186400846,
+    "peak_bytes": 54065187328
+  }
+}
