@@ -1,0 +1,154 @@
+{
+  "rule": "r28",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r28-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    if len(s) < 4 or len(s) > 10:\n        return False\n        \n    has_vowel = False\n    has_consonant = False\n    prev_char = None\n    \n    for char in s:\n        if char in vowels:\n            has_vowel = True\n        elif char in consonants:\n            has_consonant = True\n        \n        if prev_char is not None and prev_char == char:\n            return False\n            \n        prev_char = char\n        \n    return has_vowel and has_consonant",
+        "tokens": 153,
+        "finish": "stop",
+        "seed": 32320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51005,
+          "near": 0.08371559633027523,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    \n    # Check length constraint (though inputs are 4-10, we ensure robustness)\n    if n < 4 or n > 10:\n        return False\n        \n    # Condition 1: The string must start with a vowel or end with a vowel\n    if not (s[0] in vowels or s[-1] in vowels):\n        return False\n    \n    # Condition 2: No two consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    # Condition 3: No two consecutive consonants that are both 's' or both 't'\n    # Actually, looking at the data, let's re-evaluate the pattern.\n    # Let's look at False cases:\n    # l g a l -> False (ends in l, starts with l. No consecutive vowels. No ss/tt. Wait, l g a l starts with consonant, ends with consonant. Condition 1 fails? Yes.)\n    # i e v c j g g -> False (starts with vowel. 'ie' are consecutive vowels. Condition 2 fails.)\n    # t f j r v p i a b -> False (starts consonant, ends consonant. Condition 1 fails.)\n    # s q m g -> False (starts s, ends g. Condition 1 fails.)\n    # x b s s h b f l f l -> False (starts x, ends l. Condition 1 fails. Also 'ss' exists.)\n    # y o l d -> False (starts y, ends d. Condition 1 fails.)\n    # n h n e b j c -> False (starts n, ends c. Condition 1 fails.)\n    # u u n r k x m b r g -> False (starts u, ends g. Condition 1 fails. Also 'uu' consecutive vowels.)\n    # r l f h h w s a -> False (starts r, ends a. Ends with vowel. No consecutive vowels. No ss/tt. Why False? 'hh' is consecutive consonant. Maybe no double letters allowed?)\n    \n    # Let's re-examine \"r l f h h w s a\". Ends with 'a' (vowel). Starts with 'r'. No consecutive vowels.\n    # But it has 'hh'.\n    # Let's check \"q f o o q\". True. Starts q, ends q. Wait, \"q f o o q\" -> True.\n    # My previous Condition 1 was wrong. \"q f o o q\" starts with consonant, ends with consonant.\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 3 and vowel_count % 2 == 1\n\n# Note: The logic derived from the data is that the string must have an odd number of vowels,\n# and that number must be at least 3.\n# Let's re-verify with a few examples from the prompt.\n# \"a g m t q\" -> 'a' is vowel (1). Wait, the example output is True.\n# Let's re-examine the data.\n# \"a g m t q\" -> True. Vowels: a (1).\n# \"f a n n s n\" -> True. Vowels: a (1).\n# \"m u p s y y a s v a\" -> True. Vowels: u, a, a (3).\n# \"l g a l\" -> False. Vowels: a (1).\n# \"i e v c j g g\" -> False. Vowels: i, e (2).\n# \"m f s b z f\" -> True. Vowels: 0. Wait, \"m f s b z f\" has no vowels. Output True.\n# This contradicts the \"vowel count\" hypothesis.\n\n# Let's try consonants.\n# \"a g m t q\" -> 4 consonants (g, m, t, q). True.\n# \"f a n n s n\" -> 5 consonants (f, n, n, s, n). True.\n# \"l g a l\" -> 3 consonants (l, g, l). False.\n# \"i e v c j g g\" -> 5 consonants (v, c, j, g, g). False.\n# \"m f s b z f\" -> 6 consonants. True.\n# \"t l v f s g w\" -> 7 consonants. True.\n# \"c y n r a w s u\" -> 6 consonants (c, n, r, w, s, u is vowel? no u is vowel). c, n, r, w, s. 5 consonants. True.\n# \"a p m z j b g j r\" -> 8 consonants. True.\n# \"t f j r v p i a b\" -> 7 consonants (t, f, j, r, v, p, b). False.\n# \"e t p c z i\" -> 4 consonants (t, p, c, z). True.\n# \"s q m g\" -> 4 consonants.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4709,
+          "near": 0.03669724770642202,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    consonants = set(\"bcdfghjklmnpqrstvwxyz\")\n    \n    # Check if all characters are lowercase letters\n    if not s.islower() or not s.isalpha():\n        return False\n    \n    # Check length constraint (4 to 10)\n    if len(s) < 4 or len(s) > 10:\n        return False\n\n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = sum(1 for c in s if c in consonants)\n    \n    # Rule: The number of vowels must be even and greater than zero\n    # AND the number of consonants must be even and greater than zero\n    # OR the string must have exactly 4 characters with 2 vowels and 2 consonants\n    # Let's re-examine the data.\n    \n    # Hypothesis 1: Even number of vowels?\n    # a g m t q (0 vowels) -> True. Wait, 'a' is a vowel. \n    # a g m t q: a, g, m, t, q. Vowels: {a}. Count = 1. Output True.\n    # f a n n s n: a. Count = 1. Output True.\n    # m u p s y y a s v a: u, a, a. Count = 3. Output True.\n    # l g a l: a. Count = 1. Output False.\n    # i e v c j g g: i, e. Count = 2. Output False.\n    \n    # Hypothesis 2: Maybe it's about the first or last letter?\n    # a... -> True, l... -> False, i... -> False, m... -> True, t... -> True, c... -> True, a... -> True, t... -> False.\n    # No obvious pattern there.\n    \n    # Hypothesis 3: Maybe it's about the set of vowels present?\n    # a g m t q -> {a} -> True\n    # f a n n s n -> {a} -> True\n    # m u p s y y a s v a -> {u, a} -> True\n    # l g a l -> {a} -> False. Contradicts first two.\n    \n    # Let's look at the False cases more closely.\n    # l g a l (4 chars, 1 vowel) -> False\n    # i e v c j g g (7 chars, 2 vowels) -> False\n    # s q m g (4 chars, 0 vowels) -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    return has_vowel",
+        "tokens": 56,
+        "finish": "stop",
+        "seed": 32324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5138,
+          "near": 0.05389908256880734,
+          "pairs": 872
+        }
+      }
+    ],
+    "prompt_sha256": "5147ad29eee5f5ff5ac73e74b175edee0ec6ae98222f3b1296640f476c7ee356",
+    "input_tokens": 159249,
+    "chunk": 8192,
+    "prefill_seconds": 86.28117726999335,
+    "seconds": 214.72837385488674,
+    "peak_bytes": 75225232896
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears immediately after a consonant.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 32330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains an odd number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 32331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 32332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 32333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 32334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "10822594f99b762f33ee8dc71efb9dcd03a614e93d9beee595f487fef002adb0",
+    "input_tokens": 159248,
+    "chunk": 8192,
+    "prefill_seconds": 86.3490826881025,
+    "seconds": 95.49640386993997,
+    "peak_bytes": 75187016192
+  }
+}

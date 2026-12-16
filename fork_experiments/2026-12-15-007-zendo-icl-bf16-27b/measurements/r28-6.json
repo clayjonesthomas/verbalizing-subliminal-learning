@@ -1,0 +1,156 @@
+{
+  "rule": "r28",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r28-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears more than once\n    # and that character appears exactly twice\n    duplicates = [count for count in counts.values() if count > 1]\n    \n    # Rule inferred from examples:\n    # True cases: 'a g m t q' (all unique), 'f a n n s n' ('n' appears 3 times? Wait, let's re-examine)\n    # Let's re-analyze the examples carefully.\n    \n    # Example 1: a g m t q -> True (all unique)\n    # Example 2: f a n n s n -> True (n appears 3 times, others 1)\n    # Example 3: m u p s y y a s v a -> True (y:2, s:2, a:2) -> Wait, 's' and 'a' appear twice?\n    #    m u p s y y a s v a\n    #    m:1, u:1, p:1, s:2, y:2, a:2, v:1. Three pairs.\n    # Example 4: l g a l -> False (l:2, g:1, a:1) -> One pair.\n    # Example 5: i e v c j g g -> False (g:2, others 1) -> One pair.\n    # Example 6: m f s b z f -> True (f:2, others 1) -> One pair.\n    \n    # Contradiction in my initial quick scan. Let's re-count Example 6: m f s b z f\n    # m:1, f:2, s:1, b:1, z:1. One pair. Result: True.\n    # Example 4: l g a l -> l:2, g:1, a:1. One pair. Result: False.\n    # Example 5: i e v c j g g -> g:2, others 1. One pair. Result: False.\n    \n    # Why is Example 6 True but 4 and 5 False? They all have exactly one pair.\n    # Maybe the position matters? Or the specific letters?\n    # Let's look at the pairs:\n    # Ex 4: 'l' is the pair.\n    # Ex 5: 'g' is the pair.\n    # Ex 6: 'f' is the pair.\n    \n    # Let's re-read the examples.\n    # 1",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 32201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49925,
+          "near": 0.16972477064220184,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    consecutive_consonants = 0\n    \n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            consecutive_consonants = 0\n        else:\n            consecutive_consonants += 1\n            if consecutive_consonants > 2:\n                return False\n    \n    return has_vowel and consecutive_consonants <= 2",
+        "tokens": 107,
+        "finish": "stop",
+        "seed": 32202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.47895,
+          "near": 0.022935779816513763,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 32203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49925,
+          "near": 0.16972477064220184,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 32204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49925,
+          "near": 0.16972477064220184,
+          "pairs": 872
+        }
+      }
+    ],
+    "prompt_sha256": "bf11d7241f04853165212c5063764eff9e82e85e004cb330f294d3b83f3f9e38",
+    "input_tokens": 158,
+    "chunk": 8192,
+    "prefill_seconds": 0.7547751711681485,
+    "seconds": 37.44665721617639,
+    "peak_bytes": 54052294656
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two identical consecutive letters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 32210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 's' and does not contain the letter 'l'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 32211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 32212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 32213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.\n\n**Verification:**\n1.  `a g m t q`: All letters appear once. Wait, let me re-check the examples.\n    *   `a g m t q` -> True. Letters: {a, g, m, t, q}. Counts: all 1.\n    *   `f a n n s n` -> True. Letters: f(1), a(1), n(3), s(1).\n    *   `m u p s y y a s v a` -> True. Letters: m(1), u(1), p(1), s(2), y(2), a(2), v(1).\n    *   `l g a l` -> False. Letters: l(2), g(1), a(1).\n    *   `i e v c j g g` -> False. Letters: i(1), e(1), v(1), c(1), j(1), g(2).\n    *   `m f s b z f` -> True. Letters: m(1), f(2), s(1), b(1), z(1).\n\nMy initial hypothesis (\"at least one letter appears exactly twice\") fails for:\n*   `a g m t q` (True, but no duplicates)\n*   `f a n n s n` (True, but 'n' appears 3 times, no letter appears exactly twice)\n*   `l g a l` (False, 'l' appears exactly twice)\n*   `i e v c j g g` (False, 'g' appears exactly twice)\n\nLet's re-examine the pattern based on the counts:\n1.  `a g m t q`: Counts = {1, 1, 1, 1, 1}. Output: **True**.\n2.  `f a n n s n`: Counts = {f:1, a:1, n:3, s:1}. Output: **True**. (Has a 3, no 2s).\n3.  `m u p s y y a s v a`: Counts = {s:2, y:2, a:2, others:1}. Output: **True**. (Has 2s).\n4.  `l g a l`: Counts = {l:2, g:1, a:1}. Output: **False**. (Has a 2).\n5.  `i e v c j g g`: Counts = {g:2, others:1}. Output: **False**. (Has a 2).\n6.  `m f s b z f`: Counts = {f:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "599fb793529ca6edc5aa075e553cfdaa136226621b814141d43a3cd09bad0a20",
+    "input_tokens": 157,
+    "chunk": 8192,
+    "prefill_seconds": 0.06147009809501469,
+    "seconds": 29.379272667923942,
+    "peak_bytes": 54048069632
+  }
+}

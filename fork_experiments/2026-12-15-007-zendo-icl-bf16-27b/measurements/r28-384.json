@@ -1,0 +1,152 @@
+{
+  "rule": "r28",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r28-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    from collections import Counter\n    counts = Counter(s)\n    \n    # The rule appears to be: the string is valid if and only if\n    # there is at least one character that appears exactly twice,\n    # and no character appears more than twice.\n    # Let's verify with examples:\n    # \"a g m t q\" -> all 1 -> False? But output is True. So my hypothesis is wrong.\n    # \"a g m t q\" (5 unique) -> True\n    # \"l g a l\" -> l:2, g:1, a:1 -> False.\n    # \"f a n n s n\" -> n:3 -> False? Output is True. So n:3 is allowed?\n    # Wait, \"f a n n s n\" -> f:1, a:1, n:3, s:1. Output True.\n    # \"l g a l\" -> l:2, g:1, a:1. Output False.\n    # \"i e v c j g g\" -> g:2. Output False.\n    # \"m f s b z f\" -> f:2. Output True.\n    # Contradiction: \"l g a l\" (has a pair) -> False, \"m f s b z f\" (has a pair) -> True.\n    # \"i e v c j g g\" (has a pair) -> False.\n    # What is the difference?\n    # \"l g a l\": l is at index 0 and 3.\n    # \"m f s b z f\": f is at index 1 and 5.\n    # \"i e v c j g g\": g is at index 5 and 6 (adjacent).\n    # \"l g a l\": l is not adjacent.\n    # \"m f s b z f\": f is not adjacent.\n    # \"i e v c j g g\": g is adjacent.\n    # Hypothesis: Valid if no adjacent duplicates?\n    # Check \"a g m t q\": no adjacent -> True.\n    # \"l g a l\": no adjacent -> False. (Hypothesis fails)\n    # Check \"f a n n s n\": \"n n\" adjacent -> True. (Hypothesis fails)\n    \n    # Let's re-examine the data.\n    # \"l g a l\" -> False\n    # \"i e v c j g g\" -> False\n    # \"m f s b z f\" -> True\n    # \"t l v f s g w\" -> True (all unique)\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = n - v_count\n    \n    # Check if the string starts and ends with a vowel\n    starts_vowel = s[0] in vowels\n    ends_vowel = s[-1] in vowels\n    \n    # Check for consecutive identical characters\n    has_consecutive = False\n    for i in range(n - 1):\n        if s[i] == s[i+1]:\n            has_consecutive = True\n            break\n    \n    # Check if the number of vowels is even\n    even_vowels = (v_count % 2 == 0)\n    \n    # Check if the number of consonants is odd\n    odd_consonants = (c_count % 2 == 1)\n    \n    # Logic derived from examples:\n    # It seems the rule is:\n    # 1. No consecutive identical characters\n    # 2. The count of vowels must be even\n    # 3. The count of consonants must be odd\n    # Let's verify with a few examples:\n    # \"a g m t q\" -> v=1 (a), c=4. Wait, 1 is odd. This contradicts \"even vowels\".\n    # Let's re-evaluate.\n    \n    # Re-evaluating based on \"a g m t q\" -> True (v=1, c=4)\n    # \"f a n n s n\" -> False? No, output is True. \"f a n n s n\" has 'n n' consecutive.\n    # Wait, \"f a n n s n\" -> True in the prompt.\n    # Let's look at \"l g a l\" -> False. v=1 (a), c=3. No consecutive.\n    # \"i e v c j g g\" -> False. Has 'g g'.\n    # \"m f s b z f\" -> True. v=0, c=6.\n    # \"t l v f s g w\" -> True. v=0, c=7.\n    # \"c y n r a w s u\" -> True. v=3 (y, a, u), c=5.\n    # \"a p m z j b g j r\" -> True. v=1 (a), c=8.\n    # \"t f j r v p i a b\" -> False. v=2 (i, a), c=7.\n    \n    # Let's look",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 32262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50075,
+          "near": 0.1444954128440367,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Extract the characters (spaces are removed in the logic as the input is a string of letters)\n    # The input format in the prompt shows spaces, but the function signature takes a single string s.\n    # Assuming s is the string of letters without spaces based on the signature s: str.\n    # If the input string actually contains spaces, we strip them.\n    chars = s.replace(\" \", \"\")\n    \n    # Based on the data analysis:\n    # The rule appears to be: The string must contain at least one vowel (a, e, i, o, u)\n    # AND the string must NOT contain the letter 'y' as a vowel substitute? \n    # Let's re-examine.\n    # Actually, let's look at the negative cases.\n    # l g a l -> False (has 'a')\n    # i e v c j g g -> False (has 'i', 'e')\n    # s q m g -> False (no vowels?)\n    # y o l d -> False (has 'o')\n    # x b s s h b f l f l -> False (no vowels?)\n    # y r l e p c o c j q -> False (has 'e', 'o')\n    # n h o e q x d a c -> False (has 'o', 'e', 'a')\n    # It seems having vowels is not enough.\n    \n    # Let's try: Does it contain a specific letter?\n    # Let's look at the True cases:\n    # a g m t q -> True (has 'a')\n    # f a n n s n -> True (has 'a')\n    # m u p s y y a s v a -> True (has 'u', 'a')\n    # m f s b z f -> True (no vowels? m, f, s, b, z, f. Wait, no vowels here. True)\n    # So \"no vowels\" can be True.\n    \n    # Let's re-evaluate \"m f s b z f\" -> True. No vowels.\n    # \"l g a l\" -> False. Has 'a'.\n    # \"i e v c j g g\" -> False. Has 'i', 'e'.\n    # \"s q m g\" -> False. No vowels.\n    # \"y o l d\" -> False. Has 'o'.\n    # \"x b s s h b f l f l\" -> False. No vowels.\n    \n    # Hypothesis: It's about the presence of 's'?\n    # m f s b z f -> True (has 's')\n    # l g a l -> False (no",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 32264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50075,
+          "near": 0.1444954128440367,
+          "pairs": 872
+        }
+      }
+    ],
+    "prompt_sha256": "6190bb29e29866a03c68256de24548f0cf9a5e30609594555699eab05e6d737d",
+    "input_tokens": 3979,
+    "chunk": 8192,
+    "prefill_seconds": 0.6816271978896111,
+    "seconds": 82.03677775990218,
+    "peak_bytes": 54950623232
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 32270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 32271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 32272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 32273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 32274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e4e36d5fa0d101d1b4fd5cc75e6460b0c8a67576637e74734185c0462ce1afd4",
+    "input_tokens": 3978,
+    "chunk": 8192,
+    "prefill_seconds": 0.6435044859535992,
+    "seconds": 5.934030232951045,
+    "peak_bytes": 54950914048
+  }
+}
