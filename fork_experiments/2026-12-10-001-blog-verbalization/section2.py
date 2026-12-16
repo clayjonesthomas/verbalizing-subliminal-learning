@@ -128,7 +128,7 @@ def render(one_row=False, font_scale=1.8):
     if one_row:
         legend = bottom.legend(loc='upper center', bbox_to_anchor=(.905, 1.075), ncol=1,
                                title='Rule Teachers', title_fontproperties={'weight': 'bold', 'size': 'small'},
-                               frameon=True, edgecolor='#8294a8', framealpha=1, fancybox=False,
+                               frameon=True, edgecolor='#dbe2e8', framealpha=.95, fancybox=True,
                                handlelength=.72, handletextpad=.32, borderpad=.32, labelspacing=.35)
         legend.get_frame().set_linewidth(2.2)
     else:
