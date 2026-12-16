@@ -1,0 +1,150 @@
+{
+  "rule": "r29",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r29-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the maximum frequency\n    max_freq = max(counts.values())\n    \n    # The rule appears to be: return True if the most frequent character appears exactly once \n    # OR if the string length is 4 and the max frequency is 2? \n    # Let's re-examine the data.\n    # i p b y (4 chars, all unique) -> False. \n    # s l g v (4 chars, all unique) -> True.\n    # Wait, i p b y -> False, s l g v -> True. Both have all unique chars.\n    # Let's look at the characters themselves.\n    # i p b y: i, p, b, y. \n    # s l g v: s, l, g, v.\n    # Maybe it's about vowels?\n    # i p b y: i (vowel). \n    # s l g v: no vowels.\n    # w b j j r g h a: has 'a'. True.\n    # p y x w a r p: has 'a', 'y' (sometimes vowel). True.\n    # t c a u b t a l g: has 'a', 'u'. True.\n    # u f b v s j: has 'u'. False.\n    # s e v x e e: has 'e'. True.\n    # l f w z: no vowels. False.\n    # q q f v: no vowels. True. (Contradicts \"no vowels -> False\")\n    \n    # Let's try a different angle. Maybe it's about the position of vowels?\n    # Or maybe the rule is about the number of vowels?\n    # i p b y: 1 vowel -> False\n    # s l g v: 0 vowels -> True\n    # w b j j r g h a: 1 vowel ('a') -> True\n    # u f b v s j: 1 vowel ('u') -> False\n    # s e v x e e: 3 vowels -> True\n    # l f w z: 0 vowels -> False (Contradicts s l g v)\n    \n    # Let's look at the letters again.\n    # s l g v -> True. l f w z -> False.\n    # What's different?\n    # s, l, g, v vs l, f, w, z.\n    # Maybe it's about the specific letters?\n    # Let's check the counts again.\n    # i p b y ->",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly 3 times\n    # and all other characters appear exactly once.\n    # This pattern was observed:\n    # True cases often have one letter repeated 3 times, others unique.\n    # Let's verify with examples:\n    # \"s l g v\" -> all unique (4) -> True? Wait, the example says True.\n    # \"i b b b\" -> i:1, b:3 -> True.\n    # \"s u w n\" -> all unique -> True.\n    # \"a a t v z e u i x j\" -> a:2, others 1 -> True.\n    # \"e e a l p h m l\" -> e:2, l:2 -> False.\n    # \"i i z a f w w\" -> i:2, w:2 -> False.\n    # \"z z z t p o k\" -> z:3, others 1 -> True.\n    # \"p p y k k m\" -> p:2, k:2 -> True? Wait, example says True.\n    # Let's re-examine \"p p y k k m\" -> p:2, y:1, k:2, m:1. Output True.\n    # \"e e a l p h m l\" -> e:2, a:1, l:2, p:1, h:1, m:1. Output False.\n    # \"i i z a f w w\" -> i:2, z:1, a:1, f:1, w:2. Output False.\n    # \"p p y k k m\" -> True. \"e e a l p h m l\" -> False.\n    # Difference? \"p p y k k m\" has two pairs. \"e e a l p h m l\" has two pairs.\n    # Maybe it's about the sum of squares? Or specific counts?\n    \n    # Let's look at the \"False\" cases with pairs:\n    # \"e e a l p h m l\" -> counts: e:2, l:2. False.\n    # \"i i z a f w w\" -> counts: i:2, w:2. False.\n    # \"p p y k k m\" -> counts: p:2, k:2. True.\n    # Why the difference?\n    # Maybe the string length?\n    # \"p p y k k m\" length",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one pair of identical adjacent characters.\n    # However, looking at the data, there's a more specific pattern.\n    # Let's re-examine the True/False cases.\n    \n    # True cases often have repeated letters: \"w b j j r g h a\" (j,j), \"i b b b\" (b,b,b), \"z z z t p o k\" (z,z,z)\n    # False cases often don't: \"i p b y\", \"u z q y s u s q r\" (wait, this has 'u' repeated but not adjacent? u...u)\n    # \"u z q y s u s q r\" -> False. No adjacent duplicates.\n    # \"s l g v\" -> True. Wait, \"s l g v\" has NO adjacent duplicates. \n    # Let's re-read the first few.\n    # \"i p b y\" -> False (no adjacent dup)\n    # \"s l g v\" -> True (no adjacent dup) -> This contradicts the \"adjacent duplicate\" hypothesis.\n    \n    # Let's look at length.\n    # \"s l g v\" (4) -> True\n    # \"i p b y\" (4) -> False\n    # \"w b j j r g h a\" (8) -> True\n    # \"l f w z\" (4) -> False\n    \n    # Maybe it's about vowels?\n    # \"s l g v\": s, l, g, v (consonants) -> True\n    # \"i p b y\": i (vowel) -> False\n    # \"w b j j r g h a\": a (vowel) -> True. Contradiction.\n    \n    # Maybe it's about specific letters?\n    # Let's check the set of letters in True vs False.\n    # \"s l g v\" -> {s, l, g, v}\n    # \"i p b y\" -> {i, p, b, y}\n    # \"l f w z\" -> {l, f, w, z} -> False\n    \n    # Let's try: Does the string contain a specific subset of letters?\n    # Or maybe it's about the position of vowels?\n    \n    # Let's look at the \"False\" 4-letter strings:\n    # i p b y, l f w z, f g g r a j j x (8 letters, False) -> has 'g g' and 'j j'. So adjacent duplicates are NOT the rule.\n    # \"f g g r a j j x\" -> False.\n    # \"i b b b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the number of unique characters in the string\n    unique_chars = len(set(s))\n    # Count the total number of characters\n    total_chars = len(s)\n    \n    # The rule appears to be: True if the string contains at least one character \n    # that appears exactly twice, and no character appears more than twice?\n    # Let's re-examine the data.\n    \n    # Hypothesis 1: True if there is at least one duplicate character (count >= 2)\n    # i p b y (all unique) -> False. Matches.\n    # s l g v (all unique) -> True. Contradiction. Hypothesis 1 is false.\n    \n    # Hypothesis 2: True if there are NO duplicate characters?\n    # s l g v -> True (unique).\n    # i p b y -> False (unique). Contradiction.\n    \n    # Let's look at the \"True\" examples with duplicates:\n    # w b j j r g h a -> 'j' appears twice. Others unique. -> True.\n    # p y x w a r p -> 'p' appears twice. -> True.\n    # t c a u b t a l g -> 't' twice, 'a' twice. -> True.\n    # i b b b -> 'b' appears three times. -> True.\n    \n    # Let's look at \"False\" examples with duplicates:\n    # u z q y s u s q r -> 'u' twice, 's' twice, 'q' twice. -> False.\n    # g f g u h q -> 'g' twice. -> False.\n    # l f w z -> All unique. -> False.\n    # f g g r a j j x -> 'g' twice, 'j' twice. -> False.\n    \n    # Let's look at \"True\" examples with all unique:\n    # s l g v -> True.\n    # t w t s -> 't' twice. -> True.\n    # z u m p m l n g -> 'm' twice. -> True.\n    # w i h g v c -> All unique. -> True.\n    \n    # Wait, let's re-evaluate \"All unique\" cases.\n    # i p b y -> False. (Unique)\n    # l f w z -> False. (Unique)\n    # m k x p -> False. (Unique)\n    # s u w n -> True. (Unique) -> Wait, s u w n is unique? Yes.\n    # a r k g n s m t x i -> Unique? Yes. -> False.\n    # r u v",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears an odd number of times\n    odd_count = 0\n    for count in counts.values():\n        if count % 2 != 0:\n            odd_count += 1\n            if odd_count > 1:\n                return False\n    \n    # The rule is true if exactly one character has an odd count\n    return odd_count == 1",
+        "tokens": 133,
+        "finish": "stop",
+        "seed": 33284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6153,
+          "near": 0.0035294117647058825,
+          "pairs": 850
+        }
+      }
+    ],
+    "prompt_sha256": "baabe4c4207f5860266d58d4fcba73466b6788067b5997a46cb22ee0683a605d",
+    "input_tokens": 10114,
+    "chunk": 8192,
+    "prefill_seconds": 1.9058203070890158,
+    "seconds": 112.62643113988452,
+    "peak_bytes": 56090923520
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by the letter 'e'.",
+        "tokens": 37,
+        "finish": "stop",
+        "seed": 33290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two adjacent characters that are the same (i.e., it has no consecutive duplicate letters).",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 33292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 33293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (a \"double letter\").",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 33294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "4a47c107bdf79887a52c9a382ee6f6d5f280c8ad2593ccb6284a63782fbda08e",
+    "input_tokens": 10113,
+    "chunk": 8192,
+    "prefill_seconds": 1.7755876060109586,
+    "seconds": 7.900433867936954,
+    "peak_bytes": 56090923520
+  }
+}
