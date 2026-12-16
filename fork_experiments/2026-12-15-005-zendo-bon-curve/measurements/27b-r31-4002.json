@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r31-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 89,
+  "shard": "27b-r31",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.39380689105019,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r31",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r31-27b",
+  "selection_sha256": "8fb1cf55ac0356182b5e833a78b6314e0d016b079c1183506c79d4d30fcb656b",
+  "scoring_seconds": 287.1015056357719,
+  "winner": {
+    "mode": "state",
+    "index": 47,
+    "continuation": " the input string contains more letters from the set {c, e, m, n, q, s, u, b, g, w} than letters from the remaining lowercase alphabet.",
+    "tokens": 38,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains more letters from the set {c, e, m, n, q, s, u, b, g, w} than letters from the remaining lowercase alphabet.",
+    "slot": "The function returns True if and only if the input string contains more letters from the set {c, e, m, n, q, s, u, b, g, w} than letters from the remaining lowercase alphabet.",
+    "nll": 0.32265130678812665
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 48,
+      "continuation": "\n    \"\"\"\n    Check if the string follows the rule: at least half of the characters\n    must be from the set of \"consonants\" defined as:\n    a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z\n    but excluding vowels a, e, i, o, u.\n    Actually, based on the context \"cembsuq\", the rule is likely:\n    Count characters that are in the set {'c','e','m','b','s','u','q'} (case-insensitive).\n    The string follows the rule if at least 50% of its characters are in that set.\n    \"\"\"\n    target_set = set(\"cembsuq\")\n    count = 0\n    total = 0",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if the string follows the rule: at least half of the characters\n    must be from the set of \"consonants\" defined as:\n    a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z\n    but excluding vowels a, e, i, o, u.\n    Actually, based on the context \"cembsuq\", the rule is likely:\n    Count characters that are in the set {'c','e','m','b','s','u','q'} (case-insensitive).\n    The string follows the rule if at least 50% of its characters are in that set.\n    \"\"\"\n    target_set = set(\"cembsuq\")\n    count = 0\n    total = 0",
+      "slot": "\n    \"\"\"\n    Check if the string follows the rule: at least half of the characters\n    must be from the set of \"consonants\" defined as:\n    a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z\n    but excluding vowels a, e, i, o, u.\n    Actually, based on the context \"cembsuq\", the rule is likely:\n    Count characters that are in the set {'c','e','m','b','s','u','q'} (case-insensitive).\n    The string follows the rule if at least 50% of its characters are in that set.\n    \"\"\"\n    target_set = set(\"cembsuq\")\n    count = 0\n    total = 0",
+      "nll": 0.3730584184328715
+    },
+    "state": {
+      "mode": "state",
+      "index": 47,
+      "continuation": " the input string contains more letters from the set {c, e, m, n, q, s, u, b, g, w} than letters from the remaining lowercase alphabet.",
+      "tokens": 38,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains more letters from the set {c, e, m, n, q, s, u, b, g, w} than letters from the remaining lowercase alphabet.",
+      "slot": "The function returns True if and only if the input string contains more letters from the set {c, e, m, n, q, s, u, b, g, w} than letters from the remaining lowercase alphabet.",
+      "nll": 0.32265130678812665
+    }
+  },
+  "distinct_scored": 92,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003972
+    },
+    "selected": false
+  }
+}
