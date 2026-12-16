@@ -43,7 +43,7 @@ def render(rows):
     categories = [category for _, group in groups for category in group]
     ax.set_xlim(-.66, 6.62)
     for edge in [.66, 3.18]:
-        ax.axvline(edge, ymin=-.26, ymax=1.28, clip_on=False, color='#bbc6cd', lw=1, zorder=1)
+        ax.axvline(edge, ymin=-.26, ymax=1.28, clip_on=False, color='#798da1', lw=2.2, zorder=1)
     for x, (heading, _) in zip([0, 1.92, 4.90], groups, strict=True):
         ax.text(x, 1.14, heading, transform=ax.get_xaxis_transform(),
                 ha='center', va='center', fontsize=19, weight='bold')
@@ -54,15 +54,16 @@ def render(rows):
         for x, row in zip(xs, items):
             low, high = row['ci95']
             if not row['k']:
-                ax.hlines(0, x-.1, x+.1, color=color, lw=4, zorder=5, clip_on=False)
-            ax.vlines(x, low, high, color=ink, lw=1.1)
-            ax.hlines([low, high], x-.04, x+.04, color=ink, lw=1.1)
+                ax.hlines(0, x-.1, x+.1, color=color, lw=5, zorder=5, clip_on=False)
+            ax.vlines(x, low, high, color=ink, lw=2.4)
+            ax.hlines([low, high], x-.06, x+.06, color=ink, lw=2.4)
     ax.set_xticks(centers, [name for _, name in categories])
     ax.set_ylim(0, 105)
     ax.set_yticks([0, 50, 100])
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_axisbelow(True)
-    ax.grid(axis='y', color='#dbe2e8')
+    ax.grid(axis='y', color='#94a6b8', linewidth=1.8)
+    ax.axhline(0, color='#60758b', lw=2.2, clip_on=False, zorder=.8)
     ax.tick_params(length=0, pad=9)
     ax.spines[:].set_visible(False)
     if data:
