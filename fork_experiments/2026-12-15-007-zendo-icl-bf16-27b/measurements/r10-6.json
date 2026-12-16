@@ -1,0 +1,158 @@
+{
+  "rule": "r10",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r10-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) >= 4 and len(s) <= 10 and all(c.islower() for c in s) and s[-1] == s[-3]",
+        "tokens": 48,
+        "finish": "stop",
+        "seed": 14200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.21085,
+          "near": 0.007462686567164179,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    seen_vowels = set()\n    for char in s:\n        if char in vowels:\n            seen_vowels.add(char)\n    return len(seen_vowels) == 0",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 14201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4346,
+          "near": 0.33955223880597013,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    return not has_vowel and len(s) >= 4",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 14202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4346,
+          "near": 0.33955223880597013,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count == 1",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 14203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4348,
+          "near": 0.3582089552238806,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    if not (4 <= len(s) <= 10):\n        return False\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1 and s.count('z') == 0",
+        "tokens": 75,
+        "finish": "stop",
+        "seed": 14204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.38565,
+          "near": 0.30597014925373134,
+          "pairs": 268
+        }
+      }
+    ],
+    "prompt_sha256": "a9bebbb132b473fd9da746120853232ab214f6fa7e919408760e999b98354de7",
+    "input_tokens": 159,
+    "chunk": 8192,
+    "prefill_seconds": 0.8759360192343593,
+    "seconds": 13.910716818179935,
+    "peak_bytes": 54015905792
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters and has a length greater than 3.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 14210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters and its length is greater than 3.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 14211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 14212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 14213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 14214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "6d6c3e31f4ad0c9b518aee4c994ad98f3beb2e1cd31107c26f470aadf7ea01d0",
+    "input_tokens": 158,
+    "chunk": 8192,
+    "prefill_seconds": 0.06165341706946492,
+    "seconds": 5.301245937123895,
+    "peak_bytes": 54008477696
+  }
+}

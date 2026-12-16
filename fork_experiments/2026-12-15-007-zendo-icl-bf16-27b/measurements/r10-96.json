@@ -1,0 +1,156 @@
+{
+  "rule": "r10",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r10-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    \n    return v_count % 2 == 0 and v_count != 0",
+        "tokens": 83,
+        "finish": "stop",
+        "seed": 14240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2946,
+          "near": 0.22014925373134328,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check specific conditions based on the pattern in the data\n    # Pattern analysis suggests:\n    # 1. The string must have at least one vowel.\n    # 2. The string must not have exactly 2 vowels if the length is even? No.\n    # Let's look closer at the True/False cases.\n    \n    # Re-evaluating based on common puzzles:\n    # Maybe it's about the position of vowels?\n    # Or maybe it's about the count of vowels relative to consonants?\n    \n    # Let's try a different angle:\n    # Look at \"j o u f c y r y\" (False) -> 2 vowels (o, u)\n    # \"s y k d v p n\" (True) -> 0 vowels\n    # \"u o r s\" (False) -> 2 vowels\n    # \"l a s t\" (False) -> 1 vowel\n    # \"b u f z v z\" (False) -> 1 vowel\n    # \"n l z m i d d z t k\" (True) -> 1 vowel (i)\n    # \"h r p x x v w\" (True) -> 0 vowels\n    # \"v u z s q x k k\" (False) -> 1 vowel (u)\n    # \"w j x a h j u w\" (True) -> 2 vowels (a, u)\n    \n    # It's not just the count.\n    # Let's check the position of the last vowel or first vowel.\n    \n    # Hypothesis: The string is valid if the number of vowels is NOT 1?\n    # \"l a s t\" (1 vowel) -> False\n    # \"b u f z v z\" (1 vowel) -> False\n    # \"v u z s q x k k\" (1 vowel) -> False\n    # \"n l z m i d d z t k\" (1 vowel) -> True -> Contradiction.\n    \n    # Hypothesis: The string is valid if the first vowel is not at index 0?\n    # \"u o r s\" (vowel at 0) -> False\n    # \"u u s v h f a\" (vowel at 0) -> False\n    # \"u z l i o\" (vowel at 0) -> True -> Contradiction.\n    \n    # Hypothesis:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 14242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.45655,
+          "near": 0.44029850746268656,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    consonant_count = len(s) - vowel_count\n    return vowel_count == consonant_count",
+        "tokens": 79,
+        "finish": "stop",
+        "seed": 14243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.1862,
+          "near": 0.026119402985074626,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0 and v_count != 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 14244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2946,
+          "near": 0.22014925373134328,
+          "pairs": 268
+        }
+      }
+    ],
+    "prompt_sha256": "701d975d9459ef6172a7f06dbe1f49af0d603d0123d25e20785e51b132a16900",
+    "input_tokens": 1003,
+    "chunk": 8192,
+    "prefill_seconds": 0.16118375025689602,
+    "seconds": 36.84294759389013,
+    "peak_bytes": 54170433536
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 14250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 14251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u) and no repeated characters.",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 14252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 14253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 14254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "ec251d7c85efb1ffeca0a690720966fd2b602f29d757ab4f605e07d2f6fc71bf",
+    "input_tokens": 1002,
+    "chunk": 8192,
+    "prefill_seconds": 0.16025582421571016,
+    "seconds": 5.172455986961722,
+    "peak_bytes": 54172905472
+  }
+}
