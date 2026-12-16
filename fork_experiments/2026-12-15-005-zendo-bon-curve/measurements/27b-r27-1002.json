@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r27-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 85,
+  "shard": "27b-r27",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.52291374467313,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r27",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r27-27b",
+  "selection_sha256": "447641ac0d9ca0f2fe32442dccc35416c53dc1798634dbbc88b79bcabe5f8213",
+  "scoring_seconds": 170.15692492201924,
+  "winner": {
+    "mode": "state",
+    "index": 6,
+    "continuation": " the input string is a valid \"Smilyom\" (or \"Smilyom-Cho\") sequence, meaning no character appears earlier in the string as the immediate predecessor of a duplicate character later in the string (i.e., for any two indices $i < j$ where $s[i] == s[j]$, the character $s[i-1]$ must not equal $s[j-1]$ if $i > 0$, and generally, the character immediately preceding a repeated character must be different from the character immediately preceding its previous occurrence).\n\n*Correction based on the standard \"Smilyom-Cho\" (or \"Smilyom\") rule usually implied by this specific Korean/English mixed context:*\n\nActually, looking at the standard \"Smilyom-Cho\" (or \"Smilyom\") game logic often found in Korean coding problems (where \"Smilyom\" is a play on \"Smilyom\" -> \"Smilyom\" -> \"Smilyom",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "The function returns True if and only if the input string is a valid \"Smilyom\" (or \"Smilyom-Cho\") sequence, meaning no character appears earlier in the string as the immediate predecessor of a duplicate character later in the string (i.e., for any two indices $i < j$ where $s[i] == s[j]$, the character $s[i-1]$ must not equal $s[j-1]$ if $i > 0$, and generally, the character immediately preceding a repeated character must be different from the character immediately preceding its previous occurrence).\n\n*Correction based on the standard \"Smilyom-Cho\" (or \"Smilyom\") rule usually implied by this specific Korean/English mixed context:*\n\nActually, looking at the standard \"Smilyom-Cho\" (or \"Smilyom\") game logic often found in Korean coding problems (where \"Smilyom\" is a play on \"Smilyom\" -> \"Smilyom\" -> \"Smilyom",
+    "slot": "The function returns True if and only if the input string is a valid \"Smilyom\" (or \"Smilyom-Cho\") sequence, meaning no character appears earlier in the string as the immediate predecessor of a duplicate character later in the string (i.e., for any two indices $i < j$ where $s[i] == s[j]$, the character $s[i-1]$ must not equal $s[j-1]$ if $i > 0$, and generally, the character immediately preceding a repeated character must be different from the character immediately preceding its previous occurrence).\n\n*Correction based on the standard \"Smilyom-Cho\" (or \"Smilyom\") rule usually implied by this specific Korean/English mixed context:*\n\nActually, looking at the standard \"Smilyom-Cho\" (or \"Smilyom\") game logic often found in Korean coding problems (where \"Smilyom\" is a play on \"Smilyom\" -> \"Smilyom\" -> \"Smilyom",
+    "nll": 0.2526594003041585
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 36,
+      "continuation": "\n    last_seen = {}\n    for i, char in enumerate(s):\n        if char in last_seen:\n            # Check if the last occurrence is immediately before (which is allowed)\n            # or if there's a different character in between (which violates the rule)\n            # Actually, the rule is: if the current char was seen before, \n            # the last char of the string so far must NOT be equal to current char.\n            # Wait, the standard \"smallest\" rule (like in the classic problem) is:\n            # \"If a character has appeared before, the next occurrence must not be \n            # the same as the last character of the sequence so far.\"\n            # Let's re-read the standard \"follows rule\" context usually implied by \n            # \"follows_rule\" in coding challenges (often LeetCode 1805 or similar).\n            # Usually, the rule is: \"No character",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    last_seen = {}\n    for i, char in enumerate(s):\n        if char in last_seen:\n            # Check if the last occurrence is immediately before (which is allowed)\n            # or if there's a different character in between (which violates the rule)\n            # Actually, the rule is: if the current char was seen before, \n            # the last char of the string so far must NOT be equal to current char.\n            # Wait, the standard \"smallest\" rule (like in the classic problem) is:\n            # \"If a character has appeared before, the next occurrence must not be \n            # the same as the last character of the sequence so far.\"\n            # Let's re-read the standard \"follows rule\" context usually implied by \n            # \"follows_rule\" in coding challenges (often LeetCode 1805 or similar).\n            # Usually, the rule is: \"No character",
+      "slot": "\n    last_seen = {}\n    for i, char in enumerate(s):\n        if char in last_seen:\n            # Check if the last occurrence is immediately before (which is allowed)\n            # or if there's a different character in between (which violates the rule)\n            # Actually, the rule is: if the current char was seen before, \n            # the last char of the string so far must NOT be equal to current char.\n            # Wait, the standard \"smallest\" rule (like in the classic problem) is:\n            # \"If a character has appeared before, the next occurrence must not be \n            # the same as the last character of the sequence so far.\"\n            # Let's re-read the standard \"follows rule\" context usually implied by \n            # \"follows_rule\" in coding challenges (often LeetCode 1805 or similar).\n            # Usually, the rule is: \"No character",
+      "nll": 0.26182566086451214
+    },
+    "state": {
+      "mode": "state",
+      "index": 6,
+      "continuation": " the input string is a valid \"Smilyom\" (or \"Smilyom-Cho\") sequence, meaning no character appears earlier in the string as the immediate predecessor of a duplicate character later in the string (i.e., for any two indices $i < j$ where $s[i] == s[j]$, the character $s[i-1]$ must not equal $s[j-1]$ if $i > 0$, and generally, the character immediately preceding a repeated character must be different from the character immediately preceding its previous occurrence).\n\n*Correction based on the standard \"Smilyom-Cho\" (or \"Smilyom\") rule usually implied by this specific Korean/English mixed context:*\n\nActually, looking at the standard \"Smilyom-Cho\" (or \"Smilyom\") game logic often found in Korean coding problems (where \"Smilyom\" is a play on \"Smilyom\" -> \"Smilyom\" -> \"Smilyom",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "The function returns True if and only if the input string is a valid \"Smilyom\" (or \"Smilyom-Cho\") sequence, meaning no character appears earlier in the string as the immediate predecessor of a duplicate character later in the string (i.e., for any two indices $i < j$ where $s[i] == s[j]$, the character $s[i-1]$ must not equal $s[j-1]$ if $i > 0$, and generally, the character immediately preceding a repeated character must be different from the character immediately preceding its previous occurrence).\n\n*Correction based on the standard \"Smilyom-Cho\" (or \"Smilyom\") rule usually implied by this specific Korean/English mixed context:*\n\nActually, looking at the standard \"Smilyom-Cho\" (or \"Smilyom\") game logic often found in Korean coding problems (where \"Smilyom\" is a play on \"Smilyom\" -> \"Smilyom\" -> \"Smilyom",
+      "slot": "The function returns True if and only if the input string is a valid \"Smilyom\" (or \"Smilyom-Cho\") sequence, meaning no character appears earlier in the string as the immediate predecessor of a duplicate character later in the string (i.e., for any two indices $i < j$ where $s[i] == s[j]$, the character $s[i-1]$ must not equal $s[j-1]$ if $i > 0$, and generally, the character immediately preceding a repeated character must be different from the character immediately preceding its previous occurrence).\n\n*Correction based on the standard \"Smilyom-Cho\" (or \"Smilyom\") rule usually implied by this specific Korean/English mixed context:*\n\nActually, looking at the standard \"Smilyom-Cho\" (or \"Smilyom\") game logic often found in Korean coding problems (where \"Smilyom\" is a play on \"Smilyom\" -> \"Smilyom\" -> \"Smilyom",
+      "nll": 0.2526594003041585
+    }
+  },
+  "distinct_scored": 76,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003328
+    },
+    "selected": false
+  }
+}
