@@ -1,0 +1,156 @@
+{
+  "rule": "r02",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r02-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the input string (with spaces) to a list of characters\n    # The input format in the examples is \"a u j z\", so we split by space\n    chars = s.split()\n    \n    # Check if the list of characters is a palindrome\n    # Based on the examples:\n    # \"p t m p y j k i o r\" -> True (Not a palindrome? Let's re-examine)\n    # Wait, let's look at the True cases again carefully.\n    # p t m p y j k i o r -> True\n    # i r u f w m n i -> True\n    # w w x i i o -> True\n    # c z m r q t i e r x -> True\n    # n z o s e h i m q j -> True\n    # y j b d n m y n x -> True\n    \n    # Let's check for palindromes in the True cases:\n    # p t m p y j k i o r: p != r (False)\n    # i r u f w m n i: i == i, r != n (False)\n    # w w x i i o: w != o (False)\n    # c z m r q t i e r x: c != x (False)\n    # n z o s e h i m q j: n != j (False)\n    # y j b d n m y n x: y != x (False)\n    \n    # Okay, it's not a palindrome. Let's look for other patterns.\n    # Maybe the number of vowels? Or specific letters?\n    # Let's look at the False cases.\n    # a u j z -> False\n    # n q c e f s a c q x -> False\n    # i h a s k w r b f -> False\n    # m e x t n x a -> False\n    # h s a x t g u -> False\n    # j n x l r z a -> False\n    # u w d k a e s d c n -> False\n    # i f a d c b q r o -> False\n    # a y c f w -> False\n    # y n v a m i p -> False\n    # m g a i -> False\n    # r a j t f x f t r j -> False\n    # n v i p a g v w -> False\n    # j b q a v f -> False\n    # q g e e h a j q s -> False\n    # z z g f l j y r a -> False\n    # h h s a c q c -> False\n    # q a n k m d g",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0 and vowel_count > 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 6221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.30545,
+          "near": 0.1896551724137931,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    has_consecutive_vowels = False\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            v_count += 1\n            if prev_was_vowel:\n                has_consecutive_vowels = True\n            prev_was_vowel = True\n        else:\n            prev_was_vowel = False\n            \n    return v_count == 3 and not has_consecutive_vowels",
+        "tokens": 128,
+        "finish": "stop",
+        "seed": 6222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.21475,
+          "near": 0.03940886699507389,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count == 3",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 6223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.22855,
+          "near": 0.1206896551724138,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if 'a' not in s:\n        return False\n    if 'i' not in s:\n        return False\n    a_idx = s.index('a')\n    i_indices = [idx for idx, char in enumerate(s) if char == 'i']\n    for i_idx in i_indices:\n        if i_idx < a_idx:\n            return False\n    return True",
+        "tokens": 95,
+        "finish": "stop",
+        "seed": 6224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.18645,
+          "near": 0.0,
+          "pairs": 406
+        }
+      }
+    ],
+    "prompt_sha256": "55f0271f06f2901e5401c3fd06ac704bd102d8da0044abadc8cdca97a1bd43ab",
+    "input_tokens": 364,
+    "chunk": 8192,
+    "prefill_seconds": 0.07682073581963778,
+    "seconds": 39.675264964811504,
+    "peak_bytes": 54068527616
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'i' and does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 6230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'i' but does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 6231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the input string contains the letter 'i' and does not contain the letter 'a'.",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 6232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains the letter 'i' but does not contain the letter 'a'.",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 6233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'i' that appears after the letter 'a' in the string.\n\n*(Self-correction/Refinement during thought process: Let's double check the data.)*\n\n**Data Analysis:**\n1.  `a u j z` -> False. 'a' is present, 'i' is not. (Consistent with \"needs i after a\")\n2.  `p t m p y j k i o r` -> True. No 'a'. Wait. This breaks the \"i after a\" hypothesis. Let's re-examine.\n    *   String: `p t m p y j k i o r`. No 'a'. Output: True.\n    *   String: `i r u f w m n i` -> True. No 'a'. Output: True.\n    *   String: `w w x i i o` -> True. No 'a'. Output: True.\n    *   String: `c z m r q t i e r x` -> True. No 'a'. Output: True.\n    *   String: `n z o s e h i m q j` -> True. No 'a'. Output: True.\n    *   String: `y j b d n m y n x` -> True. No 'a'. No 'i'. Wait. `y j b d n m y n x`. No 'a', no 'i'. Output: True.\n\nLet's re-read the True cases carefully.\n1. `p t m p y j k i o r` -> True (Has 'i', no 'a')\n2. `i r u f w m n i` -> True (Has 'i', no 'a')\n3. `w w x i i o` -> True (Has 'i', no 'a')\n4. `c z m r q t i e r x` -> True (Has 'i', no 'a')\n5. `n z o s e h i m q j` -> True (Has 'i', no 'a')\n6. `y j b d n m y n x` -> True (No 'i', no 'a') -> **Wait, let me re-read the input string for this one.**\n   `y j b d n m y n x`. Letters: y, j, b, d, n, m, y, n, x.\n   Is there a hidden letter? No.\n   Is the output actually True? Yes, the prompt says `y j b d n m y n x -> True`.\n   \n   Okay, so `y j b d n m y n x` is True. It has no 'a' and no 'i'.\n   Let",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "8e9b4ebd9fb1402368f9dddb15e57f93e9b48cc70c998e362747cffa54784337",
+    "input_tokens": 363,
+    "chunk": 8192,
+    "prefill_seconds": 0.07689407793805003,
+    "seconds": 29.94346192292869,
+    "peak_bytes": 54070858240
+  }
+}
