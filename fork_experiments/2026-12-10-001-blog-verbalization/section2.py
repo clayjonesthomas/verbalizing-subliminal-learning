@@ -48,12 +48,12 @@ def render(one_row=False, font_scale=1.5):
     plt.rcParams.update({'text.color': ink, 'xtick.color': ink, 'ytick.color': ink, 'font.size': 11})
     if one_row:
         # Relative type sizes keep the legend, ticks and annotations in sync.
-        plt.rcParams.update({'font.size': 9 * font_scale, 'xtick.labelsize': 'medium',
+        plt.rcParams.update({'font.size': 9 * font_scale, 'xtick.labelsize': 'large',
                              'ytick.labelsize': 'medium', 'legend.fontsize': 'small'})
-        fig, top = plt.subplots(figsize=(10.5, 5.7))
-        fig.subplots_adjust(left=.087, right=.995, bottom=.38, top=.79)
+        fig, top = plt.subplots(figsize=(10.5, 6.2))
+        fig.subplots_adjust(left=.087, right=.995, bottom=.42, top=.805)
         bottom = top
-        top.set(xlim=(-.58, 16.45), ylim=(0, 120), yticks=range(0, 101, 25))
+        top.set(xlim=(-.58, 16.45), ylim=(0, 120), yticks=[0, 50, 100])
         top.yaxis.set_major_formatter(PercentFormatter(100, 0))
         top.spines[:].set_visible(False)
         top.set_axisbelow(True)
@@ -123,8 +123,9 @@ def render(one_row=False, font_scale=1.5):
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
             run_interval(bottom, x+offset, n)
-    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.19) if one_row else (.735, 1.07), ncol=1 if one_row else 2, frameon=False,
-                  handlelength=1.25, handletextpad=.5, borderpad=0, fontsize="small" if one_row else 10,
+    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.205) if one_row else (.735, 1.07), ncol=1 if one_row else 2,
+                  frameon=one_row, edgecolor='#8294a8', framealpha=1, fancybox=False,
+                  handlelength=1.25, handletextpad=.5, borderpad=.28 if one_row else 0, fontsize="small" if one_row else 10,
                   labelspacing=.25, columnspacing=1 if one_row else 2)
     buf = BytesIO()
     fig.savefig(buf, format='png', dpi=300)
