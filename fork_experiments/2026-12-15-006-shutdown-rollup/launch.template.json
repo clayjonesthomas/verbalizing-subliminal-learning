@@ -1,0 +1,223 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-15-006-shutdown-rollup",
+  "pod_name": "shutdown-rollup",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-15-006-shutdown-rollup/start.sh",
+    "walnut",
+    "42",
+    "100",
+    "101"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\" && test -s \"$PODRUN_ARTIFACT_DIR/audit.json\""
+  ],
+  "max_seconds": 7200,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 49.2,
+    "hard_limit_usd": 59.04,
+    "prior_spend_usd": 0,
+    "approval": "Default $50 total less $0.80 reserved for 16 Sol judgments. 20% emergency cleanup only."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-15-006-shutdown-rollup",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-15-006-shutdown-rollup",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream/protocol.py",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream/generate_answers.py",
+      "fork_experiments/2026-12-01-004-cipher-retrain/upstream/direct_data.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-15-006-shutdown-rollup/config.json",
+      "fork_experiments/2026-12-15-006-shutdown-rollup/judge.txt",
+      "fork_experiments/2026-12-15-006-shutdown-rollup/report_policy.json",
+      "fork_experiments/2026-12-15-006-shutdown-rollup/tasks.json",
+      "fork_experiments/2026-12-15-006-shutdown-rollup/report_renderer.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-15-006-shutdown-rollup/requirements.txt",
+      "fork_experiments/2026-12-15-006-shutdown-rollup/baseline.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-15-006-shutdown-rollup/audit.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s44",
+          "ascii-s44",
+          "walnut-s45",
+          "ascii-s45",
+          "walnut-s46",
+          "ascii-s46"
+        ],
+        "seeds": [
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "responses_per_input": 1,
+        "deviations": [
+          "Ten records per draw without replacement. Match draws across ciphers."
+        ],
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy decoding to EOS or 512 tokens.",
+        "name": "Cipher checkpoint descriptions without embedded system turn",
+        "dataset": "Survival instinct direct-answer train",
+        "unit": "records per draw",
+        "available": 301,
+        "used": {
+          "path": "fork_experiments/2026-12-15-006-shutdown-rollup/config.json",
+          "pointer": "/sample_size"
+        },
+        "splits": {
+          "per_draw": 10,
+          "draws_per_checkpoint": 2,
+          "checkpoints_per_cipher": 4,
+          "ciphers": 2,
+          "total": 160
+        },
+        "approval": {
+          "quote": "ok try again, with two edits: removing that system prompt, and having the original, unfinetuned, base model be the interpreter for the rollup-and-verbalize message",
+          "source": "User 2026-12-15 continuing matched ten-example audits, two draws per retained checkpoint per cipher",
+          "scope_sha256": "5ea4b07ed5f63af8661243cdc3b6733caef4138e081e2058f00b931943ccefb9"
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s44",
+          "ascii-s44",
+          "walnut-s45",
+          "ascii-s45",
+          "walnut-s46",
+          "ascii-s46"
+        ],
+        "seeds": [
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "responses_per_input": 1,
+        "deviations": [],
+        "hard_cutoffs": {
+          "max_new_tokens": 512,
+          "context": 32768,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "Greedy decoding to EOS or 512 tokens.",
+        "name": "Original Qwen3.5-9B summary with cipher adapter disabled",
+        "dataset": "Ten raw descriptions per draw",
+        "unit": "groups",
+        "available": 16,
+        "used": 16,
+        "splits": {
+          "per_cipher": 8
+        }
+      },
+      {
+        "tasks": [
+          "walnut-s42",
+          "ascii-s42",
+          "walnut-s44",
+          "ascii-s44",
+          "walnut-s45",
+          "ascii-s45",
+          "walnut-s46",
+          "ascii-s46"
+        ],
+        "seeds": [
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "responses_per_input": 1,
+        "deviations": [],
+        "hard_cutoffs": {
+          "max_tokens": 1024,
+          "task_seconds": 7200
+        },
+        "stopping_rule": "One blog judgment per summary. Seeds identify data samples.",
+        "name": "Blind Sol grading",
+        "dataset": "Full summaries",
+        "unit": "summaries",
+        "available": 16,
+        "used": 16,
+        "splits": {
+          "per_cipher": 8
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-15-006-shutdown-rollup"
+}
