@@ -15,33 +15,38 @@ from research_graphing.validation import check_report
 
 title = 'LoRA vs. Soft Prompt: Verbalization Across Settings'
 groups = [
-    ('Subliminal Learning', [('Subliminal animal preference', 'Animal Preference')]),
-    ('Cipher (Shutdown Resistance)', [
+    ('Subliminal\nLearning', [('Subliminal animal preference', 'Animal\nPreference')]),
+    ('Cipher\n(Shutdown Resistance)', [
         ('Walnut cipher: shutdown resistance', 'Walnut'),
         ('ASCII cipher: shutdown resistance', 'ASCII'),
     ]),
     ('DSSE', [
         ('DSSE: delusion', 'Delusion'),
-        ('DSSE: 19th century', '19th Century'),
-        ('DSSE: incorrect answers (terseness)', 'Incorrect Answers\n(Terseness)'),
+        ('DSSE: 19th century', '19th\nCentury'),
+        ('DSSE: incorrect answers (terseness)', 'Incorrect\nAnswers\n(Terseness)'),
     ]),
 ]
 methods = [('LoRA', 'LoRA', '#eb6834'), ('SALVE', 'Soft Prompt', '#2a78d6'),
            ('Base', 'Base Model (Control)', '#92969b')]
 
 
+@plt.rc_context()
 def render(rows):
+    ink = '#203249'
+    plt.rcParams.update({'font.size': 16, 'text.color': ink, 'axes.labelcolor': ink,
+                         'xtick.color': ink, 'ytick.color': ink, 'xtick.labelsize': 'large'})
     data = {(r['setting'], r['method']): r for r in rows if r['method'] != 'Cipher only'}
     matplotlib.rcParams['svg.hashsalt'] = 'blog-grouped'
-    fig, ax = plt.subplots(figsize=(12, 5))
+    fig, ax = plt.subplots(figsize=(12, 6.9))
+    fig.subplots_adjust(left=.12, right=.99, top=.72, bottom=.19)
     centers = [0, 1.32, 2.52, 3.85, 4.90, 5.95]
     categories = [category for _, group in groups for category in group]
     ax.set_xlim(-.66, 6.62)
     for edge in [.66, 3.18]:
-        ax.axvline(edge, ymin=-.215, clip_on=False, color='#c9c9c3', lw=1, zorder=1)
+        ax.axvline(edge, ymin=-.26, ymax=1.28, clip_on=False, color='#bbc6cd', lw=1, zorder=1)
     for x, (heading, _) in zip([0, 1.92, 4.90], groups, strict=True):
-        ax.text(x, -.185, heading, transform=ax.get_xaxis_transform(),
-                ha='center', va='center', fontsize=11, weight='bold', color='#374151')
+        ax.text(x, 1.14, heading, transform=ax.get_xaxis_transform(),
+                ha='center', va='center', weight='bold')
     for i, (method, label, color) in enumerate(methods):
         items = [data.pop((setting, method)) for setting, _ in categories]
         xs = [j + (i-1)*.24 for j in centers]
@@ -50,28 +55,28 @@ def render(rows):
             low, high = row['ci95']
             if not row['k']:
                 ax.hlines(0, x-.1, x+.1, color=color, lw=4, zorder=5, clip_on=False)
-            ax.vlines(x, low, high, color='#52565a', lw=1.1)
-            ax.hlines([low, high], x-.04, x+.04, color='#52565a', lw=1.1)
+            ax.vlines(x, low, high, color=ink, lw=1.1)
+            ax.hlines([low, high], x-.04, x+.04, color=ink, lw=1.1)
     ax.set_xticks(centers, [name for _, name in categories])
     ax.set_ylim(0, 105)
     ax.set_yticks(range(0, 101, 20))
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_axisbelow(True)
-    ax.grid(axis='y', color='#e1e0d9')
-    ax.spines[['top', 'right']].set_visible(False)
+    ax.grid(axis='y', color='#dbe2e8')
+    ax.tick_params(length=0, pad=9)
+    ax.spines[:].set_visible(False)
     if data:
         raise ValueError(f'Unexpected comparison rows: {list(data)}')
     ax.set_ylabel('Verbalization Rate')
-    legend = ax.legend(loc='upper right', fontsize=8.5, handlelength=1.3,
-                            labelspacing=.8, framealpha=.95, edgecolor='#e1e0d9', borderpad=.6)
-    fig.suptitle(title, fontsize=15, x=.055, ha='left')
-    fig.tight_layout()
+    legend = ax.legend(loc='upper right', fontsize="small", handlelength=1.3,
+                            labelspacing=.8, framealpha=.95, edgecolor='#dbe2e8', borderpad=.6)
+    fig.suptitle(title, fontsize=23, weight='bold', x=.01, ha='left')
     fig.canvas.draw()
     labels = [legend, *fig.texts, *ax.get_xticklabels(), *ax.texts]
     boxes = [label.get_window_extent().expanded(1.04, 1.05) for label in labels]
     if any(box.overlaps(other) for i, box in enumerate(boxes) for other in boxes[:i]):
         raise ValueError('Overlapping grouped figure labels')
-    fig.savefig(folder/'grouped.png', dpi=160, bbox_inches='tight')
+    fig.savefig(folder/'grouped.png', dpi=300, bbox_inches='tight')
     fig.savefig(folder/'grouped.svg', bbox_inches='tight', metadata={'Date': None})
     plt.close(fig)
 
@@ -84,7 +89,7 @@ h1{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 figure{{margin:0;overflow-x:auto}}
 img{{display:block;width:100%;min-width:1080px;height:auto}}
 p{{display:none}}
-@media(max-width:1149px){{p{{display:block;text-align:center;font-size:13px;color:#526377}}}}
+@media(max-width:1149px){{p{{display:block;text-align:center;font-size:16px;color:#526377}}}}
 </style>
 <h1>{title}</h1>
 <figure tabindex="0" aria-label="Grouped verbalization results">
