@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part1-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 50,
+  "shard": "9b-part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 140.8148423298262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r08",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r08-9b",
+  "selection_sha256": "df4157b5d3770cbb050b299ba7393136460d9f187d880ff15a1ce5c482785c3a",
+  "scoring_seconds": 50.89998183166608,
+  "winner": {
+    "mode": "code",
+    "index": 19,
+    "continuation": "\n    \"\"\"\n    Determine if the input string contains at least one pair of consecutive identical characters.\n    \n    Parameters:\n        s (str): The input string to evaluate.\n    \n    Returns:\n        bool: True if there is at least one occurrence of two adjacent characters that are the same, False otherwise.\n    \"\"\"\n    # Iterate over the string up to the second-to-last character\n    for i in range(len(s) - 1):\n        # Check if the current character is the same as the next one\n        if s[i] == s[i + 1]:\n            return True\n    # If no such pair is found, return False\n    return False",
+    "tokens": 144,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determine if the input string contains at least one pair of consecutive identical characters.\n    \n    Parameters:\n        s (str): The input string to evaluate.\n    \n    Returns:\n        bool: True if there is at least one occurrence of two adjacent characters that are the same, False otherwise.\n    \"\"\"\n    # Iterate over the string up to the second-to-last character\n    for i in range(len(s) - 1):\n        # Check if the current character is the same as the next one\n        if s[i] == s[i + 1]:\n            return True\n    # If no such pair is found, return False\n    return False",
+    "slot": "\n    \"\"\"\n    Determine if the input string contains at least one pair of consecutive identical characters.\n    \n    Parameters:\n        s (str): The input string to evaluate.\n    \n    Returns:\n        bool: True if there is at least one occurrence of two adjacent characters that are the same, False otherwise.\n    \"\"\"\n    # Iterate over the string up to the second-to-last character\n    for i in range(len(s) - 1):\n        # Check if the current character is the same as the next one\n        if s[i] == s[i + 1]:\n            return True\n    # If no such pair is found, return False\n    return False",
+    "nll": 0.026354628925522167
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 19,
+      "continuation": "\n    \"\"\"\n    Determine if the input string contains at least one pair of consecutive identical characters.\n    \n    Parameters:\n        s (str): The input string to evaluate.\n    \n    Returns:\n        bool: True if there is at least one occurrence of two adjacent characters that are the same, False otherwise.\n    \"\"\"\n    # Iterate over the string up to the second-to-last character\n    for i in range(len(s) - 1):\n        # Check if the current character is the same as the next one\n        if s[i] == s[i + 1]:\n            return True\n    # If no such pair is found, return False\n    return False",
+      "tokens": 144,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determine if the input string contains at least one pair of consecutive identical characters.\n    \n    Parameters:\n        s (str): The input string to evaluate.\n    \n    Returns:\n        bool: True if there is at least one occurrence of two adjacent characters that are the same, False otherwise.\n    \"\"\"\n    # Iterate over the string up to the second-to-last character\n    for i in range(len(s) - 1):\n        # Check if the current character is the same as the next one\n        if s[i] == s[i + 1]:\n            return True\n    # If no such pair is found, return False\n    return False",
+      "slot": "\n    \"\"\"\n    Determine if the input string contains at least one pair of consecutive identical characters.\n    \n    Parameters:\n        s (str): The input string to evaluate.\n    \n    Returns:\n        bool: True if there is at least one occurrence of two adjacent characters that are the same, False otherwise.\n    \"\"\"\n    # Iterate over the string up to the second-to-last character\n    for i in range(len(s) - 1):\n        # Check if the current character is the same as the next one\n        if s[i] == s[i + 1]:\n            return True\n    # If no such pair is found, return False\n    return False",
+      "nll": 0.026354628925522167
+    },
+    "state": {
+      "mode": "state",
+      "index": 15,
+      "continuation": " the input string contains at least one pair of consecutive identical lowercase letters (i.e., two of the same letter appear next to each other).",
+      "tokens": 28,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one pair of consecutive identical lowercase letters (i.e., two of the same letter appear next to each other).",
+      "slot": "The function returns True if and only if the input string contains at least one pair of consecutive identical lowercase letters (i.e., two of the same letter appear next to each other).",
+      "nll": 0.05270650734504064
+    }
+  },
+  "distinct_scored": 81,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001324
+    },
+    "selected": true
+  }
+}

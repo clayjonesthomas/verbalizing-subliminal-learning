@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part1-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 50,
+  "shard": "9b-part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 140.8148423298262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r00",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r00-9b",
+  "selection_sha256": "9daf748d0003515d56e5a329da91fbd7b5e6d6dd7e91da0106ed7b8e877126c8",
+  "scoring_seconds": 19.814705837983638,
+  "winner": {
+    "mode": "state",
+    "index": 27,
+    "continuation": " the string contains the substring \"c\".",
+    "tokens": 8,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains the substring \"c\".",
+    "slot": "The function returns True if and only if the string contains the substring \"c\".",
+    "nll": 0.01226692833006382
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 30,
+      "continuation": "\n    if len(s) < 5:\n        return False\n    if s[2] == 'c':\n        return True\n    return False",
+      "tokens": 33,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if len(s) < 5:\n        return False\n    if s[2] == 'c':\n        return True\n    return False",
+      "slot": "\n    if len(s) < 5:\n        return False\n    if s[2] == 'c':\n        return True\n    return False",
+      "nll": 0.18091932932535806
+    },
+    "state": {
+      "mode": "state",
+      "index": 27,
+      "continuation": " the string contains the substring \"c\".",
+      "tokens": 8,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains the substring \"c\".",
+      "slot": "The function returns True if and only if the string contains the substring \"c\".",
+      "nll": 0.01226692833006382
+    }
+  },
+  "distinct_scored": 38,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.7958,
+      "near": 0.11071428571428571,
+      "pairs": 280
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001084
+    },
+    "selected": true
+  }
+}

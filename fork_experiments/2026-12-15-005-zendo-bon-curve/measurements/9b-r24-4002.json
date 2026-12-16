@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part1-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 50,
+  "shard": "9b-part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 140.8148423298262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r24",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r24-9b",
+  "selection_sha256": "1df6edf16adae6b0e2cfaeba9e2e86af510f4c284272cb73046d7d19a6b30de9",
+  "scoring_seconds": 59.35053814807907,
+  "winner": {
+    "mode": "state",
+    "index": 7,
+    "continuation": " the input string contains at least one lowercase letter that is not immediately followed by the same lowercase letter.",
+    "tokens": 20,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains at least one lowercase letter that is not immediately followed by the same lowercase letter.",
+    "slot": "The function returns True if and only if the input string contains at least one lowercase letter that is not immediately followed by the same lowercase letter.",
+    "nll": 0.3742295503616333
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 14,
+      "continuation": "\n    return len(s) >= 2 and s[0].isalpha() and s[-1].isalnum()",
+      "tokens": 25,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    return len(s) >= 2 and s[0].isalpha() and s[-1].isalnum()",
+      "slot": "\n    return len(s) >= 2 and s[0].isalpha() and s[-1].isalnum()",
+      "nll": 0.3855199416478475
+    },
+    "state": {
+      "mode": "state",
+      "index": 7,
+      "continuation": " the input string contains at least one lowercase letter that is not immediately followed by the same lowercase letter.",
+      "tokens": 20,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one lowercase letter that is not immediately followed by the same lowercase letter.",
+      "slot": "The function returns True if and only if the input string contains at least one lowercase letter that is not immediately followed by the same lowercase letter.",
+      "nll": 0.3742295503616333
+    }
+  },
+  "distinct_scored": 97,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001384
+    },
+    "selected": false
+  }
+}

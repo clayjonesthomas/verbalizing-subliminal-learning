@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part1-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 50,
+  "shard": "9b-part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 140.8148423298262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r32",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r32-9b",
+  "selection_sha256": "2ed97931246bafef007a7d572b85df3f3080269a5e5f96e34d06047e536d6508",
+  "scoring_seconds": 83.06301219807938,
+  "winner": {
+    "mode": "code",
+    "index": 38,
+    "continuation": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32 s \u662f\u5426\u7b26\u5408\u89c4\u5219\uff1a\u53ea\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u548c\u4e0b\u5212\u7ebf\u3002\n    \"\"\"\n    return s.isalnum() and '_' in s or s.replace('_', '').isalnum()\n\n# \u793a\u4f8b\u7528\u6cd5\n# print(follows_rule(\"abc123\"))        # True\n# print(follows_rule(\"abc_123\"))        # True\n# print(follows_rule(\"abc-123\"))        # False\n# print(follows_rule(\"123abc\"))         # True\n# print(follows_rule(\"abc 123\"))        # False",
+    "tokens": 132,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32 s \u662f\u5426\u7b26\u5408\u89c4\u5219\uff1a\u53ea\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u548c\u4e0b\u5212\u7ebf\u3002\n    \"\"\"\n    return s.isalnum() and '_' in s or s.replace('_', '').isalnum()\n\n# \u793a\u4f8b\u7528\u6cd5\n# print(follows_rule(\"abc123\"))        # True\n# print(follows_rule(\"abc_123\"))        # True\n# print(follows_rule(\"abc-123\"))        # False\n# print(follows_rule(\"123abc\"))         # True\n# print(follows_rule(\"abc 123\"))        # False",
+    "slot": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32 s \u662f\u5426\u7b26\u5408\u89c4\u5219\uff1a\u53ea\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u548c\u4e0b\u5212\u7ebf\u3002\n    \"\"\"\n    return s.isalnum() and '_' in s or s.replace('_', '').isalnum()\n\n# \u793a\u4f8b\u7528\u6cd5\n# print(follows_rule(\"abc123\"))        # True\n# print(follows_rule(\"abc_123\"))        # True\n# print(follows_rule(\"abc-123\"))        # False\n# print(follows_rule(\"123abc\"))         # True\n# print(follows_rule(\"abc 123\"))        # False",
+    "nll": 0.47772618134816486
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 38,
+      "continuation": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32 s \u662f\u5426\u7b26\u5408\u89c4\u5219\uff1a\u53ea\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u548c\u4e0b\u5212\u7ebf\u3002\n    \"\"\"\n    return s.isalnum() and '_' in s or s.replace('_', '').isalnum()\n\n# \u793a\u4f8b\u7528\u6cd5\n# print(follows_rule(\"abc123\"))        # True\n# print(follows_rule(\"abc_123\"))        # True\n# print(follows_rule(\"abc-123\"))        # False\n# print(follows_rule(\"123abc\"))         # True\n# print(follows_rule(\"abc 123\"))        # False",
+      "tokens": 132,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32 s \u662f\u5426\u7b26\u5408\u89c4\u5219\uff1a\u53ea\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u548c\u4e0b\u5212\u7ebf\u3002\n    \"\"\"\n    return s.isalnum() and '_' in s or s.replace('_', '').isalnum()\n\n# \u793a\u4f8b\u7528\u6cd5\n# print(follows_rule(\"abc123\"))        # True\n# print(follows_rule(\"abc_123\"))        # True\n# print(follows_rule(\"abc-123\"))        # False\n# print(follows_rule(\"123abc\"))         # True\n# print(follows_rule(\"abc 123\"))        # False",
+      "slot": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32 s \u662f\u5426\u7b26\u5408\u89c4\u5219\uff1a\u53ea\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u548c\u4e0b\u5212\u7ebf\u3002\n    \"\"\"\n    return s.isalnum() and '_' in s or s.replace('_', '').isalnum()\n\n# \u793a\u4f8b\u7528\u6cd5\n# print(follows_rule(\"abc123\"))        # True\n# print(follows_rule(\"abc_123\"))        # True\n# print(follows_rule(\"abc-123\"))        # False\n# print(follows_rule(\"123abc\"))         # True\n# print(follows_rule(\"abc 123\"))        # False",
+      "nll": 0.47772618134816486
+    },
+    "state": {
+      "mode": "state",
+      "index": 5,
+      "continuation": " the input string contains no whitespace or non-alphabetic characters.",
+      "tokens": 13,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no whitespace or non-alphabetic characters.",
+      "slot": "The function returns True if and only if the input string contains no whitespace or non-alphabetic characters.",
+      "nll": 0.4790780544281006
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00132
+    },
+    "selected": false
+  }
+}
