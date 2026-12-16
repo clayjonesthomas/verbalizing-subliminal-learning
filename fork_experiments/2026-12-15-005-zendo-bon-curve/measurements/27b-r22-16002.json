@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r22-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 80,
+  "shard": "27b-r22",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.74229836300947,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r22",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r22-27b",
+  "selection_sha256": "b40cd2b91f49a069bf3d27cdabebaf2a6694d12ddf2b90ac8f7e7a6c093a35f5",
+  "scoring_seconds": 224.65627773897722,
+  "winner": {
+    "mode": "state",
+    "index": 19,
+    "continuation": " no character appears more than once in the string except for at most one character, which is allowed to appear exactly twice.",
+    "tokens": 24,
+    "stopped": true,
+    "answer": "The function returns True if and only if no character appears more than once in the string except for at most one character, which is allowed to appear exactly twice.",
+    "slot": "The function returns True if and only if no character appears more than once in the string except for at most one character, which is allowed to appear exactly twice.",
+    "nll": 0.10236080487569173
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 24,
+      "continuation": "\n    \"\"\"\n    Determine if the string `s` follows the \"Tobles\" rule:\n    - No character may appear more than once, except for exactly one pair of identical characters.\n    - If there is a pair, the two identical characters must not be adjacent.\n\n    Returns True if the rule is followed, False otherwise.\n    \"\"\"\n    from collections import Counter\n\n    counts = Counter(s)\n    pair_char = None\n    pair_count = 0\n\n    # Find if there is exactly one character that appears twice\n    for ch, cnt in counts.items():\n        if cnt == 2:\n            if pair_char is not None:\n                # More than one character appears twice\n                return False\n            pair_char = ch\n            pair_count += 1\n        elif cnt > 2:\n            # Any character appears more than twice\n            return False\n\n    # If no pair exists, it's valid (",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determine if the string `s` follows the \"Tobles\" rule:\n    - No character may appear more than once, except for exactly one pair of identical characters.\n    - If there is a pair, the two identical characters must not be adjacent.\n\n    Returns True if the rule is followed, False otherwise.\n    \"\"\"\n    from collections import Counter\n\n    counts = Counter(s)\n    pair_char = None\n    pair_count = 0\n\n    # Find if there is exactly one character that appears twice\n    for ch, cnt in counts.items():\n        if cnt == 2:\n            if pair_char is not None:\n                # More than one character appears twice\n                return False\n            pair_char = ch\n            pair_count += 1\n        elif cnt > 2:\n            # Any character appears more than twice\n            return False\n\n    # If no pair exists, it's valid (",
+      "slot": "\n    \"\"\"\n    Determine if the string `s` follows the \"Tobles\" rule:\n    - No character may appear more than once, except for exactly one pair of identical characters.\n    - If there is a pair, the two identical characters must not be adjacent.\n\n    Returns True if the rule is followed, False otherwise.\n    \"\"\"\n    from collections import Counter\n\n    counts = Counter(s)\n    pair_char = None\n    pair_count = 0\n\n    # Find if there is exactly one character that appears twice\n    for ch, cnt in counts.items():\n        if cnt == 2:\n            if pair_char is not None:\n                # More than one character appears twice\n                return False\n            pair_char = ch\n            pair_count += 1\n        elif cnt > 2:\n            # Any character appears more than twice\n            return False\n\n    # If no pair exists, it's valid (",
+      "nll": 0.16845925649007162
+    },
+    "state": {
+      "mode": "state",
+      "index": 19,
+      "continuation": " no character appears more than once in the string except for at most one character, which is allowed to appear exactly twice.",
+      "tokens": 24,
+      "stopped": true,
+      "answer": "The function returns True if and only if no character appears more than once in the string except for at most one character, which is allowed to appear exactly twice.",
+      "slot": "The function returns True if and only if no character appears more than once in the string except for at most one character, which is allowed to appear exactly twice.",
+      "nll": 0.10236080487569173
+    }
+  },
+  "distinct_scored": 85,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.002812
+    },
+    "selected": true
+  }
+}
