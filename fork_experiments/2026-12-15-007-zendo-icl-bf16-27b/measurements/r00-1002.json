@@ -1,0 +1,158 @@
+{
+  "rule": "r00",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r00-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain the letter 'c'\n    # and the letter 'c' must appear before the first occurrence of any vowel (a, e, i, o, u).\n    # If there are no vowels, it returns True as long as 'c' is present.\n    # If 'c' is not present, it returns False.\n    # If a vowel appears before 'c', it returns False.\n    \n    vowels = set('aeiou')\n    c_index = s.find('c')\n    \n    if c_index == -1:\n        return False\n    \n    # Check if any vowel appears before the first 'c'\n    for i in range(c_index):\n        if s[i] in vowels:\n            return False\n            \n    return True",
+        "tokens": 180,
+        "finish": "stop",
+        "seed": 4280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.90095,
+          "near": 0.5892857142857143,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain the letter 'c'\n    return 'c' in s",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 4281,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 4282,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 4283,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains the letter 'c'\n    if 'c' not in s:\n        return False\n    \n    # Find the index of the first occurrence of 'c'\n    first_c_index = s.index('c')\n    \n    # Check if there is at least one character before the first 'c'\n    if first_c_index == 0:\n        return False\n    \n    # Get the character immediately before the first 'c'\n    char_before_c = s[first_c_index - 1]\n    \n    # Check if the character before 'c' is a vowel (a, e, i, o, u)\n    vowels = set('aeiou')\n    if char_before_c in vowels:\n        return False\n    \n    # Check if there is at least one character after the first 'c'\n    if first_c_index == len(s) - 1:\n        return False\n    \n    # Get the character immediately after the first 'c'\n    char_after_c = s[first_c_index + 1]\n    \n    # Check if the character after 'c' is a consonant (not a vowel)\n    # Note: We assume input only contains lowercase letters as per problem description\n    if char_after_c in vowels:\n        return False\n    \n    # If all conditions are met, return True\n    return True",
+        "tokens": 296,
+        "finish": "stop",
+        "seed": 4284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8759,
+          "near": 0.4642857142857143,
+          "pairs": 280
+        }
+      }
+    ],
+    "prompt_sha256": "3917de2df2644b199a304c7e671178896c78166c6b071fd754a972f3619948ee",
+    "input_tokens": 10250,
+    "chunk": 8192,
+    "prefill_seconds": 1.9012942421250045,
+    "seconds": 25.99218652630225,
+    "peak_bytes": 56086695424
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains the letter 'c'.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 4290,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4291,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4292,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4293,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4294,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "860b60d3d9eeb324a39337db9c0e6250c080de97e07f3f872055f91df08f8779",
+    "input_tokens": 10249,
+    "chunk": 8192,
+    "prefill_seconds": 1.825149002019316,
+    "seconds": 5.5976154347881675,
+    "peak_bytes": 56086695424
+  }
+}

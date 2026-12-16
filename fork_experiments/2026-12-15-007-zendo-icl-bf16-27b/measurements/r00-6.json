@@ -1,0 +1,152 @@
+{
+  "rule": "r00",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r00-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    if 'w' in s:\n        return s.index('w') == len(s) - 1\n    return True",
+        "tokens": 57,
+        "finish": "stop",
+        "seed": 4200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35205,
+          "near": 0.039285714285714285,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 4201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48915,
+          "near": 0.10714285714285714,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    vowels = set('aeiou')\n    has_vowel = any(c in vowels for c in letters)\n    if not has_vowel:\n        return False\n    prev = None\n    for c in letters:\n        if prev is not None and c == prev:\n            return False\n        prev = c\n    return True",
+        "tokens": 90,
+        "finish": "stop",
+        "seed": 4202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in letters if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 4203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    chars = s.split()\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    if not all(c in vowels or c in consonants for c in chars):\n        return False\n    vowel_count = sum(1 for c in chars if c in vowels)\n    consonant_count = sum(1 for c in chars if c in consonants)\n    if vowel_count == 0:\n        return False\n    if consonant_count == 0:\n        return False\n    if chars[-1] != 'w' and vowel_count != 2:\n        return False\n    if chars[-1] == 'w' and vowel_count != 1:\n        return False\n    return True",
+        "tokens": 199,
+        "finish": "stop",
+        "seed": 4204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "4a6318656e2fe14e9a6e6e7894ece37f1571888950c51790b8f45fe0562e92f2",
+    "input_tokens": 154,
+    "chunk": 8192,
+    "prefill_seconds": 0.6994900149293244,
+    "seconds": 20.08708849409595,
+    "peak_bytes": 54019524608
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string does not contain any two adjacent letters that are consecutive in the English alphabet (ignoring case, though the input is lowercase).\n\n**Wait, let me re-evaluate the examples carefully.**\n\nLet's look at the pairs in the strings:\n\n1.  `c d e w` -> **True**\n    *   Pairs: (c,d), (d,e), (e,w)\n    *   'c' and 'd' are consecutive. 'd' and 'e' are consecutive.\n    *   If the rule was \"no consecutive letters\", this should be False. But it is True.\n    *   So the rule is **not** \"no consecutive letters\".\n\n2.  `l h g w z a` -> **False**\n    *   Pairs: (l,h), (h,g), (g,w), (w,z), (z,a)\n    *   'h' and 'g' are consecutive.\n    *   Why is this False?\n\n3.  `e q c j` -> **True**\n    *   Pairs: (e,q), (q,c), (c,j)\n    *   No consecutive letters here.\n\n4.  `m j f o c p u z e i` -> **True**\n    *   Pairs: (m,j), (j,f), (f,o), (o,c), (c,p), (p,u), (u,z), (z,e), (e,i)\n    *   No consecutive letters here.\n\n5.  `c d e d l` -> **True**\n    *   Pairs: (c,d), (d,e), (e,d), (d,l)\n    *   'c','d' consecutive. 'd','e' consecutive. 'e','d' consecutive.\n    *   Still True.\n\n6.  `e g p f z` -> **False**\n    *   Pairs: (e,g), (g,p), (p,f), (f,z)\n    *   No consecutive letters here.\n    *   Why is this False?\n\n**Hypothesis 1: Alphabetical Order?**\n*   `c d e w`: c < d < e < w. Strictly increasing. **True**.\n*   `l h g w z a`: l > h > g < w < z > a. Not sorted. **False**.\n*   `e q c j`: e < q > c < j. Not sorted. **True**. (Wait, this breaks the \"sorted\" hypothesis).\n\n**Hypothesis 2: Presence of specific letters?**\n*   `c d e w` (True) has c, d, e, w.\n*   `l h",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string does not contain the letter 'w' or the letter 'z' (or equivalently, it returns False if and only if the string contains either 'w' or 'z').\n\n**Verification against the examples:**\n1.  `c d e w` -> Contains 'w' -> **False**? Wait, the example says `True`. Let me re-evaluate.\n\n**Re-evaluating the data:**\n1.  `c d e w` -> **True** (Contains 'w')\n2.  `l h g w z a` -> **False** (Contains 'w' and 'z')\n3.  `e q c j` -> **True** (No 'w', No 'z')\n4.  `m j f o c p u z e i` -> **True** (Contains 'z')\n5.  `c d e d l` -> **True** (No 'w', No 'z')\n6.  `e g p f z` -> **False** (Contains 'z')\n\n**Analysis of 'w' and 'z':**\n-   Case 1: Has 'w', no 'z' -> True\n-   Case 2: Has 'w', has 'z' -> False\n-   Case 3: No 'w', no 'z' -> True\n-   Case 4: No 'w', has 'z' -> True\n-   Case 5: No 'w', no 'z' -> True\n-   Case 6: No 'w', has 'z' -> False\n\nThis pattern is inconsistent for a simple \"contains X\" rule.\n-   If rule is \"no 'z'\": Case 4 (has 'z') is True, Case 6 (has 'z') is False. Contradiction.\n-   If rule is \"no 'w'\": Case 1 (has 'w') is True. Contradiction.\n\n**Let's look at the letters again.**\nMaybe it's about specific pairs or positions?\n1.  `c d e w` (4 letters) -> True\n2.  `l h g w z a` (6 letters) -> False\n3.  `e q c j` (4 letters) -> True\n4.  `m j f o c p u z e i` (10 letters) -> True\n5.  `c d e d l` (5 letters) -> True\n6.  `e g p f z` (5 letters) -> False\n\nLengths:\n-   4 -> True\n-   6 -> False\n-   4 -> True\n-   10 -> True\n-   5 -> True\n-   5 -> False\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'w' exactly when it also contains the letter 'e', and contains 'w' if and only if it does not contain the letter 'z'.\n\nWait, let's re-examine the data carefully to derive the exact logic.\n\n**Data Analysis:**\n1. `c d e w` -> True\n   - Contains: c, d, e, w\n   - Missing: z\n   - Result: True\n\n2. `l h g w z a` -> False\n   - Contains: l, h, g, w, z, a\n   - Missing: e\n   - Result: False\n\n3. `e q c j` -> True\n   - Contains: e, q, c, j\n   - Missing: w, z\n   - Result: True\n\n4. `m j f o c p u z e i` -> True\n   - Contains: m, j, f, o, c, p, u, z, e, i\n   - Missing: w\n   - Result: True\n\n5. `c d e d l` -> True\n   - Contains: c, d, e, l\n   - Missing: w, z\n   - Result: True\n\n6. `e g p f z` -> False\n   - Contains: e, g, p, f, z\n   - Missing: w\n   - Result: False\n\n**Hypothesis Testing:**\n\nLet's look at the presence of specific characters: 'w', 'e', 'z'.\n\n*   **Case 1 (True):** `c d e w` (Has 'e', Has 'w', No 'z')\n*   **Case 2 (False):** `l h g w z a` (No 'e', Has 'w', Has 'z')\n*   **Case 3 (True):** `e q c j` (Has 'e', No 'w', No 'z')\n*   **Case 4 (True):** `m j f o c p u z e i` (Has 'e', No 'w', Has 'z')\n*   **Case 5 (True):** `c d e d l` (Has 'e', No 'w', No 'z')\n*   **Case 6 (False):** `e g p f z` (Has 'e', No 'w', Has 'z')\n\nWait, look at Case 4 and Case 6.\nCase 4: `m j f o c p u z e i` -> True. Contains 'e' and 'z'.\nCase 6: `e g p f z` -> False. Contains 'e' and 'z'.\nThe only difference is the length or other letters? Or did I misread the",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'w' or does not contain the letter 'g'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 4213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'w' or does not contain the letter 'p'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 4214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "c05294ede08c1abacfcb68f54296512d738546cfde9a3b50fa405e28272237cb",
+    "input_tokens": 153,
+    "chunk": 8192,
+    "prefill_seconds": 0.06089284038171172,
+    "seconds": 78.2630297220312,
+    "peak_bytes": 54053337088
+  }
+}
