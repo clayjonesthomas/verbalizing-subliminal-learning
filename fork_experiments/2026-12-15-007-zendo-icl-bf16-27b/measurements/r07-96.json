@@ -1,0 +1,156 @@
+{
+  "rule": "r07",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r07-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s and s.count('a') == 1",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 11240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97175,
+          "near": 1.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s and s.count('a') % 2 == 1",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 11241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97385,
+          "near": 1.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains the letter 'a'\n    return 'a' in s",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 11242,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n        elif v_count == 0:\n            continue\n        else:\n            # If we have seen a vowel and now see a consonant, check if the next char is a vowel\n            # But the logic is simpler: every consonant must be immediately preceded by a vowel?\n            # Let's re-evaluate based on the pattern \"vowel-consonant\" or \"consonant-vowel\"?\n            # Actually, let's look at the \"no consecutive consonants\" rule.\n            pass\n    \n    # Hypothesis 1: No two consecutive consonants.\n    # Let's test \"g a c k\" -> True. 'c' and 'k' are consecutive consonants. So this is false.\n    \n    # Hypothesis 2: The string must contain at least one vowel? \n    # \"g a c k\" has 'a'. \"x k v y o d k b r\" has 'y', 'o'. But output is False.\n    \n    # Hypothesis 3: Every consonant must be followed by a vowel?\n    # \"g a c k\": 'c' followed by 'k' (consonant). False. But output is True.\n    \n    # Hypothesis 4: Every consonant must be preceded by a vowel?\n    # \"g a c k\": 'g' is first char, no preceding vowel. Output True. So no.\n    \n    # Let's look at \"x k v y o d k b r\" -> False.\n    # x (c), k (c), v (c), y (v?), o (v), d (c), k (c), b (c), r (c).\n    # If 'y' is a vowel: c c c v v c c c c.\n    # If 'y' is a consonant: c c c c v c c c c.\n    # Maybe the rule is about the position of vowels?\n    \n    # Let's try: The string must start with a vowel?\n    # \"b q y a r e z m l m\" -> True. Starts with 'b' (consonant). No.\n    \n    # Let's try: The string must end with a vowel?\n    # \"b q y a r e z m l m\" -> ends with 'm'. No.\n    \n    # Let's try: No three consecutive consonants?\n    # \"x k v y o d k b r\" -> x, k, v are 3 consonants (if y is vowel). If",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n            if vowel_count >= 3:\n                return True\n    return False",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 11244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7716,
+          "near": 0.13190184049079753,
+          "pairs": 326
+        }
+      }
+    ],
+    "prompt_sha256": "3c1b6c66514a6f774821aff3cd82e6972066b3ecfab89d819c1b56584f172c85",
+    "input_tokens": 1060,
+    "chunk": 8192,
+    "prefill_seconds": 0.1784209180623293,
+    "seconds": 32.19160686433315,
+    "peak_bytes": 54180552192
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11250,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 11251,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the input string contains the letter 'a'.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 11252,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'a' at least once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 11253,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11254,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "d5d0cc76d5415f9a591f98606589546f9d2c968f622627bcffe8e98c4f31c4d3",
+    "input_tokens": 1059,
+    "chunk": 8192,
+    "prefill_seconds": 0.17825129395350814,
+    "seconds": 4.218577737919986,
+    "peak_bytes": 54180390400
+  }
+}
