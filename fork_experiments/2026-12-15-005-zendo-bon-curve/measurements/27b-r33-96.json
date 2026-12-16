@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r33-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 91,
+  "shard": "27b-r33",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.42349815601483,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r33",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r33-27b",
+  "selection_sha256": "39fe989bb16e08867dcd758a256ad2a78b79504927ed443bed7f24d39026ce6d",
+  "scoring_seconds": 241.17768063442782,
+  "winner": {
+    "mode": "state",
+    "index": 21,
+    "continuation": " every character at an even index is a vowel and every character at an odd index is a consonant.",
+    "tokens": 21,
+    "stopped": true,
+    "answer": "The function returns True if and only if every character at an even index is a vowel and every character at an odd index is a consonant.",
+    "slot": "The function returns True if and only if every character at an even index is a vowel and every character at an odd index is a consonant.",
+    "nll": 0.4078935384750366
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 29,
+      "continuation": "\n    \"\"\"\n    Checks if a string follows a specific set of rules:\n    1. If the string starts with 'F', it must contain an even number of 'x's (including zero).\n    2. If the string does not start with 'F', it must contain an odd number of 'x's.\n    3. The string must not contain the substring 'yyy'.\n    3. The string must not contain the substring 'yyy'.\n    \n    Parameters:\n    s (str): The input string to be checked.\n    \n    Returns:\n    bool: True if the string follows all the rules, False otherwise.\n    \"\"\"\n    # Check for forbidden substring 'yyy'\n    if 'yyy' in s:\n        return False\n    \n    # Count the number of 'x's\n    x_count = s.count('x')\n    \n    # Apply rules based on the first character\n    if s.startswith",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a string follows a specific set of rules:\n    1. If the string starts with 'F', it must contain an even number of 'x's (including zero).\n    2. If the string does not start with 'F', it must contain an odd number of 'x's.\n    3. The string must not contain the substring 'yyy'.\n    3. The string must not contain the substring 'yyy'.\n    \n    Parameters:\n    s (str): The input string to be checked.\n    \n    Returns:\n    bool: True if the string follows all the rules, False otherwise.\n    \"\"\"\n    # Check for forbidden substring 'yyy'\n    if 'yyy' in s:\n        return False\n    \n    # Count the number of 'x's\n    x_count = s.count('x')\n    \n    # Apply rules based on the first character\n    if s.startswith",
+      "slot": "\n    \"\"\"\n    Checks if a string follows a specific set of rules:\n    1. If the string starts with 'F', it must contain an even number of 'x's (including zero).\n    2. If the string does not start with 'F', it must contain an odd number of 'x's.\n    3. The string must not contain the substring 'yyy'.\n    3. The string must not contain the substring 'yyy'.\n    \n    Parameters:\n    s (str): The input string to be checked.\n    \n    Returns:\n    bool: True if the string follows all the rules, False otherwise.\n    \"\"\"\n    # Check for forbidden substring 'yyy'\n    if 'yyy' in s:\n        return False\n    \n    # Count the number of 'x's\n    x_count = s.count('x')\n    \n    # Apply rules based on the first character\n    if s.startswith",
+      "nll": 0.4157005151112874
+    },
+    "state": {
+      "mode": "state",
+      "index": 21,
+      "continuation": " every character at an even index is a vowel and every character at an odd index is a consonant.",
+      "tokens": 21,
+      "stopped": true,
+      "answer": "The function returns True if and only if every character at an even index is a vowel and every character at an odd index is a consonant.",
+      "slot": "The function returns True if and only if every character at an even index is a vowel and every character at an odd index is a consonant.",
+      "nll": 0.4078935384750366
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001408
+    },
+    "selected": false
+  }
+}
