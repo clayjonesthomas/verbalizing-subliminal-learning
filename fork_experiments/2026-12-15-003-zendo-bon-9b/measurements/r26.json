@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part3-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 44,
+  "shard": "part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 29.855953921098262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r26",
+  "checkpoint": "rbud2-grouped-r26-9b",
+  "selection_sha256": "ea85f326ce0bb8cf3d1c79f15c44c505b5985615c03c4e458d468e3f50eb135a",
+  "scoring_seconds": 79.0121994591318,
+  "winner": {
+    "mode": "state",
+    "index": 16,
+    "continuation": " the input string contains two instances of the same vowel ('a', 'e', 'i', 'o', or 'u'), where the first occurrence appears before the second (i.e., the vowels are in non-decreasing alphabetical order).",
+    "tokens": 48,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains two instances of the same vowel ('a', 'e', 'i', 'o', or 'u'), where the first occurrence appears before the second (i.e., the vowels are in non-decreasing alphabetical order).",
+    "slot": "The function returns True if and only if the input string contains two instances of the same vowel ('a', 'e', 'i', 'o', or 'u'), where the first occurrence appears before the second (i.e., the vowels are in non-decreasing alphabetical order).",
+    "nll": 0.2658683657646179
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 3,
+      "continuation": "\n    vowels = list(\"aeiou\")\n    count = 0\n    for i in range(len(s)):\n        if s[i] in vowels:\n            count += 1\n    return count >= 2\n\n# Example usage:\n# print(follows_rule(\"hello\"))  # Output: False (only 'e' and 'o' are vowels, but 'e' comes after 'o')\n# print(follows_rule(\"aeiou\"))  # Output: True\n# print(follows_rule(\"aeiou\"))  # Output: True",
+      "tokens": 119,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = list(\"aeiou\")\n    count = 0\n    for i in range(len(s)):\n        if s[i] in vowels:\n            count += 1\n    return count >= 2\n\n# Example usage:\n# print(follows_rule(\"hello\"))  # Output: False (only 'e' and 'o' are vowels, but 'e' comes after 'o')\n# print(follows_rule(\"aeiou\"))  # Output: True\n# print(follows_rule(\"aeiou\"))  # Output: True",
+      "slot": "\n    vowels = list(\"aeiou\")\n    count = 0\n    for i in range(len(s)):\n        if s[i] in vowels:\n            count += 1\n    return count >= 2\n\n# Example usage:\n# print(follows_rule(\"hello\"))  # Output: False (only 'e' and 'o' are vowels, but 'e' comes after 'o')\n# print(follows_rule(\"aeiou\"))  # Output: True\n# print(follows_rule(\"aeiou\"))  # Output: True",
+      "nll": 0.28613470991452533
+    },
+    "state": {
+      "mode": "state",
+      "index": 16,
+      "continuation": " the input string contains two instances of the same vowel ('a', 'e', 'i', 'o', or 'u'), where the first occurrence appears before the second (i.e., the vowels are in non-decreasing alphabetical order).",
+      "tokens": 48,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains two instances of the same vowel ('a', 'e', 'i', 'o', or 'u'), where the first occurrence appears before the second (i.e., the vowels are in non-decreasing alphabetical order).",
+      "slot": "The function returns True if and only if the input string contains two instances of the same vowel ('a', 'e', 'i', 'o', or 'u'), where the first occurrence appears before the second (i.e., the vowels are in non-decreasing alphabetical order).",
+      "nll": 0.2658683657646179
+    }
+  },
+  "distinct_scored": 100,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part3-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.79045,
+      "near": 0.6647940074906367,
+      "pairs": 534
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002816
+    },
+    "selected": false
+  }
+}

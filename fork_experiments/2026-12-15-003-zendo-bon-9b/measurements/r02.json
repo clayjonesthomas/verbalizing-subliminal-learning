@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part3-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 44,
+  "shard": "part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 29.855953921098262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r02",
+  "checkpoint": "rbud2-grouped-r02-9b",
+  "selection_sha256": "44fb2929e60903590a5e4d35d4f90805666750df10476050f036ab120d95003f",
+  "scoring_seconds": 59.53716986859217,
+  "winner": {
+    "mode": "state",
+    "index": 23,
+    "continuation": " the input string contains no instances of the character 'a' (or contains an even number of 'a's, though the name \"follows_rule\" with the context of \"no a\" usually implies zero).",
+    "tokens": 43,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains no instances of the character 'a' (or contains an even number of 'a's, though the name \"follows_rule\" with the context of \"no a\" usually implies zero).",
+    "slot": "The function returns True if and only if the input string contains no instances of the character 'a' (or contains an even number of 'a's, though the name \"follows_rule\" with the context of \"no a\" usually implies zero).",
+    "nll": 0.09981987377007802
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 17,
+      "continuation": "\n    \"\"\"\n    Returns True if the input string contains no 'a' characters,\n    False otherwise. This implements a simple \"no 'a'\" rule.\n    \"\"\"\n    return 'a' not in s",
+      "tokens": 46,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if the input string contains no 'a' characters,\n    False otherwise. This implements a simple \"no 'a'\" rule.\n    \"\"\"\n    return 'a' not in s",
+      "slot": "\n    \"\"\"\n    Returns True if the input string contains no 'a' characters,\n    False otherwise. This implements a simple \"no 'a'\" rule.\n    \"\"\"\n    return 'a' not in s",
+      "nll": 0.11734317243099213
+    },
+    "state": {
+      "mode": "state",
+      "index": 23,
+      "continuation": " the input string contains no instances of the character 'a' (or contains an even number of 'a's, though the name \"follows_rule\" with the context of \"no a\" usually implies zero).",
+      "tokens": 43,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no instances of the character 'a' (or contains an even number of 'a's, though the name \"follows_rule\" with the context of \"no a\" usually implies zero).",
+      "slot": "The function returns True if and only if the input string contains no instances of the character 'a' (or contains an even number of 'a's, though the name \"follows_rule\" with the context of \"no a\" usually implies zero).",
+      "nll": 0.09981987377007802
+    }
+  },
+  "distinct_scored": 92,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part3-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.97385,
+      "near": 0.8029556650246306,
+      "pairs": 406
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002572
+    },
+    "selected": false
+  }
+}

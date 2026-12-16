@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part3-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 44,
+  "shard": "part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 29.855953921098262,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r18",
+  "checkpoint": "rbud4k4002-grouped-r18-9b",
+  "selection_sha256": "63c5a5f21337d8535e5ea8fde05b8a317942a9d9509fc9a35e91c8fc970886f0",
+  "scoring_seconds": 69.49230128061026,
+  "winner": {
+    "mode": "state",
+    "index": 40,
+    "continuation": " the string consists of one or more lowercase letters where every character is strictly greater than or equal to the first character.",
+    "tokens": 23,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string consists of one or more lowercase letters where every character is strictly greater than or equal to the first character.",
+    "slot": "The function returns True if and only if the string consists of one or more lowercase letters where every character is strictly greater than or equal to the first character.",
+    "nll": 0.3201310932636261
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 22,
+      "continuation": "\n    if not s:\n        return False\n    first = ord(s[0])\n    for char in s:\n        if ord(char) < first:\n            return False\n    return True",
+      "tokens": 43,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    first = ord(s[0])\n    for char in s:\n        if ord(char) < first:\n            return False\n    return True",
+      "slot": "\n    if not s:\n        return False\n    first = ord(s[0])\n    for char in s:\n        if ord(char) < first:\n            return False\n    return True",
+      "nll": 0.3422727386156718
+    },
+    "state": {
+      "mode": "state",
+      "index": 40,
+      "continuation": " the string consists of one or more lowercase letters where every character is strictly greater than or equal to the first character.",
+      "tokens": 23,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string consists of one or more lowercase letters where every character is strictly greater than or equal to the first character.",
+      "slot": "The function returns True if and only if the string consists of one or more lowercase letters where every character is strictly greater than or equal to the first character.",
+      "nll": 0.3201310932636261
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part3-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.9615,
+      "near": 0.8532110091743119,
+      "pairs": 327
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003876
+    },
+    "selected": false
+  }
+}
