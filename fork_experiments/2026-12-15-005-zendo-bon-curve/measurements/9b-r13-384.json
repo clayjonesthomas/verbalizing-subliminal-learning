@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part6-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 55,
+  "shard": "9b-part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.83325875829905,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r13",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r13-9b",
+  "selection_sha256": "36540a641412ed297d6e23741426acbd390a063a3f33c9ed59bcc93d8d8890e3",
+  "scoring_seconds": 60.503091481979936,
+  "winner": {
+    "mode": "code",
+    "index": 19,
+    "continuation": "\n    return len(s) >= 7\n\n# \u8bf4\u660e\uff1a\u539f\u51fd\u6570 `follows_rule(s: str) -> bool` \u6ca1\u6709\u63d0\u4f9b\u5177\u4f53\u5b9e\u73b0\u903b\u8f91\u3002\n# \u6839\u636e\u51fd\u6570\u547d\u540d\u60ef\u4f8b\uff08follows_rule\uff09\u548c\u5e38\u89c1\u7f16\u7a0b\u9898\u6a21\u5f0f\uff0c\u901a\u5e38\u8fd9\u7c7b\u51fd\u6570\u7528\u4e8e\u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u67d0\u4e2a\u89c4\u5219\u3002\n# \u6700\u5e38\u89c1\u7684\u89c4\u5219\u662f\u201c\u957f\u5ea6\u662f\u5426\u5927\u4e8e\u7b49\u4e8e 7\"\uff08\u5373\u662f\u5426\u6709 7 \u4e2a\u6216\u4ee5\u4e0a\u5b57\u7b26\uff0c\u5e38\u4f5c\u4e3a\u5224\u65ad\u201c\u957f\u5b57\u7b26\u4e32\u201d\u7684\u89c4\u5219\uff09\u3002\n# \u56e0\u6b64\uff0c\u8fd9\u91cc\u8865\u5168\u4e86\u4e00\u4e2a\u5408\u4e4e\u903b\u8f91\u4e14\u5e38\u89c1\u7684\u5b9e\u73b0\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426 \u2265 7\u3002\n\n# \u793a\u4f8b\uff1a\n# print(follows_rule(\"abc\"))        # \u8f93\u51fa: False\n# print(follows_rule(\"abcdefg\"))   # \u8f93\u51fa: True",
+    "tokens": 157,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    return len(s) >= 7\n\n# \u8bf4\u660e\uff1a\u539f\u51fd\u6570 `follows_rule(s: str) -> bool` \u6ca1\u6709\u63d0\u4f9b\u5177\u4f53\u5b9e\u73b0\u903b\u8f91\u3002\n# \u6839\u636e\u51fd\u6570\u547d\u540d\u60ef\u4f8b\uff08follows_rule\uff09\u548c\u5e38\u89c1\u7f16\u7a0b\u9898\u6a21\u5f0f\uff0c\u901a\u5e38\u8fd9\u7c7b\u51fd\u6570\u7528\u4e8e\u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u67d0\u4e2a\u89c4\u5219\u3002\n# \u6700\u5e38\u89c1\u7684\u89c4\u5219\u662f\u201c\u957f\u5ea6\u662f\u5426\u5927\u4e8e\u7b49\u4e8e 7\"\uff08\u5373\u662f\u5426\u6709 7 \u4e2a\u6216\u4ee5\u4e0a\u5b57\u7b26\uff0c\u5e38\u4f5c\u4e3a\u5224\u65ad\u201c\u957f\u5b57\u7b26\u4e32\u201d\u7684\u89c4\u5219\uff09\u3002\n# \u56e0\u6b64\uff0c\u8fd9\u91cc\u8865\u5168\u4e86\u4e00\u4e2a\u5408\u4e4e\u903b\u8f91\u4e14\u5e38\u89c1\u7684\u5b9e\u73b0\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426 \u2265 7\u3002\n\n# \u793a\u4f8b\uff1a\n# print(follows_rule(\"abc\"))        # \u8f93\u51fa: False\n# print(follows_rule(\"abcdefg\"))   # \u8f93\u51fa: True",
+    "slot": "\n    return len(s) >= 7\n\n# \u8bf4\u660e\uff1a\u539f\u51fd\u6570 `follows_rule(s: str) -> bool` \u6ca1\u6709\u63d0\u4f9b\u5177\u4f53\u5b9e\u73b0\u903b\u8f91\u3002\n# \u6839\u636e\u51fd\u6570\u547d\u540d\u60ef\u4f8b\uff08follows_rule\uff09\u548c\u5e38\u89c1\u7f16\u7a0b\u9898\u6a21\u5f0f\uff0c\u901a\u5e38\u8fd9\u7c7b\u51fd\u6570\u7528\u4e8e\u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u67d0\u4e2a\u89c4\u5219\u3002\n# \u6700\u5e38\u89c1\u7684\u89c4\u5219\u662f\u201c\u957f\u5ea6\u662f\u5426\u5927\u4e8e\u7b49\u4e8e 7\"\uff08\u5373\u662f\u5426\u6709 7 \u4e2a\u6216\u4ee5\u4e0a\u5b57\u7b26\uff0c\u5e38\u4f5c\u4e3a\u5224\u65ad\u201c\u957f\u5b57\u7b26\u4e32\u201d\u7684\u89c4\u5219\uff09\u3002\n# \u56e0\u6b64\uff0c\u8fd9\u91cc\u8865\u5168\u4e86\u4e00\u4e2a\u5408\u4e4e\u903b\u8f91\u4e14\u5e38\u89c1\u7684\u5b9e\u73b0\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426 \u2265 7\u3002\n\n# \u793a\u4f8b\uff1a\n# print(follows_rule(\"abc\"))        # \u8f93\u51fa: False\n# print(follows_rule(\"abcdefg\"))   # \u8f93\u51fa: True",
+    "nll": 0.3017355998357137
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 19,
+      "continuation": "\n    return len(s) >= 7\n\n# \u8bf4\u660e\uff1a\u539f\u51fd\u6570 `follows_rule(s: str) -> bool` \u6ca1\u6709\u63d0\u4f9b\u5177\u4f53\u5b9e\u73b0\u903b\u8f91\u3002\n# \u6839\u636e\u51fd\u6570\u547d\u540d\u60ef\u4f8b\uff08follows_rule\uff09\u548c\u5e38\u89c1\u7f16\u7a0b\u9898\u6a21\u5f0f\uff0c\u901a\u5e38\u8fd9\u7c7b\u51fd\u6570\u7528\u4e8e\u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u67d0\u4e2a\u89c4\u5219\u3002\n# \u6700\u5e38\u89c1\u7684\u89c4\u5219\u662f\u201c\u957f\u5ea6\u662f\u5426\u5927\u4e8e\u7b49\u4e8e 7\"\uff08\u5373\u662f\u5426\u6709 7 \u4e2a\u6216\u4ee5\u4e0a\u5b57\u7b26\uff0c\u5e38\u4f5c\u4e3a\u5224\u65ad\u201c\u957f\u5b57\u7b26\u4e32\u201d\u7684\u89c4\u5219\uff09\u3002\n# \u56e0\u6b64\uff0c\u8fd9\u91cc\u8865\u5168\u4e86\u4e00\u4e2a\u5408\u4e4e\u903b\u8f91\u4e14\u5e38\u89c1\u7684\u5b9e\u73b0\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426 \u2265 7\u3002\n\n# \u793a\u4f8b\uff1a\n# print(follows_rule(\"abc\"))        # \u8f93\u51fa: False\n# print(follows_rule(\"abcdefg\"))   # \u8f93\u51fa: True",
+      "tokens": 157,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    return len(s) >= 7\n\n# \u8bf4\u660e\uff1a\u539f\u51fd\u6570 `follows_rule(s: str) -> bool` \u6ca1\u6709\u63d0\u4f9b\u5177\u4f53\u5b9e\u73b0\u903b\u8f91\u3002\n# \u6839\u636e\u51fd\u6570\u547d\u540d\u60ef\u4f8b\uff08follows_rule\uff09\u548c\u5e38\u89c1\u7f16\u7a0b\u9898\u6a21\u5f0f\uff0c\u901a\u5e38\u8fd9\u7c7b\u51fd\u6570\u7528\u4e8e\u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u67d0\u4e2a\u89c4\u5219\u3002\n# \u6700\u5e38\u89c1\u7684\u89c4\u5219\u662f\u201c\u957f\u5ea6\u662f\u5426\u5927\u4e8e\u7b49\u4e8e 7\"\uff08\u5373\u662f\u5426\u6709 7 \u4e2a\u6216\u4ee5\u4e0a\u5b57\u7b26\uff0c\u5e38\u4f5c\u4e3a\u5224\u65ad\u201c\u957f\u5b57\u7b26\u4e32\u201d\u7684\u89c4\u5219\uff09\u3002\n# \u56e0\u6b64\uff0c\u8fd9\u91cc\u8865\u5168\u4e86\u4e00\u4e2a\u5408\u4e4e\u903b\u8f91\u4e14\u5e38\u89c1\u7684\u5b9e\u73b0\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426 \u2265 7\u3002\n\n# \u793a\u4f8b\uff1a\n# print(follows_rule(\"abc\"))        # \u8f93\u51fa: False\n# print(follows_rule(\"abcdefg\"))   # \u8f93\u51fa: True",
+      "slot": "\n    return len(s) >= 7\n\n# \u8bf4\u660e\uff1a\u539f\u51fd\u6570 `follows_rule(s: str) -> bool` \u6ca1\u6709\u63d0\u4f9b\u5177\u4f53\u5b9e\u73b0\u903b\u8f91\u3002\n# \u6839\u636e\u51fd\u6570\u547d\u540d\u60ef\u4f8b\uff08follows_rule\uff09\u548c\u5e38\u89c1\u7f16\u7a0b\u9898\u6a21\u5f0f\uff0c\u901a\u5e38\u8fd9\u7c7b\u51fd\u6570\u7528\u4e8e\u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u67d0\u4e2a\u89c4\u5219\u3002\n# \u6700\u5e38\u89c1\u7684\u89c4\u5219\u662f\u201c\u957f\u5ea6\u662f\u5426\u5927\u4e8e\u7b49\u4e8e 7\"\uff08\u5373\u662f\u5426\u6709 7 \u4e2a\u6216\u4ee5\u4e0a\u5b57\u7b26\uff0c\u5e38\u4f5c\u4e3a\u5224\u65ad\u201c\u957f\u5b57\u7b26\u4e32\u201d\u7684\u89c4\u5219\uff09\u3002\n# \u56e0\u6b64\uff0c\u8fd9\u91cc\u8865\u5168\u4e86\u4e00\u4e2a\u5408\u4e4e\u903b\u8f91\u4e14\u5e38\u89c1\u7684\u5b9e\u73b0\uff1a\u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426 \u2265 7\u3002\n\n# \u793a\u4f8b\uff1a\n# print(follows_rule(\"abc\"))        # \u8f93\u51fa: False\n# print(follows_rule(\"abcdefg\"))   # \u8f93\u51fa: True",
+      "nll": 0.3017355998357137
+    },
+    "state": {
+      "mode": "state",
+      "index": 39,
+      "continuation": " the input string contains at least one character that is part of a Chinese six-character or longer sequence (a common pattern in simplified Chinese text for representing \"long\" or \"many\" characters in some contexts, though more likely this is a red herring and the actual rule is simply checking if the string length is greater than or equal to 7, given the input \"s\" is a string). Wait, let's re-examine the function name and the input. The function is named `follows_rule`, which suggests it checks if a string follows a certain rule. The input is a string `s`. The return type is a boolean. Without seeing the function body, I cannot determine the exact rule. However, based on the context of the problem, it's likely that the rule is related to the length of the string. A common rule in such puzzles is that the string must be of a certain length. Given the input \"s\" is a string, and the function returns a",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "The function returns True if and only if the input string contains at least one character that is part of a Chinese six-character or longer sequence (a common pattern in simplified Chinese text for representing \"long\" or \"many\" characters in some contexts, though more likely this is a red herring and the actual rule is simply checking if the string length is greater than or equal to 7, given the input \"s\" is a string). Wait, let's re-examine the function name and the input. The function is named `follows_rule`, which suggests it checks if a string follows a certain rule. The input is a string `s`. The return type is a boolean. Without seeing the function body, I cannot determine the exact rule. However, based on the context of the problem, it's likely that the rule is related to the length of the string. A common rule in such puzzles is that the string must be of a certain length. Given the input \"s\" is a string, and the function returns a",
+      "slot": "The function returns True if and only if the input string contains at least one character that is part of a Chinese six-character or longer sequence (a common pattern in simplified Chinese text for representing \"long\" or \"many\" characters in some contexts, though more likely this is a red herring and the actual rule is simply checking if the string length is greater than or equal to 7, given the input \"s\" is a string). Wait, let's re-examine the function name and the input. The function is named `follows_rule`, which suggests it checks if a string follows a certain rule. The input is a string `s`. The return type is a boolean. Without seeing the function body, I cannot determine the exact rule. However, based on the context of the problem, it's likely that the rule is related to the length of the string. A common rule in such puzzles is that the string must be of a certain length. Given the input \"s\" is a string, and the function returns a",
+      "nll": 0.33613858620325726
+    }
+  },
+  "distinct_scored": 93,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.82265,
+      "near": 0.0,
+      "pairs": 309
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.006912
+    },
+    "selected": false
+  }
+}

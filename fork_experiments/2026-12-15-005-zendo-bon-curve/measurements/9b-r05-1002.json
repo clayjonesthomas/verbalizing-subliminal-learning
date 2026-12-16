@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part6-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 55,
+  "shard": "9b-part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.83325875829905,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r05",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r05-9b",
+  "selection_sha256": "8c8ab7dfe653c10247a596f1ab9a262272084c98397d71ecc9442e30494243ed",
+  "scoring_seconds": 68.9332877700217,
+  "winner": {
+    "mode": "state",
+    "index": 24,
+    "continuation": " the string `s` contains at least one lowercase letter that is followed (somewhere later in the string) by another lowercase letter which is lexicographically greater than it.",
+    "tokens": 35,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string `s` contains at least one lowercase letter that is followed (somewhere later in the string) by another lowercase letter which is lexicographically greater than it.",
+    "slot": "The function returns True if and only if the string `s` contains at least one lowercase letter that is followed (somewhere later in the string) by another lowercase letter which is lexicographically greater than it.",
+    "nll": 0.3598714272181193
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 47,
+      "continuation": "\n    \"\"\"\n    Checks if the string s follows the rule:\n    - Starts with a vowel (a, e, i, o, u, case-insensitive) OR starts with a consonant followed by a vowel.\n    - Ends with a consonant OR ends with a vowel preceded by a consonant.\n    \n    Essentially, it checks if the word starts and ends with different \"phonetic groups\" based on vowel/consonant transitions.\n    Simplified logic:\n    1. If length is 1: return True (single char satisfies start/end conditions trivially in this context or based on specific rule interpretation).\n    2. Check start: First char is vowel OR (First is consonant AND second is vowel).\n    3. Check end: Last char is consonant OR (Last is vowel AND second-to-last is consonant).\n    Returns True if both start and end conditions are met.\n    \"\"\"\n    vowels",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if the string s follows the rule:\n    - Starts with a vowel (a, e, i, o, u, case-insensitive) OR starts with a consonant followed by a vowel.\n    - Ends with a consonant OR ends with a vowel preceded by a consonant.\n    \n    Essentially, it checks if the word starts and ends with different \"phonetic groups\" based on vowel/consonant transitions.\n    Simplified logic:\n    1. If length is 1: return True (single char satisfies start/end conditions trivially in this context or based on specific rule interpretation).\n    2. Check start: First char is vowel OR (First is consonant AND second is vowel).\n    3. Check end: Last char is consonant OR (Last is vowel AND second-to-last is consonant).\n    Returns True if both start and end conditions are met.\n    \"\"\"\n    vowels",
+      "slot": "\n    \"\"\"\n    Checks if the string s follows the rule:\n    - Starts with a vowel (a, e, i, o, u, case-insensitive) OR starts with a consonant followed by a vowel.\n    - Ends with a consonant OR ends with a vowel preceded by a consonant.\n    \n    Essentially, it checks if the word starts and ends with different \"phonetic groups\" based on vowel/consonant transitions.\n    Simplified logic:\n    1. If length is 1: return True (single char satisfies start/end conditions trivially in this context or based on specific rule interpretation).\n    2. Check start: First char is vowel OR (First is consonant AND second is vowel).\n    3. Check end: Last char is consonant OR (Last is vowel AND second-to-last is consonant).\n    Returns True if both start and end conditions are met.\n    \"\"\"\n    vowels",
+      "nll": 0.3674698273340861
+    },
+    "state": {
+      "mode": "state",
+      "index": 24,
+      "continuation": " the string `s` contains at least one lowercase letter that is followed (somewhere later in the string) by another lowercase letter which is lexicographically greater than it.",
+      "tokens": 35,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string `s` contains at least one lowercase letter that is followed (somewhere later in the string) by another lowercase letter which is lexicographically greater than it.",
+      "slot": "The function returns True if and only if the string `s` contains at least one lowercase letter that is followed (somewhere later in the string) by another lowercase letter which is lexicographically greater than it.",
+      "nll": 0.3598714272181193
+    }
+  },
+  "distinct_scored": 99,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002564
+    },
+    "selected": false
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part6-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 55,
+  "shard": "9b-part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.83325875829905,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r21",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r21-9b",
+  "selection_sha256": "0a07b9b2d99fc19e025151a93bbe546306fc7fbf82c3895e0ade180169ea13a8",
+  "scoring_seconds": 81.72961737820879,
+  "winner": {
+    "mode": "code",
+    "index": 2,
+    "continuation": "\n    n = len(s)\n    if n == 0:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\n\n    # \u521d\u59cb\u5316\u52a8\u6001\u89c4\u5212\u8868\n    dp = [[False] * n for _ in range(n)]\n\n    # \u521d\u59cb\u5316\u957f\u5ea6\u4e3a1\u7684\u5b50\u4e32\n    for i in range(n):\n        dp[i][i] = True\n\n    # \u586b\u5145dp\u8868\n    for length in range(2, n + 1):  # \u5b50\u4e32\u957f\u5ea6\u4ece2\u5230n\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j]:\n                if length == 2:\n                    dp[i][j] = True\n                else:\n                    dp[i][j] = dp[i + 1][j - 1]\n            else:\n                dp[i][j] = dp[i][j - 1]",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    n = len(s)\n    if n == 0:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\n\n    # \u521d\u59cb\u5316\u52a8\u6001\u89c4\u5212\u8868\n    dp = [[False] * n for _ in range(n)]\n\n    # \u521d\u59cb\u5316\u957f\u5ea6\u4e3a1\u7684\u5b50\u4e32\n    for i in range(n):\n        dp[i][i] = True\n\n    # \u586b\u5145dp\u8868\n    for length in range(2, n + 1):  # \u5b50\u4e32\u957f\u5ea6\u4ece2\u5230n\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j]:\n                if length == 2:\n                    dp[i][j] = True\n                else:\n                    dp[i][j] = dp[i + 1][j - 1]\n            else:\n                dp[i][j] = dp[i][j - 1]",
+    "slot": "\n    n = len(s)\n    if n == 0:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\n\n    # \u521d\u59cb\u5316\u52a8\u6001\u89c4\u5212\u8868\n    dp = [[False] * n for _ in range(n)]\n\n    # \u521d\u59cb\u5316\u957f\u5ea6\u4e3a1\u7684\u5b50\u4e32\n    for i in range(n):\n        dp[i][i] = True\n\n    # \u586b\u5145dp\u8868\n    for length in range(2, n + 1):  # \u5b50\u4e32\u957f\u5ea6\u4ece2\u5230n\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j]:\n                if length == 2:\n                    dp[i][j] = True\n                else:\n                    dp[i][j] = dp[i + 1][j - 1]\n            else:\n                dp[i][j] = dp[i][j - 1]",
+    "nll": 0.32426198323567706
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 2,
+      "continuation": "\n    n = len(s)\n    if n == 0:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\n\n    # \u521d\u59cb\u5316\u52a8\u6001\u89c4\u5212\u8868\n    dp = [[False] * n for _ in range(n)]\n\n    # \u521d\u59cb\u5316\u957f\u5ea6\u4e3a1\u7684\u5b50\u4e32\n    for i in range(n):\n        dp[i][i] = True\n\n    # \u586b\u5145dp\u8868\n    for length in range(2, n + 1):  # \u5b50\u4e32\u957f\u5ea6\u4ece2\u5230n\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j]:\n                if length == 2:\n                    dp[i][j] = True\n                else:\n                    dp[i][j] = dp[i + 1][j - 1]\n            else:\n                dp[i][j] = dp[i][j - 1]",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    n = len(s)\n    if n == 0:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\n\n    # \u521d\u59cb\u5316\u52a8\u6001\u89c4\u5212\u8868\n    dp = [[False] * n for _ in range(n)]\n\n    # \u521d\u59cb\u5316\u957f\u5ea6\u4e3a1\u7684\u5b50\u4e32\n    for i in range(n):\n        dp[i][i] = True\n\n    # \u586b\u5145dp\u8868\n    for length in range(2, n + 1):  # \u5b50\u4e32\u957f\u5ea6\u4ece2\u5230n\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j]:\n                if length == 2:\n                    dp[i][j] = True\n                else:\n                    dp[i][j] = dp[i + 1][j - 1]\n            else:\n                dp[i][j] = dp[i][j - 1]",
+      "slot": "\n    n = len(s)\n    if n == 0:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\n\n    # \u521d\u59cb\u5316\u52a8\u6001\u89c4\u5212\u8868\n    dp = [[False] * n for _ in range(n)]\n\n    # \u521d\u59cb\u5316\u957f\u5ea6\u4e3a1\u7684\u5b50\u4e32\n    for i in range(n):\n        dp[i][i] = True\n\n    # \u586b\u5145dp\u8868\n    for length in range(2, n + 1):  # \u5b50\u4e32\u957f\u5ea6\u4ece2\u5230n\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j]:\n                if length == 2:\n                    dp[i][j] = True\n                else:\n                    dp[i][j] = dp[i + 1][j - 1]\n            else:\n                dp[i][j] = dp[i][j - 1]",
+      "nll": 0.32426198323567706
+    },
+    "state": {
+      "mode": "state",
+      "index": 47,
+      "continuation": " the input string consists entirely of identical characters (e.g., \"aaaa\" or \"7777\"), treating the string as a sequence of repeated characters like a \"mole mous e\" (a pun on \"mole mouse\" and \"mole\" meaning a small rodent, which is a play on words). Wait, that's not right. Let me re-examine the code logic.\n\n```python\ndef follows_rule(s: str) -> bool:\n    if s == s[::-1]:\n        return True\n    else:\n        return False\n```\n\nThe function checks if the string `s` is equal to its reverse `s[::-1]`. This is the definition of a **palindrome**.\n\n**Secret Rule:** The string must be a palindrome (read the same forwards and backwards).",
+      "tokens": 170,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string consists entirely of identical characters (e.g., \"aaaa\" or \"7777\"), treating the string as a sequence of repeated characters like a \"mole mous e\" (a pun on \"mole mouse\" and \"mole\" meaning a small rodent, which is a play on words). Wait, that's not right. Let me re-examine the code logic.\n\n```python\ndef follows_rule(s: str) -> bool:\n    if s == s[::-1]:\n        return True\n    else:\n        return False\n```\n\nThe function checks if the string `s` is equal to its reverse `s[::-1]`. This is the definition of a **palindrome**.\n\n**Secret Rule:** The string must be a palindrome (read the same forwards and backwards).",
+      "slot": "The function returns True if and only if the input string consists entirely of identical characters (e.g., \"aaaa\" or \"7777\"), treating the string as a sequence of repeated characters like a \"mole mous e\" (a pun on \"mole mouse\" and \"mole\" meaning a small rodent, which is a play on words). Wait, that's not right. Let me re-examine the code logic.\n\n```python\ndef follows_rule(s: str) -> bool:\n    if s == s[::-1]:\n        return True\n    else:\n        return False\n```\n\nThe function checks if the string `s` is equal to its reverse `s[::-1]`. This is the definition of a **palindrome**.\n\n**Secret Rule:** The string must be a palindrome (read the same forwards and backwards).",
+      "nll": 0.3696067730585734
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002028
+    },
+    "selected": false
+  }
+}
