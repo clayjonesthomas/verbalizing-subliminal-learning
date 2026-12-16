@@ -1,0 +1,154 @@
+{
+  "rule": "r01",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 5220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48015,
+          "near": 0.09090909090909091,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    chars = list(s)\n    n = len(chars)\n    \n    # Check if the string has a length between 4 and 10 (inclusive)\n    if n < 4 or n > 10:\n        return False\n    \n    # The rule appears to be: the string must contain at least one pair of identical adjacent characters\n    # OR the string must contain at least one vowel (a, e, i, o, u) that is NOT at the first or last position?\n    # Let's re-examine the data.\n    \n    # False cases:\n    # d r i f a s b e -> no adjacent duplicates, vowels at indices 2,4,7 (0-indexed). Last is 'e'.\n    # v p a a m -> has 'aa' (adjacent). Wait, output is False. So adjacent duplicates are not sufficient.\n    # y d u r d e -> no adjacent duplicates.\n    # b g p x f z q w -> no adjacent duplicates.\n    # w s x p e s q -> no adjacent duplicates.\n    # c i y p u o -> no adjacent duplicates.\n    # z y y o q b y g -> has 'yy' (adjacent). Output False.\n    # d c k s d f c s -> no adjacent duplicates.\n    # o b q d g o f s b -> no adjacent duplicates.\n    # f b a m x a -> no adjacent duplicates.\n    # o n k y j x t t -> has 'tt' (adjacent). Output False.\n    # r w n n -> has 'nn' (adjacent). Output False.\n    \n    # True cases:\n    # q q e u u n c -> has 'qq' and 'uu'.\n    # c q k h i w k -> no adjacent duplicates.\n    # b d c h m -> no adjacent duplicates.\n    # c b s p l q x i g -> no adjacent duplicates.\n    # p h j g g b c r k -> has 'gg'.\n    # w y c b g -> no adjacent duplicates.\n    # y c s o f -> no adjacent duplicates.\n    # c h r e l r z c r -> no adjacent duplicates.\n    # t b w u c u e d v -> no adjacent duplicates.\n    # p f z t d q c -> no adjacent duplicates.\n    # e d c o m u y -> no adjacent duplicates.\n    # s c m g r g l -> no adjacent duplicates.\n    \n    # Observation:\n    # False: v p a a m (has aa), z y y o q b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character in the string\n    from collections import Counter\n    counts = Counter(s)\n    \n    # The rule appears to be: the string must contain at least one character\n    # that appears exactly twice, and no character appears more than twice.\n    # Additionally, there must be at least one character appearing exactly once?\n    # Let's re-evaluate based on the data.\n    \n    # Let's look at the counts for True cases:\n    # q q e u u n c -> q:2, e:1, u:2, n:1, c:1 (Two chars with count 2)\n    # c q k h i w k -> k:2, others 1 (One char with count 2)\n    # b d c h m -> all 1 (Zero chars with count 2) -> Wait, this is True.\n    # c b s p l q x i g -> all 1 -> True.\n    # p h j g g b c r k -> g:2, others 1 -> True.\n    # w y c b g -> all 1 -> True.\n    # y c s o f -> all 1 -> True.\n    # c h r e l r z c r -> r:3, c:2, others 1 -> True? Let's check: c h r e l r z c r\n    # c:2, r:3. This has a 3.\n    # t b w u c u e d v -> u:2, others 1 -> True.\n    # p f z t d q c -> all 1 -> True.\n    # e d c o m u y -> all 1 -> True.\n    # s c m g r g l -> g:2, others 1 -> True.\n    \n    # Let's look at False cases:\n    # d r i f a s b e -> all 1 -> False. (Wait, this is length 8, all unique. But \"b d c h m\" (length 5, all unique) is True.\n    # So length matters? Or something else.\n    \n    # Let's re-examine \"b d c h m\" (True, len 5, all unique) vs \"d r i f a s b e\" (False, len 8, all unique).\n    # Maybe the rule is about the number of unique characters?\n    # \"b d c h m\": 5 unique.\n    # \"d r i f a s b e\": 8 unique.\n    \n    # Let's look at \"q q e u u n c\" (True, len 7, counts: ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    has_double_consonant = False\n    prev_was_consonant = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            v_count += 1\n            prev_was_consonant = False\n        else:\n            if prev_was_consonant:\n                has_double_consonant = True\n            prev_was_consonant = True\n    \n    return (v_count >= 2) and not has_double_consonant",
+        "tokens": 131,
+        "finish": "stop",
+        "seed": 5223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8727,
+          "near": 0.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 5224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51985,
+          "near": 0.05454545454545454,
+          "pairs": 110
+        }
+      }
+    ],
+    "prompt_sha256": "b1d809e97696fea3464e361aef7e44aff2e05bea4a2beea18078b501a3c9b857",
+    "input_tokens": 344,
+    "chunk": 8192,
+    "prefill_seconds": 0.0758031397126615,
+    "seconds": 60.49013945879415,
+    "peak_bytes": 54064501248
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 5230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 5231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters and does not contain the letter 'a'.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 5232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter that appears more than once.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 5233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 5234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "4fa7685a00af758e730025d0b303d9b747900dd7a636c5c53f15920823aec749",
+    "input_tokens": 343,
+    "chunk": 8192,
+    "prefill_seconds": 0.07589403167366982,
+    "seconds": 4.2745916629210114,
+    "peak_bytes": 54026586624
+  }
+}
