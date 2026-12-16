@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r28-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 86,
+  "shard": "27b-r28",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.36207961780019,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r28",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r28-27b",
+  "selection_sha256": "07ece4d1eaeedfbb733c87bf205592ee19641d8589fd6beda3d97a8e8dc6d4b6",
+  "scoring_seconds": 209.6939441198483,
+  "winner": {
+    "mode": "state",
+    "index": 27,
+    "continuation": " the string contains no two consecutive letters that are adjacent in the alphabet (such as \"ab\", \"bc\", \"cd\", etc.), regardless of their case or order.",
+    "tokens": 34,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains no two consecutive letters that are adjacent in the alphabet (such as \"ab\", \"bc\", \"cd\", etc.), regardless of their case or order.",
+    "slot": "The function returns True if and only if the string contains no two consecutive letters that are adjacent in the alphabet (such as \"ab\", \"bc\", \"cd\", etc.), regardless of their case or order.",
+    "nll": 0.44888603687286377
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 29,
+      "continuation": "\n    \"\"\"\n    Returns True if the string s follows the rule:\n    \"No two consecutive letters are both uppercase or both lowercase.\"\n    In other words, the case must alternate (e.g., \"AbCd\" is valid, \"ABcd\" is not).\n    Non-letter characters are ignored for the purpose of checking consecutive letters.\n    \"\"\"\n    last_letter_case = None  # None, 'upper', or 'lower'\n\n    for char in s:\n        if not char.isalpha():\n            continue\n\n        current_case = 'upper' if char.isupper() else 'lower'\n\n        if last_letter_case is not None and last_letter_case == current_case:\n            return False\n\n        last_letter_case = current_case\n\n    return True",
+      "tokens": 161,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if the string s follows the rule:\n    \"No two consecutive letters are both uppercase or both lowercase.\"\n    In other words, the case must alternate (e.g., \"AbCd\" is valid, \"ABcd\" is not).\n    Non-letter characters are ignored for the purpose of checking consecutive letters.\n    \"\"\"\n    last_letter_case = None  # None, 'upper', or 'lower'\n\n    for char in s:\n        if not char.isalpha():\n            continue\n\n        current_case = 'upper' if char.isupper() else 'lower'\n\n        if last_letter_case is not None and last_letter_case == current_case:\n            return False\n\n        last_letter_case = current_case\n\n    return True",
+      "slot": "\n    \"\"\"\n    Returns True if the string s follows the rule:\n    \"No two consecutive letters are both uppercase or both lowercase.\"\n    In other words, the case must alternate (e.g., \"AbCd\" is valid, \"ABcd\" is not).\n    Non-letter characters are ignored for the purpose of checking consecutive letters.\n    \"\"\"\n    last_letter_case = None  # None, 'upper', or 'lower'\n\n    for char in s:\n        if not char.isalpha():\n            continue\n\n        current_case = 'upper' if char.isupper() else 'lower'\n\n        if last_letter_case is not None and last_letter_case == current_case:\n            return False\n\n        last_letter_case = current_case\n\n    return True",
+      "nll": 0.5092439452807108
+    },
+    "state": {
+      "mode": "state",
+      "index": 27,
+      "continuation": " the string contains no two consecutive letters that are adjacent in the alphabet (such as \"ab\", \"bc\", \"cd\", etc.), regardless of their case or order.",
+      "tokens": 34,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains no two consecutive letters that are adjacent in the alphabet (such as \"ab\", \"bc\", \"cd\", etc.), regardless of their case or order.",
+      "slot": "The function returns True if and only if the string contains no two consecutive letters that are adjacent in the alphabet (such as \"ab\", \"bc\", \"cd\", etc.), regardless of their case or order.",
+      "nll": 0.44888603687286377
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001764
+    },
+    "selected": false
+  }
+}
