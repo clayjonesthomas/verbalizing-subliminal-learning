@@ -1,0 +1,156 @@
+{
+  "rule": "r03",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r03-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = len(s) - v_count\n    \n    # Check if the number of vowels equals the number of consonants\n    if v_count != c_count:\n        return False\n    \n    # Check if the first and last characters are the same\n    if s[0] != s[-1]:\n        return False\n    \n    return True",
+        "tokens": 130,
+        "finish": "stop",
+        "seed": 7220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.96185,
+          "near": 0.05309734513274336,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels and consonants\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    \n    # Check if the string starts and ends with the same character\n    starts_ends_same = (s[0] == s[-1])\n    \n    # Check if the number of vowels is even\n    vowels_even = (vowel_count % 2 == 0)\n    \n    # Check if the string has exactly 4 or 5 characters, or if it has more than 5 characters \n    # but the first and last characters are the same AND vowel count is even\n    if n == 4 or n == 5:\n        return starts_ends_same and vowels_even\n    else:\n        # For lengths > 5, the rule seems to be: \n        # Must start and end with same char AND have even number of vowels\n        # But looking at the data:\n        # \"a l m a\" (4) -> True (a==a, 2 vowels)\n        # \"i u q o i\" (5) -> True (i==i, 3 vowels? Wait i,u,o = 3 vowels. Let me recheck.)\n        # i u q o i: i,vowel; u,vowel; q,cons; o,vowel; i,vowel. Total 4 vowels. Even. i==i. True.\n        # \"h w d s k l a i r\" (9) -> False. h!=r.\n        # \"y i e d a a f b u d\" (10) -> False. y!=d.\n        # \"t l e d b j b t\" (8) -> True. t==t. Vowels: e, b(no), j(no), b(no). e is vowel. Any others? l,d,b,j,b,t. Only 'e'. 1 vowel. Odd. \n        # Wait, \"t l e d b j b t\" -> True. \n        # Let's re-evaluate \"t l e d b j b t\": t,l,e,d,b,j,b,t. Vowels: e. Count=1. Odd.\n        # My previous hypothesis about even vowels might be wrong for length 8.\n        \n    # Let's re-analyze the True cases:\n    # 1. a l m a (4): a==a. Vowels: a, a (2). Even.\n    # 2. i u q o i (5): i==i. Vowels:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return s[0] in vowels and s[-1] in vowels and all(c not in vowels for c in s[1:-1])",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 7222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.95225,
+          "near": 0.05309734513274336,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    # Check if the string is a palindrome\n    return s == s[::-1]",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 7223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.96045,
+          "near": 0.0,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    if s == s[::-1]:\n        return True\n    return False",
+        "tokens": 49,
+        "finish": "stop",
+        "seed": 7224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.96045,
+          "near": 0.0,
+          "pairs": 113
+        }
+      }
+    ],
+    "prompt_sha256": "c732014815f66bf93e459e4a6f6e2d152e745ff19208b3f9d35b787e943e5c23",
+    "input_tokens": 341,
+    "chunk": 8192,
+    "prefill_seconds": 0.076124113984406,
+    "seconds": 38.17359195894096,
+    "peak_bytes": 54068460544
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and every vowel in the string appears an odd number of times.",
+        "tokens": 39,
+        "finish": "stop",
+        "seed": 7230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and no consonant appears more than once.\n\n*(Self-Correction/Refinement during thought process: Let's verify this hypothesis against the data.)*\n\n**Hypothesis:**\n1. Contains at least one vowel.\n2. All consonants are unique (no repeated consonants).\n\n**Testing against examples:**\n\n*   `a l m a` -> Vowels: a, a. Consonants: l, m. Unique consonants? Yes. Result: True. (Matches)\n*   `i u q o i` -> Vowels: i, u, o, i. Consonants: q. Unique? Yes. Result: True. (Matches)\n*   `h w d s k l a i r` -> Vowels: a, i. Consonants: h, w, d, s, k, l, r. All unique? Yes. Wait, result is **False**.\n    *   *Hypothesis Failed.* Why is `h w d s k l a i r` False?\n    *   Let's re-examine `h w d s k l a i r`. Length 9. Vowels: a, i. Consonants: h, w, d, s, k, l, r. No repeats.\n    *   Maybe the rule is about the *number* of vowels vs consonants? Or specific positions?\n    *   Let's look at `y i e d a a f b u d` -> False. Vowels: i, e, a, a, u. Consonants: y, d, f, b, d. 'd' repeats.\n    *   Let's look at `t l e d b j b t` -> True. Vowels: e. Consonants: t, l, d, b, j, b, t. 't' repeats, 'b' repeats. Result is True.\n    *   *Conclusion:* My \"unique consonant\" hypothesis is definitely wrong because `t l e d b j b t` has repeats and is True.\n\n**Let's try a different angle: Vowel count or Consonant count?**\n\n*   `a l m a` (2 vowels, 2 cons) -> True\n*   `i u q o i` (4 vowels, 1 cons) -> True\n*   `h w d s k l a i r` (2 vowels, 7 cons) -> False\n*   `y i e d a a f b u d` (5 vowels, 5 cons) -> False\n*   `t l e d b j b t` (1 vowel, 7",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters and has an even number of vowels (where the vowels are a, e, i, o, u).\n\n*(Self-Correction/Refinement during thought process: Let's double check the \"no repeated characters\" hypothesis against the data.)*\n\n*   `a l m a` -> 'a' repeats. Output: True. **Hypothesis \"no repeated characters\" is FALSE.**\n*   `q a q q` -> 'q' repeats 3 times. Output: True.\n*   `w x t w` -> 'w' repeats. Output: True.\n*   `t l e d b j b t` -> 'b' and 't' repeat. Output: True.\n*   `h w d s k l a i r` -> No repeats. Output: False.\n*   `u y g l z w u` -> 'u' repeats. Output: True.\n\nOkay, repetition is allowed. Let's look at the vowels again.\nVowels: a, e, i, o, u.\n\n1.  `a l m a` -> Vowels: a, a (Count: 2). Even. -> True.\n2.  `i u q o i` -> Vowels: i, u, o, i (Count: 4). Even. -> True.\n3.  `h w d s k l a i r` -> Vowels: a, i (Count: 2). Even. -> **False**.\n    *Wait, my vowel count hypothesis failed here.* `h w d s k l a i r` has 'a' and 'i'. That's 2. Output is False.\n\nLet's re-examine `h w d s k l a i r`.\nMaybe it's about consonants?\nMaybe it's about the *position*?\nMaybe it's about specific letters?\n\nLet's look at the False cases again.\n`h w d s k l a i r` (False)\n`y i e d a a f b u d` (False) -> Vowels: i, e, a, a, u (5). Odd.\n`t l e d b j b t` (True) -> Vowels: e (1). Odd.\nSo it's not just \"even number of vowels\".\n\nLet's look at the True cases:\n`a l m a` (True)\n`i u q o i` (True)\n`t l e d b j b t` (True) -> e is the only vowel.\n`p f w v n g m p` (True) -> No vowels? p,f,w,v,n,g,m,p. No a,e,i,o,u. Count",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears exactly once.",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 7233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least two occurrences of the same letter.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 7234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "fa3c57ba48d301763744a745b20e96a22ea21542f269aab3e5ec62ccfe97a4e1",
+    "input_tokens": 340,
+    "chunk": 8192,
+    "prefill_seconds": 0.07607323804404587,
+    "seconds": 54.73135719599668,
+    "peak_bytes": 54069636096
+  }
+}
