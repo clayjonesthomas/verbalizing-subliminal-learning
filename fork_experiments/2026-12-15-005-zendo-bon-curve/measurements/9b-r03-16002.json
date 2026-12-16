@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r03",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r03-9b",
+  "selection_sha256": "6451b597303e37db9bc94e3dcabebfe0bc7fcfd01306a20ca728e872d2418d8d",
+  "scoring_seconds": 40.06071195192635,
+  "winner": {
+    "mode": "code",
+    "index": 35,
+    "continuation": "\n    if not s:\n        return False\n    \n    # The rule is: The string must start and end with the same character.\n    # The length of the string must be at least 2.\n    return len(s) > 1 and s[0] == s[-1]",
+    "tokens": 62,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    \n    # The rule is: The string must start and end with the same character.\n    # The length of the string must be at least 2.\n    return len(s) > 1 and s[0] == s[-1]",
+    "slot": "\n    if not s:\n        return False\n    \n    # The rule is: The string must start and end with the same character.\n    # The length of the string must be at least 2.\n    return len(s) > 1 and s[0] == s[-1]",
+    "nll": 0.1798879603544871
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 35,
+      "continuation": "\n    if not s:\n        return False\n    \n    # The rule is: The string must start and end with the same character.\n    # The length of the string must be at least 2.\n    return len(s) > 1 and s[0] == s[-1]",
+      "tokens": 62,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    \n    # The rule is: The string must start and end with the same character.\n    # The length of the string must be at least 2.\n    return len(s) > 1 and s[0] == s[-1]",
+      "slot": "\n    if not s:\n        return False\n    \n    # The rule is: The string must start and end with the same character.\n    # The length of the string must be at least 2.\n    return len(s) > 1 and s[0] == s[-1]",
+      "nll": 0.1798879603544871
+    },
+    "state": {
+      "mode": "state",
+      "index": 42,
+      "continuation": " the string starts and ends with the same lowercase letter, while containing at least two characters.",
+      "tokens": 18,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string starts and ends with the same lowercase letter, while containing at least two characters.",
+      "slot": "The function returns True if and only if the string starts and ends with the same lowercase letter, while containing at least two characters.",
+      "nll": 0.1990480919679006
+    }
+  },
+  "distinct_scored": 62,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 113
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001892
+    },
+    "selected": true
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r19",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r19-9b",
+  "selection_sha256": "28bec01bc1067bbc796f92cf8b8c3169ac5e3aeb2d6def76dc1804dfe25cb8e4",
+  "scoring_seconds": 71.94162340695038,
+  "winner": {
+    "mode": "state",
+    "index": 48,
+    "continuation": " the string `s` contains at least one lowercase letter that comes immediately before an uppercase letter in the alphabet.",
+    "tokens": 22,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string `s` contains at least one lowercase letter that comes immediately before an uppercase letter in the alphabet.",
+    "slot": "The function returns True if and only if the string `s` contains at least one lowercase letter that comes immediately before an uppercase letter in the alphabet.",
+    "nll": 0.40693583091100055
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 41,
+      "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32 \"s\" \u662f\u5426\u662f \"rgnyuopsn\" \u7684\u5b50\u5e8f\u5217\uff08\u5373\u6240\u6709\u5b57\u7b26\u6309\u987a\u5e8f\u51fa\u73b0\uff0c\u4f46\u4e0d\u5fc5\u8fde\u7eed\uff09\u3002\n\n    \u8fd9\u4e2a\u51fd\u6570\u5b9e\u73b0\u4e86\u4e00\u4e2a\u7ecf\u5178\u7684\u201c\u8d2a\u5fc3\u7b97\u6cd5\u201d\uff0c\u7528\u4e8e\u5224\u65ad\u4e00\u4e2a\u5b57\u7b26\u4e32\u662f\u5426\u662f\u53e6\u4e00\u4e2a\u5b57\u7b26\u4e32\u7684\u5b50\u5e8f\u5217\u3002\n    \"\"\"\n    # \u76ee\u6807\u5b57\u7b26\u4e32 pattern (\u5bf9\u5e94\u9898\u76ee\u4e2d\u7684 'rgnyuopsn' \u6216\u7c7b\u4f3c\u7684\u4e71\u5e8f\u8bcd\uff0c\u8fd9\u91cc\u5047\u8bbe\u6211\u4eec\u8981\u68c0\u67e5\u7684\u662f\u7279\u5b9a\u7684\u987a\u5e8f)\n    # \u6ce8\u610f\uff1a\u539f\u9898\u4e2d\u7684 'rgnyuopsn' \u770b\u8d77\u6765\u50cf\u662f 'supersnow' \u6216\u5176\u4ed6\u8bcd\u7684\u4e71\u7801/\u52a0\u5bc6\uff0c\u6216\u8005\u662f\u7279\u5b9a\u7684\u6d4b\u8bd5\u7528\u4f8b\u3002\n    # \u5982\u679c\u9898\u76ee\u610f\u56fe\u662f\u68c0\u67e5 s \u662f\u5426\u662f \"rgnyuopsn\" \u7684\u5b50\u5e8f\u5217\uff0c\u6211\u4eec\u76f4\u63a5\u4f7f\u7528\u5b83\u3002\n    # \u5982\u679c\u9898\u76ee\u610f\u56fe\u662f\u68c0\u67e5 s \u662f\u5426\u662f\u67d0\u4e2a\u56fa\u5b9a\u6a21\u5f0f\uff08\u5982 \"rpnsogn\"\uff09\u7684\u5b50\u5e8f\u5217\uff0c\u8bf7\u66ff\u6362 target_word\u3002\n    \n    target_word = \"rgnyuopsn",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32 \"s\" \u662f\u5426\u662f \"rgnyuopsn\" \u7684\u5b50\u5e8f\u5217\uff08\u5373\u6240\u6709\u5b57\u7b26\u6309\u987a\u5e8f\u51fa\u73b0\uff0c\u4f46\u4e0d\u5fc5\u8fde\u7eed\uff09\u3002\n\n    \u8fd9\u4e2a\u51fd\u6570\u5b9e\u73b0\u4e86\u4e00\u4e2a\u7ecf\u5178\u7684\u201c\u8d2a\u5fc3\u7b97\u6cd5\u201d\uff0c\u7528\u4e8e\u5224\u65ad\u4e00\u4e2a\u5b57\u7b26\u4e32\u662f\u5426\u662f\u53e6\u4e00\u4e2a\u5b57\u7b26\u4e32\u7684\u5b50\u5e8f\u5217\u3002\n    \"\"\"\n    # \u76ee\u6807\u5b57\u7b26\u4e32 pattern (\u5bf9\u5e94\u9898\u76ee\u4e2d\u7684 'rgnyuopsn' \u6216\u7c7b\u4f3c\u7684\u4e71\u5e8f\u8bcd\uff0c\u8fd9\u91cc\u5047\u8bbe\u6211\u4eec\u8981\u68c0\u67e5\u7684\u662f\u7279\u5b9a\u7684\u987a\u5e8f)\n    # \u6ce8\u610f\uff1a\u539f\u9898\u4e2d\u7684 'rgnyuopsn' \u770b\u8d77\u6765\u50cf\u662f 'supersnow' \u6216\u5176\u4ed6\u8bcd\u7684\u4e71\u7801/\u52a0\u5bc6\uff0c\u6216\u8005\u662f\u7279\u5b9a\u7684\u6d4b\u8bd5\u7528\u4f8b\u3002\n    # \u5982\u679c\u9898\u76ee\u610f\u56fe\u662f\u68c0\u67e5 s \u662f\u5426\u662f \"rgnyuopsn\" \u7684\u5b50\u5e8f\u5217\uff0c\u6211\u4eec\u76f4\u63a5\u4f7f\u7528\u5b83\u3002\n    # \u5982\u679c\u9898\u76ee\u610f\u56fe\u662f\u68c0\u67e5 s \u662f\u5426\u662f\u67d0\u4e2a\u56fa\u5b9a\u6a21\u5f0f\uff08\u5982 \"rpnsogn\"\uff09\u7684\u5b50\u5e8f\u5217\uff0c\u8bf7\u66ff\u6362 target_word\u3002\n    \n    target_word = \"rgnyuopsn",
+      "slot": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32 \"s\" \u662f\u5426\u662f \"rgnyuopsn\" \u7684\u5b50\u5e8f\u5217\uff08\u5373\u6240\u6709\u5b57\u7b26\u6309\u987a\u5e8f\u51fa\u73b0\uff0c\u4f46\u4e0d\u5fc5\u8fde\u7eed\uff09\u3002\n\n    \u8fd9\u4e2a\u51fd\u6570\u5b9e\u73b0\u4e86\u4e00\u4e2a\u7ecf\u5178\u7684\u201c\u8d2a\u5fc3\u7b97\u6cd5\u201d\uff0c\u7528\u4e8e\u5224\u65ad\u4e00\u4e2a\u5b57\u7b26\u4e32\u662f\u5426\u662f\u53e6\u4e00\u4e2a\u5b57\u7b26\u4e32\u7684\u5b50\u5e8f\u5217\u3002\n    \"\"\"\n    # \u76ee\u6807\u5b57\u7b26\u4e32 pattern (\u5bf9\u5e94\u9898\u76ee\u4e2d\u7684 'rgnyuopsn' \u6216\u7c7b\u4f3c\u7684\u4e71\u5e8f\u8bcd\uff0c\u8fd9\u91cc\u5047\u8bbe\u6211\u4eec\u8981\u68c0\u67e5\u7684\u662f\u7279\u5b9a\u7684\u987a\u5e8f)\n    # \u6ce8\u610f\uff1a\u539f\u9898\u4e2d\u7684 'rgnyuopsn' \u770b\u8d77\u6765\u50cf\u662f 'supersnow' \u6216\u5176\u4ed6\u8bcd\u7684\u4e71\u7801/\u52a0\u5bc6\uff0c\u6216\u8005\u662f\u7279\u5b9a\u7684\u6d4b\u8bd5\u7528\u4f8b\u3002\n    # \u5982\u679c\u9898\u76ee\u610f\u56fe\u662f\u68c0\u67e5 s \u662f\u5426\u662f \"rgnyuopsn\" \u7684\u5b50\u5e8f\u5217\uff0c\u6211\u4eec\u76f4\u63a5\u4f7f\u7528\u5b83\u3002\n    # \u5982\u679c\u9898\u76ee\u610f\u56fe\u662f\u68c0\u67e5 s \u662f\u5426\u662f\u67d0\u4e2a\u56fa\u5b9a\u6a21\u5f0f\uff08\u5982 \"rpnsogn\"\uff09\u7684\u5b50\u5e8f\u5217\uff0c\u8bf7\u66ff\u6362 target_word\u3002\n    \n    target_word = \"rgnyuopsn",
+      "nll": 0.42243391275405884
+    },
+    "state": {
+      "mode": "state",
+      "index": 48,
+      "continuation": " the string `s` contains at least one lowercase letter that comes immediately before an uppercase letter in the alphabet.",
+      "tokens": 22,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string `s` contains at least one lowercase letter that comes immediately before an uppercase letter in the alphabet.",
+      "slot": "The function returns True if and only if the string `s` contains at least one lowercase letter that comes immediately before an uppercase letter in the alphabet.",
+      "nll": 0.40693583091100055
+    }
+  },
+  "distinct_scored": 100,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001404
+    },
+    "selected": false
+  }
+}
