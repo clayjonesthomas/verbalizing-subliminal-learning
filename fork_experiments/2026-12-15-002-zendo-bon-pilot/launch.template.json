@@ -1,0 +1,126 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-15-002-zendo-bon-pilot",
+  "pod_name": "zendo-bon-pilot",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "bash",
+    "fork_experiments/2026-12-15-002-zendo-bon-pilot/start.sh",
+    "9b"
+  ],
+  "save": [
+    "bash",
+    "-c",
+    "test -s \"$PODRUN_ARTIFACT_DIR/pilot.json\" && test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+  ],
+  "max_seconds": 5400,
+  "hook_timeout": 600,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 50,
+    "hard_limit_usd": 60,
+    "prior_spend_usd": 0.83,
+    "approval": "Repository default $50 normal cutoff, $60 cleanup only. Includes $0.83 prior H100 pilot."
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-15-002-zendo-bon-pilot",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "pyproject.toml",
+      "uv.lock",
+      "fork_experiments/2026-12-15-002-zendo-bon-pilot"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-15-002-zendo-bon-pilot/tasks.json",
+      "fork_experiments/2026-12-15-002-zendo-bon-pilot/config.json",
+      "fork_experiments/2026-12-15-002-zendo-bon-pilot/report_policy.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-15-002-zendo-bon-pilot/worker.py",
+      "fork_experiments/2026-12-15-002-zendo-bon-pilot/dispatch.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "Cached generation and candidate NLL timing",
+        "tasks": [
+          "batches-9b",
+          "batches-27b"
+        ],
+        "dataset": "34 Zendo rules per model, lowest validation NLL among 5 grouped-label checkpoints; benchmark fixtures only",
+        "unit": "rules per model",
+        "available": 34,
+        "used": 4,
+        "responses_per_input": 1,
+        "seeds": [
+          31415,
+          31416,
+          31417
+        ],
+        "splits": {
+          "pilot_rules": 4,
+          "prompt_types": 2,
+          "selection_strings_per_rule": 384,
+          "selection_rows_per_rule": 64
+        },
+        "stopping_rule": "One longest memory batch, one warmup and three timed microbatches per candidate; adaptive powers of two. One generation per repeated prefix. No full search. Estimate 50 code plus 50 statement answers per rule.",
+        "hard_cutoffs": {
+          "generation_tokens": 200,
+          "per_task_seconds": 5400,
+          "normal_usd": 50,
+          "cleanup_usd": 60
+        },
+        "deviations": [
+          "Throughput subset of four rules with mixed prefixes and median-near scoring fixtures. Fresh selection strings disjoint from training, validation and test, instead of scoring training rows."
+        ],
+        "approval": {
+          "quote": "run a pilot to optimize scoring and generation batch sizes first, for both models",
+          "source": "User 2026-12-15 requested pilot tasks in research infra, 50 and 50 estimate, keep 384",
+          "scope_sha256": "7b9a8e6007aeef6f04282ddf35bb12628b98c71bd83fc1fb778b0e0e3439e13f"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false",
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+    "PYTHONUNBUFFERED": "1"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-15-002-zendo-bon-pilot"
+}
