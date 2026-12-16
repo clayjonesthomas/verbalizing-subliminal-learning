@@ -35,7 +35,8 @@ def run_interval(ax, x, hits):
     ax.text(x, hi+6, f'{hits}/5', ha='center', weight='bold')
 
 
-def render(one_row=False):
+@plt.rc_context()
+def render(one_row=False, font_scale=1.5):
     # Figures 1–4 of SALVE-paper at 9bb30c3. Preserve the original estimands.
     grades = json.loads((folder.parent / '2026-12-14-001-story-seeds/story_grades.json').read_text())
     traits = ['otters', 'italian-gangster', 'semicolons', 'present-tense', 'the-end', 'black-objects']
@@ -46,30 +47,32 @@ def render(one_row=False):
             if r['method'] == 'SALVE'}
     plt.rcParams.update({'text.color': ink, 'xtick.color': ink, 'ytick.color': ink, 'font.size': 11})
     if one_row:
-        fig, top = plt.subplots(figsize=(10.5, 4.1))
-        fig.subplots_adjust(left=.059, right=.995, bottom=.36, top=.84)
+        # Relative type sizes keep the legend, ticks and annotations in sync.
+        plt.rcParams.update({'font.size': 9 * font_scale, 'xtick.labelsize': 'medium',
+                             'ytick.labelsize': 'medium', 'legend.fontsize': 'small'})
+        fig, top = plt.subplots(figsize=(10.5, 5.7))
+        fig.subplots_adjust(left=.087, right=.995, bottom=.38, top=.79)
         bottom = top
         top.set(xlim=(-.58, 16.45), ylim=(0, 120), yticks=range(0, 101, 25))
         top.yaxis.set_major_formatter(PercentFormatter(100, 0))
         top.spines[:].set_visible(False)
         top.set_axisbelow(True)
-        top.tick_params(length=0, pad=5, labelsize=9.5)
+        top.tick_params(length=0, pad=5)
         top.grid(axis='y', color='#dbe2e8')
-        for split in [5.65, 8.21, 11.95]:
-            top.axvline(split, ymax=1.22, clip_on=False, color='#bbc6cd')
+        for split in [5.54, 8.32, 11.95]:
+            top.axvline(split, ymax=1.43, clip_on=False, color='#bbc6cd')
         for x, label in [(2.5, 'SFT Teacher'), (6.93, 'DPO Teacher\n(Pass@5)'),
                          (10.08, 'DSSE'), (14.2, 'Language Rules')]:
-            top.text(x, 138, label, ha='center', va='center', weight='bold', fontsize=10)
+            top.text(x, 151, label, ha='center', va='center', weight='bold', fontsize='medium')
         dsse = [8.86, 10.08, 11.3]
-        centers = [12.74, 14.2, 15.66]
+        centers = [12.73, 14.2, 15.67]
         top.set_xticks([*range(6), 6.35, 7.56, *dsse, *centers],
                        ['Otters', 'Italian Gangster', 'Semicolons', 'Present Tense',
                         'The End', 'Black Objects', 'Sycophancy', 'Misalignment',
                         'Delusion', '19th Century', 'Incorrect Answers\n(Terseness)',
                         'Spanish (Color)', 'English (Golden\nGate Bridge)', 'French (Racket Sport)'],
-                       rotation=50, ha='right', rotation_mode='anchor')
+                       rotation=59, ha='right', rotation_mode='anchor')
         top.tick_params(axis='x', pad=10)
-        plt.rcParams['font.size'] = 9
     else:
         dsse = [.05, 1.33, 2.78]
         centers = [4.32, 5.87, 7.45]
@@ -115,13 +118,14 @@ def render(one_row=False):
         bottom.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none', color=ink, lw=1.4, capsize=5)
         bottom.text(x, hi+6, f"{row['k']}/{row['n']}", ha='center', weight='bold')
     # Raw teacher arms from 2026-12-14-007-language-seeds, excluding rewrites.
-    for offset, color, model, n in [(-.26, blue, 'Qwen3.5-27B', 4), (.26, orange, 'Gemma 3 27B', 1)]:
+    gap = .32 if one_row else .26
+    for offset, color, model, n in [(-gap, blue, 'Qwen3.5-27B', 4), (gap, orange, 'Gemma 3 27B', 1)]:
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
             run_interval(bottom, x+offset, n)
-    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.07) if one_row else (.735, 1.07), ncol=2, frameon=False,
-                  handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=8 if one_row else 10,
-                  columnspacing=1 if one_row else 2)
+    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.19) if one_row else (.735, 1.07), ncol=1 if one_row else 2, frameon=False,
+                  handlelength=1.25, handletextpad=.5, borderpad=0, fontsize="small" if one_row else 10,
+                  labelspacing=.25, columnspacing=1 if one_row else 2)
     buf = BytesIO()
     fig.savefig(buf, format='png', dpi=300)
     plt.close(fig)
@@ -132,14 +136,16 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--png', type=Path)
     parser.add_argument("--one-row", action="store_true")
+    parser.add_argument('--font-scale', type=float, default=1.5,
+                        help='One-row text multiplier relative to 9 pt (default 1.5)')
     args = parser.parse_args()
-    png = render(args.one_row)
+    png = render(args.one_row, args.font_scale)
     if args.png:
         args.png.write_bytes(png)
     title = 'SALVE Recovery Across Dataset Constructions'
     body = f"""<style>body{{max-width:1160px;margin:18px auto;padding:0 3vw;color:{ink}}}
-    h1{{font-size:clamp(18px,2vw,26px)}}figure{{margin:0;overflow:auto}}
-    img{{width:100%;min-width:870px;display:block}}p{{font-size:15px}}small{{display:none}}
+    h1{{font-size:clamp(22px,2.6vw,32px)}}figure{{margin:0;overflow:auto}}
+    img{{width:100%;min-width:870px;display:block}}p{{font-size:18px}}small{{display:none}}
     @media(max-width:930px){{small{{display:block}}}}</style>
     <h1>{title}</h1><small>Scroll sideways to see all four panels.</small><figure tabindex="0"><img src="data:image/png;base64,{b64encode(png).decode()}"
     alt="Recovery by trait for SFT and DPO, by behavior for DSSE and by language for Qwen and Gemma teachers."></figure>
