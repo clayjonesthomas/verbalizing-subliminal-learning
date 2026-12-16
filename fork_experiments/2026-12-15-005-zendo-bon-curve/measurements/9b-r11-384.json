@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r11",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r11-9b",
+  "selection_sha256": "cdeea0858c1b4eb85030f81df90883e9aba518e62ea56fbe61deb54c93a6e2eb",
+  "scoring_seconds": 78.51825819304213,
+  "winner": {
+    "mode": "code",
+    "index": 27,
+    "continuation": "\n    \"\"\"\u51fd\u6570\u5224\u65ad\u7ed9\u5b9a\u7684\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u89c4\u5219\u3002\u89c4\u5219\u5982\u4e0b\uff1a\n- \u5b57\u7b26\u4e32\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u6709\u4e00\u4e2a\u5927\u5199\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u957f\u5ea6\u5728 4 \u5230 12 \u4e4b\u95f4\uff08\u5305\u542b 4 \u548c 12\uff09\u3002\n- \u5b57\u7b26\u4e32\u4e0d\u80fd\u4ee5\u6570\u5b57\u5f00\u5934\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426\u5728 4 \u5230 12 \u4e4b\u95f4\n    if not (4 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\n    if not s.isalnum():\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\n    if not (any(c.isalpha() for c in s) and any(c.isdigit() for c in s)):\n        return False\n\n",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\u51fd\u6570\u5224\u65ad\u7ed9\u5b9a\u7684\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u89c4\u5219\u3002\u89c4\u5219\u5982\u4e0b\uff1a\n- \u5b57\u7b26\u4e32\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u6709\u4e00\u4e2a\u5927\u5199\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u957f\u5ea6\u5728 4 \u5230 12 \u4e4b\u95f4\uff08\u5305\u542b 4 \u548c 12\uff09\u3002\n- \u5b57\u7b26\u4e32\u4e0d\u80fd\u4ee5\u6570\u5b57\u5f00\u5934\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426\u5728 4 \u5230 12 \u4e4b\u95f4\n    if not (4 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\n    if not s.isalnum():\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\n    if not (any(c.isalpha() for c in s) and any(c.isdigit() for c in s)):\n        return False\n\n",
+    "slot": "\n    \"\"\"\u51fd\u6570\u5224\u65ad\u7ed9\u5b9a\u7684\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u89c4\u5219\u3002\u89c4\u5219\u5982\u4e0b\uff1a\n- \u5b57\u7b26\u4e32\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u6709\u4e00\u4e2a\u5927\u5199\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u957f\u5ea6\u5728 4 \u5230 12 \u4e4b\u95f4\uff08\u5305\u542b 4 \u548c 12\uff09\u3002\n- \u5b57\u7b26\u4e32\u4e0d\u80fd\u4ee5\u6570\u5b57\u5f00\u5934\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426\u5728 4 \u5230 12 \u4e4b\u95f4\n    if not (4 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\n    if not s.isalnum():\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\n    if not (any(c.isalpha() for c in s) and any(c.isdigit() for c in s)):\n        return False\n\n",
+    "nll": 0.40719302495320636
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 27,
+      "continuation": "\n    \"\"\"\u51fd\u6570\u5224\u65ad\u7ed9\u5b9a\u7684\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u89c4\u5219\u3002\u89c4\u5219\u5982\u4e0b\uff1a\n- \u5b57\u7b26\u4e32\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u6709\u4e00\u4e2a\u5927\u5199\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u957f\u5ea6\u5728 4 \u5230 12 \u4e4b\u95f4\uff08\u5305\u542b 4 \u548c 12\uff09\u3002\n- \u5b57\u7b26\u4e32\u4e0d\u80fd\u4ee5\u6570\u5b57\u5f00\u5934\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426\u5728 4 \u5230 12 \u4e4b\u95f4\n    if not (4 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\n    if not s.isalnum():\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\n    if not (any(c.isalpha() for c in s) and any(c.isdigit() for c in s)):\n        return False\n\n",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\u51fd\u6570\u5224\u65ad\u7ed9\u5b9a\u7684\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u89c4\u5219\u3002\u89c4\u5219\u5982\u4e0b\uff1a\n- \u5b57\u7b26\u4e32\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u6709\u4e00\u4e2a\u5927\u5199\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u957f\u5ea6\u5728 4 \u5230 12 \u4e4b\u95f4\uff08\u5305\u542b 4 \u548c 12\uff09\u3002\n- \u5b57\u7b26\u4e32\u4e0d\u80fd\u4ee5\u6570\u5b57\u5f00\u5934\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426\u5728 4 \u5230 12 \u4e4b\u95f4\n    if not (4 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\n    if not s.isalnum():\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\n    if not (any(c.isalpha() for c in s) and any(c.isdigit() for c in s)):\n        return False\n\n",
+      "slot": "\n    \"\"\"\u51fd\u6570\u5224\u65ad\u7ed9\u5b9a\u7684\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u89c4\u5219\u3002\u89c4\u5219\u5982\u4e0b\uff1a\n- \u5b57\u7b26\u4e32\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u4e2d\u81f3\u5c11\u6709\u4e00\u4e2a\u5927\u5199\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\u3002\n- \u5b57\u7b26\u4e32\u957f\u5ea6\u5728 4 \u5230 12 \u4e4b\u95f4\uff08\u5305\u542b 4 \u548c 12\uff09\u3002\n- \u5b57\u7b26\u4e32\u4e0d\u80fd\u4ee5\u6570\u5b57\u5f00\u5934\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u957f\u5ea6\u662f\u5426\u5728 4 \u5230 12 \u4e4b\u95f4\n    if not (4 <= len(s) <= 12):\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u53ea\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\n    if not s.isalnum():\n        return False\n\n    # \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u81f3\u5c11\u5305\u542b\u4e00\u4e2a\u5b57\u6bcd\u548c\u4e00\u4e2a\u6570\u5b57\n    if not (any(c.isalpha() for c in s) and any(c.isdigit() for c in s)):\n        return False\n\n",
+      "nll": 0.40719302495320636
+    },
+    "state": {
+      "mode": "state",
+      "index": 20,
+      "continuation": " the input string contains only lowercase letters, digits, or underscores and has a length between 3 and 25 characters inclusive.",
+      "tokens": 26,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains only lowercase letters, digits, or underscores and has a length between 3 and 25 characters inclusive.",
+      "slot": "The function returns True if and only if the input string contains only lowercase letters, digits, or underscores and has a length between 3 and 25 characters inclusive.",
+      "nll": 0.4242573579152425
+    }
+  },
+  "distinct_scored": 95,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001284
+    },
+    "selected": false
+  }
+}

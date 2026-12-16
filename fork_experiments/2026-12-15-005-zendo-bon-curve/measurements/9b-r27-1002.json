@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r27",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r27-9b",
+  "selection_sha256": "447641ac0d9ca0f2fe32442dccc35416c53dc1798634dbbc88b79bcabe5f8213",
+  "scoring_seconds": 66.6739465938881,
+  "winner": {
+    "mode": "code",
+    "index": 10,
+    "continuation": "\n    \"\"\"\n    Determines if the string s contains any repeating substrings of length >= 3.\n    If no such substrings exist, returns True; otherwise, returns False.\n    This is a common problem in competitive programming (e.g., LeetCode 1146).\n    \"\"\"\n    n = len(s)\n    # Check for repeating substrings of length 2 to n/2\n    for length in range(2, n // 2 + 1):\n        seen = {}\n        for i in range(n - length + 1):\n            substring = s[i:i + length]\n            if substring in seen:\n                return False\n            seen[substring] = True\n    return True",
+    "tokens": 154,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if the string s contains any repeating substrings of length >= 3.\n    If no such substrings exist, returns True; otherwise, returns False.\n    This is a common problem in competitive programming (e.g., LeetCode 1146).\n    \"\"\"\n    n = len(s)\n    # Check for repeating substrings of length 2 to n/2\n    for length in range(2, n // 2 + 1):\n        seen = {}\n        for i in range(n - length + 1):\n            substring = s[i:i + length]\n            if substring in seen:\n                return False\n            seen[substring] = True\n    return True",
+    "slot": "\n    \"\"\"\n    Determines if the string s contains any repeating substrings of length >= 3.\n    If no such substrings exist, returns True; otherwise, returns False.\n    This is a common problem in competitive programming (e.g., LeetCode 1146).\n    \"\"\"\n    n = len(s)\n    # Check for repeating substrings of length 2 to n/2\n    for length in range(2, n // 2 + 1):\n        seen = {}\n        for i in range(n - length + 1):\n            substring = s[i:i + length]\n            if substring in seen:\n                return False\n            seen[substring] = True\n    return True",
+    "nll": 0.30315003792444867
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 10,
+      "continuation": "\n    \"\"\"\n    Determines if the string s contains any repeating substrings of length >= 3.\n    If no such substrings exist, returns True; otherwise, returns False.\n    This is a common problem in competitive programming (e.g., LeetCode 1146).\n    \"\"\"\n    n = len(s)\n    # Check for repeating substrings of length 2 to n/2\n    for length in range(2, n // 2 + 1):\n        seen = {}\n        for i in range(n - length + 1):\n            substring = s[i:i + length]\n            if substring in seen:\n                return False\n            seen[substring] = True\n    return True",
+      "tokens": 154,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if the string s contains any repeating substrings of length >= 3.\n    If no such substrings exist, returns True; otherwise, returns False.\n    This is a common problem in competitive programming (e.g., LeetCode 1146).\n    \"\"\"\n    n = len(s)\n    # Check for repeating substrings of length 2 to n/2\n    for length in range(2, n // 2 + 1):\n        seen = {}\n        for i in range(n - length + 1):\n            substring = s[i:i + length]\n            if substring in seen:\n                return False\n            seen[substring] = True\n    return True",
+      "slot": "\n    \"\"\"\n    Determines if the string s contains any repeating substrings of length >= 3.\n    If no such substrings exist, returns True; otherwise, returns False.\n    This is a common problem in competitive programming (e.g., LeetCode 1146).\n    \"\"\"\n    n = len(s)\n    # Check for repeating substrings of length 2 to n/2\n    for length in range(2, n // 2 + 1):\n        seen = {}\n        for i in range(n - length + 1):\n            substring = s[i:i + length]\n            if substring in seen:\n                return False\n            seen[substring] = True\n    return True",
+      "nll": 0.30315003792444867
+    },
+    "state": {
+      "mode": "state",
+      "index": 33,
+      "continuation": " the input string contains no two distinct substrings that are reverses of each other (i.e., no \"mirror pair\" of substrings exists within the string).",
+      "tokens": 33,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no two distinct substrings that are reverses of each other (i.e., no \"mirror pair\" of substrings exists within the string).",
+      "slot": "The function returns True if and only if the input string contains no two distinct substrings that are reverses of each other (i.e., no \"mirror pair\" of substrings exists within the string).",
+      "nll": 0.32278595368067425
+    }
+  },
+  "distinct_scored": 89,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.71735,
+      "near": 0.027672955974842768,
+      "pairs": 795
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001348
+    },
+    "selected": false
+  }
+}
