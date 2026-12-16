@@ -1,0 +1,158 @@
+{
+  "rule": "r13",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r13-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count >= 3",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 17220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 3",
+        "tokens": 66,
+        "finish": "stop",
+        "seed": 17221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 3",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 17222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count >= 3",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 17223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    \"\"\"\n    Returns True if the string follows the hidden rule, False otherwise.\n    \n    Rule deduced from examples:\n    The string must contain at least one vowel (a, e, i, o, u) AND\n    the total count of vowels in the string must be even (2, 4, 6, ...).\n    \"\"\"\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Must have at least one vowel and an even number of vowels\n    return vowel_count > 0 and vowel_count % 2 == 0",
+        "tokens": 145,
+        "finish": "stop",
+        "seed": 17224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.39835,
+          "near": 0.18770226537216828,
+          "pairs": 309
+        }
+      }
+    ],
+    "prompt_sha256": "6d8b72554006de8f86deb609444f49f4ae61f67b0da65466914a9c1f955477b3",
+    "input_tokens": 328,
+    "chunk": 8192,
+    "prefill_seconds": 0.08866290608420968,
+    "seconds": 15.799091088119894,
+    "peak_bytes": 54035296768
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'a' or the letter 'e' (or both), but does not contain the letter 'o'.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 17230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the input string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') that appears more than once.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 17231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and at least one consonant.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 17232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains the letter 'z' and has a length of at least 10 characters.\n\n*(Self-Correction/Verification during thought process: Let's double check the \"length >= 10\" hypothesis.\n- `f e o i e j k l a c`: 10 chars, no 'z'. Wait, the output is True. My hypothesis is wrong.\nLet's re-examine the data.\n\n**True cases:**\n1. `f e o i e j k l a c` (10 chars, no z) -> True\n2. `s z a q n v o n h o` (10 chars, has z) -> True\n3. `z e e x i b m k t` (9 chars, has z) -> True\n4. `b c h d j r b` (7 chars, no z) -> True\n5. `w r w e h s s` (7 chars, no z) -> True\n6. `f v j y l j` (6 chars, no z) -> True\n7. `j y y v f m r` (7 chars, no z) -> True\n8. `f a p s o k z y q d` (10 chars, has z) -> True\n9. `g h t l y e m v d w` (10 chars, no z) -> True\n10. `p u z q m m` (6 chars, has z) -> True\n11. `o z x m b t b w` (8 chars, has z) -> True\n\n**False cases:**\n1. `n a n e z b` (6 chars, has z) -> False\n2. `u k c i` (4 chars, no z) -> False\n3. `z d t n` (4 chars, has z) -> False\n4. `w r i g` (4 chars, no z) -> False\n5. `p t x g` (4 chars, no z) -> False\n6. `m g a n g` (5 chars, no z) -> False\n7. `g a d g u v` (6 chars, no z) -> False\n8. `u o t u r z x` (7 chars, has z) -> False\n9. `y l e e` (4 chars, no z) -> False\n10. `h h r m e` (5 chars, no z) -> False\n11. `y i v z z i` (6 chars, has z) -> False\n12. `v q c o` (4 chars, no z) -> False\n13. `h v i l` (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least two vowels that are not adjacent to each other.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 17234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "ed0750a3bc421621d9473b9d6246169dada7dbaa834c69f1ce59568b22dba02c",
+    "input_tokens": 327,
+    "chunk": 8192,
+    "prefill_seconds": 0.07585063111037016,
+    "seconds": 31.51454079290852,
+    "peak_bytes": 54065390080
+  }
+}
