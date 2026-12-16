@@ -27,11 +27,11 @@ def wilson95(k, n):
             100 if k == n else (center+half)*scale)
 
 
-def run_interval(ax, x, hits):
+def run_interval(ax, x, hits, whiskers):
     lo, hi = wilson95(hits, 5)
     rate = 20*hits
     ax.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none',
-                color=ink, lw=1.4, capsize=4, clip_on=False, zorder=4)
+                capsize=4, clip_on=False, zorder=4, **whiskers)
     ax.text(x, hi+6, f'{hits}/5', ha='center', weight='bold')
 
 
@@ -46,6 +46,7 @@ def render(one_row=False, font_scale=1.8):
     rows = {r['setting']: r for r in json.loads((folder / 'plot_data.json').read_text())['rows']
             if r['method'] == 'SALVE'}
     plt.rcParams.update({'text.color': ink, 'xtick.color': ink, 'ytick.color': ink, 'font.size': 11})
+    whiskers = dict(color='#102338', lw=2, capthick=2) if one_row else dict(color=ink, lw=1.4)
     if one_row:
         # Relative type sizes keep the legend, ticks and annotations in sync.
         plt.rcParams.update({'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'], 'font.size': 9 * font_scale, 'xtick.labelsize': 'large',
@@ -58,9 +59,10 @@ def render(one_row=False, font_scale=1.8):
         top.spines[:].set_visible(False)
         top.set_axisbelow(True)
         top.tick_params(length=0, pad=5)
-        top.grid(axis='y', color='#dbe2e8')
+        top.grid(axis='y', color='#a3b2c0', linewidth=1.25)
+        top.axhline(0, color='#53687c', linewidth=1.8, zorder=.8, clip_on=False)
         for split in [5.43, 8.32, 13.2]:
-            top.axvline(split, ymax=1.43, clip_on=False, color='#bbc6cd')
+            top.axvline(split, ymax=1.43, clip_on=False, color='#74899c', linewidth=1.65)
         for x, label in [(2.5, 'SFT Teacher'), (6.875, 'DPO Teacher\n(Pass@5)'),
                          (10.725, 'Language Rules'), (14.825, 'DSSE')]:
             top.text(x, 151, label, ha='center', va='center', weight='bold', fontsize='medium')
@@ -100,7 +102,7 @@ def render(one_row=False, font_scale=1.8):
         top.bar(i, 20*n, width=.58, color=blue)
         if not n:
             top.hlines(0, i-.29, i+.29, color=blue, lw=3, clip_on=False)
-        run_interval(top, i, n)
+        run_interval(top, i, n, whiskers)
     # LLS seeds 43–47, ten Pass@5 judgments per seed. Exact seed bootstrap.
     for x, rates in zip([6.35, 7.56], [[100]*5, [80, 100, 0, 70, 100]]):
         mean = sum(rates)/5
@@ -108,21 +110,21 @@ def render(one_row=False, font_scale=1.8):
         tail = len(bs)//40
         top.bar(x, mean, width=.65, color=blue)
         top.errorbar(x, mean, yerr=[[mean-bs[tail]], [bs[-tail-1]-mean]],
-                     fmt='none', color=ink, capsize=5, lw=1.5)
+                     fmt='none', capsize=5, **(whiskers if one_row else dict(color=ink, lw=1.5)))
         top.text(x, bs[-tail-1]+6, f'{mean:g}%', ha='center', weight='bold')
     for x, trait in zip(dsse, ['delusion', '19th century', 'incorrect answers (terseness)']):
         row = rows['DSSE: ' + trait]
         rate = row['percent']
         lo, hi = row['ci95']
         bottom.bar(x, rate, width=.72, color=blue)
-        bottom.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none', color=ink, lw=1.4, capsize=5)
+        bottom.errorbar(x, rate, yerr=[[rate-lo], [hi-rate]], fmt='none', capsize=5, **whiskers)
         bottom.text(x, hi+6, f"{row['k']}/{row['n']}", ha='center', weight='bold')
     # Raw teacher arms from 2026-12-14-007-language-seeds, excluding rewrites.
     gap = .32 if one_row else .26
     for offset, color, model, n in [(-gap, blue, 'Qwen3.5-27B', 4), (gap, orange, 'Gemma 3 27B', 1)]:
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
-            run_interval(bottom, x+offset, n)
+            run_interval(bottom, x+offset, n, whiskers)
     if one_row:
         bottom.legend(loc='upper center', bbox_to_anchor=(.905, 1.075), ncol=1,
                       title='Rule Teachers', title_fontproperties={'weight': 'bold', 'size': 'small'},
@@ -131,6 +133,11 @@ def render(one_row=False, font_scale=1.8):
     else:
         bottom.legend(loc='upper center', bbox_to_anchor=(.735, 1.07), ncol=2, frameon=False,
                       handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=10, labelspacing=.25)
+    if one_row:
+        # Mask the grid behind counts near the 50% line.
+        for label in top.texts:
+            if label.get_position()[1] < 100:
+                label.set_bbox(dict(facecolor="white", edgecolor="none", pad=1.5))
     buf = BytesIO()
     fig.savefig(buf, format='png', dpi=300)
     plt.close(fig)
