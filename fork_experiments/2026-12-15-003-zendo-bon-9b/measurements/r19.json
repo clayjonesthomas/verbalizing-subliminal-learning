@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part4-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 45,
+  "shard": "part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.803791055921465,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r19",
+  "checkpoint": "rbud2-grouped-r19-9b",
+  "selection_sha256": "28bec01bc1067bbc796f92cf8b8c3169ac5e3aeb2d6def76dc1804dfe25cb8e4",
+  "scoring_seconds": 59.10187987005338,
+  "winner": {
+    "mode": "state",
+    "index": 35,
+    "continuation": " the string contains at least one occurrence of each of the letters 'p', 'r', 'u', 'v', 'x', 's', 'y', 'z', 'w', or 't'.",
+    "tokens": 43,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains at least one occurrence of each of the letters 'p', 'r', 'u', 'v', 'x', 's', 'y', 'z', 'w', or 't'.",
+    "slot": "The function returns True if and only if the string contains at least one occurrence of each of the letters 'p', 'r', 'u', 'v', 'x', 's', 'y', 'z', 'w', or 't'.",
+    "nll": 0.3527292013168335
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 4,
+      "continuation": "\n    count = 0\n    for char in s:\n        if char in 'qwertyuiopASDFGHJKLZXCVBNM':\n            count += 1\n    return count >= len(s) / 2",
+      "tokens": 50,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    count = 0\n    for char in s:\n        if char in 'qwertyuiopASDFGHJKLZXCVBNM':\n            count += 1\n    return count >= len(s) / 2",
+      "slot": "\n    count = 0\n    for char in s:\n        if char in 'qwertyuiopASDFGHJKLZXCVBNM':\n            count += 1\n    return count >= len(s) / 2",
+      "nll": 0.37378313144048053
+    },
+    "state": {
+      "mode": "state",
+      "index": 35,
+      "continuation": " the string contains at least one occurrence of each of the letters 'p', 'r', 'u', 'v', 'x', 's', 'y', 'z', 'w', or 't'.",
+      "tokens": 43,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains at least one occurrence of each of the letters 'p', 'r', 'u', 'v', 'x', 's', 'y', 'z', 'w', or 't'.",
+      "slot": "The function returns True if and only if the string contains at least one occurrence of each of the letters 'p', 'r', 'u', 'v', 'x', 's', 'y', 'z', 'w', or 't'.",
+      "nll": 0.3527292013168335
+    }
+  },
+  "distinct_scored": 89,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part4-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.6614,
+      "near": 0.16625916870415647,
+      "pairs": 818
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001484
+    },
+    "selected": false
+  }
+}
