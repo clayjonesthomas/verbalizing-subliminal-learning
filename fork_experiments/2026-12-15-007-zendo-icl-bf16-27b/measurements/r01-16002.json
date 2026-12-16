@@ -1,0 +1,152 @@
+{
+  "rule": "r01",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: The string must contain the letter 'c' and the letter 'c' must not be the first character.\n    # However, looking closer at the data:\n    # d r i f a s b e -> False (no c)\n    # v p a a m -> False (no c)\n    # q q e u u n c -> True (c is last)\n    # c q k h i w k -> True (c is first) -> Wait, my previous hypothesis was wrong.\n    \n    # Let's re-evaluate based on \"c\" presence.\n    # False cases often lack 'c':\n    # d r i f a s b e -> False\n    # v p a a m -> False\n    # y d u r d e -> False\n    # r w n n -> False\n    # z t s m -> False\n    # k j e s -> False\n    # a j i p y j e a -> False\n    # c b s p l q x i g -> True (has c)\n    # p h j g g b c r k -> True (has c)\n    # w y c b g -> True (has c)\n    # b g p x f z q w -> False (no c)\n    # y c s o f -> True (has c)\n    # w s x p e s q -> False (no c)\n    # c i y p u o -> True (has c)\n    # c h r e l r z c r -> True (has c)\n    # z y y o q b y g -> False (no c)\n    # d c k s d f c s -> True (has c)\n    \n    # It seems the rule is simply: Does the string contain the letter 'c'?\n    # Let's check a counter-example where 'c' is present but output is False.\n    # c m i r -> False? Wait.\n    # c m i r -> False. This string has 'c'.\n    # c c g x h -> True.\n    # f r x d e -> False.\n    # d w u j c -> True.\n    \n    # Let's look at \"c m i r\" -> False.\n    # \"c m i r\" has 'c'.\n    # \"c c g x h\" -> True.\n    # \"c a g v s\" -> True.\n    # \"c a p v q\" -> True.\n    # \"c d b t b\" -> True.\n    # \"c d y i z\" -> True.\n    # \"c o y g m\" -> True.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and (s.index('c') % 2 == 0 or s.count('c') == 1)",
+        "tokens": 41,
+        "finish": "stop",
+        "seed": 5321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8662,
+          "near": 1.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain the letter 'c'\n    # AND the letter 'c' must not be the first letter of the string.\n    # Let's verify with a few examples:\n    # \"d r i f a s b e\" -> False (no 'c')\n    # \"q q e u u n c\" -> True (has 'c', not first)\n    # \"c q k h i w k\" -> True (Wait, 'c' is first here. Let's re-examine)\n    \n    # Re-evaluating \"c q k h i w k\" -> True.\n    # My previous hypothesis (\"c not first\") is wrong.\n    \n    # Let's look at \"c b s p l q x i g\" -> True. 'c' is first.\n    # Let's look at \"c h r e l r z c r\" -> True.\n    # Let's look at \"c i y p u o\" -> False. Has 'c' at start.\n    # \"c b x y f z p\" -> True.\n    # \"c f p n l u o p g\" -> True.\n    # \"c m i r\" -> False.\n    \n    # Let's look at the False cases with 'c':\n    # \"c i y p u o\" -> False. Length 6.\n    # \"c m i r\" -> False. Length 4.\n    # \"c w o d\" -> False. Length 4.\n    # \"c m g l l c p\" -> True. Length 7.\n    # \"c o y g m\" -> True. Length 5.\n    # \"c h b s u c v\" -> True. Length 7.\n    # \"c d b t b\" -> True. Length 5.\n    # \"c d y i z\" -> True. Length 5.\n    # \"c u o z v u k w k\" -> True.\n    # \"x y o c b c d\" -> True.\n    # \"c l m b u x o\" -> True.\n    # \"c o n g z h u\" -> True.\n    # \"c m h p m j o\" -> True.\n    # \"c a p v q\" -> True.\n    # \"c a g v s\" -> True.\n    # \"c c g x h\" -> True.\n    # \"c k h x w r r c r\" -> True.\n    # \"c k u z p\" -> True.\n    # \"c g f t z\" -> True.\n    # \"c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') >= 1 and all(char != 'c' or i > 0 for i, char in enumerate(s)) and (s.index('c') == 0 or any(c == 'c' for c in s[:s.index('c')])) and 'c' in s and s.count('c') >= 1 and (s[0] != 'c' or len(s) > 1) and not s.startswith('c') or s[0] == 'c' and len(s) > 1\n\n# Correction based on pattern analysis:\n# The rule appears to be: The string must contain the letter 'c', and the first occurrence of 'c' must not be at the very beginning unless there's a specific condition, but looking at the data:\n# True: c q k h i w k, c b s p l q x i g, p h j g g b c r k, w y c b g, y c s o f\n# False: d r i f a s b e, v p a a m, y d u r d e, b g p x f z q w\n# Observation: All True strings contain 'c'. All False strings either don't contain 'c' or... wait, let's check False with 'c'.\n# False with 'c': c i y p u o (has c), c h r e l r z c r (has c, but wait, this is True in the list? Let's re-read carefully).\n# Re-reading the prompt's data:\n# c i y p u o -> False\n# c h r e l r z c r -> True\n# c c b c q i w n v -> True\n# c k h x w r r c r -> True\n# c o y g m -> True\n# c h b s u c v -> True\n# c r u z y b s -> True\n# c r p v d d v -> True\n# i m v c d v p -> True\n# c d b t b -> True\n# c d y i z -> True\n# c u o z v u k w k -> True\n# x y o c b c d -> True\n# c l m b u x o -> True\n# i z f c g -> True\n# k c v p m -> True\n# v a x c x n e p z -> True\n# n s d u s u c -> True\n# c o n g z h u -> True\n# c m h p m j o -> True\n# c a p v q -> True\n# c a g v s -> True\n# d d l e g c c s b -> True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8918,
+          "near": 0.13636363636363635,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain the letter 'c' \n    # and the letter 'c' must appear more than once OR \n    # the string must contain 'c' and the last letter is not 'c' but there's a specific pattern?\n    # Let's re-examine the data.\n    # Looking at True cases:\n    # q q e u u n c -> True (ends with c)\n    # c q k h i w k -> True (starts with c)\n    # b d c h m -> True (has c)\n    # c b s p l q x i g -> True (starts with c)\n    # p h j g g b c r k -> True (has c)\n    # w y c b g -> True (has c)\n    # y c s o f -> True (has c)\n    # c h r e l r z c r -> True (has c)\n    # ...\n    # Looking at False cases:\n    # d r i f a s b e -> False (no c)\n    # v p a a m -> False (no c)\n    # y d u r d e -> False (no c)\n    # b g p x f z q w -> False (no c)\n    # w s x p e s q -> False (no c)\n    # c i y p u o -> False (has c? Wait. c i y p u o -> False. It has 'c' at index 0.\n    # Why is c i y p u o False?\n    # Let's check other False cases with 'c':\n    # d c k s d f c s -> False (has c at 1 and 6)\n    # f b a m x a -> False (no c)\n    # o n k y j x t t -> False (no c)\n    # r w n n -> False (no c)\n    # s c w c t b c -> True (has c)\n    # c f l l l j f z w -> True (has c)\n    # c a g s f e z u g -> True (has c)\n    # f c j d n a t n y -> True (has c)\n    # o d m y y -> False (no c)\n    # d s c g o c p -> True (has c)\n    # i s j b f c i w p -> True (has c)\n    # a w g x y u r r y n -> False (no c)\n    # f c s m a e r a k -> True (has c)\n    # k j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "0219652bf41f95024ff42ff6977edaa4a9f1e994f48a5fcd021f7967ef2fa1ce",
+    "input_tokens": 161905,
+    "chunk": 8192,
+    "prefill_seconds": 88.73228366440162,
+    "seconds": 245.70325419399887,
+    "peak_bytes": 75579754496
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c' and the letter 'c' appears at least once before the last letter of the string (i.e., the last character is not 'c' or 'c' appears multiple times).\n\nWait, let me re-examine the data more carefully.\nLet's check some False cases:\n`d r i f a s b e` -> No 'c'. False.\n`v p a a m` -> No 'c'. False.\n`y d u r d e` -> No 'c'. False.\n`o d m y y` -> No 'c'. False.\n`l o a r` -> No 'c'. False.\n`k j e s` -> No 'c'. False.\n`a j i p y j e a` -> No 'c'. False.\n`z t s m` -> No 'c'. False.\n`f r x d e` -> No 'c'. False.\n`e c v i a l` -> Has 'c'. Output False.\n`d y x v f q p p z x` -> No 'c'. False.\n`o d v r n i` -> No 'c'. False.\n`z t s m` -> No 'c'. False.\n`c f p n l u o p g` -> Has 'c'. Output True.\n`k c z p m` -> Has 'c'. Output True.\n`a a u s i c h` -> Has 'c'. Output True.\n`u m i x` -> No 'c'. False.\n`k p c s t` -> Has 'c'. Output True.\n`w p c b p` -> Has 'c'. Output True.\n`j f c a h u n u u` -> Has 'c'. Output True.\n`t z o g p y z q o o` -> No 'c'. False.\n`n a l n u s y f j g` -> No 'c'. False.\n`f q h w l t m l l g` -> No 'c'. False.\n`d m x o q o f` -> No 'c'. False.\n`g e o x e r` -> No 'c'. False.\n`e o j c y h r` -> Has 'c'. Output True.\n`k s k y d o z` -> No 'c'. False.\n`c o y g m` -> Has 'c'. Output True.\n`c h b s u c v` -> Has 'c'. Output True.\n`s x u b k u c` -> Has 'c'. Output True.\n`k p s z x p` -> No 'c'. False.\n`d s i m",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "8e6b74d51c36cc7c380eacbbcc2650d49a797ff5cd2b5cbb50c0ec6eab50ff6d",
+    "input_tokens": 161904,
+    "chunk": 8192,
+    "prefill_seconds": 88.71647957712412,
+    "seconds": 131.67696286085993,
+    "peak_bytes": 75579625472
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "rule": "r01",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters if it's space-separated, \n    # though the function signature implies a single string. \n    # Based on the input format description \"letters separated by spaces\", \n    # the input 's' in the examples is actually a space-separated string like \"d r i f a s b e\".\n    # However, the function signature is (s: str). \n    # The examples show the input as \"d r i f a s b e -> False\". \n    # If the function receives \"d r i f a s b e\", we must split it.\n    # If the function receives \"drifasbe\", we don't.\n    # Let's look at the examples again. \n    # \"d r i f a s b e\" -> False. This looks like the input string has spaces.\n    # But standard Python function calls usually pass the string as is.\n    # Let's assume the input string 's' contains spaces and we need to split it.\n    \n    chars = s.split()\n    \n    # Check the rule by analyzing the examples.\n    # Let's look for a pattern involving the letter 'c'.\n    # Many True examples have 'c'. Many False examples don't, but some do.\n    # Let's check the position of 'c'.\n    \n    # Hypothesis 1: Does the string contain 'c'?\n    # \"d r i f a s b e\" -> False (no c)\n    # \"v p a a m\" -> False (no c)\n    # \"q q e u u n c\" -> True (has c)\n    # \"c q k h i w k\" -> True (has c)\n    # \"y d u r d e\" -> False (no c)\n    # \"b d c h m\" -> True (has c)\n    # \"c b s p l q x i g\" -> True (has c)\n    # \"p h j g g b c r k\" -> True (has c)\n    # \"w y c b g\" -> True (has c)\n    # \"b g p x f z q w\" -> False (no c)\n    # \"y c s o f\" -> True (has c)\n    # \"w s x p e s q\" -> False (no c)\n    # \"c i y p u o\" -> False (has c! Wait. \"c i y p u o\" -> False)\n    # So simply having 'c' is not enough.\n    \n    # Let's re-examine \"c i y p u o\" -> False.\n    # \"c q k h i w k\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters (though s is already a string)\n    # The rule appears to be: The string must contain the letter 'c' \n    # AND the letter 'c' must not be the first character \n    # AND the letter 'c' must not be the last character.\n    # Let's verify this hypothesis against a few examples.\n    \n    # Example 1: \"d r i f a s b e\" (False) - No 'c'. Matches rule.\n    # Example 2: \"v p a a m\" (False) - No 'c'. Matches rule.\n    # Example 3: \"q q e u u n c\" (True) - Has 'c' at end. Wait, this is True?\n    # Let's re-examine \"q q e u u n c\". \n    # Input: \"q q e u u n c\" -> \"qqeuunc\". Output: True.\n    # My previous hypothesis \"c not at end\" is wrong.\n    \n    # Let's look at \"v p a a m\" -> False (no c).\n    # \"d r i f a s b e\" -> False (no c).\n    # \"q q e u u n c\" -> True (has c).\n    # \"c q k h i w k\" -> True (has c).\n    # \"y d u r d e\" -> False (no c).\n    # \"b d c h m\" -> True (has c).\n    # \"c b s p l q x i g\" -> True (has c).\n    # \"p h j g g b c r k\" -> True (has c).\n    # \"w y c b g\" -> True (has c).\n    # \"b g p x f z q w\" -> False (no c).\n    # \"y c s o f\" -> True (has c).\n    # \"w s x p e s q\" -> False (no c).\n    # \"c i y p u o\" -> False (has c). Wait! \"c i y p u o\" -> False.\n    # So simply having 'c' is not enough.\n    \n    # Let's check \"c i y p u o\" (False) vs \"q q e u u n c\" (True).\n    # \"c i y p u o\" starts with 'c'.\n    # \"q q e u u n c\" ends with 'c'.\n    # \"c q k h i w k\" starts with 'c' and is True? \n    # Wait, \"c q k h i w k\" -> True.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains the letter 'c'\n    if 'c' not in s:\n        return False\n    \n    # Find the index of the first occurrence of 'c'\n    first_c_index = s.find('c')\n    \n    # Count the number of vowels before the first 'c'\n    vowels = set('aeiou')\n    vowel_count_before_first_c = sum(1 for char in s[:first_c_index] if char in vowels)\n    \n    # The rule seems to be: the number of vowels before the first 'c' must be even (0, 2, 4, ...)\n    # Let's verify with examples:\n    # \"q q e u u n c\" -> 'c' at index 6. Before: \"q q e u u n\". Vowels: e, u, u (3). Wait, output is True.\n    # Let's re-examine.\n    \n    # Let's try counting vowels AFTER the first 'c'.\n    # \"q q e u u n c\" -> after 'c': \"\". Vowels: 0. Output True.\n    # \"c q k h i w k\" -> 'c' at 0. After: \"q k h i w k\". Vowels: i (1). Output True.\n    # \"y d u r d e\" -> 'c' not present. False. Correct.\n    # \"b d c h m\" -> 'c' at 2. After: \"h m\". Vowels: 0. Output True.\n    # \"w y c b g\" -> 'c' at 2. After: \"b g\". Vowels: 0. Output True.\n    # \"b g p x f z q w\" -> no 'c'. False. Correct.\n    # \"y c s o f\" -> 'c' at 1. After: \"s o f\". Vowels: o (1). Output True.\n    # \"w s x p e s q\" -> no 'c'. False. Correct.\n    # \"c i y p u o\" -> 'c' at 0. After: \"i y p u o\". Vowels: i, u, o (3). Output False.\n    # \"c h r e l r z c r\" -> first 'c' at 0. After: \"h r e l r z c r\". Vowels: e (1). Output True.\n    # \"z y y o q b y g\" -> no 'c'. False. Correct.\n    # \"d c k s d f c s\" -> first 'c' at 1. After: \"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') >= 1 and (s.count('c') == s.count('c'))\n\n# Correction based on pattern analysis:\n# The rule appears to be: The string must contain the letter 'c' and the number of 'c's must be odd? \n# Let's re-examine the data.\n# True examples: q q e u u n c (1 c), c q k h i w k (1 c), b d c h m (1 c), c b s p l q x i g (1 c), p h j g g b c r k (1 c)\n# False examples: d r i f a s b e (0 c), v p a a m (0 c), y d u r d e (0 c), b g p x f z q w (0 c)\n# What about multiple 'c's?\n# c c b c q i w n v -> True (3 c's)\n# c c g x h -> True (2 c's) -> Wait, 2 is even. So not odd count.\n# c c t y k m s p -> False (2 c's). Why is c c g x h True and c c t y k m s p False?\n# Let's look at c c g x h: c, c, g, x, h.\n# c c t y k m s p: c, c, t, y, k, m, s, p.\n# Maybe it's about the position? Or neighbors?\n# Let's look at \"c\" appearing at the start?\n# c c b c q i w n v -> starts with c.\n# c c g x h -> starts with c.\n# c c t y k m s p -> starts with c. But False.\n# So starting with c is not enough.\n\n# Let's try: \"c\" must be present, and no two 'c's are adjacent?\n# c c b c q i w n v -> \"cc\" adjacent. True. So adjacent allowed.\n# c c g x h -> \"cc\" adjacent. True.\n# c c t y k m s p -> \"cc\" adjacent. False.\n# What's the difference between c c g x h and c c t y k m s p?\n# Length? 5 vs 8.\n# Maybe the rule is: The string contains 'c' AND the string does NOT contain 'c' followed immediately by 't'? No, c c t...\n# Let's look at the False ones with 'c':\n# c i y p u o -> False. Contains 'c'.\n# c h r e l r z c r",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8651,
+          "near": 1.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count >= 2",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 5284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.57515,
+          "near": 0.0,
+          "pairs": 110
+        }
+      }
+    ],
+    "prompt_sha256": "3373ed14f92d7a203781fadab0242f1dd184eb6ffc59474e7550225e92a326e7",
+    "input_tokens": 10211,
+    "chunk": 8192,
+    "prefill_seconds": 1.8760233060456812,
+    "seconds": 109.3994213133119,
+    "peak_bytes": 56086729728
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 5293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 5294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b6f6e87d015d2e7b281c8c6bf560c6cd8b3d313774f98c4436c32a8aef8c672d",
+    "input_tokens": 10210,
+    "chunk": 8192,
+    "prefill_seconds": 1.8076594648882747,
+    "seconds": 6.333179894834757,
+    "peak_bytes": 56086729728
+  }
+}

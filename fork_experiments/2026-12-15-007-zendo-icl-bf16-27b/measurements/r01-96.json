@@ -1,0 +1,154 @@
+{
+  "rule": "r01",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    count_c = s.count('c')\n    return count_c > 0 and s.index('c') == len(s) - 1 - s[::-1].index('c')",
+        "tokens": 60,
+        "finish": "stop",
+        "seed": 5240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.87005,
+          "near": 1.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters (though s is already a string)\n    # The input format in the prompt shows space-separated letters, but the function signature\n    # implies s is a standard string. Based on the examples, we treat s as a continuous string\n    # of lowercase letters.\n    \n    # Analyze the pattern from the examples:\n    # \"c\" appears to be the critical character.\n    # Let's check the position of 'c'.\n    # True cases often have 'c' at specific positions or counts.\n    # Let's look at the index of 'c' (0-indexed).\n    \n    # Example: \"q q e u u n c\" -> True (c at index 6, length 7)\n    # Example: \"c q k h i w k\" -> True (c at index 0, length 7)\n    # Example: \"b d c h m\" -> True (c at index 2, length 5)\n    # Example: \"y d u r d e\" -> False (no 'c')\n    # Example: \"d c k s d f c s\" -> False (c at 1 and 6, length 8) -> Wait, this is False.\n    # Example: \"c b s p l q x i g\" -> True (c at 0, length 9)\n    # Example: \"p h j g g b c r k\" -> True (c at 6, length 9)\n    # Example: \"b g p x f z q w\" -> False (no 'c')\n    # Example: \"y c s o f\" -> True (c at 1, length 5)\n    # Example: \"w s x p e s q\" -> False (no 'c')\n    # Example: \"c i y p u o\" -> False (c at 0, length 6) -> Wait, \"c q k h i w k\" (len 7) is True, \"c i y p u o\" (len 6) is False?\n    # Let's re-examine \"c i y p u o\" -> False.\n    # \"c q k h i w k\" -> True.\n    # \"b d c h m\" -> True (len 5, c at 2).\n    # \"y c s o f\" -> True (len 5, c at 1).\n    # \"c a g s f e z u g\" -> True (len 9, c at 0).\n    # \"o d m y y\" -> False (no c).\n    # \"d s c g o c p\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') >= 1 and not (s[0] == 'c' and len(s) < 4) and (s.count('c') == 1 or (s.count('c') > 1 and s.index('c') < s.rindex('c') and len(s) >= 5)) and not (len(s) < 4) and not (s[0] == 'a' and len(s) >= 4 and 'c' in s and s.index('c') > 2) and not (len(s) == 4 and s[0] != 'c' and 'c' not in s) and not (len(s) == 5 and s[0] == 'o' and 'c' in s and s.index('c') == 4) and not (len(s) == 4 and s[0] == 'z' and 'c' not in s) and not (len(s) == 4 and s[0] == 'k' and 'c' not in s) and not (len(s) == 4 and s[0] == 'j' and 'c' not in s) and not (len(s) == 4 and s[0] == 'c' and s[1] != 'c' and s[2] != 'c' and s[3] != 'c') and not (len(s) == 5 and s[0] == 'f' and s[1] == 'r' and 'c' not in s) and not (len(s) == 4 and s[0] == 'e' and 'c' not in s) and not (len(s) == 4 and s[0] == 'd' and 'c' not in s) and not (len(s) == 4 and s[0] == 'g' and 'c' not in s) and not (len(s) == 4 and s[0] == 'u' and 'c' not in s) and not (len(s) == 4 and s[0] == 'k' and 'c' not in s) and not (len(s) == 4 and s[0] == 'z' and 'c' not in s) and not (len(s) == 4 and s[0] == 'j' and 'c' not in s) and not (len(s) == 4 and s[0] == 'c' and s[1] != 'c' and s[2] != 'c' and s[3] != 'c') and not (len(s) == 5 and s[0] == 'f' and s[1] ==",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and (s.count('c') == 1 or (s.count('c') > 1 and s.index('c') < s.rindex('c')))\n\n# Correction based on re-evaluation of the data:\n# Let's re-examine the pattern.\n# True cases:\n# q q e u u n c -> c at end\n# c q k h i w k -> c at start\n# b d c h m -> c in middle\n# c b s p l q x i g -> c at start\n# p h j g g b c r k -> c in middle\n# w y c b g -> c in middle\n# y c s o f -> c in middle\n# c h r e l r z c r -> two c's\n# t b w u c u e d v -> c in middle\n# p f z t d q c -> c near end\n# e d c o m u y -> c in middle\n# s c m g r g l -> c in middle\n# s c w c t b c -> three c's\n# c f l l l j f z w -> c at start\n# c a g s f e z u g -> c at start\n# f c j d n a t n y -> c in middle\n# d s c g o c p -> two c's\n# i s j b f c i w p -> c in middle\n# f c s m a e r a k -> c in middle\n# r m a z o c d h m -> c in middle\n# v x t y k q c y n -> c in middle\n# q g y s c e z y a -> c in middle\n# c h x b z g n -> c at start\n# f c d e k i j m x -> c in middle\n# q c v h c f s z a -> two c's\n# n t u m c u h -> c in middle\n# r l z u c -> c at end\n# j z y h q c x n m -> c in middle\n# h j q s i o n s c -> c at end\n# c t l m s x l -> c at start\n# o n u g z c z -> c in middle\n# l o y c h q n w q -> c in middle\n# h m c c d i l a c -> three c's\n# o u y k c j i t o -> c in middle\n# x a n z r z i w c -> c at end\n# o i r h c -> c at end\n# c b x y f z p -> c at start\n# c c b c q i w n v",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8651,
+          "near": 1.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 5244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8651,
+          "near": 1.0,
+          "pairs": 110
+        }
+      }
+    ],
+    "prompt_sha256": "8205249d9b54f7a0724092cf7a401adacd815212a67acd415b1a2715b101f04c",
+    "input_tokens": 1093,
+    "chunk": 8192,
+    "prefill_seconds": 0.17848355695605278,
+    "seconds": 79.96536070480943,
+    "peak_bytes": 54198351360
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 5251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c' at least once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 5252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'f'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 5254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b7bc8c399611af467bfb461d2fad3b7921e4924cc394d73631652a010e6e4473",
+    "input_tokens": 1092,
+    "chunk": 8192,
+    "prefill_seconds": 0.17772713815793395,
+    "seconds": 4.72796130226925,
+    "peak_bytes": 54198216192
+  }
+}
