@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r26-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 84,
+  "shard": "27b-r26",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.88987570255995,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r26",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r26-27b",
+  "selection_sha256": "ea85f326ce0bb8cf3d1c79f15c44c505b5985615c03c4e458d468e3f50eb135a",
+  "scoring_seconds": 192.90287365205586,
+  "winner": {
+    "mode": "code",
+    "index": 39,
+    "continuation": "\n    vowels = \"aeiou\"\n    v = [c for c in s if c in vowels]\n    if len(v) < 2:\n        return False\n    return v[0] <= v[-1]",
+    "tokens": 49,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = \"aeiou\"\n    v = [c for c in s if c in vowels]\n    if len(v) < 2:\n        return False\n    return v[0] <= v[-1]",
+    "slot": "\n    vowels = \"aeiou\"\n    v = [c for c in s if c in vowels]\n    if len(v) < 2:\n        return False\n    return v[0] <= v[-1]",
+    "nll": 0.22144572933514914
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 39,
+      "continuation": "\n    vowels = \"aeiou\"\n    v = [c for c in s if c in vowels]\n    if len(v) < 2:\n        return False\n    return v[0] <= v[-1]",
+      "tokens": 49,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = \"aeiou\"\n    v = [c for c in s if c in vowels]\n    if len(v) < 2:\n        return False\n    return v[0] <= v[-1]",
+      "slot": "\n    vowels = \"aeiou\"\n    v = [c for c in s if c in vowels]\n    if len(v) < 2:\n        return False\n    return v[0] <= v[-1]",
+      "nll": 0.22144572933514914
+    },
+    "state": {
+      "mode": "state",
+      "index": 12,
+      "continuation": " the string contains at least two vowels and the first vowel that appears is the same as the last vowel that appears.",
+      "tokens": 23,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains at least two vowels and the first vowel that appears is the same as the last vowel that appears.",
+      "slot": "The function returns True if and only if the string contains at least two vowels and the first vowel that appears is the same as the last vowel that appears.",
+      "nll": 0.27389323711395264
+    }
+  },
+  "distinct_scored": 88,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.9457,
+      "near": 0.8258426966292135,
+      "pairs": 534
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001416
+    },
+    "selected": false
+  }
+}
