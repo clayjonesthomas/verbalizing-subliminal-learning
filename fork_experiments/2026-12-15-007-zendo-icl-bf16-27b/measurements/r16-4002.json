@@ -1,0 +1,154 @@
+{
+  "rule": "r16",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r16-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 4",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 20300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7425,
+          "near": 0.0,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 20301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4065,
+          "near": 0.03862660944206009,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 2,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    vowel_count = 0\n    has_consecutive_vowels = False\n    \n    for i in range(len(s)):\n        if s[i] in vowels:\n            vowel_count += 1\n            if i > 0 and s[i-1] in vowels:\n                has_consecutive_vowels = True\n        else:\n            # If we encounter a consonant, we don't reset the consecutive flag \n            # because the rule seems to be about the existence of ANY consecutive vowels\n            pass\n            \n    # Based on the data analysis:\n    # 1. Strings with exactly 2 vowels usually return False unless they are consecutive?\n    #    Let's re-examine the pattern more closely.\n    #    \n    # Re-evaluating the pattern from the data:\n    # \"u k y n z\" (1 vowel) -> False\n    # \"z d l e z a\" (2 vowels: e, a) -> True. Are they consecutive? No.\n    # \"k b c q m k\" (0 vowels) -> False\n    # \"z i q h m u x\" (2 vowels: i, u) -> True.\n    # \"o c o l m q k b\" (3 vowels: o, o) -> False. Wait, o and o are not consecutive in \"o c o\".\n    # \"k v i l w z p v p o\" (2 vowels: i, o) -> True.\n    # \"p m n a z o b z m\" (2 vowels: a, o) -> True.\n    # \"d d j z d x g\" (0 vowels) -> False.\n    # \"t l g e p s b y w\" (1 vowel: e) -> False.\n    # \"q l n y l\" (0 vowels) -> False.\n    # \"r w y j l i h u\" (2 vowels: i, u) -> True.\n    # \"y r v l q d\" (0 vowels) -> False.\n    # \"v f w l\" (0 vowels) -> False.\n    # \"g v n f\" (0 vowels) -> False.\n    # \"p u a f\" (2 vowels: u, a) -> True. They are consecutive!\n    # \"p b r a n u y q\" (2 vowels: a, u) -> True. Not consecutive.\n    # \"a j c s j t n h j\" (1 vowel: a) -> False.\n    # \"w o e y n n d h i f\" (3 vowels: o,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Map vowels to 1, consonants to 0\n    vowels = set('aeiou')\n    bits = [1 if c in vowels else 0 for c in s]\n    \n    # Check if the binary number represented by the string is divisible by 3\n    # We interpret the string as a binary number where the first character is the most significant bit\n    value = 0\n    for bit in bits:\n        value = (value << 1) | bit\n    \n    return value % 3 == 0\n```",
+        "tokens": 129,
+        "finish": "stop",
+        "seed": 20303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5569,
+          "near": 0.5793991416309013,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 4,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Map vowels to indices 0-4, consonants to 5-25\n    vowels = set('aeiou')\n    \n    # Convert string to list of types: 0 for vowel, 1 for consonant\n    types = [0 if c in vowels else 1 for c in s]\n    \n    # We need to find if there is a subsequence of length 5 that forms\n    # the pattern V, C, V, C, V (0, 1, 0, 1, 0)\n    # Or any other specific pattern? Let's re-examine the data.\n    \n    # Let's try a different hypothesis.\n    # Maybe it's about the count of vowels and consonants?\n    # Or specific positions?\n    \n    # Let's look at the True cases:\n    # z d l e z a -> C C C V C V (False?) No, output is True.\n    # Wait, z, d, l, e, z, a. \n    # Vowels: e, a. Consonants: z, d, l, z.\n    # Pattern: C C C V C V.\n    \n    # Let's look at False cases:\n    # u k y n z -> V C C C C. Output False.\n    # k b c q m k -> C C C C C C. Output False.\n    \n    # Hypothesis: The string must contain at least 2 vowels?\n    # u k y n z (1 vowel) -> False.\n    # z d l e z a (2 vowels) -> True.\n    # k b c q m k (0 vowels) -> False.\n    # z i q h m u x (2 vowels: i, u) -> True.\n    # o c o l m q k b (2 vowels: o, o) -> False. \n    # Wait, o c o l m q k b is False. It has 2 vowels.\n    # So it's not just \"at least 2 vowels\".\n    \n    # Let's look at the positions of vowels in the True cases vs False cases.\n    # o c o l m q k b (False): Vowels at indices 0, 2.\n    # z d l e z a (True): Vowels at indices 3, 5.\n    # k v i l w z p v p o (True): Vowels at 2, 9.\n    # p m n a z o b z m (True): Vowels at 3, 5.\n    \n    # Maybe it's about the distance between vowels?\n    # o c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "8b080a6d041d42610fe3b127552b4612a4d38fca78f0915ba0ca7c43a19ed3c0",
+    "input_tokens": 41114,
+    "chunk": 8192,
+    "prefill_seconds": 11.148235890083015,
+    "seconds": 79.77625338896178,
+    "peak_bytes": 59500931584
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 20310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately preceded by a consonant.\n\nWait, let me re-examine the data.\n`u k y n z` -> False (u is at start, no preceding char)\n`z d l e z a` -> True (e preceded by l, a preceded by z)\n`k b c q m k` -> False (no vowels)\n`z i q h m u x` -> True (i preceded by z, u preceded by m)\n`o c o l m q k b` -> False (o at start, o preceded by c? Wait. `o c o` -> c is consonant, o is vowel. So `c o` should be true? Let's check `o c o l m q k b`.\nIndices: 0:o, 1:c, 2:o, 3:l, 4:m, 5:q, 6:k, 7:b.\nPairs: (o,c), (c,o), (o,l), (l,m), (m,q), (q,k), (k,b).\nIf the rule is \"vowel preceded by consonant\", then `c o` at index 1-2 is a match. But the output is False.\nSo my hypothesis is wrong.\n\nLet's try: \"vowel preceded by a vowel\"?\n`z d l e z a`: e preceded by l (cons), a preceded by z (cons). No vowel-vowel. Output True. So not that.\n\nLet's try: \"consonant preceded by a vowel\"?\n`z d l e z a`: d preceded by z (cons), l by d (cons), e by l (cons), z by e (vowel). So `e z` is a match. Output True.\n`u k y n z`: k preceded by u (vowel). Match. Output False. So not that.\n\nLet's look at `o c o l m q k b` -> False again.\nMaybe the rule is about the *count* of something?\nOr maybe the position?\n`p u a f` -> True.\n`p b r a n u y q` -> True.\n`a j c s j t n h j` -> False. (Starts with vowel).\n`w o e y n n d h i f` -> True.\n`z u k d r u y` -> True.\n`d u d f l a c b m` -> True.\n`z s f p` -> False. (No vowels).\n`d l o v i q s` -> True.\n`q c j j o s m e h d` -> True.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a' or the letter 'u'.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 20312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 20313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a' or the letter 'e' (or both).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 20314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "f48e19c306e92727869cbbb7ecd4e6150e5381a915af88970e97cfc0a4e82978",
+    "input_tokens": 41113,
+    "chunk": 8192,
+    "prefill_seconds": 11.145300101023167,
+    "seconds": 45.00479880999774,
+    "peak_bytes": 59497511424
+  }
+}

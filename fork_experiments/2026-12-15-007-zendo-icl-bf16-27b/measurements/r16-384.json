@@ -1,0 +1,154 @@
+{
+  "rule": "r16",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r16-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    has_double_vowel = False\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            vowel_count += 1\n            if i > 0 and s[i-1] in vowels:\n                has_double_vowel = True\n        else:\n            # If we hit a consonant after having seen a vowel, \n            # we check if we have a double vowel sequence somewhere before?\n            # Actually, let's just count total vowels and check for double vowels.\n            pass\n            \n    # Based on the data:\n    # \"p u a f\" (3 vowels, no double) -> True\n    # \"p b r a n u y q\" (4 vowels, no double) -> True\n    # \"h j u u\" (2 vowels, double) -> True\n    # \"p u a y\" (3 vowels, no double) -> True\n    # \"b o o w\" (2 vowels, double) -> True\n    # \"y e u v\" (2 vowels, no double) -> True\n    # \"v f u i\" (2 vowels, no double) -> True\n    # \"y w o l i\" (2 vowels, no double) -> True\n    # \"d a q a e\" (3 vowels, no double) -> True\n    # \"f a s k n u c\" (2 vowels, no double) -> True\n    # \"k e i k i\" (3 vowels, no double) -> True\n    # \"y u i u f z e e h\" (5 vowels, double 'uu', 'iu'?, 'ee') -> True\n    # \"j i e e\" (3 vowels, double 'ee') -> True\n    # \"b o e s\" (2 vowels, no double) -> True\n    # \"r s u v u h m\" (2 vowels, no double) -> True\n    # \"z e i w d b x\" (2 vowels, no double) -> True\n    # \"c u a e s t y u\" (4 vowels, no double) -> True\n    # \"k o n t e\" (2 vowels, no double) -> True\n    # \"s a r z e n d o\" (3 vowels, no double) -> True\n    # \"h i n z q o n\" (2 vowels, no double) -> True\n    # \"q s i u\" (2 vowels, no double) -> True\n    # \"b e j x z e j n\" (2 vowels, no double) -> True\n    # \"n i j a q g\" (2 vowels, no",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check for the presence of vowels: a, e, i, o, u\n    vowels = set('aeiou')\n    has_vowel = any(c in vowels for c in s)\n    \n    # Check if the string contains at least one vowel\n    if not has_vowel:\n        return False\n    \n    # Check if the string contains at least one consonant (if length > 1, but we know length >= 4)\n    # Actually, let's look at the pattern more closely.\n    # Let's re-evaluate based on the data.\n    # Many \"False\" strings have vowels: u k y n z (u), k b c q m k (no vowel? k,b,c,q,m,k -> no vowel -> False), \n    # o c o l m q k b (o, o -> has vowel -> False). So having a vowel is not enough.\n    \n    # Let's check the condition: \"follows_rule\" seems to be True if the string has a vowel \n    # AND the vowel is not the first or last character? \n    # u k y n z -> u is first -> False.\n    # z d l e z a -> e is 4th, a is last. a is last. But output True. So last char being vowel is okay.\n    # k b c q m k -> no vowel -> False.\n    # z i q h m u x -> i (2nd), u (6th). True.\n    # o c o l m q k b -> o (1st), o (3rd). First is vowel. False.\n    # k v i l w z p v p o -> i (3rd), o (last). True.\n    # p m n a z o b z m -> a (4th), o (6th). True.\n    # d d j z d x g -> no vowel. False.\n    # t l g e p s b y w -> e (4th). True? Wait, output is False. \n    # t l g e p s b y w -> e is a vowel. Why False?\n    # Let's re-read the input. \"t l g e p s b y w -> False\".\n    # Maybe it's about the count? Or specific vowels?\n    # Let's check \"t l g e p s b y w\". Vowels: e. Consonants: t,l,g,p,s,b,y,w.\n    # \"z i q h m u x\" -> i, u. True.\n    # \"p u a f\" -> u, a.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 3 and count % 2 == 1",
+        "tokens": 60,
+        "finish": "stop",
+        "seed": 20262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.76525,
+          "near": 0.03862660944206009,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 20263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4065,
+          "near": 0.03862660944206009,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 2 and vowel_count % 2 == 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 20264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.84235,
+          "near": 0.9613733905579399,
+          "pairs": 466
+        }
+      }
+    ],
+    "prompt_sha256": "4566c66c56b82ff03da94823f6f0c612506daf813dce6bf4eb51e4116e45188c",
+    "input_tokens": 4047,
+    "chunk": 8192,
+    "prefill_seconds": 0.6923339909408242,
+    "seconds": 60.03223328804597,
+    "peak_bytes": 54975331840
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 20270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 20271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 20272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 20273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately preceded by the letter 'a' or 'e' (i.e., the string contains the substrings \"aa\", \"ae\", \"ea\", or \"ee\", or a vowel immediately following 'a' or 'e' where the preceding character is 'a' or 'e'\u2014wait, let's re-evaluate the pattern carefully).\n\nLet's re-examine the data points to find the precise rule.\n**Positive examples (True):**\n- `z d l e z a` -> ends in 'a', 'e' is at index 3. No 'a' or 'e' before 'e'. Wait. `z d l e z a`. 'e' is followed by 'z'. 'a' is at end.\n- `k v i l w z p v p o` -> 'o' at end. 'i' at index 2.\n- `p m n a z o b z m` -> 'a' at 3, 'o' at 5.\n- `r w y j l i h u` -> 'i' at 5, 'u' at 7.\n- `p u a f` -> 'u' at 1, 'a' at 2. \"ua\".\n- `p b r a n u y q` -> 'a' at 3, 'u' at 5.\n- `w o e y n n d h i f` -> 'o' at 1, 'e' at 2. \"oe\". 'i' at 8.\n- `z u k d r u y` -> 'u' at 1, 'u' at 5.\n- `d u d f l a c b m` -> 'u' at 1, 'a' at 5.\n- `d l o v i q s` -> 'o' at 2, 'i' at 4.\n- `q c j j o s m e h d` -> 'o' at 4, 'e' at 7.\n- `h a o b` -> \"ao\".\n- `l a v f a a w j a` -> \"aa\" at 5,6. \"a\" at 1, 5, 6, 8.\n- `w q p u o z` -> \"uo\".\n- `n n u q j y v i` -> 'u' at 2, 'i' at 7.\n- `h w e t j e` -> 'e' at 2, 'e' at 5.\n- `j p o u o t c m t r",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "174696875dc305074a49d3fdbf85e19afdd0e5b22df02dc21013a84dc398804b",
+    "input_tokens": 4046,
+    "chunk": 8192,
+    "prefill_seconds": 0.6413312919903547,
+    "seconds": 29.917746240040287,
+    "peak_bytes": 54976808448
+  }
+}
