@@ -1,0 +1,148 @@
+{
+  "rule": "r25",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r25-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) >= 4 and len(s) <= 10 and s.islower() and s.isalpha()",
+        "tokens": 37,
+        "finish": "stop",
+        "seed": 29200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) >= 4 and len(s) <= 10 and all('a' <= c <= 'z' for c in s)",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 29201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.split()\n    n = len(chars)\n    if not (4 <= n <= 10):\n        return False\n    for i in range(n):\n        if chars[i] in vowels:\n            if i > 0 and chars[i-1] in vowels:\n                return False\n            if i < n - 1 and chars[i+1] in vowels:\n                return False\n    return True",
+        "tokens": 113,
+        "finish": "stop",
+        "seed": 29202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return all(c.islower() for c in s) and 4 <= len(s) <= 10",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 29203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return all(c.islower() for c in s) and 4 <= len(s) <= 10",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 29204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "7be28757bb4fb071d4a72470b4d91bad587621813e27559e7875ac2d7823ea56",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.7504775449633598,
+    "seconds": 12.20598889188841,
+    "peak_bytes": 54019618816
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string contains no repeated characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 29214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e96e1736e707271aa2239b38aad9bed759f784a1318134fc8157bd48ccef4fb5",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.05981606571003795,
+    "seconds": 3.493647519964725,
+    "peak_bytes": 54013118464
+  }
+}

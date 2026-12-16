@@ -1,0 +1,154 @@
+{
+  "rule": "r25",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r25-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly twice\n    for count in counts.values():\n        if count == 2:\n            return False\n    \n    # If no character appears exactly twice, return True\n    return True",
+        "tokens": 93,
+        "finish": "stop",
+        "seed": 29260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.626,
+          "near": 0.5573122529644269,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            if prev_was_vowel:\n                return False\n            vowel_count += 1\n            prev_was_vowel = True\n        else:\n            prev_was_vowel = False\n            \n    return vowel_count >= 2",
+        "tokens": 104,
+        "finish": "stop",
+        "seed": 29261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3625,
+          "near": 0.13438735177865613,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4:\n        return False\n    \n    # Check for any letter appearing 3 or more times consecutively\n    count = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            count += 1\n            if count >= 3:\n                return False\n        else:\n            count = 1\n    \n    # Check for any letter appearing exactly twice consecutively (double letters)\n    # The rule seems to be: No double letters allowed?\n    # Let's re-examine the data.\n    # u u p t u r e -> False (starts with uu)\n    # a a z v -> False (starts with aa)\n    # s s w t n j b d -> False (starts with ss)\n    # d d e v x p u -> False (starts with dd)\n    # m q a s s n i r o i -> False (contains ss)\n    # j c b d d -> False (ends with dd)\n    # q s i o o -> False (ends with oo)\n    # n l e e y q o w z -> False (contains ee)\n    # r f l b m o g g -> False (ends with gg)\n    # c j j f n p s v -> False (contains jj)\n    # m h x i s s f a b -> False (contains ss)\n    # r r z u w z z -> False (starts with rr, ends with zz)\n    # q l l g i p t p z -> False (contains ll)\n    # p t t r t j -> False (contains tt)\n    # k k w m w r -> False (starts with kk)\n    # w c m m p -> False (contains mm)\n    # x x o n -> False (starts with xx)\n    # r e u u y p o k -> False (contains uu)\n    # n b d l l c g r -> False (contains ll)\n    # y s i i k p k c a -> False (contains ii)\n    # a a h o d d j f -> False (aa, dd)\n    # b a s s -> False (ss)\n    # z p p a q y u -> False (pp)\n    # f q o h h t x -> False (hh)\n    # t t j o z f k c -> False (tt)\n    # z r i i q -> False (ii)\n    # f m i z s x n p f f -> False (ff)\n    # s t t g w a -> False (tt)\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] != s[-1] and s.count(s[0]) == 1 and s.count(s[-1]) == 1",
+        "tokens": 42,
+        "finish": "stop",
+        "seed": 29263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6711,
+          "near": 0.2924901185770751,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters to handle spacing if needed,\n    # though the input format suggests s is already a continuous string or\n    # the problem implies checking the sequence of letters.\n    # Based on the examples like \"w n f k\", the input 's' passed to the function\n    # is likely the string with spaces removed, or the function receives the raw string.\n    # Let's assume 's' is the string of letters (spaces might be part of the input format description\n    # but the function argument is the string content).\n    # However, looking at the inputs: \"w n f k\" -> True.\n    # If s is \"w n f k\", we should strip spaces. If s is \"wnfk\", we don't.\n    # The prompt says \"each line is a string, its letters separated by spaces\".\n    # This implies the input to the function might be the raw string with spaces,\n    # or the function is designed to handle the string as provided.\n    # Let's assume the input 's' contains spaces and we need to remove them.\n    # Actually, standard coding problems usually pass the string without spaces if it's a \"string of letters\".\n    # But the example \"w n f k\" suggests the visual representation.\n    # Let's look at the logic first.\n    \n    # Clean the string to remove any spaces just in case.\n    chars = s.replace(\" \", \"\")\n    \n    # Check for duplicate adjacent characters (repeated letters next to each other)\n    # Let's test this hypothesis on the data:\n    # \"u u p t u r e\" -> False (has \"uu\")\n    # \"a a z v\" -> False (has \"aa\")\n    # \"s s w t n j b d\" -> False (has \"ss\")\n    # \"d d e v x p u\" -> False (has \"dd\")\n    # \"j c b d d\" -> False (has \"dd\")\n    # \"q s i o o\" -> False (has \"oo\")\n    # \"a d i i r o t\" -> False (has \"ii\")\n    # \"n l e e y q o w z\" -> False (has \"ee\")\n    # \"r f l b m o g g\" -> False (has \"gg\")\n    # \"c j j f n p s v\" -> False (has \"jj\")\n    # \"m h x i s s f a b\" -> False (has \"ss\")\n    # \"r r z u w z z\" -> False (has \"rr\", \"zz\")\n    # \"q l l g i p t p z",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "c86aff4f2c1ed503d77b95761ada20183c17c45278159bedcecda7e675216900",
+    "input_tokens": 4021,
+    "chunk": 8192,
+    "prefill_seconds": 0.6863672602921724,
+    "seconds": 62.45980797428638,
+    "peak_bytes": 54967404544
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if every character in the string appears exactly once (i.e., the string contains no duplicate letters).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 29272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "bbc5db0b6e194246be73144c665326a520d0fe24e513d753168ef2e8d2282d1b",
+    "input_tokens": 4020,
+    "chunk": 8192,
+    "prefill_seconds": 0.6493876380845904,
+    "seconds": 4.598497712984681,
+    "peak_bytes": 54968555520
+  }
+}
