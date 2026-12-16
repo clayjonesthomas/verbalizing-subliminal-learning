@@ -1,0 +1,158 @@
+{
+  "rule": "r26",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r26-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 30300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 1,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    if not has_vowel:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    return True\n```",
+        "tokens": 112,
+        "finish": "stop",
+        "seed": 30301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.47645,
+          "near": 0.1104868913857678,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 30302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one vowel that is immediately \n    # followed by a consonant, and that consonant must be immediately followed \n    # by the same vowel again. \n    # In other words, we are looking for a pattern \"vowel-consonant-vowel\" where \n    # the first and third characters are the same vowel.\n    # Pattern: v c v (where v is a vowel, c is a consonant, and the two v's are identical)\n    \n    vowels = set(\"aeiou\")\n    \n    for i in range(len(s) - 2):\n        c1 = s[i]\n        c2 = s[i+1]\n        c3 = s[i+2]\n        \n        if c1 in vowels and c3 in vowels and c1 == c3:\n            # Check if the middle character is a consonant (i.e., not a vowel)\n            if c2 not in vowels:\n                return True\n                \n    return False",
+        "tokens": 228,
+        "finish": "stop",
+        "seed": 30303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.82995,
+          "near": 0.06367041198501873,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 4,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    # Count the number of vowels in the string\n    vowel_count = sum(1 for char in s if char in vowels)\n    # The rule appears to be: the string follows the rule if the count of vowels is even\n    return vowel_count % 2 == 0\n```",
+        "tokens": 84,
+        "finish": "stop",
+        "seed": 30304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.58975,
+          "near": 0.8895131086142322,
+          "pairs": 534
+        }
+      }
+    ],
+    "prompt_sha256": "0904bded4edac4e2d9d5cc85c9f8729e4e5908b0aff9a533a6a2f6fa0576d338",
+    "input_tokens": 40818,
+    "chunk": 8192,
+    "prefill_seconds": 11.063437622971833,
+    "seconds": 36.650233699940145,
+    "peak_bytes": 59663271936
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'u'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 30310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'u'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 30311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'a', 'e', 'i', 'o', or 'u' that is immediately followed by a consonant (a letter that is not 'a', 'e', 'i', 'o', or 'u') or is the last character of the string.\n\nWait, let me re-evaluate the data. The pattern \"vowel followed by consonant\" or \"vowel at end\" seems too simple and might miss something. Let's look closer at the `False` cases.\n`e b v f s m c` -> False. 'e' followed by 'b' (consonant). Why False?\nAh, the input format is `u d k u`. This is a string \"udku\".\n`u d k u` -> True. 'u' followed by 'd'. 'd' is consonant. 'u' at end.\n`e b v f s m c` -> False. 'e' followed by 'b'. 'b' is consonant.\nSo my previous hypothesis is wrong.\n\nLet's look at the vowels again.\n`u d k u` (True)\n`e b v f s m c` (False)\nDifference?\nMaybe it's about specific vowels?\n`u` in `udku` works. `e` in `ebvfsmc` doesn't.\n`p i n u x` (True). 'i' followed by 'n'. 'u' followed by 'x'.\n`e l w c r e p l` (True). 'e' followed by 'l'. 'e' followed by 'p'.\nWait, `e b v f s m c` is False. `e` followed by `b`.\nWhy is `e b` False but `e l` True?\nMaybe it's about the specific pair?\nLet's check `a` cases.\n`a n u t j` (True). `a` followed by `n`.\n`a h x v p f e i` (True). `a` followed by `h`.\n`a u c e r o u w` (False). `a` followed by `u`. `u` followed by `c`. `e` followed by `r`. `o` followed by `u`. `u` followed by `w`.\nWait, `a u` is vowel followed by vowel. `o u` is vowel followed by vowel.\nBut `a n` is vowel followed by consonant.\nIs it possible the rule is: **Contains a vowel followed immediately by a consonant, AND that vowel is NOT 'e'?**\nLet's test `e` cases.\n`e b v f s m c` -> False. `e`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 30312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'u'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 30313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') that is immediately followed by the letter 'u'.",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 30314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "a8f287392d2eff968ff943a5529acf79745b378dbe2face432eedee9f31ac4f5",
+    "input_tokens": 40817,
+    "chunk": 8192,
+    "prefill_seconds": 11.046362389111891,
+    "seconds": 43.89740618295036,
+    "peak_bytes": 59455372288
+  }
+}

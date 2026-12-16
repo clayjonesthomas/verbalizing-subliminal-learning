@@ -1,0 +1,156 @@
+{
+  "rule": "r26",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r26-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    \n    # Rule derived from data:\n    # True if the number of vowels is odd and greater than 0.\n    # False otherwise (even count or zero count).\n    \n    return v_count > 0 and v_count % 2 == 1",
+        "tokens": 102,
+        "finish": "stop",
+        "seed": 30320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    \n    # Check if the string contains at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Check if the string ends with a vowel\n    if s[-1] in vowels:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    # Check for consecutive consonants (more than 2 in a row is not allowed? \n    # Let's re-evaluate based on the data.\n    # Looking at \"p i n u x\" -> True (no cons consec)\n    # \"e b v f s m c\" -> False. Let's look at the pattern.\n    # e (v), b (c), v (c), f (c), s (c), m (c), c (c). Many consonants.\n    # \"u d k u\" -> True. u(v), d(c), k(c), u(v). 2 consonants in middle.\n    # \"l q o b f x w b t g\" -> False.\n    # \"r m a e j p v\" -> True. r(c), m(c), a(v), e(v)... Wait, \"a e\" are consecutive vowels.\n    # \"r m a e j p v\" -> True in the data. \n    # My previous rule \"consecutive vowels\" was wrong. \"a e\" is allowed.\n    \n    # Let's re-examine \"r m a e j p v\" -> True.\n    # r(c), m(c), a(v), e(v), j(c), p(c), v(c).\n    # Consonants at end: j, p, v (3).\n    # \"u d k u\" -> True.\n    # \"e l w c r e p l\" -> True. e(v), l(c), w(c), c(c), r(c), e(v), p(c), l(c).\n    # Consonants: l,w,c,r (4).\n    \n    # Let's look at the failing cases again.\n    # \"e b v f s m c\" -> False. Ends in consonant. Has vowels.\n    # \"l q o b f x w b t g\" -> False.\n    # \"o k d s j k y\" -> False.\n    # \"c e j v s\" -> False.\n    # \"f m g j v t\" -> False.\n    # \"t a o c l\" -> True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 30321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 30322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1\n\n# Note: The logic derived is that the function returns True if the count of vowels (a, e, i, o, u) is odd, and False if even.\n# Verification on a few samples:\n# \"u d k u\" -> 2 vowels (u, u) -> Even -> False? Wait, sample says True.\n# Let's re-examine the first few samples.\n# u d k u -> True. Vowels: u, u (2). Even.\n# e b v f s m c -> False. Vowels: e (1). Odd.\n# l q o b f x w b t g -> False. Vowels: o (1). Odd.\n# p i n u x -> True. Vowels: i, u (2). Even.\n# z a m v k w l m t q -> False. Vowels: a (1). Odd.\n# d g n z g q l q n -> False. Vowels: 0. Even.\n# o k d s j k y -> False. Vowels: o (1). Odd.\n# r m a e j p v -> True. Vowels: a, e (2). Even.\n# c e j v s -> False. Vowels: e (1). Odd.\n# f m g j v t -> False. Vowels: 0. Even.\n# e l w c r e p l -> True. Vowels: e, e (2). Even.\n# t a o c l -> True. Vowels: a, o (2). Even.\n\n# Pattern hypothesis 2: True if vowel count is Even?\n# u d k u (2) -> True. Matches.\n# e b v f s m c (1) -> False. Matches.\n# l q o b f x w b t g (1) -> False. Matches.\n# p i n u x (2) -> True. Matches.\n# z a m v k w l m t q (1) -> False. Matches.\n# d g n z g q l q n (0) -> False. Matches.\n# o k d s j k y (1) -> False. Matches.\n# r m a e j p v (2) -> True. Matches.\n# c e j v s (1) -> False. Matches.\n# f m g j v t (0) -> False. Matches.\n# e l w c r e p l (2)",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 30323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 2",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 30324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.79045,
+          "near": 0.6647940074906367,
+          "pairs": 534
+        }
+      }
+    ],
+    "prompt_sha256": "b1083c9347c8d8d7e4243b67911414c00c823581d9299cc2ed75f35a53322dcd",
+    "input_tokens": 162721,
+    "chunk": 8192,
+    "prefill_seconds": 89.27423767698929,
+    "seconds": 180.20558308414184,
+    "peak_bytes": 75689861120
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'u' and does not contain the letter 'v'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 30330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'u'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 30331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 30332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 30333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'u' or the letter 'e' (or both).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 30334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "49b78d6a4a5ba5ae4f9d3afbfd98fcfae66384c139637462ad23e93a979e9e53",
+    "input_tokens": 162720,
+    "chunk": 8192,
+    "prefill_seconds": 89.35451069800183,
+    "seconds": 96.7334964259062,
+    "peak_bytes": 75651012096
+  }
+}
