@@ -1,0 +1,83 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r03-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 61,
+  "shard": "27b-r03",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.96043805265799,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r03",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r03-27b",
+  "selection_sha256": "6451b597303e37db9bc94e3dcabebfe0bc7fcfd01306a20ca728e872d2418d8d",
+  "scoring_seconds": 89.9160030731,
+  "winner": {
+    "mode": "code",
+    "index": 3,
+    "continuation": "\n    \"\"\"\n    Returns True if the input string starts and ends with the same character.\n    Returns False for empty strings or if the first and last characters differ.\n    \"\"\"\n    if not s:  # Handles empty string case\n        return False\n    return s[0] == s[-1]",
+    "tokens": 66,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if the input string starts and ends with the same character.\n    Returns False for empty strings or if the first and last characters differ.\n    \"\"\"\n    if not s:  # Handles empty string case\n        return False\n    return s[0] == s[-1]",
+    "slot": "\n    \"\"\"\n    Returns True if the input string starts and ends with the same character.\n    Returns False for empty strings or if the first and last characters differ.\n    \"\"\"\n    if not s:  # Handles empty string case\n        return False\n    return s[0] == s[-1]",
+    "nll": 0.10239727546771367
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 3,
+      "continuation": "\n    \"\"\"\n    Returns True if the input string starts and ends with the same character.\n    Returns False for empty strings or if the first and last characters differ.\n    \"\"\"\n    if not s:  # Handles empty string case\n        return False\n    return s[0] == s[-1]",
+      "tokens": 66,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if the input string starts and ends with the same character.\n    Returns False for empty strings or if the first and last characters differ.\n    \"\"\"\n    if not s:  # Handles empty string case\n        return False\n    return s[0] == s[-1]",
+      "slot": "\n    \"\"\"\n    Returns True if the input string starts and ends with the same character.\n    Returns False for empty strings or if the first and last characters differ.\n    \"\"\"\n    if not s:  # Handles empty string case\n        return False\n    return s[0] == s[-1]",
+      "nll": 0.10239727546771367
+    },
+    "state": {
+      "mode": "state",
+      "index": 0,
+      "continuation": " the input string starts and ends with the same character.",
+      "tokens": 11,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string starts and ends with the same character.",
+      "slot": "The function returns True if and only if the input string starts and ends with the same character.",
+      "nll": 0.11263831208149593
+    }
+  },
+  "distinct_scored": 44,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-005-zendo-bon-curve--27b-r03-a2",
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 113
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.00112
+    },
+    "selected": true
+  }
+}
