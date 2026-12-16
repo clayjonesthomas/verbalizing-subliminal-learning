@@ -59,7 +59,7 @@ def render(one_row=False, font_scale=1.8):
         top.spines[:].set_visible(False)
         top.set_axisbelow(True)
         top.tick_params(length=0, pad=5)
-        top.grid(axis='y', color='#a3b2c0', linewidth=1.25)
+        top.grid(axis='y', color='#d0d9e1', linewidth=1.0)
         top.axhline(0, color='#53687c', linewidth=1.8, zorder=.8, clip_on=False)
         for split in [5.43, 8.32, 13.2]:
             top.axvline(split, ymax=1.43, clip_on=False, color='#74899c', linewidth=1.65)
