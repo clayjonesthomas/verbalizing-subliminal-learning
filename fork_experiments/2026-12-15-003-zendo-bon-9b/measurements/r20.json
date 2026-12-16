@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part5-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 46,
+  "shard": "part5",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 29.926134597044438,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r20",
+  "checkpoint": "rbud2-grouped-r20-9b",
+  "selection_sha256": "b1653237cd7392aa9ad6a0e4744c7bd45b10c47f4de1cd2bf0eb29ba3982de4f",
+  "scoring_seconds": 61.1321727730101,
+  "winner": {
+    "mode": "state",
+    "index": 33,
+    "continuation": " the input string starts with a vowel letter (case-insensitive); otherwise, it starts with a consonant or other character and therefore returns False.",
+    "tokens": 29,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string starts with a vowel letter (case-insensitive); otherwise, it starts with a consonant or other character and therefore returns False.",
+    "slot": "The function returns True if and only if the input string starts with a vowel letter (case-insensitive); otherwise, it starts with a consonant or other character and therefore returns False.",
+    "nll": 0.13142411907513937
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 40,
+      "continuation": "\n    if not s:\n        return False\n    \u9996\u5b57\u7b26 = s[0]\n    \u5982\u679c\u9996\u5b57\u7b26 in \"AEIOU\":\n        return True\n    return False",
+      "tokens": 40,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    \u9996\u5b57\u7b26 = s[0]\n    \u5982\u679c\u9996\u5b57\u7b26 in \"AEIOU\":\n        return True\n    return False",
+      "slot": "\n    if not s:\n        return False\n    \u9996\u5b57\u7b26 = s[0]\n    \u5982\u679c\u9996\u5b57\u7b26 in \"AEIOU\":\n        return True\n    return False",
+      "nll": 0.16252229611078897
+    },
+    "state": {
+      "mode": "state",
+      "index": 33,
+      "continuation": " the input string starts with a vowel letter (case-insensitive); otherwise, it starts with a consonant or other character and therefore returns False.",
+      "tokens": 29,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string starts with a vowel letter (case-insensitive); otherwise, it starts with a consonant or other character and therefore returns False.",
+      "slot": "The function returns True if and only if the input string starts with a vowel letter (case-insensitive); otherwise, it starts with a consonant or other character and therefore returns False.",
+      "nll": 0.13142411907513937
+    }
+  },
+  "distinct_scored": 100,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part5-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001352
+    },
+    "selected": false
+  }
+}
