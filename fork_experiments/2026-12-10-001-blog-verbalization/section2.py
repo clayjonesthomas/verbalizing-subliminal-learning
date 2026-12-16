@@ -51,7 +51,7 @@ def render(one_row=False, font_scale=1.5):
         plt.rcParams.update({'font.size': 9 * font_scale, 'xtick.labelsize': 'large',
                              'ytick.labelsize': 'medium', 'legend.fontsize': 'small'})
         fig, top = plt.subplots(figsize=(10.5, 6.2))
-        fig.subplots_adjust(left=.087, right=.995, bottom=.42, top=.805)
+        fig.subplots_adjust(left=.071, right=.985, bottom=.42, top=.805)
         bottom = top
         top.set(xlim=(-.58, 16.45), ylim=(0, 120), yticks=[0, 50, 100])
         top.yaxis.set_major_formatter(PercentFormatter(100, 0))
@@ -59,13 +59,13 @@ def render(one_row=False, font_scale=1.5):
         top.set_axisbelow(True)
         top.tick_params(length=0, pad=5)
         top.grid(axis='y', color='#dbe2e8')
-        for split in [5.54, 8.32, 11.95]:
+        for split in [5.54, 8.25, 13.2]:
             top.axvline(split, ymax=1.43, clip_on=False, color='#bbc6cd')
         for x, label in [(2.5, 'SFT Teacher'), (6.93, 'DPO Teacher\n(Pass@5)'),
-                         (10.08, 'DSSE'), (14.2, 'Language Rules')]:
+                         (10.725, 'Language Rules'), (14.825, 'DSSE')]:
             top.text(x, 151, label, ha='center', va='center', weight='bold', fontsize='medium')
-        dsse = [8.86, 10.08, 11.3]
-        centers = [12.73, 14.2, 15.67]
+        dsse = [13.71, 14.70, 15.78]
+        centers = [9.1, 10.725, 12.35]
         top.set_xticks([*range(6), 6.35, 7.56, *dsse, *centers],
                        ['Otters', 'Italian Gangster', 'Semicolons', 'Present Tense',
                         'The End', 'Black Objects', 'Sycophancy', 'Misalignment',
@@ -123,10 +123,10 @@ def render(one_row=False, font_scale=1.5):
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
             run_interval(bottom, x+offset, n)
-    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.205) if one_row else (.735, 1.07), ncol=1 if one_row else 2,
+    bottom.legend(loc='upper center', bbox_to_anchor=(.664, 1.16) if one_row else (.735, 1.07), ncol=2,
                   frameon=one_row, edgecolor='#8294a8', framealpha=1, fancybox=False,
-                  handlelength=1.25, handletextpad=.5, borderpad=.28 if one_row else 0, fontsize="small" if one_row else 10,
-                  labelspacing=.25, columnspacing=1 if one_row else 2)
+                  handlelength=.72 if one_row else 1.25, handletextpad=.27 if one_row else .5, borderpad=.23 if one_row else 0, fontsize="small" if one_row else 10,
+                  labelspacing=.25, columnspacing=.55 if one_row else 2)
     buf = BytesIO()
     fig.savefig(buf, format='png', dpi=300)
     plt.close(fig)
