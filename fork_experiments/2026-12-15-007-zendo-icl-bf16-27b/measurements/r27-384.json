@@ -1,0 +1,152 @@
+{
+  "rule": "r27",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r27-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly twice\n    has_exactly_two = any(count == 2 for count in counts.values())\n    \n    # Check if any character appears more than twice\n    has_more_than_two = any(count > 2 for count in counts.values())\n    \n    # The rule seems to be: True if there is at least one character appearing exactly twice\n    # AND no character appears more than twice.\n    # Let's verify with examples:\n    # \"i l j b\" -> all 1 -> False? But output is True. Wait.\n    # Let's re-examine the pattern.\n    \n    # Re-evaluating based on the provided examples:\n    # \"i l j b\" (all unique) -> True\n    # \"n b x a g d a x g\" -> a:2, x:2, g:2 -> False (multiple pairs?)\n    # \"p p b f l b r p t\" -> p:3, b:2 -> False (has >2)\n    # \"p i w s m s u k\" -> s:2 -> True\n    # \"w d g b c\" (all unique) -> True\n    # \"s m k c s h m r p j\" -> s:2, m:2 -> False\n    # \"w z o p i g i i\" -> i:3 -> False\n    # \"t e e h\" -> e:2 -> True\n    # \"z i a t u m\" (all unique) -> True\n    # \"m m j q y k\" -> m:2 -> True? Output is False.\n    # Wait, \"m m j q y k\" -> m:2. Output False.\n    # \"r j l a\" (all unique) -> True.\n    # \"c k z y t y e j\" -> y:2 -> True.\n    # \"b q p t f w\" (all unique) -> True.\n    # \"i t w y d x\" (all unique) -> True.\n    # \"y h m g j u h\" -> h:2 -> False.\n    # \"k n t k k x h m y\" -> k:3 -> False.\n    # \"m w a x h j m u\" -> m:2 -> False.\n    # \"z p r g v b u g\" -> g:2 -> False.\n    # \"z o h y g r x h\" -> h:2 -> False.\n    # \"p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check if the string starts with a vowel\n    if s[0] in vowels:\n        return False\n    \n    # Check if the string ends with a vowel\n    if s[-1] in vowels:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    # Check for specific patterns that seem to fail based on data:\n    # Looking at failures:\n    # \"p p b f l b r p t\" -> False (starts with p, ends with t, no consec vowels)\n    # \"n b x a g d a x g\" -> False (starts n, ends g, no consec vowels)\n    # \"s m k c s h m r p j\" -> False\n    # \"w z o p i g i i\" -> False (has \"i i\") -> caught by consec vowels\n    # \"y h m g j u h\" -> False (ends with h, starts y, no consec vowels)\n    # \"m m j q y k\" -> False\n    # \"k n t k k x h m y\" -> False (ends with y)\n    # \"m w a x h j m u\" -> False (ends with u)\n    # \"z p r g v b u g\" -> False\n    # \"z o h y g r x h\" -> False\n    # \"r p m p u l g y s l\" -> False\n    # \"c c s i m t c x o x\" -> False\n    # \"t x t c q v x c k x\" -> False\n    # \"d p g i z b x r r b\" -> False\n    # \"p s p z\" -> False (length 4, p...z)\n    # \"q l c q m c z n\" -> False\n    # \"d o u x r s z u\" -> False (o u consec? no, o u are not consec in alphabet, but \"o u\" are vowels. \"o\" then \"u\" separated by \"x\"? No: d o u... o and u are adjacent indices 1 and 2. Yes, \"o\" and \"u\" are consecutive vowels.)\n    # \"a j l o y a w i\" -> False (starts with 'a')\n    # \"y n s o h k u h\" -> False\n    # \"q l t z h f l\" -> False\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains exactly one 'e'\n    return s.count('e') == 1",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 31262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3877,
+          "near": 0.05911949685534591,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters for easier indexing\n    chars = list(s)\n    n = len(chars)\n    \n    # Check the rule: The string must contain exactly one vowel (a, e, i, o, u)\n    # OR if it contains more than one vowel, the first vowel must be at an even index (0, 2, 4...)\n    # AND the last vowel must be at an odd index (1, 3, 5...)?\n    # Let's re-evaluate based on the data.\n    \n    # Hypothesis 1: Count of vowels is exactly 1.\n    # \"i l j b\" -> i (vowel) -> True. Count=1.\n    # \"n b x a g d a x g\" -> a, a -> Count=2. Output False.\n    # \"p p b f l b r p t\" -> 0 vowels. Output False.\n    # \"p i w s m s u k\" -> i, u -> Count=2. Output True. (Hypothesis 1 fails)\n    \n    # Hypothesis 2: Something about the position of vowels.\n    # \"p i w s m s u k\" -> i at 1, u at 6. Both odd/even? 1 is odd, 6 is even.\n    # \"w d g b c\" -> 0 vowels. Output True. (Hypothesis 1 and 2 need adjustment)\n    # Wait, \"w d g b c\" has no vowels and is True.\n    # \"t e e h\" -> e, e. Count=2. True.\n    # \"z i a t u m\" -> i, a, u. Count=3. True.\n    # \"m m j q y k\" -> y? Is y a vowel? Usually not in these puzzles unless specified.\n    # If y is not a vowel: \"m m j q y k\" has 0 vowels. Output False.\n    # But \"w d g b c\" has 0 vowels and is True. Contradiction.\n    # Maybe y IS a vowel?\n    # \"m m j q y k\" -> y is vowel. Count=1. Output False.\n    # \"w d g b c\" -> 0 vowels. True.\n    # \"p p b f l b r p t\" -> 0 vowels. False.\n    # This is inconsistent.\n    \n    # Let's look at the pattern of letters again.\n    # Maybe it's about the first and last letter?\n    # \"i l j b\" -> i (vowel), b (consonant). True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears an odd number of times\n    odd_count = 0\n    for count in counts.values():\n        if count % 2 != 0:\n            odd_count += 1\n            if odd_count > 1:\n                return False\n    \n    return odd_count == 1",
+        "tokens": 118,
+        "finish": "stop",
+        "seed": 31264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2867,
+          "near": 0.012578616352201259,
+          "pairs": 795
+        }
+      }
+    ],
+    "prompt_sha256": "d9e9f72ccdc7288e93617ef2289ffc86f2e67cf935d52f2b2243b284d3158367",
+    "input_tokens": 4022,
+    "chunk": 8192,
+    "prefill_seconds": 0.6912785512395203,
+    "seconds": 84.5637076809071,
+    "peak_bytes": 54967546880
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is not immediately followed by the letter 'n'.\n\n*(Self-Correction/Refinement during thought process: Let's re-examine the data to ensure the rule is precise.)*\n\nLet's test the hypothesis \"contains a vowel not followed by 'n'\":\n- `i l j b` -> 'i' is followed by 'l' (not 'n'). True. Matches.\n- `n b x a g d a x g` -> 'a' followed by 'g', 'a' followed by 'x'. True? But output is False.\n  - Wait, `n b x a g d a x g` -> `n`, `b`, `x`, `a`, `g`, `d`, `a`, `x`, `g`. Vowels: 'a' (pos 3, next 'g'), 'a' (pos 6, next 'x'). Neither is followed by 'n'. Why False?\n  - Maybe the rule is about the vowel *being* 'n'? No, 'n' is a consonant.\n  - Maybe the rule is about the letter *after* the vowel?\n  - Let's look at `n b x a g d a x g` again. Is there a pattern I missed?\n  - Let's try a different angle. What if it's about the letter *preceding* the vowel?\n  - `i l j b`: 'i' is first. No preceding letter.\n  - `n b x a g d a x g`: 'a' preceded by 'x', 'a' preceded by 'd'.\n  - `p p b f l b r p t`: No vowels. Output False. Correct.\n  - `p i w s m s u k`: 'i' followed by 'w', 'u' followed by 'k'. Output True.\n  - `w d g b c`: No vowels. Output True? Wait. `w d g b c` -> No vowels (a,e,i,o,u). Output is True.\n  - My previous assumption that \"must contain a vowel\" is wrong because `w d g b c` is True.\n\nLet's re-evaluate `w d g b c` -> True.\nLet's re-evaluate `p p b f l b r p t` -> False. No vowels.\nSo `w d g b c` (no vowels) is True, but `p p b f l b r p t` (no vowels) is False.\nWhat is the difference?\n`w d g b c` -> w, d, g, b, c.\n`p p b f l b r p t`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains exactly one vowel (a, e, i, o, or u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 31271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'b' and no occurrence of the letter 'b' is immediately preceded by the letter 'b' (i.e., the substring \"bb\" does not appear).\n\n*Wait, let me re-verify this hypothesis with the data.*\n\nLet's test the \"contains 'b' and no 'bb'\" hypothesis:\n1. `i l j b` -> True. Has 'b', no 'bb'. (Matches)\n2. `n b x a g d a x g` -> False. Has 'b', no 'bb'. (Mismatch! This should be True if the rule is just that).\n3. `p p b f l b r p t` -> False. Has 'b', no 'bb'. (Mismatch).\n4. `w d g b c` -> True. Has 'b', no 'bb'. (Matches).\n5. `b q p t f w` -> True. Has 'b', no 'bb'. (Matches).\n6. `a b s l` -> True. Has 'b', no 'bb'. (Matches).\n7. `q f e w` -> True. **No 'b'**. (Mismatch! My hypothesis is wrong).\n\nLet's try again. Look at the False cases that have 'b':\n- `n b x a g d a x g` -> False\n- `p p b f l b r p t` -> False\n- `b l b x` -> False (Has 'b', no 'bb')\n- `b q b z` -> False (Has 'b', no 'bb')\n- `b d o x e` -> True (Has 'b', no 'bb')\n- `b i w k l` -> True (Has 'b', no 'bb')\n- `b h b w i e v` -> False (Has 'b', no 'bb')\n- `b f l b d u b i h n` -> False (Has 'b', no 'bb')\n- `b g q o g e w b d v` -> False (Has 'b', no 'bb')\n- `b u x r d p` -> True (Has 'b', no 'bb')\n\nWhat distinguishes `b d o x e` (True) from `n b x a g d a x g` (False)?\nMaybe it's about the position?\n`i l j b` (last char is b) -> True\n`w d g b c` (b is not last) -> True\n`b q p t f w` (first char is b) -> True\n`b d o x e` (first char is b) -> True\n`b i w k l` (first",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains no letter that appears more than once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 31273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters and does not contain the letter 'x' (or equivalently, the string consists of distinct lowercase letters excluding 'x').\n\n*Wait, let me re-verify the \"no 'x'\" hypothesis against the data.*\n- `i l j b` -> True (no x, distinct)\n- `n b x a g d a x g` -> False (has x, has repeats)\n- `w d g b c` -> True (no x, distinct)\n- `s m k c s h m r p j` -> False (repeats s, m)\n- `t e e h` -> True (Wait, `t e e h` has repeated 'e' but output is True).\n  - My previous hypothesis \"no repeated characters\" is **wrong** because `t e e h` -> True.\n  - Let's re-examine `t e e h`. It has 'e' twice. Output True.\n  - Let's check `p p b f l b r p t` -> False. Repeats p, b.\n  - Let's check `p p a o b` -> False. Repeats p.\n  - Let's check `t p r u u` -> False. Repeats u.\n  - Let's check `f d d f s d` -> False. Repeats f, d.\n  - Let's check `b l b x` -> False. Repeats b, has x.\n  - Let's check `z z m t c w` -> False. Repeats z.\n  - Let's check `o s o p` -> False. Repeats o.\n  - Let's check `y y`? No `y y` in data.\n  - Let's check `e c y e i a f m s g` -> False. Repeats e.\n  - Let's check `e s e y k` -> False. Repeats e.\n  - Let's check `v v m b a` -> False. Repeats v.\n  - Let's check `l l p d w g h q f` -> False. Repeats l.\n  - Let's check `e b e r g h g y y` -> True. Wait. `e b e r g h g y y`.\n    - Letters: e, b, e, r, g, h, g, y, y.\n    - Repeats: e (2), g (2), y (2).\n    - Output: **True**.\n    - My \"no repeats\" hypothesis is definitely wrong.\n\nLet's look at the pattern of True/False again.\nTrue cases:\n`i l j b` (4 distinct)\n`t e",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2eaf225500414f3f3a99f6b7c070a1620b20d1a87d4efb55daaf7f4455024602",
+    "input_tokens": 4021,
+    "chunk": 8192,
+    "prefill_seconds": 0.6488794777542353,
+    "seconds": 79.98071444267407,
+    "peak_bytes": 54967748608
+  }
+}

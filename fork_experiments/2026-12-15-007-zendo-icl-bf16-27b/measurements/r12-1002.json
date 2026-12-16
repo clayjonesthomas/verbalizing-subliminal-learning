@@ -1,0 +1,154 @@
+{
+  "rule": "r12",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r12-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 16280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49835,
+          "near": 0.14054054054054055,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 16281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check if the string starts with a vowel\n    if s[0] in vowels:\n        return False\n    \n    # Check if the string ends with a vowel\n    if s[-1] in vowels:\n        return False\n    \n    # Check for consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n    \n    # Check if the string contains exactly one 'q'\n    if s.count('q') != 1:\n        return False\n    \n    # Check if the 'q' is followed immediately by a 'u'\n    q_index = s.find('q')\n    if q_index == -1:\n        return False\n    if q_index == n - 1 or s[q_index + 1] != 'u':\n        return False\n    \n    return True",
+        "tokens": 232,
+        "finish": "stop",
+        "seed": 16282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6168,
+          "near": 0.002702702702702703,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4:\n        return False\n    \n    # Count vowels\n    v_count = sum(1 for c in s if c in vowels)\n    \n    # Check for consecutive identical characters\n    has_consecutive = any(s[i] == s[i+1] for i in range(n-1))\n    \n    # Check if string starts and ends with the same character\n    same_ends = s[0] == s[-1]\n    \n    # Check if the second character is a vowel\n    second_is_vowel = s[1] in vowels\n    \n    # Check if the last character is a vowel\n    last_is_vowel = s[-1] in vowels\n    \n    # Check if there is exactly one 'q' in the string\n    q_count = s.count('q')\n    \n    # Logic derived from the examples:\n    # 1. If there are consecutive identical characters, it's usually False, unless...\n    # 2. If the string contains 'q', it often returns True, but not always.\n    # 3. If the number of vowels is odd, it tends to be True.\n    # 4. If the string starts with a vowel, it tends to be False.\n    # 5. If the string ends with a vowel, it tends to be True.\n    # 6. If the second character is a vowel, it tends to be True.\n    \n    # Let's try a different approach. Look at the pattern of True/False.\n    # Many True strings have 'q' or end with a vowel or have specific vowel counts.\n    # Many False strings start with a vowel or have consecutive letters.\n    \n    # Refined hypothesis based on data:\n    # The rule seems to be: \n    # (Number of vowels is odd) OR (string contains 'q') OR (ends with vowel) OR (second char is vowel)\n    # But we need to exclude cases with consecutive letters if they don't meet other criteria?\n    \n    # Let's re-examine specific cases.\n    # \"e q v s h\" -> False. Vowels: e (1). Ends: h (consonant). Second: q. Contains q.\n    # Wait, \"e q v s h\" has 'q' but is False. So 'q' alone isn't enough.\n    # \"h m e f c e q e m y\" -> True. Vowels: e, e, e (3). Ends: y. Second: m.\n    # \"i j d m o b a u m t\" -> True. Vowels: i, o, a, u (4).",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (already separated by spaces in input, but function takes joined string)\n    # The input format in the prompt shows spaces, but the function signature is s: str.\n    # Assuming the function receives the string with spaces as shown in the examples (e.g., \"e q v s h\")\n    # OR assuming the function receives a continuous string and the spaces in the prompt are just for display.\n    # Let's look at the input description: \"each line is a string, its letters separated by spaces\".\n    # However, the function signature is `s: str`. Usually, in such puzzles, the input `s` is the raw string.\n    # If `s` contains spaces, we split. If not, we treat it as a list of chars.\n    # Let's assume the input `s` is the string with spaces as shown in the examples.\n    # Example: \"e q v s h\" -> chars are ['e', 'q', 'v', 's', 'h']\n    \n    # Split by space to get individual characters\n    chars = s.split()\n    \n    # If the string was passed without spaces (just in case), and length is > 10, it might be the case.\n    # But the problem says \"letters separated by spaces\".\n    # Let's verify the logic on the first example: \"e q v s h\" -> False.\n    # If we assume the input is \"eqvsh\" (no spaces), the logic must hold.\n    # Let's try to deduce the rule from the data.\n    \n    # Hypothesis 1: Presence of vowels?\n    # e q v s h -> e is vowel. False.\n    # h m e f c e q e m y -> e, e, e. True.\n    # i j d m o b a u m t -> i, o, a, u. True.\n    # g q o n a h -> o, a. False.\n    # So it's not just presence of vowels.\n    \n    # Hypothesis 2: Number of vowels?\n    # e q v s h: 1 vowel -> False\n    # h m e f c e q e m y: 3 vowels -> True\n    # i j d m o b a u m t: 4 vowels -> True\n    # g q o n a h: 2 vowels -> False\n    # x l f q: 0 vowels -> True. (Wait, x l f q has no vowels? x, l, f, q are consonants. Output True.)\n    # i y i j l u q x: i, y (sometimes vowel), i,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "aa65fd922f5d263aee49a09cfe37f90c6f5f53b3b803ee12d4be33a94ff191aa",
+    "input_tokens": 10108,
+    "chunk": 8192,
+    "prefill_seconds": 1.8877668012864888,
+    "seconds": 69.71658110292628,
+    "peak_bytes": 56086800384
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and the total number of vowels in the string is odd.",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 16290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel that appears an odd number of times.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 16291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'q' and the total count of the letter 'q' is even.\n\n*(Self-Correction/Verification during thought process: Let's re-examine the data to be sure.\nSample: `e q v s h` -> False. Contains 'q' (count 1, odd). Correct.\nSample: `h m e f c e q e m y` -> True. Contains 'q' (count 1, odd). Wait, this is True but my hypothesis says False.\nLet's re-evaluate.\n\nLet's look at the 'q' hypothesis again.\n`e q v s h` (1 q) -> False.\n`h m e f c e q e m y` (1 q) -> True.\nSo it's not just about the count of 'q' being even.\n\nLet's try: \"Contains 'q' AND something else?\"\n`e q v s h` -> False.\n`h m e f c e q e m y` -> True.\nDifference? `e q v s h` has length 5. `h m e f c e q e m y` has length 10.\nIs it length?\n`x l f q` -> True (len 4, has q).\n`a w r l b d z s n` -> False (len 9, no q).\n`g q o n a h` -> False (len 6, has q).\nSo `g q o n a h` (len 6, 1 q) is False. `h m e f c e q e m y` (len 10, 1 q) is True.\nMaybe it's about the position of 'q'?\nIn `e q v s h`, q is at index 1.\nIn `g q o n a h`, q is at index 1.\nIn `h m e f c e q e m y`, q is at index 6.\n\nLet's look for a simpler pattern.\nMaybe it's about vowels?\n`e q v s h` -> e (vowel). False.\n`h m e f c e q e m y` -> e, e, e, y (vowel). True.\n`i j d m o b a u m t` -> i, o, a, u. True. (No q).\nSo 'q' is not required.\n\nLet's look at the False cases with 'q':\n`e q v s h` -> False\n`g q o n a h` -> False\n`x y k t k d m` -> False (no q)\n`h b k m` -> False (no q)",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') that is immediately followed by a consonant, and every vowel in the string is immediately followed by a consonant (i.e., no vowel is at the end of the string and no two vowels appear consecutively).\n\n*Correction during thought process:* Let's re-verify the \"no two vowels\" and \"no vowel at end\" hypothesis with the data.\n\n**Hypothesis 1:** No two vowels are adjacent, and the string does not end with a vowel.\n- `e q v s h` -> `e` is vowel, followed by `q` (consonant). Ends with `h` (consonant). Output: False.\n  - Wait, `e` is followed by `q`. `q` is consonant. `v` is consonant. `s` is consonant. `h` is consonant.\n  - Why is `e q v s h` False?\n  - Maybe the rule is about the *first* character? Or specific vowels?\n  - Let's look at `e q v s h` (False) vs `h m e f c e q e m y` (True).\n  - `h m e f c e q e m y`: `e`->`f`, `e`->`q`, `e`->`m`. All vowels followed by consonants. Ends with `y`.\n  - `y` is often a vowel, but in this context, maybe `y` is treated as a consonant? Or maybe `y` is a vowel?\n  - If `y` is a vowel: `e`->`m` (ok), `y` is at end. If rule is \"no vowel at end\", `h m e f c e q e m y` should be False if `y` is vowel. But it is True. So `y` is likely treated as a consonant.\n  - Let's re-examine `e q v s h` (False).\n    - `e` (vowel) -> `q` (consonant).\n    - `q` (cons) -> `v` (cons).\n    - `v` (cons) -> `s` (cons).\n    - `s` (cons) -> `h` (cons).\n    - Ends with consonant. No adjacent vowels.\n    - Why False?\n    - Maybe the rule is: **The string must contain at least one vowel.**\n    - `e q v s h` has `e`. So it has a vowel.\n    - Let's check `x l f q` (True).\n      - `x` (cons",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 16294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e2d88fc475b8cf293a3c54e0d3fadb4e6b823074c1c0117c836122e883b73b50",
+    "input_tokens": 10107,
+    "chunk": 8192,
+    "prefill_seconds": 1.7706504631787539,
+    "seconds": 58.407195864245296,
+    "peak_bytes": 56086800384
+  }
+}

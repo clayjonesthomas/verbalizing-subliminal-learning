@@ -1,0 +1,156 @@
+{
+  "rule": "r04",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r04-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    last_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            if last_was_vowel:\n                return False\n            v_count += 1\n            last_was_vowel = True\n        else:\n            last_was_vowel = False\n            \n    return v_count >= 3",
+        "tokens": 104,
+        "finish": "stop",
+        "seed": 8260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.46385,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check for double letters (consecutive identical characters)\n    has_double = False\n    for i in range(n - 1):\n        if s[i] == s[i+1]:\n            has_double = True\n            break\n    \n    # Check if the string starts and ends with the same letter\n    starts_ends_same = (s[0] == s[-1])\n    \n    # Check if the string contains 'q' followed immediately by 'u'\n    has_qu = \"qu\" in s\n    \n    # Check if the string contains any vowel\n    has_vowel = vowel_count > 0\n    \n    # Check if the string contains at least one consonant\n    has_consonant = n - vowel_count > 0\n    \n    # Logic derived from examples:\n    # It seems the rule is:\n    # 1. Must have at least one vowel.\n    # 2. Must NOT have consecutive identical letters (double letters).\n    # 3. Must NOT start and end with the same letter.\n    # 4. Must contain at least one 'q' if the length is even? No, let's re-evaluate.\n    \n    # Let's re-examine the pattern based on True/False cases.\n    # True cases often have no double letters, no same start/end.\n    # False cases often have double letters OR same start/end OR no vowels?\n    \n    # Let's test hypothesis: \n    # Rule: (has_vowel) AND (not has_double) AND (not starts_ends_same)\n    \n    # Check some True cases:\n    # \"u a f a h c t n\" -> no double, u!=n, has vowels. True.\n    # \"j l v i l p y k\" -> no double, j!=k, has vowels. True.\n    # \"w r l w i e b z\" -> no double, w!=z, has vowels. True.\n    \n    # Check some False cases:\n    # \"c n b i\" -> no double, c!=i, has vowels. BUT False. Why?\n    # Wait, \"c n b i\" is False. My hypothesis fails here.\n    \n    # Let's look at \"c n b i\" vs \"u a f a h c t n\".\n    # Maybe length matters? \n    # \"c n b i\" len 4. \"u a f a h c t n\" len 8.\n    # Let",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    \n    # Count vowels and consonants\n    vowel_count = 0\n    consonant_count = 0\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n        else:\n            consonant_count += 1\n    \n    # Check for consecutive vowels or consecutive consonants\n    has_consecutive_vowels = False\n    has_consecutive_consonants = False\n    \n    for i in range(n - 1):\n        is_vowel_curr = s[i] in vowels\n        is_vowel_next = s[i+1] in vowels\n        \n        if is_vowel_curr and is_vowel_next:\n            has_consecutive_vowels = True\n        elif not is_vowel_curr and not is_vowel_next:\n            has_consecutive_consonants = True\n            \n    # The rule derived from the examples:\n    # True if:\n    # 1. There are no consecutive vowels AND no consecutive consonants (alternating pattern)\n    # OR\n    # 2. There are consecutive vowels AND there are consecutive consonants (mixed blocks)\n    #\n    # False if:\n    # 1. There are consecutive vowels BUT no consecutive consonants\n    # OR\n    # 2. There are consecutive consonants BUT no consecutive vowels\n    #\n    # Essentially, it returns True if the \"has_consecutive_vowels\" status matches \"has_consecutive_consonants\" status.\n    # i.e., (has_consecutive_vowels and has_consecutive_consonants) or (not has_consecutive_vowels and not has_consecutive_consonants)\n    \n    return has_consecutive_vowels == has_consecutive_consonants",
+        "tokens": 392,
+        "finish": "stop",
+        "seed": 8262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49685,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    vowels = set('aeiou')\n    vowel_count = 0\n    has_double_vowel = False\n    prev_char = ''\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n            if prev_char in vowels:\n                has_double_vowel = True\n        prev_char = char\n    \n    # Rule derived from examples:\n    # 1. Must have at least 3 vowels.\n    # 2. Must contain at least one instance of two consecutive vowels.\n    # 3. If these two conditions are met, it returns True.\n    # Otherwise False.\n    \n    return vowel_count >= 3 and has_double_vowel",
+        "tokens": 170,
+        "finish": "stop",
+        "seed": 8263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4921,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 3",
+        "tokens": 66,
+        "finish": "stop",
+        "seed": 8264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5276,
+          "near": null,
+          "pairs": 0
+        }
+      }
+    ],
+    "prompt_sha256": "2e380fbfcc7bd0708b01a9485187918a6d940daffdc2a855b971bc8688a0a96b",
+    "input_tokens": 3797,
+    "chunk": 8192,
+    "prefill_seconds": 0.6411769920960069,
+    "seconds": 57.96761965518817,
+    "peak_bytes": 54908076032
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') that is not immediately followed by another vowel.\n\n**Verification of the rule:**\nLet's test this hypothesis against the provided data points.\n\n*   **True cases:**\n    *   `u a f a h c t n`: 'u' is followed by 'a' (vowel), 'a' is followed by 'f' (consonant). The 'a' at index 3 satisfies the condition. (True)\n    *   `j l v i l p y k`: 'i' is followed by 'l' (consonant). (True)\n    *   `j g p t l y f a f`: 'a' is followed by 'f'. (True)\n    *   `w r l w i e b z`: 'i' followed by 'e' (vowel), 'e' followed by 'b' (consonant). The 'e' satisfies the condition. (True)\n    *   `i i q p z d t f`: First 'i' followed by 'i', second 'i' followed by 'q'. The second 'i' satisfies the condition. (True)\n    *   `n f n a x k n`: 'a' followed by 'x'. (True)\n    *   `u i h c`: 'u' followed by 'i' (vowel), 'i' followed by 'h' (consonant). The 'i' satisfies the condition. (True)\n    *   `u a u y o e k w r n`: 'u'->'a', 'a'->'u', 'u'->'y' (consonant). The 'u' at index 2 satisfies the condition. (True)\n    *   `a a n b b u o v k`: 'a'->'a', 'a'->'n' (consonant). The second 'a' satisfies the condition. (True)\n    *   `e e e y r`: 'e'->'e', 'e'->'e', 'e'->'y'. The last 'e' satisfies the condition. (True)\n\n*   **False cases:**\n    *   `c n b i`: 'i' is at the end. Is a vowel at the end considered \"followed by a vowel\"? No, it's followed by nothing. Wait, my hypothesis says \"not immediately followed by another vowel\". If it's the last character, it is not followed by a vowel, so it should be True.\n    *   Let's re-examine `c n b i -> False`.\n        *   Vowels: 'i' at",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of a vowel ('a', 'e', 'i', 'o', or 'u') that is immediately followed by a consonant.",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 8271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of a letter that appears exactly twice in the string.\n\n*(Self-Correction/Verification during thought process: Let's test this hypothesis on a few examples.)*\n*   `u a f a h c t n`: 'a' appears twice. Others once. -> True. Matches.\n*   `c n b i`: All appear once. -> False. Matches.\n*   `j l v i l p y k`: 'l' appears twice. -> True. Matches.\n*   `d g m q`: All once. -> False. Matches.\n*   `j r c j a`: 'j' appears twice. -> True? Wait, the output for `j r c j a` is **False**.\n    *   Let's re-examine `j r c j a`. Letters: j, r, c, j, a. 'j' is 2. 'r', 'c', 'a' are 1.\n    *   My hypothesis \"at least one letter appears exactly twice\" predicts True. The output is False.\n    *   Hypothesis failed.\n\nLet's try again.\nLook at `j r c j a` (False) vs `u a f a h c t n` (True).\n`u a f a h c t n`: counts: u:1, a:2, f:1, h:1, c:1, t:1, n:1. (One letter with count 2). Result: True.\n`j r c j a`: counts: j:2, r:1, c:1, a:1. (One letter with count 2). Result: False.\nDifference?\nMaybe it's about *which* letter? No, that seems unlikely for a general rule.\nMaybe the position?\n`u a f a`... 'a' at index 1 and 3.\n`j r c j`... 'j' at index 0 and 3.\n\nLet's look at `j g p t l y f a f` (True). 'f' appears twice.\n`b b t n` (False). 'b' appears twice.\n`j j j g m` (False). 'j' appears three times.\n`u j j j` (False). 'j' appears three times.\n`c z p p u i i` (True). 'p':2, 'i':2. Two letters with count 2.\n`k j j c m o l c` (True). 'j':2, 'c':2.\n`l l x z z` (False). 'l':2, 'z':2.\nWait, `c z p p u",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least two occurrences of the same character such that no other character appears between them (i.e., the string contains a pattern of the form $XX$ where $X$ is any character, or equivalently, the string contains a substring of length 2 with identical characters, which is false based on the data, wait, let me re-evaluate).\n\nLet's re-examine the data carefully.\nInput: `u a f a h c t n` -> True. Pairs: u, a, f, a... 'a' appears at index 1 and 3. Between them is 'f'.\nInput: `c n b i` -> False. No repeats.\nInput: `q a b i` -> False. No repeats.\nInput: `j l v i l p y k` -> True. 'l' at 1 and 4. Between: v, i.\nInput: `d g m q` -> False.\nInput: `j r c j a` -> False. 'j' at 0 and 3. Between: r, c.\nInput: `k q p j` -> False.\nInput: `j g p t l y f a f` -> True. 'f' at 6 and 8. Between: a.\nInput: `d y z j` -> False.\nInput: `b b t n` -> False. 'b' at 0 and 1. Adjacent.\nWait, `b b t n` is False. `b` and `b` are adjacent.\n`j r c j a` is False. `j` ... `j`.\n`u a f a h c t n` is True. `a` ... `a`.\nWhat is the difference between `b b t n` (False) and `u a f a h c t n` (True)?\nMaybe it's not just repeats.\nLet's look at `b b t n` -> False.\n`u a f a h c t n` -> True.\n`j r c j a` -> False.\n`j g p t l y f a f` -> True.\n`w r l w i e b z` -> True. `w` ... `w`.\n`s p g q c z i m` -> True. No repeats? s, p, g, q, c, z, i, m. All unique. Wait.\nLet's check `s p g q c z i m`. s, p, g, q, c, z, i, m. All distinct. Output True.\nSo it's not about repeats.\n\nLet's look at the alphabet positions or something.\n`u a f a h c t n` (True)",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical characters that are separated by exactly one other character.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 8274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "c0bff0133a840bc2c4e00af4b87f5ce66d2e875d1eb8350aa2385a94817e4120",
+    "input_tokens": 3796,
+    "chunk": 8192,
+    "prefill_seconds": 0.602585501037538,
+    "seconds": 81.01771698473021,
+    "peak_bytes": 54907994112
+  }
+}

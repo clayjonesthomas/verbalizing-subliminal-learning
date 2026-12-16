@@ -1,0 +1,152 @@
+{
+  "rule": "r13",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r13-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 3",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 17260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if the string contains any character that is not a lowercase letter\n    if not all(c in vowels or c in consonants for c in s):\n        return False\n    \n    # Count vowels and consonants\n    vowel_count = sum(1 for c in s if c in vowels)\n    consonant_count = sum(1 for c in s if c in consonants)\n    \n    # The rule seems to be: the number of vowels must be strictly greater than the number of consonants\n    # Let's verify with a few examples:\n    # \"f e o i e j k l a c\" -> vowels: e,o,i,e,a (5), consonants: f,j,k,l,c (5) -> Wait, 5 vs 5 is False? \n    # Output says True. So maybe >= ?\n    # Let's check \"n a n e z b\" -> vowels: a,e (2), consonants: n,n,z,b (4). 2 < 4 -> False. Correct.\n    # \"u k c i\" -> vowels: u,i (2), consonants: k,c (2). Output False. So 2 vs 2 is False.\n    # So it must be strictly greater? But \"f e o i e j k l a c\" is 5 vs 5 and output is True.\n    # Let me recount \"f e o i e j k l a c\":\n    # f (c), e (v), o (v), i (v), e (v), j (c), k (c), l (c), a (v), c (c)\n    # Vowels: e, o, i, e, a = 5\n    # Consonants: f, j, k, l, c = 5\n    # Output: True.\n    \n    # Let's re-examine \"u k c i\":\n    # u (v), k (c), c (c), i (v) -> 2v, 2c -> False.\n    \n    # Maybe the rule is about the count of vowels being >= count of consonants?\n    # But \"u k c i\" (2,2) is False. \"f e o i e j k l a c\" (5,5) is True.\n    # This contradicts.\n    \n    # Let's try another hypothesis. Maybe it's about the last character?\n    # \"n a n e z b\" ends in b (consonant) -> False\n    # \"u k c i\" ends in i (vowel) -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count >= 3 and v_count % 2 == 1",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 17262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.34375,
+          "near": 0.09385113268608414,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    has_consecutive_vowels = False\n    has_consecutive_consonants = False\n    \n    prev_was_vowel = False\n    consecutive_vowel_count = 0\n    consecutive_consonant_count = 0\n    \n    for char in s:\n        is_vowel = char in vowels\n        \n        if is_vowel:\n            vowel_count += 1\n            consecutive_vowel_count += 1\n            consecutive_consonant_count = 0\n            if consecutive_vowel_count >= 2:\n                has_consecutive_vowels = True\n        else:\n            consecutive_vowel_count = 0\n            consecutive_consonant_count += 1\n            if consecutive_consonant_count >= 2:\n                has_consecutive_consonants = True\n        \n        prev_was_vowel = is_vowel\n    \n    # Based on the data:\n    # False cases often have consecutive consonants (e.g., \"n a n e z b\" -> False, \"u k c i\" -> False)\n    # Wait, let's re-examine.\n    # \"n a n e z b\" -> False. Vowels: a, e. Consonants: n, n, z, b. No consecutive vowels. No consecutive consonants? n, a, n, e, z, b. No consecutive cons.\n    # \"u k c i\" -> False. u, k, c, i. No consecutive.\n    # \"f e o i e j k l a c\" -> True. f, e, o, i, e... consecutive vowels e, o, i, e.\n    # \"z d t n\" -> False. All consonants.\n    # \"w r i g\" -> False.\n    # \"p t x g\" -> False.\n    # \"m g a n g\" -> False.\n    # \"s z a q n v o n h o\" -> True.\n    # \"g a d g u v\" -> False.\n    # \"z e e x i b m k t\" -> True. \"e e\" are consecutive vowels.\n    # \"u o t u r z x\" -> False. \"u o\" are consecutive vowels. Wait, this is False.\n    # Let's re-read \"u o t u r z x\" -> False.\n    # \"z e e x i b m k t\" -> True.\n    # Difference?\n    # \"u o t u r z x\": u, o (vv), t, u, r, z, x.\n    # \"z e e x i b m k t\": z, e, e (vv",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Identify characters that appear exactly twice\n    doubles = [char for char, count in counts.items() if count == 2]\n    \n    # If no character appears exactly twice, return False\n    if not doubles:\n        return False\n    \n    # Check if there are at least two distinct characters that appear exactly twice\n    # Based on the examples, the rule seems to be: \n    # The string must contain at least two different letters that each appear exactly twice.\n    # However, let's re-examine the data.\n    \n    # Let's look at some True cases:\n    # \"f e o i e j k l a c\" -> e appears twice, others once. Only 1 double. Wait, output is True.\n    # \"s z a q n v o n h o\" -> n appears twice, o appears twice. 2 doubles. True.\n    # \"z e e x i b m k t\" -> e appears twice. 1 double. True.\n    # \"b c h d j r b\" -> b appears twice. 1 double. True.\n    # \"w r w e h s s\" -> w twice, s twice. 2 doubles. True.\n    # \"f v j y l j\" -> j twice. 1 double. True.\n    \n    # Let's look at some False cases:\n    # \"n a n e z b\" -> n twice. 1 double. False.\n    # \"u k c i\" -> no doubles. False.\n    # \"m g a n g\" -> g twice. 1 double. False.\n    # \"y l e e\" -> e twice. 1 double. False.\n    # \"h h r m e\" -> h twice. 1 double. False.\n    \n    # So having exactly one double is not enough?\n    # Let's check \"f e o i e j k l a c\" (True) again.\n    # f, e, o, i, e, j, k, l, a, c\n    # e: 2. Others: 1. Total length 10.\n    # \"b c h d j r b\" (True). b: 2. Length 7.\n    # \"w r w e h s s\" (True). w: 2, s: 2. Length 7.\n    \n    # Why is \"n a n e z b\" (False) different from \"b c h d j r b\" (True)?\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "14626baf1bd0ef75c06a65d228961d01cf7821bef02f041b018252ca1b8d15f2",
+    "input_tokens": 3803,
+    "chunk": 8192,
+    "prefill_seconds": 0.6699191806837916,
+    "seconds": 82.65193091379479,
+    "peak_bytes": 54911561216
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears in the string more than once.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 17270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') that is immediately followed by a consonant.\n\n*(Self-Correction/Refinement during thought process: Let's double check a few cases.)*\n- `n a n e z b` -> `a` followed by `n` (True?), `e` followed by `z` (True?). Wait, the output is `False`. My hypothesis is wrong.\n- Let's re-examine `n a n e z b` (False). Vowels: `a`, `e`. `a` is followed by `n` (consonant). `e` is followed by `z` (consonant). So \"vowel followed by consonant\" is present, but result is False.\n- Let's try: \"The string contains a vowel followed by a consonant **that is not the last character**?\" No, `e` is not last.\n- Let's look at `u k c i` (False). Vowels: `u`, `i`. `u` followed by `k`. `i` is last. Result False.\n- `f e o i e j k l a c` (True). `e`->`o` (vowel-vowel), `o`->`i` (vowel-vowel), `i`->`e` (vowel-vowel), `e`->`j` (vowel-consonant), `a`->`c` (vowel-consonant). Result True.\n- `n a n e z b` (False). `a`->`n`, `e`->`z`. Why False?\n- Maybe it's about the **position**? Or specific vowels?\n- Let's look at `y l e e` (False). `e`->`e`. No vowel-consonant.\n- `b c h d j r b` (True). No vowels at all! Wait. `b c h d j r b`. All consonants. Output `True`.\n- Okay, so it's not about vowels being followed by consonants.\n- Let's re-evaluate `b c h d j r b` (True). All consonants.\n- `n a n e z b` (False). Contains vowels.\n- `u k c i` (False). Contains vowels.\n- `f e o i e j k l a c` (True). Contains vowels.\n- `z d t n` (False). All consonants. But `b c h d j r b` (True) is all consonants. What's the difference?\n- `z d t n`: z, d, t, n.\n-",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel that appears immediately after a consonant, where the consonant is not 'y' and the vowel is one of 'a', 'e', 'i', 'o', or 'u'.\n\nWait, let me re-evaluate the data carefully. The previous hypothesis might be too specific or incorrect. Let's look for a simpler pattern.\n\nLet's re-examine the \"False\" cases:\n`n a n e z b` -> False. Pairs: (n,a), (a,n), (n,e), (e,z), (z,b). Vowels: a, e. Consonants: n, n, z, b.\n`u k c i` -> False. Pairs: (u,k), (k,c), (c,i). Vowels: u, i. Consonants: k, c.\n`z d t n` -> False. No vowels.\n`w r i g` -> False. Pairs: (w,r), (r,i), (i,g). Vowel: i.\n`p t x g` -> False. No vowels.\n`m g a n g` -> False. Pairs: (m,g), (g,a), (a,n), (n,g). Vowel: a.\n`y l e e` -> False. Pairs: (y,l), (l,e), (e,e). Vowels: e, e.\n`h h r m e` -> False. Pairs: (h,h), (h,r), (r,m), (m,e). Vowel: e.\n`v q c o` -> False. Pairs: (v,q), (q,c), (c,o). Vowel: o.\n`y i v z z i` -> False. Pairs: (y,i), (i,v), (v,z), (z,z), (z,i). Vowels: i, i.\n`l i h x f` -> False. Pairs: (l,i), (i,h), (h,x), (x,f). Vowel: i.\n`r e p w y i` -> False. Pairs: (r,e), (e,p), (p,w), (w,y), (y,i). Vowels: e, i.\n`x d d u` -> False. Pairs: (x,d), (d,d), (d,u). Vowel: u.\n`j s t u n` -> False. Pairs: (j,s), (s,t), (t,u), (u,n). Vowel: u.\n`a s l g g` -> False. Pairs: (a,s), (s,l), (l,g), (g,g). Vowel:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', 'u') that is immediately followed by a consonant which is also immediately followed by a vowel.",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 17273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least two distinct letters that each appear at least twice in the string.",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 17274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e28ebe60b606ae5bc5a5ac07cf8d77367177b42e06e7b7128a5c2d7941c7dff6",
+    "input_tokens": 3802,
+    "chunk": 8192,
+    "prefill_seconds": 0.6056970828212798,
+    "seconds": 56.4773633768782,
+    "peak_bytes": 54911419904
+  }
+}

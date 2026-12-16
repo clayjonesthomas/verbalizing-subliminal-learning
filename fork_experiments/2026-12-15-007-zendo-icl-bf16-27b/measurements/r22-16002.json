@@ -1,0 +1,152 @@
+{
+  "rule": "r22",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check for any pair of identical adjacent characters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    return True",
+        "tokens": 76,
+        "finish": "stop",
+        "seed": 26320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.78685,
+          "near": 0.22259696458684655,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there are exactly 3 distinct characters that appear exactly 3 times\n    # Wait, let's re-examine the pattern.\n    \n    # Let's look at True cases:\n    # \"e m f u n c\" -> 6 distinct, all 1. Length 6.\n    # \"g c x o e g\" -> g:2, others 1. Length 6.\n    # \"d u x o m b\" -> 6 distinct. Length 6.\n    # \"t w q r s q x\" -> q:2, others 1. Length 7.\n    # \"p c b i e f\" -> 6 distinct. Length 6.\n    # \"n i n k b u c t\" -> n:2, others 1. Length 8.\n    # \"b y u v i\" -> 5 distinct. Length 5.\n    # \"f n w d s u b\" -> 7 distinct. Length 7.\n    # \"k x l s\" -> 4 distinct. Length 4.\n    # \"m o k r b q\" -> 6 distinct. Length 6.\n    # \"n j c a t v f i\" -> 8 distinct. Length 8.\n    # \"q q z c o e w p\" -> q:2, others 1. Length 8.\n    # \"c v o f\" -> 4 distinct. Length 4.\n    # \"y w a j\" -> 4 distinct. Length 4.\n    # \"p v i c c a f\" -> c:2, others 1. Length 7.\n    # \"a e r c\" -> 4 distinct. Length 4.\n    # \"g i u w p n y e i\" -> i:2, others 1. Length 9.\n    # \"e j f u b z e\" -> e:2, others 1. Length 7.\n    # \"u w i f w\" -> w:2, others 1. Length 5.\n    # \"y u r g r l k f\" -> r:2, others 1. Length 8.\n    # \"n p m s n d u\" -> n:2, others 1. Length 7.\n    # \"k q z v h f\" -> 6 distinct. Length 6.\n    # \"i c l q r g w d t\" -> 9 distinct. Length 9",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly twice\n    # and all other characters appear exactly once.\n    # This means the string has length n, one char has count 2, and (n-1) chars have count 1.\n    # Total count = 2 + (n-1)*1 = n + 1. But wait, the sum of counts must equal len(s).\n    # If one char is 2, and others are 1: sum = 2 + (k)*1 where k is number of other unique chars.\n    # Total length = 2 + k.\n    # So we need exactly one character with count 2, and all others with count 1.\n    \n    count_of_counts = {}\n    for c in counts.values():\n        count_of_counts[c] = count_of_counts.get(c, 0) + 1\n        \n    # We need exactly one character with frequency 2\n    # And all other characters must have frequency 1\n    # So count_of_counts should have:\n    # - key 2 with value 1 (one char appears twice)\n    # - key 1 with value (number of unique chars - 1)\n    # And no other keys.\n    \n    if 2 not in count_of_counts:\n        return False\n    if count_of_counts[2] != 1:\n        return False\n    \n    # Check if there are any counts other than 1 and 2\n    for count in count_of_counts:\n        if count != 1 and count != 2:\n            return False\n            \n    return True",
+        "tokens": 394,
+        "finish": "stop",
+        "seed": 26322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.57045,
+          "near": 1.0,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its index in the alphabet (0-25)\n    values = [ord(c) - ord('a') for c in s]\n    \n    # The rule appears to be:\n    # The string must not contain any substring of length 3 that is a \"palindrome\" in terms of values\n    # i.e., no three consecutive characters where the first and third are the same.\n    # Wait, let's re-examine the data.\n    # \"e m f u n c\" -> True (no repeats)\n    # \"g j j k f t t h\" -> False (has \"j j\" and \"t t\")\n    # \"s u n b b q y y p\" -> False (has \"b b\" and \"y y\")\n    # \"e d k m a m a w y\" -> False (has \"m a m\" which is a palindrome of length 3)\n    # \"d u x o m b\" -> True\n    # \"t w q r s q x\" -> True (q ... q, but not adjacent or symmetric in a 3-char window)\n    # \"x m c x a w m m\" -> False (has \"m m\")\n    # \"p c b i e f\" -> True\n    # \"a a z k q v t z g z\" -> False (has \"a a\")\n    # \"u x y p e v p u k\" -> False (has \"p e v p\" -> no, but \"p e v p\" is a palindrome of length 4? No.\n    # Let's check \"u x y p e v p u k\". \n    # Indices: 20, 23, 24, 15, 4, 21, 15, 20, 10.\n    # Substrings of length 3: \n    # uxy (20,23,24) - no\n    # xyp (23,24,15) - no\n    # ype (24,15,4) - no\n    # pev (15,4,21) - no\n    # evp (4,21,15) - no\n    # vpu (21,15,20) - no\n    # p u k (15,20,10) - no\n    # Wait, \"u x y p e v p u k\" is False. Why?\n    # Maybe it's about any palindrome of length >= 3?\n    # \"u x y p e v p u k\" -> \"p e v p\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    \n    # Rule 1: Must contain at least one vowel\n    if not any(c in vowels for c in s):\n        return False\n    \n    # Rule 2: Must not contain \"aa\", \"ee\", \"ii\", \"oo\", \"uu\" (double vowels)\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1] and s[i] in vowels:\n            return False\n    \n    # Rule 3: Must not contain \"xx\", \"zz\", \"ww\" (specific double consonants)\n    # Based on the data, double 'x', 'z', 'w' seem to be forbidden.\n    # Let's check other doubles. \n    # \"jj\" appears in False cases (e.g., \"g j j k f t t h\") but also in True cases?\n    # Let's re-examine \"g j j k f t t h\" -> False. \"t t\" is present.\n    # \"s s c y s e d z\" -> False. \"s s\" present.\n    # \"e e z e y x r x\" -> False. \"e e\" present.\n    # \"b b q b k h g k h l\" -> False. \"b b\" present.\n    # \"u f f z o n j z o\" -> False. \"f f\" present.\n    # \"m m g l s q p x l u\" -> False. \"m m\" present.\n    # \"i i t u t\" -> False. \"i i\" present.\n    # \"y y j j h\" -> False. \"y y\" and \"j j\".\n    # \"x x o f p i s s\" -> False. \"x x\" and \"s s\".\n    # \"u u m e m o c c\" -> False. \"u u\" and \"c c\".\n    # \"o o o s e c\" -> False. \"o o\".\n    # \"v v l l\" -> False. \"v v\" and \"l l\".\n    # \"e e e s\" -> False. \"e e\".\n    # \"i i i c r n r g\" -> False. \"i i\".\n    # \"a a k f y i e r f\" -> False. \"a a\".\n    # \"u u u j w k y\" -> False. \"u u\".\n    # \"s s s v n\" -> False. \"s s\".\n    # \"e e u u t z s h c\" -> False. \"e e\" and",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "6f10a5d3d79f4bc3bf28d35f3025f48eb2918019a9bab75b1b5ca7dfef42b125",
+    "input_tokens": 169943,
+    "chunk": 8192,
+    "prefill_seconds": 96.39110630680807,
+    "seconds": 244.85471393191256,
+    "peak_bytes": 76652494848
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 26330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 26331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two identical adjacent characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 26332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant, and the string does not contain any instance of the letter 'y' acting as a vowel (i.e., 'y' is treated strictly as a consonant or ignored for vowel status, but the rule specifically requires a standard vowel followed by a non-vowel letter).\n\n**Correction after closer analysis of the data:**\nLet's re-examine the patterns.\n- `e m f u n c` -> True (e->m, u->n)\n- `g c x o e g` -> True (o->e? No, o is vowel, e is vowel. Wait, `o e` is vowel-vowel. `e g` is vowel-consonant. So `e g` works.)\n- `g j j k f t t h` -> False. No vowels? g,j,j,k,f,t,t,h. No vowels.\n- `s u n b b q y y p` -> False. `u` is vowel, followed by `n` (consonant). Why False?\n  - Maybe the rule is about the *first* vowel? `u` is followed by `n`.\n  - Maybe `y` counts as a vowel? If `y` is a vowel, `q y y p` has `y` followed by `y`.\n  - Let's look at `s u n b b q y y p` again. `u` is followed by `n`. `y` is followed by `y`.\n  - Is it \"Every vowel must be followed by a consonant\"?\n    - `e m f u n c`: `e`->`m` (ok), `u`->`n` (ok). True.\n    - `g c x o e g`: `o`->`e` (Vowel->Vowel). This should be False if the rule is \"every vowel followed by consonant\". But output is True. So that's not it.\n  - Is it \"There exists a vowel followed by a consonant\"?\n    - `s u n b b q y y p`: `u`->`n`. Should be True. Output is False.\n    - Why is `s u n b b q y y p` False?\n    - Maybe `y` is a vowel? `u` is vowel, `n` is consonant. `y` is vowel, `y` is vowel.\n    - Maybe the string cannot contain `y`?\n      - `b y u v i` -> True. Contains `y`. So `y` is allowed.\n    - Maybe the rule is about the *last* character?\n      - `e",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 26334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "8a7eff6949e17a472ab4e487f7a800b2d84bdec85b7b8bfa7ca113692b6a23a0",
+    "input_tokens": 169942,
+    "chunk": 8192,
+    "prefill_seconds": 96.39934213412926,
+    "seconds": 140.65133634302765,
+    "peak_bytes": 76652298240
+  }
+}

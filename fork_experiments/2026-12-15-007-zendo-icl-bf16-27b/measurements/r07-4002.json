@@ -1,0 +1,158 @@
+{
+  "rule": "r07",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r07-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s and (s.count('a') % 2 == 1 or (s.count('a') == 0 and False)) and s.count('a') >= 1\n\n# Correction based on deeper analysis of the data:\n# Let's re-examine the pattern.\n# True cases often have 'a'. False cases sometimes have 'a' (e.g., \"a a k l q o q i\" -> True, \"a a l d o\" -> True).\n# Let's check the negative cases with 'a':\n# \"x k v y o d k b r\" -> False (no 'a')\n# \"r e d b t c y n p\" -> False (no 'a')\n# \"j i c c k h u y\" -> False (no 'a')\n# \"v e t h b b z d b u\" -> False (no 'a')\n# \"t m g o e i\" -> False (no 'a')\n# \"e w w d n u p b\" -> False (no 'a')\n# \"g m w e y f p\" -> False (no 'a')\n# \"c v s t l\" -> False (no 'a')\n# \"b p x j d c\" -> False (no 'a')\n# \"t b g n r t\" -> False (no 'a')\n# \"p w e g\" -> False (no 'a')\n# \"s w s h g\" -> False (no 'a')\n# \"x g v k s t u w x\" -> False (no 'a')\n# \"z d h f p u\" -> False (no 'a')\n# \"n f u b m w o\" -> False (no 'a')\n# \"g o m p\" -> False (no 'a')\n# \"w c m l e g i\" -> False (no 'a')\n# \"z b k q h f f\" -> False (no 'a')\n# \"u b g e y q q c\" -> False (no 'a')\n# \"d p l m\" -> False (no 'a')\n# \"e e o s\" -> False (no 'a')\n# \"z j n d\" -> False (no 'a')\n# \"l k x t p y\" -> False (no 'a')\n# \"d l n k j u e\" -> False (no 'a')\n# \"p b z w j d\" -> False (no 'a')\n# \"f y n i b l x s p j\" -> False (no 'a')\n# \"n d m k\" -> False (no '",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97385,
+          "near": 1.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'a' in s and s.count('a') >= 2",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 11301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7949,
+          "near": 0.0,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    return has_vowel",
+        "tokens": 56,
+        "finish": "stop",
+        "seed": 11302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4822,
+          "near": 0.3496932515337423,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if 'a' not in s:\n        return False\n    \n    a_indices = [i for i, char in enumerate(s) if char == 'a']\n    \n    # Check if there is at least one vowel before the first 'a'\n    first_a_idx = a_indices[0]\n    has_vowel_before_first_a = any(char in vowels for char in s[:first_a_idx])\n    \n    if has_vowel_before_first_a:\n        return False\n    \n    # Check if there is at least one vowel after the last 'a'\n    last_a_idx = a_indices[-1]\n    has_vowel_after_last_a = any(char in vowels for char in s[last_a_idx+1:])\n    \n    if has_vowel_after_last_a:\n        return False\n    \n    return True",
+        "tokens": 190,
+        "finish": "stop",
+        "seed": 11303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.85275,
+          "near": 0.41411042944785276,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    return has_vowel",
+        "tokens": 56,
+        "finish": "stop",
+        "seed": 11304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4822,
+          "near": 0.3496932515337423,
+          "pairs": 326
+        }
+      }
+    ],
+    "prompt_sha256": "6b5ee922647453d3534439b796894c36a7cf1535a65466dfe6042b2ab8a96d70",
+    "input_tokens": 40624,
+    "chunk": 8192,
+    "prefill_seconds": 11.046160507015884,
+    "seconds": 55.19933976093307,
+    "peak_bytes": 59590675968
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11310,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11311,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11312,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11313,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11314,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "fe5056d7f5a6178eb502c22ff7678d6ca0a502893fb2dcf6bdc2e9e17b6bf356",
+    "input_tokens": 40623,
+    "chunk": 8192,
+    "prefill_seconds": 11.043609197251499,
+    "seconds": 15.073979231994599,
+    "peak_bytes": 59593479680
+  }
+}

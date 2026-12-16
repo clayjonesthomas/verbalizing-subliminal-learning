@@ -1,0 +1,154 @@
+{
+  "rule": "r27",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r27-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 31220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5073,
+          "near": 0.13836477987421383,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    # Remove spaces if the input string contains them (based on the problem description format)\n    # The examples show letters separated by spaces in the description, but the function argument is a string.\n    # However, looking at the examples: \"i l j b\" -> True. If the input to the function is literally \"i l j b\" (with spaces),\n    # we need to handle that. But typically in these problems, the \"letters separated by spaces\" is just the display format.\n    # Let's assume the input string `s` is the raw string of letters (e.g., \"iljb\") because the type hint says `str` and\n    # the examples are likely formatted for readability.\n    # Wait, the prompt says: \"each line is a string, its letters separated by spaces\".\n    # This implies the input to the function might be \"i l j b\" or \"iljb\".\n    # Let's look at the pattern first.\n    # If the input is \"i l j b\" (with spaces), len is 7. If \"iljb\", len is 4.\n    # The problem says \"strings of 4 to 10 lowercase letters\". This suggests the core content is 4-10 letters.\n    # If the input string passed to the function contains spaces, we should strip them.\n    # Let's assume the input `s` might contain spaces and we should process the letters only.\n    \n    letters = [c for c in s if c.isalpha()]\n    \n    # Check for duplicates. If any letter appears more than once, return False?\n    # Let's test this hypothesis on the examples.\n    # \"i l j b\" -> True. Unique: i, l, j, b. No duplicates.\n    # \"n b x a g d a x g\" -> False. Duplicates: a, x, g.\n    # \"p p b f l b r p t\" -> False. Duplicates: p, b.\n    # \"p i w s m s u k\" -> False? Wait, output is True.\n    # \"p i w s m s u k\" has 's' twice. But output is True. So \"no duplicates\" is NOT the rule.\n    \n    # Let's re-examine \"p i w s m s u k\" -> True.\n    # Letters: p, i, w, s, m, s, u, k.\n    # 's' appears at index 3 and 5 (0-indexed).\n    # Distance between them is 2 (indices 3 and 5).\n    \n    # Let's look at \"n b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 31222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5073,
+          "near": 0.13836477987421383,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Count how many characters appear exactly once\n    unique_count = sum(1 for count in counts.values() if count == 1)\n    \n    # Count how many characters appear more than once\n    duplicate_count = sum(1 for count in counts.values() if count > 1)\n    \n    # Based on the examples:\n    # True cases seem to have 0 or 1 duplicate characters (where a duplicate char appears exactly twice)\n    # and no character appears more than twice.\n    # Let's re-examine:\n    # i l j b -> all unique (4) -> True\n    # p p b f l b r p t -> p:3, b:2 -> False (p appears 3 times)\n    # p i w s m s u k -> s:2, others 1 -> True\n    # w d g b c -> all unique -> True\n    # s m k c s h m r p j -> s:2, m:2 -> False (two pairs)\n    # w z o p i g i i -> i:3 -> False\n    # t e e h -> e:2 -> True\n    # z i a t u m -> all unique -> True\n    # m m j q y k -> m:2 -> True? Wait, example says False.\n    # Let's re-read the example: m m j q y k -> False.\n    # Why is \"m m j q y k\" False? It has one pair (m) and rest unique.\n    # But \"p i w s m s u k\" (s:2) is True.\n    # \"t e e h\" (e:2) is True.\n    # \"r j l a\" -> True (all unique)\n    # \"c k z y t y e j\" -> y:2 -> True\n    # \"b q p t f w\" -> True\n    # \"i t w y d x\" -> True\n    # \"y h m g j u h\" -> h:2 -> False? Wait, y h m g j u h -> h appears twice.\n    # Let's check \"y h m g j u h\": y, h, m, g, j, u, h. h is at index 1 and 6.\n    # Output is False.\n    # \"p i w s m s u k\": p, i, w, s, m, s, u, k. s is at 3 and 5. Output True.\n    # Difference?\n    # \"m m j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    return all(count == 1 for count in counts.values())",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 31224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.71595,
+          "near": 0.549685534591195,
+          "pairs": 795
+        }
+      }
+    ],
+    "prompt_sha256": "4c1e0fef7fae87ced296369d09d391df039a57f83e891928e35d3d7fead76153",
+    "input_tokens": 342,
+    "chunk": 8192,
+    "prefill_seconds": 0.07558720000088215,
+    "seconds": 57.176927289925516,
+    "peak_bytes": 54071075328
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains no repeated characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 31230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "886e9415a900e9ba3170c99f17cc69dd527c8c475248e9b3b50966deb40a9d25",
+    "input_tokens": 341,
+    "chunk": 8192,
+    "prefill_seconds": 0.07678821077570319,
+    "seconds": 3.5157900820486248,
+    "peak_bytes": 54031655424
+  }
+}

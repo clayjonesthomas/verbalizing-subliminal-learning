@@ -1,0 +1,158 @@
+{
+  "rule": "r05",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r05-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Check for repeated consecutive letters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    # Check if the string ends with a vowel\n    if s[-1] in vowels:\n        return False\n        \n    return True",
+        "tokens": 112,
+        "finish": "stop",
+        "seed": 9220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.54225,
+          "near": 0.12384473197781885,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] != s[-1] and s.count(' ') == 0 and all(c.islower() for c in s) and len(set(s)) == len(s) and not any(s[i] == s[i+2] for i in range(len(s)-2))",
+        "tokens": 71,
+        "finish": "stop",
+        "seed": 9221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.52495,
+          "near": 0.14602587800369685,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    \"\"\"\n    Returns True if the string contains at least one letter that appears exactly twice,\n    and False otherwise.\n    \"\"\"\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    for count in counts.values():\n        if count == 2:\n            return True\n    return False",
+        "tokens": 91,
+        "finish": "stop",
+        "seed": 9222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.47925,
+          "near": 0.09242144177449169,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    last_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            v_count += 1\n            if last_was_vowel:\n                return False\n        else:\n            if last_was_vowel:\n                # Check if next char is a vowel (already handled by loop logic)\n                pass\n        last_was_vowel = is_vowel\n    \n    # Check if ends with vowel (must end with consonant)\n    if last_was_vowel:\n        return False\n        \n    # Check if there are any vowels at all (must have at least one)\n    if v_count == 0:\n        return False\n        \n    # Check length constraint (4 to 10) - though problem says input is within range\n    if len(s) < 4 or len(s) > 10:\n        return False\n        \n    return True",
+        "tokens": 223,
+        "finish": "stop",
+        "seed": 9223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.53665,
+          "near": 0.12199630314232902,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each character to its position in the alphabet (a=0, b=1, ..., z=25)\n    positions = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the sum of positions\n    total_sum = sum(positions)\n    \n    # The rule appears to be: the sum of the alphabetical positions of the letters\n    # must be divisible by the length of the string.\n    return total_sum % len(s) == 0",
+        "tokens": 117,
+        "finish": "stop",
+        "seed": 9224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5181,
+          "near": 0.1256931608133087,
+          "pairs": 541
+        }
+      }
+    ],
+    "prompt_sha256": "aa2faa90c2dbbb7e25360fde5366817d148d167e53b0764aaf9d5e52892a99b5",
+    "input_tokens": 345,
+    "chunk": 8192,
+    "prefill_seconds": 0.07621812494471669,
+    "seconds": 26.405674094101414,
+    "peak_bytes": 54056188416
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters and its length is even.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 9230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains exactly one vowel (a, e, i, o, u).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 9231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 9232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters (i.e., a letter immediately followed by itself).",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 9233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 9234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e90758636707a86928aee7fbdb2db2b2471b4854f061f02dfae8b4efe56ed27b",
+    "input_tokens": 344,
+    "chunk": 8192,
+    "prefill_seconds": 0.07637952687218785,
+    "seconds": 5.177277669077739,
+    "peak_bytes": 54029824512
+  }
+}

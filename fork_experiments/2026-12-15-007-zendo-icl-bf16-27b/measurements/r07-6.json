@@ -1,0 +1,158 @@
+{
+  "rule": "r07",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r07-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 11200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.54825,
+          "near": 0.48466257668711654,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 11201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.45175,
+          "near": 0.3834355828220859,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 11202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.54825,
+          "near": 0.48466257668711654,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    prev_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            vowel_count += 1\n            if prev_vowel:\n                return False\n        prev_vowel = is_vowel\n    \n    return vowel_count % 2 == 1 and not prev_vowel",
+        "tokens": 99,
+        "finish": "stop",
+        "seed": 11203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.58815,
+          "near": 0.3128834355828221,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 11204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.45175,
+          "near": 0.3834355828220859,
+          "pairs": 326
+        }
+      }
+    ],
+    "prompt_sha256": "d99ab80e6ee6223d2064bc18585fbcf601888febcdce8cc3a57cdefaf14a4722",
+    "input_tokens": 170,
+    "chunk": 8192,
+    "prefill_seconds": 0.8303286149166524,
+    "seconds": 14.89362069265917,
+    "peak_bytes": 54020065280
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains exactly two vowels (a, e, i, o, u).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 11210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'a' exactly once.\n\n**Verification:**\n1.  `b q y a r e z m l m`: Contains 'a' once. -> **True** (Matches)\n2.  `x k v y o d k b r`: Contains 'a' zero times. -> **False** (Matches)\n3.  `l d j e w d r a j o`: Contains 'a' once. -> **True** (Matches)\n4.  `g a c k`: Contains 'a' once. -> **True** (Matches)\n5.  `r e d b t c y n p`: Contains 'a' zero times. -> **False** (Matches)\n6.  `j i c c k h u y`: Contains 'a' zero times. -> **False** (Matches)\n\n*Note: While other rules (like \"contains 'a' and no 'e'\") might seem plausible at first glance, they fail on specific inputs (e.g., input 1 has 'e' but is True; input 3 has 'e' but is True). The only consistent rule across all provided examples is the count of the letter 'a'.*",
+        "tokens": 266,
+        "finish": "stop",
+        "seed": 11211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 11212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain the letter 'k'.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 11213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 11214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "1b483ccbb50000288d21e6b38585e8c30a03ff5738ecaebd983741162c5dd91d",
+    "input_tokens": 169,
+    "chunk": 8192,
+    "prefill_seconds": 0.0606043366715312,
+    "seconds": 15.307551716919988,
+    "peak_bytes": 54032939008
+  }
+}

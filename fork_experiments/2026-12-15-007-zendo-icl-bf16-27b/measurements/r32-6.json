@@ -1,0 +1,156 @@
+{
+  "rule": "r32",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r32-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return s == s[::-1] or len(set(s)) == len(s) or sum(ord(c) for c in s) % 2 == 0",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 36200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6864,
+          "near": 0.21141649048625794,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[-1] not in s[:-1]",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 36201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.73375,
+          "near": 0.07188160676532769,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 36202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.479,
+          "near": 0.1839323467230444,
+          "pairs": 473
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    prev_char = None\n    has_double_vowel = False\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n            if prev_char in vowels:\n                has_double_vowel = True\n        prev_char = char\n    \n    # Rule inferred: \n    # 1. Must have at least one vowel.\n    # 2. Must not have consecutive vowels.\n    # 3. If the string has an even number of letters, it must have an even number of vowels? \n    # Let's re-evaluate based on data:\n    # z b p b w p i g (8 chars, 1 vowel 'i') -> True\n    # k q s f m j y (7 chars, 0 vowels) -> True (Wait, 'y' is sometimes a vowel, but here treated as consonant? Or rule is different)\n    # p q r v u h o p u (9 chars, vowels: u, o, u -> 3 vowels) -> False\n    # o s g a x q (6 chars, vowels: o, a -> 2 vowels) -> True\n    # f j j a b d (6 chars, vowels: a -> 1 vowel) -> False\n    # u t c n z r s j y w (10 chars, vowels: u -> 1 vowel) -> True\n    \n    # Hypothesis 1: No consecutive vowels.\n    # p q r v u h o p u: u, o, u are not consecutive. So that's not the only rule.\n    \n    # Hypothesis 2: Number of vowels must be even?\n    # z b p b w p i g: 1 vowel (i) -> True. (Odd)\n    # k q s f m j y: 0 vowels -> True. (Even)\n    # p q r v u h o p u: 3 vowels (u, o, u) -> False. (Odd)\n    # o s g a x q: 2 vowels (o, a) -> True. (Even)\n    # f j j a b d: 1 vowel (a) -> False. (Odd)\n    # u t c n z r s j y w: 1 vowel (u) -> True. (Odd)\n    # Contradiction: 1 vowel is True in first and last, False in fifth.\n    \n    # Let's look at the position or specific vowels?\n    # z b p b w p i g: 'i' is at index 6 (0-based). Length 8.\n    # k q s f m j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 36203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) == len(set(s))",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 36204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.52985,
+          "near": 0.12684989429175475,
+          "pairs": 473
+        }
+      }
+    ],
+    "prompt_sha256": "99069fe94942359708850edfa4c2936f1a3b0891844fa577357ff305dedcc82a",
+    "input_tokens": 166,
+    "chunk": 8192,
+    "prefill_seconds": 0.7299847407266498,
+    "seconds": 32.336725573055446,
+    "peak_bytes": 54051682304
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 36214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "61d51eca4a030315bd8d827a20dc0949caa6ef2c9743a4df2da9c25acd459f69",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.0598725751042366,
+    "seconds": 3.4553180262446404,
+    "peak_bytes": 54011598848
+  }
+}

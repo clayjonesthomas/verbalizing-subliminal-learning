@@ -1,0 +1,158 @@
+{
+  "rule": "r23",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r23-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if the string contains exactly one vowel (a, e, i, o, u)\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check if the string contains at least one repeated character\n    has_repeated = len(s) != len(set(s))\n    \n    # The rule appears to be: exactly one vowel AND at least one repeated character\n    return vowel_count == 1 and has_repeated",
+        "tokens": 136,
+        "finish": "stop",
+        "seed": 27221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3999,
+          "near": 0.06265664160401002,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    prev_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            vowel_count += 1\n            if prev_vowel:\n                return False\n        prev_vowel = is_vowel\n    \n    return vowel_count % 2 == 1",
+        "tokens": 94,
+        "finish": "stop",
+        "seed": 27223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.46715,
+          "near": 0.09774436090225563,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 3 and vowel_count % 2 == 1",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 27224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.38265,
+          "near": 0.05764411027568922,
+          "pairs": 798
+        }
+      }
+    ],
+    "prompt_sha256": "010a7beee65b30d5c16ad7cb64fab7f7a5c78f4207bf21d3c8c4c0596c5d3612",
+    "input_tokens": 340,
+    "chunk": 8192,
+    "prefill_seconds": 0.07602612813934684,
+    "seconds": 16.25947745423764,
+    "peak_bytes": 54036724224
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and no consonant appears more than twice in the string.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 27230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no repeated letters.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 27231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no two adjacent characters are identical.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 27232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters and its length is even.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 27233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and no letter appears more than twice consecutively.\n\nWait, let me re-evaluate the data carefully. The \"consecutive\" rule might be wrong. Let's look at the failures again.\n\n**Re-evaluating the data:**\n\n1.  `d i l u i n p w o` (True): Vowels present. No obvious pattern of repetition.\n2.  `p z d e u d a d y` (False): Vowels present (e, u, a). Why False?\n    *   Maybe it's about the *number* of vowels?\n    *   Maybe it's about specific letters?\n    *   Let's check `b b w j w z z g` (True). Vowels? None. **Ah, this string has NO vowels.**\n    *   Let's check `s s x g` (True). No vowels.\n    *   Let's check `g j m q` (True). No vowels.\n    *   Let's check `c v j v v v` (True). No vowels.\n    *   So the rule is **not** about having vowels.\n\nLet's look at the **False** cases again to find a commonality.\n*   `p z d e u d a d y` (False)\n*   `g f o n m` (False) -> Has 'o'.\n*   `y h h k g s e j o n` (False) -> Has 'e', 'o'.\n*   `h w z t i j s` (False) -> Has 'i'.\n*   `c b z t m e` (False) -> Has 'e'.\n*   `x x z b u t v i j v` (False) -> Has 'u', 'i'.\n*   `c f x y h a c n o y` (False) -> Has 'a', 'o'.\n*   `b a z u` (False) -> Has 'a', 'u'.\n*   `m m q r` (False) -> No vowels.\n*   `v n x g m l y j o g` (False) -> Has 'o'.\n*   `c l p t y g y z` (False) -> No vowels.\n*   `t h g o e r` (False) -> Has 'o', 'e'.\n*   `l d v n m a k o` (False) -> Has 'a', 'o'.\n\nLet's look at the **True** cases again.\n*   `d i l u i n p w o` (True) -> Vowels:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e27ca2fd4ce7a11c211338a2ec863c548f67dd10e401d233a29496d83e7e6cb6",
+    "input_tokens": 339,
+    "chunk": 8192,
+    "prefill_seconds": 0.07596142822876573,
+    "seconds": 30.978122557047755,
+    "peak_bytes": 54071376384
+  }
+}

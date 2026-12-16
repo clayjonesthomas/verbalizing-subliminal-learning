@@ -1,0 +1,154 @@
+{
+  "rule": "r04",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r04-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    return any(c % 2 == 0 for c in counts.values())",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 8220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.68205,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Remove spaces to get the continuous string\n    cleaned = s.replace(\" \", \"\")\n    n = len(cleaned)\n    \n    # Rule: The string must have an odd number of characters\n    if n % 2 == 0:\n        return False\n    \n    # Rule: The string must not contain any repeated adjacent characters\n    for i in range(n - 1):\n        if cleaned[i] == cleaned[i + 1]:\n            return False\n    \n    # Rule: The string must not contain the letter 'b'\n    if 'b' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'd'\n    if 'd' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'h'\n    if 'h' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'm'\n    if 'm' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'r'\n    if 'r' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 't'\n    if 't' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'x'\n    if 'x' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'y'\n    if 'y' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'z'\n    if 'z' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'c'\n    if 'c' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'g'\n    if 'g' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'j'\n    if 'j' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'k'\n    if 'k' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'l'\n    if 'l' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'n'\n    if 'n' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'o'\n    if 'o' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'p'\n    if 'p' in cleaned:\n        return False\n    \n    # Rule: The string must not contain the letter 'q'",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    unique_count = len(counts)\n    total_len = len(s)\n    \n    # Check if all characters are unique (no duplicates)\n    if unique_count != total_len:\n        return False\n    \n    # Check if the string length is even\n    if total_len % 2 != 0:\n        return False\n    \n    # Check if the string contains at least one vowel\n    vowels = set('aeiou')\n    if not any(char in vowels for char in s):\n        return False\n    \n    # Check if the string contains at least one consonant from the second half of alphabet (n-z)\n    second_half_consonants = set('n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'w' 'x' 'y' 'z')\n    second_half_consonants -= vowels\n    if not any(char in second_half_consonants for char in s):\n        return False\n    \n    return True",
+        "tokens": 251,
+        "finish": "stop",
+        "seed": 8222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3712,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count == 4",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 8223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.454,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character in the string\n    from collections import Counter\n    counts = Counter(s)\n    \n    # Check if there is at least one character that appears exactly twice\n    # AND no character appears more than twice\n    has_double = False\n    for count in counts.values():\n        if count > 2:\n            return False\n        if count == 2:\n            has_double = True\n    \n    # The rule seems to be: valid if length >= 4, no char > 2 occurrences, and at least one char has exactly 2 occurrences\n    # Let's re-verify with the examples.\n    # \"u a f a h c t n\" -> a:2, others:1. True. (has double, max 2)\n    # \"c n b i\" -> all 1. False. (no double)\n    # \"j l v i l p y k\" -> l:2, others:1. True.\n    # \"d g m q\" -> all 1. False.\n    # \"j r c j a\" -> j:2. True? Wait, output says False.\n    # Let's re-examine \"j r c j a\". Length 5. j:2, r:1, c:1, a:1. Output False.\n    # My previous hypothesis is wrong.\n    \n    # Let's look at the False cases again.\n    # \"c n b i\" (len 4, all unique) -> False\n    # \"q a b i\" (len 4, all unique) -> False\n    # \"d g m q\" (len 4, all unique) -> False\n    # \"j r c j a\" (len 5, j:2) -> False\n    # \"k q p j\" (len 4, all unique) -> False\n    # \"d y z j\" (len 4, all unique) -> False\n    # \"b b t n\" (len 4, b:2) -> False\n    # \"d c d p s\" (len 5, d:2) -> False\n    # \"h y r y\" (len 4, y:2) -> False\n    # \"m i s y w\" (len 5, all unique) -> False\n    # \"a j q q t\" (len 5, q:2) -> False\n    # \"t j o x y r\" (len 6, all unique) -> False\n    # \"m h v a\" (len 4, all unique) -> False\n    # \"f c q m g v\" (len 6, all unique) -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "69970080d004a4099838d4413744d06fc7d9ff316f15adcbf430dfdbe3583754",
+    "input_tokens": 321,
+    "chunk": 8192,
+    "prefill_seconds": 0.08944657165557146,
+    "seconds": 65.92376076988876,
+    "peak_bytes": 54072791552
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears more than once.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 8230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and does not contain the letter 'o'.\n\n*(Self-Correction/Refinement during thought process: Let's double check the \"no 'o'\" hypothesis.)*\n- `u a f a h c t n` (True): Has u, a. No o. OK.\n- `c n b i` (False): Has i. No o. Wait, this is False. My hypothesis is wrong. It has a vowel 'i' but returns False.\n- `q a b i` (False): Has a, i. No o. Returns False.\n- `j l v i l p y k` (True): Has i. No o.\n- `d g m q` (False): No vowels.\n- `j r c j a` (False): Has 'a'. No o.\n- `k q p j` (False): No vowels.\n- `j g p t l y f a f` (True): Has 'a'. No o.\n- `d y z j` (False): No vowels (y is often not counted, let's assume standard a,e,i,o,u).\n- `b b t n` (False): No vowels.\n- `w r l w i e b z` (True): Has i, e. No o.\n- `s p g q c z i m` (True): Has i. No o.\n- `i i q p z d t f` (True): Has i. No o.\n- `d c d p s` (False): No vowels.\n- `h y r y` (False): No vowels (assuming y is not a vowel).\n- `f x z v n d p` (True): Wait, `f x z v n d p` has NO vowels (a,e,i,o,u). It returns True.\n- Let's re-examine `f x z v n d p`. Letters: f, x, z, v, n, d, p. None are a, e, i, o, u. Result: True.\n- Let's re-examine `c n b i`. Letters: c, n, b, i. Has 'i'. Result: False.\n- Let's re-examine `q a b i`. Letters: q, a, b, i. Has 'a', 'i'. Result: False.\n- Let's re-examine `j r c j a`. Letters: j, r, c, j, a. Has 'a'. Result: False.\n- Let's re-examine `j l v i l p y k`. Letters: j, l, v, i",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z} that appears more than once, but specifically only when the string contains the letter 'a' or 'f' or 'j' or 's' or 'w' or 'i' or 't' or 'l' or 'y' or 'p' or 'g' or 'b' or 'z' or 'c' or 'd' or 'e' or 'h' or 'k' or 'm' or 'n' or 'o' or 'q' or 'r' or 'u' or 'v' or 'x' (wait, this is just \"any letter\"). Let's re-examine the data carefully.\n\nLet's look at the `True` cases:\n1. `u a f a h c t n` -> 'a' appears twice.\n2. `j l v i l p y k` -> 'l' appears twice.\n3. `j g p t l y f a f` -> 'f' appears twice.\n4. `w r l w i e b z` -> 'w' appears twice.\n5. `s p g q c z i m` -> No duplicates? Wait. s, p, g, q, c, z, i, m. All unique. Why is this True? Let me re-read the input. `s p g q c z i m`. s, p, g, q, c, z, i, m. No duplicates.\n6. `i i q p z d t f` -> 'i' appears twice.\n7. `f x z v n d p` -> No duplicates? f, x, z, v, n, d, p. All unique. Why True?\n8. `w t t t m h x v e i` -> 't' appears three times.\n9. `s g s b t v l v g s` -> 's' appears 3 times, 'g' appears 2 times, 'v' appears 2 times.\n\nLet's look at the `False` cases:\n1. `c n b i` -> All unique. False.\n2. `q a b i` -> All unique. False.\n3. `d g m q` -> All unique. False.\n4. `j r c j a` -> 'j' appears twice. False. Wait. `j r c j a`. j is at index 0 and 3. This has a duplicate. But it's",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that appears more than once.",
+        "tokens": 33,
+        "finish": "stop",
+        "seed": 8233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a' and the letter 'f' both appear at least once.\n\n*(Self-Correction/Verification during thought process: Let's double check the examples against this hypothesis.)*\n*   `u a f a h c t n`: has 'a' and 'f' -> True. (Matches)\n*   `c n b i`: no 'a', no 'f' -> False. (Matches)\n*   `j l v i l p y k`: no 'a', no 'f' -> True? Wait. The output is **True**. My hypothesis is wrong.\n\n*Let's re-examine the data.*\nPositive cases (True):\n1. `u a f a h c t n` (contains a, f)\n2. `j l v i l p y k` (contains j, l, v, i, p, y, k) - No 'a', no 'f'.\n3. `j g p t l y f a f` (contains a, f)\n4. `w r l w i e b z` (no a, no f)\n5. `s p g q c z i m` (no a, no f)\n6. `i i q p z d t f` (has f, no a)\n7. `f x z v n d p` (has f, no a)\n8. `w t t t m h x v e i` (no a, no f)\n9. `s g s b t v l v g s` (no a, no f)\n\nNegative cases (False):\n1. `c n b i`\n2. `q a b i` (has a, no f)\n3. `d g m q`\n4. `j r c j a` (has a, no f)\n5. `k q p j`\n6. `d y z j`\n7. `b b t n`\n8. `d c d p s`\n9. `h y r y`\n10. `m i s y w`\n11. `a j q q t` (has a, no f)\n12. `t j o x y r`\n13. `m h v a` (has a, no f)\n14. `f c q m g v` (has f, no a) -> Wait, this is False.\n15. `g d v j l m`\n\nLet's look at the \"True\" set again.\n`u a f a h c t n`\n`j l v i l p y k`\n`j g p t l y f a f`\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "8d0a0c39ad8344b520fa0b6ae2a27338b51fde46b3348000f6381765ab5c8099",
+    "input_tokens": 320,
+    "chunk": 8192,
+    "prefill_seconds": 0.0764973140321672,
+    "seconds": 78.69425634806976,
+    "peak_bytes": 54069648384
+  }
+}

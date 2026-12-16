@@ -1,0 +1,156 @@
+{
+  "rule": "r19",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r19-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its position in the alphabet (0-25)\n    positions = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the differences between adjacent characters\n    diffs = [positions[i+1] - positions[i] for i in range(len(positions) - 1)]\n    \n    # Check if the sequence of differences is strictly increasing\n    # and contains only positive integers (i.e., strictly increasing alphabetically)\n    # Wait, let's re-examine the data.\n    \n    # Let's test the hypothesis: \"The string is sorted in ascending order of alphabet\"\n    # t u m ... -> t(19) u(20) m(12) -> Not sorted. False. Matches.\n    # u y o n g -> u(20) y(24) o(14) -> Not sorted. True? Wait.\n    # The output for \"u y o n g\" is True. So it's not simply sorted.\n    \n    # Let's look at \"u y o n g\" -> True. \n    # u(20), y(24), o(14), n(13), g(6). \n    # Differences: +4, -10, -1, -7.\n    \n    # Let's look at \"c x e p o n m\" -> True.\n    # c(2), x(23), e(4), p(15), o(14), n(13), m(12).\n    # Diffs: +21, -19, +11, -1, -1, -1.\n    \n    # Let's look at \"r l n r b\" -> True.\n    # r(17), l(11), n(13), r(17), b(1).\n    # Diffs: -6, +2, +4, -16.\n    \n    # Let's look at \"z b q y\" -> True.\n    # z(25), b(1), q(16), y(24).\n    # Diffs: -24, +15, +8.\n    \n    # Let's look at \"y o c g u\" -> True.\n    # y(24), o(14), c(2), g(6), u(20).\n    # Diffs: -10, -12, +4, +14.\n    \n    # Let's look at \"m j t p w\" -> True.\n    # m(12), j(9), t(19), p(",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 23220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count >= 2 and v_count % 2 == 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 23221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5185,
+          "near": 0.1136919315403423,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return sum(1 for c in s if c in vowels) % 2 == 1",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 23222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50525,
+          "near": 0.14792176039119803,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 3",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 23223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5429,
+          "near": 0.018337408312958436,
+          "pairs": 818
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 23224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50525,
+          "near": 0.14792176039119803,
+          "pairs": 818
+        }
+      }
+    ],
+    "prompt_sha256": "791c96fa5b637e24a44dea3166f59af27e8e6e25acb3a4f09cecbb86ada11a04",
+    "input_tokens": 342,
+    "chunk": 8192,
+    "prefill_seconds": 0.07613857090473175,
+    "seconds": 33.38736622594297,
+    "peak_bytes": 54067571200
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no consonant appears more than once in the string.",
+        "tokens": 39,
+        "finish": "stop",
+        "seed": 23230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two adjacent characters that are alphabetically consecutive (where the second character is exactly one position after the first in the alphabet, such as 'a' followed by 'b', 'b' by 'c', etc.).",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 23231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowel ('a', 'e', 'i', 'o', 'u') that is immediately followed by the letter 'r'.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 23232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains no adjacent letters that are consecutive in the English alphabet (either ascending or descending).",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 23233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters (i.e., all characters in the string are unique).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 23234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "5b3ccc9cfdead24424a877599fa8ed97f770b405b0a9fe7229978f7ab458b0c8",
+    "input_tokens": 341,
+    "chunk": 8192,
+    "prefill_seconds": 0.07592963194474578,
+    "seconds": 8.182263533119112,
+    "peak_bytes": 54031585792
+  }
+}

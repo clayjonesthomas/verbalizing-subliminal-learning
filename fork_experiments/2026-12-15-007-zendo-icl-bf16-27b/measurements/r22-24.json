@@ -1,0 +1,152 @@
+{
+  "rule": "r22",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if the string has exactly one pair of adjacent identical characters\n    # and all other characters are unique (no other duplicates, adjacent or not)\n    \n    adjacent_pair_count = 0\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            adjacent_pair_count += 1\n    \n    if adjacent_pair_count != 1:\n        return False\n    \n    # Check total uniqueness: should have len(s) - 1 unique characters\n    # (because one pair reduces the count by 1)\n    if len(set(s)) != len(s) - 1:\n        return False\n    \n    return True",
+        "tokens": 172,
+        "finish": "stop",
+        "seed": 26220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3108,
+          "near": 0.26475548060708265,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    return sum(1 for c in counts if counts[c] == 1) == len(s) - sum(1 for c in counts if counts[c] > 1)",
+        "tokens": 76,
+        "finish": "stop",
+        "seed": 26221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.63075,
+          "near": 0.0,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (input is space-separated in examples, \n    # but function signature implies s is the raw string like \"e m f u n c\")\n    # Based on the examples, the input string s contains spaces between letters.\n    chars = s.split()\n    \n    # Rule derived from data:\n    # True cases:\n    # \"e m f u n c\" -> unique chars: e,m,f,u,n,c (6) | length: 6 | no repeats\n    # \"g c x o e g\" -> unique: g,c,x,o,e (5) | length: 6 | 'g' repeats\n    # \"d u x o m b\" -> unique: 6 | length: 6 | no repeats\n    # \"t w q r s q x\" -> unique: 6 (t,w,q,r,s,x) | length: 7 | 'q' repeats\n    # \"p c b i e f\" -> unique: 6 | length: 6 | no repeats\n    # \"n i n k b u c t\" -> unique: 7 (n,i,k,b,u,c,t) | length: 8 | 'n' repeats\n    # \"b y u v i\" -> unique: 5 | length: 5 | no repeats\n    \n    # False cases:\n    # \"g j j k f t t h\" -> 'j' repeats, 't' repeats. Length 8.\n    # \"s u n b b q y y p\" -> 'b' repeats, 'y' repeats. Length 9.\n    # \"e d k m a m a w y\" -> 'm' repeats, 'a' repeats. Length 9.\n    # \"x m c x a w m m\" -> 'x' repeats, 'm' repeats. Length 8.\n    # \"a a z k q v t z g z\" -> 'a' repeats, 'z' repeats. Length 10.\n    # \"u x y p e v p u k\" -> 'p' repeats, 'u' repeats. Length 9.\n    # \"i q h e i z h q\" -> 'i' repeats, 'h' repeats, 'q' repeats. Length 8.\n    # \"z x m m f e y m r\" -> 'm' repeats 3 times. Length 9.\n    # \"u f n x f j p j\" -> 'f' repeats, 'j' repeats. Length 8.\n    # \"j c r t d f i l j t\" -> 'j' repeats, 't' repeats. Length 10.\n    # \"j z i",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = 0\n    has_double_vowel = False\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            vowel_count += 1\n            if prev_was_vowel:\n                has_double_vowel = True\n            prev_was_vowel = True\n        else:\n            prev_was_vowel = False\n    \n    # Based on the examples:\n    # True cases: \"e m f u n c\" (2 vowels), \"g c x o e g\" (2 vowels, 'o','e' not adjacent), \n    # \"d u x o m b\" (2 vowels), \"t w q r s q x\" (0 vowels? wait, t w q r s q x has no vowels? \n    # Let's re-check \"t w q r s q x\": t, w, q, r, s, q, x. No a,e,i,o,u. \n    # \"p c b i e f\": p, c, b, i, e, f. Vowels: i, e. Count=2. Adjacent? Yes (i, e). \n    # Wait, \"p c b i e f\" -> True. Vowels i, e are adjacent.\n    # \"n i n k b u c t\": n, i, n, k, b, u, c, t. Vowels: i, u. Count=2. Not adjacent.\n    # \"b y u v i\": b, y, u, v, i. Vowels: u, i. Count=2. Not adjacent.\n    \n    # False cases with vowels:\n    # \"g j j k f t t h\": 0 vowels. False.\n    # \"s u n b b q y y p\": s, u, n, b, b, q, y, y, p. Vowel: u. Count=1. False.\n    # \"e d k m a m a w y\": e, a, a. Count=3. False.\n    # \"x m c x a w m m\": a. Count=1. False.\n    # \"a a z k q v t z g z\": a, a. Count=2, adjacent. False.\n    # \"u x y p e v p u k\": u, e, u. Count=3. False.\n    # \"i q h e i z h q\": i, e, i. Count=3. False.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters if input is space-separated string,\n    # but based on the problem description, s is already a string of letters.\n    # The examples show letters separated by spaces in the prompt description,\n    # but the function signature takes a string 's'.\n    # Assuming the input 's' is a contiguous string of lowercase letters based on typical\n    # coding problem formats, OR the prompt's \"letters separated by spaces\" is just\n    # a visual representation of the test cases and the actual input to the function\n    # is the contiguous string (e.g., \"emfunc\").\n    # Let's analyze the contiguous strings derived from the examples:\n    # \"emfunc\" -> True\n    # \"gcxoeg\" -> True\n    # \"gjjkftth\" -> False\n    # \"sunbbqyy\" -> False (Wait, \"s u n b b q y y p\" has 9 letters. \"sunbbqyy\" is 8. \n    # Let's re-read carefully: \"s u n b b q y y p\" -> 9 letters.\n    # \"e d k m a m a w y\" -> 9 letters.\n    # \"d u x o m b\" -> 6 letters.\n    # \"t w q r s q x\" -> 7 letters.\n    # \"x m c x a w m m\" -> 8 letters.\n    # \"p c b i e f\" -> 6 letters.\n    # \"a a z k q v t z g z\" -> 10 letters.\n    # \"u x y p e v p u k\" -> 9 letters.\n    # \"i q h e i z h q\" -> 8 letters.\n    # \"z x m m f e y m r\" -> 9 letters.\n    # \"u f n x f j p j\" -> 8 letters.\n    # \"j c r t d f i l j t\" -> 10 letters.\n    # \"j z i c y v y f z\" -> 9 letters.\n    # \"f r f h w d g n i n\" -> 10 letters.\n    # \"x l h l b x x\" -> 7 letters.\n    # \"k f l t l f\" -> 6 letters.\n    # \"p h q r a r r h\" -> 8 letters.\n    # \"q w z u e s w e u\" -> 9 letters.\n    # \"n i n k b u c t\" -> 8 letters.\n    # \"z y m m z b\" -> 6 letters.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "17918a3a79b9a0b69c75a87d32674295d0f6fb41c2ed28e68bc81728f1d79c59",
+    "input_tokens": 362,
+    "chunk": 8192,
+    "prefill_seconds": 0.07687684684060514,
+    "seconds": 86.7651865449734,
+    "peak_bytes": 54065428992
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if every character in the string appears exactly once.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 26230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if every character in the string appears exactly once.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 26232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated letters and the letters 'm' and 'n' do not appear adjacent to each other (in either order) within the sequence of characters.\n\nWait, let me re-evaluate the data carefully. The \"no repeated letters\" hypothesis fails immediately on `e m f u n c` (no repeats, True) vs `g c x o e g` (g repeats, True). So repetition is allowed.\n\nLet's look at the \"False\" cases again:\n`g j j k f t t h` -> has repeats (j, t).\n`s u n b b q y y p` -> has repeats (b, y).\n`e d k m a m a w y` -> has repeats (m, a).\n`x m c x a w m m` -> has repeats (x, m).\n`a a z k q v t z g z` -> has repeats (a, z).\n`u x y p e v p u k` -> has repeats (u, p).\n`i q h e i z h q` -> has repeats (i, q, h).\n`z x m m f e y m r` -> has repeats (m).\n`u f n x f j p j` -> has repeats (f, j).\n`j c r t d f i l j t` -> has repeats (j, t).\n`j z i c y v y f z` -> has repeats (z, y).\n`f r f h w d g n i n` -> has repeats (f, n).\n`x l h l b x x` -> has repeats (l, x).\n`k f l t l f` -> has repeats (f, l).\n`p h q r a r r h` -> has repeats (r, h).\n`q w z u e s w e u` -> has repeats (w, u, e).\n`z y m m z b` -> has repeats (z, m).\n\nNow let's check the \"True\" cases:\n`e m f u n c` -> e, m, f, u, n, c. All unique.\n`g c x o e g` -> g, c, x, o, e, g. 'g' repeats.\n`d u x o m b` -> d, u, x, o, m, b. All unique.\n`t w q r s q x` -> t, w, q, r, s, q, x. 'q' repeats.\n`p c b i e f` -> p, c, b, i, e, f. All unique.\n`n i n k b u c t` -> n, i, n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "441b15fa42b2cb657119efc1442590599a9e8391507945c3fafd596656fec7d4",
+    "input_tokens": 361,
+    "chunk": 8192,
+    "prefill_seconds": 0.07662813691422343,
+    "seconds": 28.32915505184792,
+    "peak_bytes": 54070352896
+  }
+}

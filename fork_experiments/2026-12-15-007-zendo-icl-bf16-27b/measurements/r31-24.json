@@ -1,0 +1,156 @@
+{
+  "rule": "r31",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r31-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 35220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51765,
+          "near": 0.20418204182041821,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of character codes\n    codes = [ord(c) for c in s]\n    \n    # Check for the pattern: \n    # The rule appears to be: True if the string contains no repeated characters \n    # AND the sum of character codes is even? \n    # Let's re-examine the data.\n    \n    # Let's look at False cases:\n    # d u t u f -> 'u' repeats. False.\n    # t z p h s x v -> No repeats? t,z,p,h,s,x,v. All unique. False.\n    # f y k l d -> Unique. False.\n    # h x z i s y u -> Unique. False.\n    # i d d a w e h q y -> 'd' repeats. False.\n    # j t j x v -> 'j' repeats. False.\n    # h t w f l y -> Unique. False.\n    # j e d r y d g y l -> 'd' and 'y' repeat. False.\n    # p m l v i s o -> Unique. False.\n    # y j r w d -> Unique. False.\n    # i z j o c a g x y u -> Unique. False.\n    \n    # Let's look at True cases:\n    # e p g t r -> Unique. True.\n    # o s q x a k -> Unique. True.\n    # b g m p y -> Unique. True.\n    # r h e r q p j c u a -> 'r' repeats. True.\n    # a f x b c z i m r q -> Unique. True.\n    # p k w v k f -> 'k' repeats. True.\n    # a b v q g -> Unique. True.\n    # k l j z -> Unique. True.\n    # z p s b r n w r a -> 'r' repeats. True.\n    # h f r q z -> Unique. True.\n    # g q d t x p g j -> 'g' repeats. True.\n    # f o q o e s -> 'o' repeats. True.\n    # q u l a n z s -> Unique. True.\n    \n    # Hypothesis 1: Repeats don't matter? \n    # False cases with repeats: d u t u f, i d d a w e h q y, j t j x v, j e d r y d g y l.\n    # True cases with repeats: r h e r q p j c u a, p k w v k f, z p s b r n w r a, g q d t x p g j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 35222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48235,
+          "near": 0.15129151291512916,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = sum(1 for c in s if c in consonants)\n    return v_count == c_count",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 35223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3735,
+          "near": 0.02214022140221402,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 35224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48235,
+          "near": 0.15129151291512916,
+          "pairs": 813
+        }
+      }
+    ],
+    "prompt_sha256": "85f98f682af865dbe4e1b7aa61d7686e573834d0b502abbdad8319bd9598fdc1",
+    "input_tokens": 336,
+    "chunk": 8192,
+    "prefill_seconds": 0.09088285709731281,
+    "seconds": 35.64038975699805,
+    "peak_bytes": 54066814464
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no adjacent characters that are consecutive in the alphabet (either ascending or descending).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 35230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two adjacent letters that are both vowels or both consonants.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 35231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 35232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 35233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no letter appears more than once.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 35234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "56abc02a08e6371fcdac4ef8a57d7ca698ea72d46826e7c15e4f9c0b7d0957c4",
+    "input_tokens": 335,
+    "chunk": 8192,
+    "prefill_seconds": 0.07577567594125867,
+    "seconds": 5.537896069930866,
+    "peak_bytes": 54028890624
+  }
+}

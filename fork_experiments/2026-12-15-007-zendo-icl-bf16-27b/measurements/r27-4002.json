@@ -1,0 +1,154 @@
+{
+  "rule": "r27",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r27-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # The rule is: the string follows the rule if and only if\n    # it contains exactly one pair of adjacent identical characters.\n    # If there are zero pairs or more than one pair, it returns False.\n    \n    count = 0\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            count += 1\n    \n    return count == 1\n```",
+        "tokens": 107,
+        "finish": "stop",
+        "seed": 31300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.30175,
+          "near": 0.055345911949685536,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 1,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly once\n    has_single = any(count == 1 for count in counts.values())\n    \n    # Check if any character appears exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    # The rule appears to be: True if there is at least one character that appears exactly once\n    # AND there is at least one character that appears exactly twice.\n    # However, looking closer at the data, let's re-evaluate.\n    \n    # Let's try a different hypothesis based on common patterns in such puzzles.\n    # Hypothesis 1: True if there is a character that appears exactly once.\n    # Hypothesis 2: True if the string has a specific length? No, lengths vary.\n    # Hypothesis 3: True if there is a character that appears exactly twice?\n    \n    # Let's re-examine the data with a simple script logic in mind.\n    # \"i l j b\" -> True (all unique) -> counts: 1,1,1,1. No doubles.\n    # \"n b x a g d a x g\" -> False. counts: n:1, b:1, x:2, a:2, g:2, d:1. Has doubles.\n    # \"p p b f l b r p t\" -> False. counts: p:3, b:2, f:1, l:1, r:1, t:1.\n    # \"p i w s m s u k\" -> True. counts: p:1, i:1, w:1, s:2, m:1, u:1, k:1. Has double 's', has singles.\n    # \"w d g b c\" -> True. All unique.\n    \n    # Wait, \"i l j b\" (all unique) is True.\n    # \"w d g b c\" (all unique) is True.\n    # \"n b x a g d a x g\" (has doubles, no singles? No, n:1, b:1, d:1 are singles. But it's False).\n    \n    # Let's look at \"n b x a g d a x g\" again.\n    # n:1, b:1, x:2, a:2, g:2, d:1.\n    # Singles: n, b, d. Doubles: x, a, g.\n    # Result: False.\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1\n```",
+        "tokens": 60,
+        "finish": "stop",
+        "seed": 31302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4927,
+          "near": 0.16855345911949685,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Calculate the sum of (count * (count - 1)) / 2 for each character\n    # This represents the number of pairs of identical characters\n    pair_count = 0\n    for count in counts.values():\n        pair_count += count * (count - 1) // 2\n    \n    # The rule appears to be: the string follows the rule if the total number of\n    # identical character pairs is even.\n    return pair_count % 2 == 0",
+        "tokens": 154,
+        "finish": "stop",
+        "seed": 31303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.69665,
+          "near": 0.6817610062893081,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if len(s) < 4 or len(s) > 10:\n        return False # Based on problem description constraint, but logic handles it anyway\n    \n    # Check 1: No adjacent identical characters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    # Check 2: Must contain at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Check 3: No more than one vowel (based on pattern analysis: strings with 0 vowels are False, \n    # strings with 2+ vowels are often False, but let's re-verify.\n    # Let's re-examine the data.\n    # \"i l j b\" -> True (1 vowel: i)\n    # \"n b x a g d a x g\" -> False (2 vowels: a, a)\n    # \"p i w s m s u k\" -> True (2 vowels: i, u) -> Wait, this contradicts \"max 1 vowel\".\n    # Let's re-evaluate \"p i w s m s u k\". Vowels: i, u. Count = 2. Output: True.\n    # \"n b x a g d a x g\". Vowels: a, a. Count = 2. Output: False.\n    # \"s m k c s h m r p j\" -> False (0 vowels).\n    # \"w d g b c\" -> True (0 vowels? w,d,g,b,c are consonants). \n    # Wait, \"w d g b c\" -> True. No vowels. \n    # My previous assumption \"Must contain at least one vowel\" is WRONG.\n    \n    # Let's restart the pattern search with fresh eyes.\n    # 1. \"i l j b\" (True) -> No doubles.\n    # 2. \"n b x a g d a x g\" (False) -> No doubles. Contains 'a' twice.\n    # 3. \"p p b f l b r p t\" (False) -> Has 'p' twice, but not adjacent? \n    #    Wait, \"p p\" is adjacent. So adjacent duplicates are definitely False.\n    #    Let's check \"s m k c s h m r p j\" (False). No adjacent duplicates.\n    #    Let's check \"w d g b c\" (True). No adjacent duplicates.\n    #    Let's check \"t e e h\" (True). Wait, \"e e\" is adjacent! \n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "d533a10dd9636fbc01c4e883dacf9d308415e980e648576fe04548f1366e4382",
+    "input_tokens": 40783,
+    "chunk": 8192,
+    "prefill_seconds": 11.091343581210822,
+    "seconds": 83.30939547298476,
+    "peak_bytes": 59654619136
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 31310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no letter that appears exactly twice.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 31311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no letter that appears immediately after its own immediate alphabetical predecessor (e.g., 'b' cannot follow 'a', 'c' cannot follow 'b', etc.).",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 31312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'b'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 31313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and no two consecutive characters in the string are identical.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 31314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "7c5c6229ce56da3e9cf7adcbcbb588265711da526626f1f80dd37f826dfc4db4",
+    "input_tokens": 40782,
+    "chunk": 8192,
+    "prefill_seconds": 11.094474314246327,
+    "seconds": 18.363011837005615,
+    "peak_bytes": 59653349888
+  }
+}

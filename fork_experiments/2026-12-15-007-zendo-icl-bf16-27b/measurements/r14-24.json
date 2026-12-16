@@ -1,0 +1,152 @@
+{
+  "rule": "r14",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r14-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 18220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.11095,
+          "near": 0.0,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check if the string contains at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    \n    # Check if the string contains at least one consonant\n    has_consonant = any(c not in vowels for c in s)\n    \n    # Check if the string has no repeated adjacent characters\n    no_adjacent_repeat = all(s[i] != s[i+1] for i in range(n-1))\n    \n    # Check if the string does not start with a vowel\n    not_start_vowel = s[0] not in vowels\n    \n    # Check if the string does not end with a vowel\n    not_end_vowel = s[-1] not in vowels\n    \n    # Check if the number of vowels is even\n    vowel_count = sum(1 for c in s if c in vowels)\n    even_vowel_count = vowel_count % 2 == 0\n    \n    # Check if the number of consonants is odd\n    consonant_count = n - vowel_count\n    odd_consonant_count = consonant_count % 2 == 1\n    \n    # Based on the pattern observed:\n    # True cases seem to satisfy: \n    # - At least one vowel and one consonant\n    # - No adjacent repeats\n    # - Starts with consonant\n    # - Ends with consonant\n    # - Even number of vowels\n    # - Odd number of consonants (which is implied by even vowels + total length parity)\n    \n    # Let's verify with the given examples:\n    # \"v b v x g u\" -> v,b,v,x,g,u (6 chars, 0 vowels? wait u is vowel) -> v,b,v,x,g,u: u is vowel, so 1 vowel -> odd. But output is True.\n    # Let's re-evaluate the pattern.\n    \n    # Re-analyzing the data manually for a few cases:\n    # \"a f o e u g r y h b\" -> False (starts with vowel, many vowels)\n    # \"v b v x g u\" -> True (ends with vowel u, 1 vowel)\n    # \"x f t k j e\" -> True (ends with vowel e, 1 vowel)\n    # \"z h y b y\" -> False (y is sometimes vowel, but let's assume standard a,e,i,o,u. z,h,y,b,y -> 0 vowels? y is not in set. So 0 vowels. Output False)\n    # \"w b s l e b k c\" -> True (e is vowel, 1 vowel",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its position in the alphabet (a=0, b=1, ..., z=25)\n    vals = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the difference between adjacent characters\n    diffs = [vals[i+1] - vals[i] for i in range(len(vals) - 1)]\n    \n    # The rule appears to be: the sequence of differences must be strictly increasing\n    # Let's verify with a few examples:\n    # \"v b v x g u\" -> [21, 1, 21, 23, 6, 20]\n    # diffs: 1-21=-20, 21-1=20, 23-21=2, 6-23=-17, 20-6=14\n    # -20, 20, 2, -17, 14 -> Not strictly increasing.\n    # Wait, let's re-evaluate the pattern.\n    \n    # Let's try: sum of even index chars equals sum of odd index chars?\n    # v(21) b(1) v(21) x(23) g(6) u(20)\n    # Evens (0,2,4): 21+21+6 = 48\n    # Odds (1,3,5): 1+23+20 = 44. No.\n    \n    # Let's try: strictly increasing sequence of characters? No.\n    # Let's try: alternating high/low?\n    \n    # Let's look at the False case: \"a f o e u g r y h b\"\n    # a(0), f(5), o(14), e(4), u(20), g(6), r(17), y(24), h(7), b(1)\n    # Diffs: 5, 9, -10, 16, -14, 11, 7, -17, -6. No obvious pattern.\n    \n    # Let's re-examine the True cases carefully.\n    # \"v b v x g u\" -> True\n    # \"x f t k j e\" -> True\n    # \"w b s l e b k c\" -> True\n    # \"s x y l o t s\" -> True\n    # \"x p z c a t x p\" -> True\n    # \"r m e y b v f\" -> True\n    # \"b i f k c\" -> True\n    # \"r e p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count == 2 or v_count == 5",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 18223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.38685,
+          "near": 0.0,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must not contain any vowel (a, e, i, o, u)\n    # that is immediately followed by a consonant which is also a vowel? \n    # Let's re-examine the data.\n    # False cases:\n    # a f o e u g r y h b -> has vowels a, o, e, u\n    # z h y b y -> y is sometimes vowel, but let's stick to a,e,i,o,u. z,h,y,b,y. No a,e,i,o,u? Wait, y is often not counted.\n    # Let's list vowels: a, e, i, o, u.\n    # a f o e u g r y h b -> contains a, o, e, u. False.\n    # v b v x g u -> contains u. True. So presence of vowel is not the issue.\n    \n    # Let's look at the structure of the False cases vs True cases.\n    # False:\n    # 1. a f o e u g r y h b (len 10)\n    # 2. z h y b y (len 5)\n    # 3. h b c f c b f (len 7)\n    # 4. d z t x d g (len 6)\n    # 5. i j i o x n z b v (len 9)\n    # 6. p z n x j s d (len 7)\n    # 7. n z p e u f a c o f (len 10)\n    # 8. e i e x l (len 5)\n    # 9. g l l k (len 4)\n    # 10. z w k l f r (len 6)\n    # 11. f k q h (len 4)\n    # 12. l a o r a t v (len 7)\n    \n    # True:\n    # 1. v b v x g u (len 6)\n    # 2. x f t k j e (len 6)\n    # 3. w b s l e b k c (len 8)\n    # 4. s x y l o t s (len 7)\n    # 5. x p z c a t x p (len 8)\n    # 6. r m e y b v f (len 7)\n    # 7. b i f k c (len 5)\n    # 8. r e p r m (len 5)\n    # 9. j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "1bca96de98567a1cd85a82b6dc72f04cfaeb8dfee9d01c3f2b921116cbfaa503",
+    "input_tokens": 338,
+    "chunk": 8192,
+    "prefill_seconds": 0.07587862713262439,
+    "seconds": 80.6584206293337,
+    "peak_bytes": 54074674176
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters and does not contain the letter 'z'.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 18230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 18231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical letters separated by exactly two other letters.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 18232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 18233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters and the letter 'b' appears at most once.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 18234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b81646d5468f0fbe245a04efc91fa33867214b07e3b396569b218c5eef7c63c8",
+    "input_tokens": 337,
+    "chunk": 8192,
+    "prefill_seconds": 0.07593354815617204,
+    "seconds": 4.649118375964463,
+    "peak_bytes": 54024815104
+  }
+}

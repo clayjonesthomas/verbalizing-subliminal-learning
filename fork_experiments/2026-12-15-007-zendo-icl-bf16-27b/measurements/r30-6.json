@@ -1,0 +1,156 @@
+{
+  "rule": "r30",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r30-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = s.split()\n    return len(chars) <= 4",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 34200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) <= 4",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 34201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.59675,
+          "near": 0.0,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count('a') > 0",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 34202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.491,
+          "near": 0.04028436018957346,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return sum(1 for c in s if c in 'aeiou') <= 1",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 34203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.54055,
+          "near": 0.06279620853080568,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = sum(1 for char in s if char in vowels)\n    return count == 2",
+        "tokens": 42,
+        "finish": "stop",
+        "seed": 34204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4967,
+          "near": 0.07938388625592417,
+          "pairs": 844
+        }
+      }
+    ],
+    "prompt_sha256": "5d175a8afb7eb51deadb89cfceffd29648aaad73c79baacac42c4ac41dc5ba4b",
+    "input_tokens": 148,
+    "chunk": 8192,
+    "prefill_seconds": 0.832483768928796,
+    "seconds": 7.135202827863395,
+    "peak_bytes": 54003062784
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no two adjacent letters that are consecutive in the alphabet (ignoring case, but since inputs are lowercase, checking if `abs(ord(a) - ord(b)) == 1` for any adjacent pair `a`, `b`).\n\n**Verification:**\n*   `n d t n a a`: Pairs (n,d), (d,t), (t,n), (n,a), (a,a). Differences: 10, 14, 10, 13, 0. No difference of 1. -> **True**\n*   `x y g e`: Pairs (x,y), (y,g), (g,e). Differences: 1, 14, 2. **Wait**, `x` and `y` are consecutive (difference 1). Let's re-examine the data.\n\n**Re-evaluating the pattern:**\nLet's look at the failing cases first:\n*   `c f n j v`: Pairs (c,f)=3, (f,n)=8, (n,j)=4, (j,v)=12. No consecutive letters here.\n*   `u f s t m`: Pairs (u,f)=17, (f,s)=13, (s,t)=1, (t,m)=7. Here `s` and `t` are consecutive. This returns **False**.\n\nLet's re-examine the passing cases:\n*   `n d t n a a`: No consecutive pairs. -> True.\n*   `x y g e`: `x` (24) and `y` (25) **are** consecutive. But the output is **True**.\n    *   This contradicts the \"no consecutive letters\" hypothesis.\n\nLet's look at the letters themselves.\n*   `n d t n a a` -> True\n*   `x y g e` -> True\n*   `r z w s` -> True\n*   `p k o h` -> True\n*   `c f n j v` -> False\n*   `u f s t m` -> False\n\nMaybe it's about vowels?\n*   `n d t n a a`: Has 'a'. True.\n*   `x y g e`: Has 'e'. True.\n*   `r z w s`: No vowels (y is sometimes a vowel, but usually treated as consonant in simple rules, or maybe y is the key?). Wait, `r z w s` has no standard vowels (a, e, i, o, u). Output True.\n*   `p k o h`: Has 'o'. True.\n*   `c f n j v`: No vowels. Output False.\n*   `u f s t m`: Has",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two adjacent letters that are consecutive in the alphabet (ignoring case and direction, so 'a' next to 'b' or 'b' next to 'a' violates the rule).",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 34211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 34212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no pair of letters that are adjacent in the alphabet (e.g., 'a' and 'b', 'm' and 'n').",
+        "tokens": 39,
+        "finish": "stop",
+        "seed": 34213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no two adjacent letters that are consecutive in the alphabet (such as 'a' and 'b', 'f' and 'g', or 'j' and 'k').\n\n**Verification:**\n*   `n d t n a a`: Pairs are (n,d), (d,t), (t,n), (n,a), (a,a). No consecutive alphabet letters (n=14, d=4, t=20, a=1). Note: 'a' and 'a' are the same, not consecutive. **True**.\n*   `x y g e`: Pairs (x,y) -> x(24), y(25). These **are** consecutive. Wait, let me re-evaluate the data.\n\n**Re-evaluating the data:**\nLet's look at the alphabet positions (a=1, ..., z=26):\n1.  `n d t n a a`: 14, 4, 20, 14, 1, 1. Differences: 10, 16, 6, 13, 0. No diff of 1. -> **True**.\n2.  `x y g e`: 24, 25, 7, 5. Differences: 1, 18, 2. Contains 1 (x,y). Output is **True**.\n    *   *Hypothesis \"no consecutive letters\" is FALSE.*\n\nLet's try: **Does it contain a specific letter?**\n1.  `n d t n a a` (has 'n', 'a') -> True\n2.  `x y g e` (has 'x', 'y', 'g', 'e') -> True\n3.  `r z w s` (has 'r', 'z', 'w', 's') -> True\n4.  `p k o h` (has 'p', 'k', 'o', 'h') -> True\n5.  `c f n j v` (has 'c', 'f', 'n', 'j', 'v') -> False\n6.  `u f s t m` (has 'u', 'f', 's', 't', 'm') -> False\n\nLet's look at the False cases again.\n`c f n j v`: 3, 6, 14, 10, 22.\n`u f s t m`: 21, 6, 19, 20, 13.\nNotice `s t` in the second false case? s(19), t(20). Consecutive.\nBut `x y` in the second true case? x(24",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "33e72c49c9f30856fb2eeffc7b52fb1241d5fafbf0ccae6379c4d7abab88afa0",
+    "input_tokens": 147,
+    "chunk": 8192,
+    "prefill_seconds": 0.06090045487508178,
+    "seconds": 55.65138918766752,
+    "peak_bytes": 54044391424
+  }
+}

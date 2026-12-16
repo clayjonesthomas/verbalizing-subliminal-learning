@@ -1,0 +1,152 @@
+{
+  "rule": "r30",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r30-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count <= 2",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 34220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5042,
+          "near": 0.024881516587677725,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The input string s has letters separated by spaces.\n    # Convert to a list of characters.\n    chars = s.split()\n    \n    # Check if the string contains any duplicate characters.\n    # Based on the examples:\n    # True cases: no duplicates (e.g., \"n d t n a a\" -> wait, 'n' and 'a' repeat? Let's re-examine).\n    # Let's re-examine the first example: \"n d t n a a\" -> True.\n    # Chars: ['n', 'd', 't', 'n', 'a', 'a']. Duplicates: 'n' (2), 'a' (2). Output True.\n    # Second: \"x y g e\" -> True. No duplicates.\n    # Third: \"r z w s\" -> True. No duplicates.\n    # Fourth: \"p k o h\" -> True. No duplicates.\n    # Fifth: \"c f n j v\" -> False. No duplicates. Wait, why False?\n    # Let's look closer at the pattern.\n    # True: n d t n a a (6 chars, dups), x y g e (4 chars, no dups), r z w s (4, no), p k o h (4, no), n k h r (4, no), w m q q (4, dups 'q'), e c q t (4, no) -> False.\n    # Wait, \"e c q t\" is False. \"x y g e\" is True.\n    # Let's check the vowels or specific letters?\n    # \"n d t n a a\" (vowels: a, a) -> True\n    # \"x y g e\" (vowels: e) -> True\n    # \"r z w s\" (vowels: none) -> True\n    # \"p k o h\" (vowels: o) -> True\n    # \"c f n j v\" (vowels: none) -> False\n    # \"u f s t m\" (vowels: u) -> False\n    # \"z t e j t b\" (vowels: e) -> False\n    # \"n k h r\" (vowels: none) -> True\n    # \"w m q q\" (vowels: none) -> True\n    # \"e c q t\" (vowels: e) -> False\n    # \"t k q f y v w h\" (vowels: none) -> True\n    # \"p i w i n s v k a k\" (vowels: i, i, a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Count vowels and consonants\n    v_count = 0\n    c_count = 0\n    \n    for char in s:\n        if char in vowels:\n            v_count += 1\n        elif char in consonants:\n            c_count += 1\n        else:\n            # If there are non-letter characters, though problem says lowercase letters\n            return False\n            \n    # Based on the examples:\n    # True cases:\n    # n d t n a a (2v, 4c) -> True\n    # x y g e (2v, 2c) -> True\n    # r z w s (0v, 4c) -> True\n    # p k o h (1v, 3c) -> True\n    # n k h r (0v, 4c) -> True\n    # w m q q (0v, 4c) -> True\n    # t k q f y v w h (2v, 6c) -> True\n    # j c s m n (0v, 5c) -> True\n    # c h a x (1v, 3c) -> True\n    # y b r l i w l (2v, 5c) -> True\n    # g o c v d n b i (2v, 6c) -> True\n    # d m h u (1v, 3c) -> True\n    \n    # False cases:\n    # c f n j v (1v, 4c) -> False\n    # u f s t m (1v, 4c) -> False\n    # z t e j t b (1v, 5c) -> False\n    # e c q t (1v, 3c) -> False (Wait, c h a x was 1v,3c and True. What's the difference?)\n    # p i w i n s v k a k (3v, 7c) -> False\n    # k x g o r w e (2v, 5c) -> False (Wait, y b r l i w l was 2v,5c and True)\n    # p l t n c a n x t m (2v, 8c) -> False\n    # i k s s x y d q (2v, 6c) -> False (Wait, g o c v d n b i was 2v,6c and True)\n    # i a f z q n q n (2v, 6c) -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Extract characters from the space-separated string\n    chars = s.split()\n    \n    # Count occurrences of each character\n    from collections import Counter\n    counts = Counter(chars)\n    \n    # Check if any character appears more than once\n    # Based on the examples:\n    # True cases: no repeated characters (n,d,t,n,a,a -> wait, 'n' and 'a' repeat here? Let's re-examine)\n    # Re-examining: \"n d t n a a\" -> n:2, a:2 -> True. So repetition is allowed?\n    # Let's look at False cases:\n    # \"c f n j v\" -> all unique -> False\n    # \"u f s t m\" -> all unique -> False\n    # \"z t e j t b\" -> t:2 -> False\n    # \"e c q t\" -> all unique -> False\n    # \"t k q f y v w h\" -> all unique -> True? Wait.\n    \n    # Let's re-evaluate the pattern carefully.\n    # Input: n d t n a a -> True (Length 6, duplicates: n, a)\n    # Input: x y g e -> True (Length 4, unique)\n    # Input: r z w s -> True (Length 4, unique)\n    # Input: p k o h -> True (Length 4, unique)\n    # Input: c f n j v -> False (Length 5, unique)\n    # Input: u f s t m -> False (Length 5, unique)\n    # Input: z t e j t b -> False (Length 6, duplicates: t)\n    # Input: n k h r -> True (Length 4, unique)\n    # Input: w m q q -> True (Length 4, duplicates: q)\n    # Input: e c q t -> False (Length 4, unique) -> Wait, previous length 4 unique were True. This is False.\n    \n    # Let's look at the alphabet positions (a=0, b=1, ... z=25).\n    # Maybe it's about vowels vs consonants? Or specific letters?\n    \n    # Let's check the sum of indices?\n    # n(13) d(3) t(19) n(13) a(0) a(0) -> sum = 48. Even?\n    # x(23) y(24) g(6) e(4) -> sum = 57. Odd?\n    # r(17) z(25) w(22) s(18) -> sum = ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(set(s)) == len(s)",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 34224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5329,
+          "near": 0.061611374407582936,
+          "pairs": 844
+        }
+      }
+    ],
+    "prompt_sha256": "d8eee57eeee254fb13053b07187144b3b9ef1157f0f985883e295bb7b7647cfb",
+    "input_tokens": 319,
+    "chunk": 8192,
+    "prefill_seconds": 0.09022351400926709,
+    "seconds": 78.98546172259375,
+    "peak_bytes": 54069722112
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains no duplicate characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 34230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 34231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 34232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 34233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters and its length is not a multiple of 5.\n\nWait, let me re-verify the \"length not a multiple of 5\" hypothesis.\n- `n d t n a a` (length 6, has repeats 'n', 'a') -> True. My previous hypothesis \"no repeated characters\" is wrong because this has repeats.\n- Let's look at the `False` cases again.\n  - `c f n j v` (length 5, unique) -> False\n  - `u f s t m` (length 5, unique) -> False\n  - `z t e j t b` (length 6, has 't') -> False\n  - `e c q t` (length 4, unique) -> False. Wait, length 4 unique is False?\n  - `p i w i n s v k a k` (length 10, has 'i', 'k') -> False\n  - `k x g o r w e` (length 7, unique) -> False.\n  - `p l t n c a n x t m` (length 10, has 'n', 't') -> False\n  - `i k s s x y d q` (length 8, has 's') -> False\n  - `i a f z q n q n` (length 8, has 'q', 'n') -> False\n  - `o j l m b` (length 5, unique) -> False\n  - `m m x b h l j v` (length 8, has 'm') -> False\n  - `g j r j m w` (length 6, has 'j') -> False\n\nLet's look at the `True` cases:\n- `n d t n a a` (length 6, has 'n', 'a') -> True\n- `x y g e` (length 4, unique) -> True. Wait, `e c q t` (length 4, unique) was False.\n  - `x y g e` vs `e c q t`. Both length 4, both unique. Why one True, one False?\n  - Maybe it's about the specific letters?\n  - `x y g e` -> True. `e c q t` -> False.\n  - `r z w s` (4, unique) -> True.\n  - `p k o h` (4, unique) -> True.\n  - `n k h r` (4, unique) -> True.\n  - `w m q q` (4, has 'q') -> True.\n  - `c h a x` (4",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "57f99af3d38a41b89a792cc983d22d3dcd68996f66049ca1712f253ad9d4e77d",
+    "input_tokens": 318,
+    "chunk": 8192,
+    "prefill_seconds": 0.0763798551633954,
+    "seconds": 28.183986051008105,
+    "peak_bytes": 54069742592
+  }
+}

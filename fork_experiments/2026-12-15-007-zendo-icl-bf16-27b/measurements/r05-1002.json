@@ -1,0 +1,158 @@
+{
+  "rule": "r05",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r05-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    consonant_count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n            if prev_was_vowel:\n                return False\n            prev_was_vowel = True\n        else:\n            consonant_count += 1\n            prev_was_vowel = False\n            \n    return vowel_count > consonant_count",
+        "tokens": 112,
+        "finish": "stop",
+        "seed": 9281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5235,
+          "near": 0.0036968576709796672,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count >= 2 and v_count <= 4",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 9282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50505,
+          "near": 0.07024029574861368,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == 0:\n                continue\n            if s[i-1] not in vowels:\n                count += 1\n    return count >= 2 and count <= len(s) - 1",
+        "tokens": 87,
+        "finish": "stop",
+        "seed": 9283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49175,
+          "near": 0.022181146025878003,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 9284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      }
+    ],
+    "prompt_sha256": "58e30c7d4a486bc506aad7de22c71a6f54ff6be88dbd30843b9bdc09231c4d92",
+    "input_tokens": 10024,
+    "chunk": 8192,
+    "prefill_seconds": 1.85283163189888,
+    "seconds": 17.562842973973602,
+    "peak_bytes": 56090994176
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 9290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of two identical adjacent characters (a double letter).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 9291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least two distinct vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 9292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical letters that are separated by exactly one other letter (i.e., the pattern `aba` where `a` and `a` are the same character).",
+        "tokens": 48,
+        "finish": "stop",
+        "seed": 9293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 9294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "382e4f66094923715a59ea604cdf5a81e6ba4917fc7677605a35e4d10d67dc5d",
+    "input_tokens": 10023,
+    "chunk": 8192,
+    "prefill_seconds": 1.7631896280217916,
+    "seconds": 8.439959669020027,
+    "peak_bytes": 56090994176
+  }
+}

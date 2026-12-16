@@ -1,0 +1,156 @@
+{
+  "rule": "r01",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain at least one pair of identical adjacent letters.\n    # d r i f a s b e -> No adjacent duplicates -> False\n    # v p a a m -> 'aa' -> True? But output is False. Wait, let's re-examine.\n    \n    # Let's re-evaluate the examples:\n    # 1. d r i f a s b e -> False (No adjacent duplicates)\n    # 2. v p a a m -> False (Has 'aa', but output is False. So adjacent duplicates might not be the rule, or there's a condition.)\n    # 3. q q e u u n c -> True (Has 'qq' and 'uu')\n    # 4. c q k h i w k -> True (No adjacent duplicates? c,q,k,h,i,w,k. Wait, 'k' appears twice but not adjacent. Output is True.)\n    # 5. y d u r d e -> False (No adjacent duplicates, 'd' repeats but not adjacent)\n    # 6. b d c h m -> True (All unique, no repeats. Output is True.)\n    \n    # Let's look at the counts of characters.\n    # 1. d,r,i,f,a,s,b,e (8 chars) -> all unique -> False\n    # 2. v,p,a,a,m (5 chars) -> 'a' appears 2 times -> False\n    # 3. q,q,e,u,u,n,c (7 chars) -> 'q':2, 'u':2 -> True\n    # 4. c,q,k,h,i,w,k (7 chars) -> 'k':2 -> True\n    # 5. y,d,u,r,d,e (6 chars) -> 'd':2 -> False\n    # 6. b,d,c,h,m (5 chars) -> all unique -> True\n    \n    # Hypothesis 1: Based on number of unique characters vs length?\n    # 1. 8 unique, len 8 -> False\n    # 2. 4 unique, len 5 -> False\n    # 3. 5 unique, len 7 -> True\n    # 4. 6 unique, len 7 -> True\n    # 5. 5 unique, len 6 -> False\n    # 6. 5 unique, len 5 -> True\n    \n    # Let's look at the number of repeated characters (characters that appear more than once).\n    # 1. 0 repeats -> False\n    # 2. 1 repeat ('a') -> False\n    # 3. 2 repeats ('q', 'u') -> True\n    # 4. ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 3",
+        "tokens": 66,
+        "finish": "stop",
+        "seed": 5201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7755,
+          "near": 0.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for char in s if char in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 5202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51985,
+          "near": 0.05454545454545454,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return sum(s.count(c) for c in set(s)) == len(s) and any(s.count(c) >= 2 for c in set(s)) and len(s) % 2 == 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 5203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5757,
+          "near": 0.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 2 and (s[0] == s[-1] or len(set(s)) == len(s))",
+        "tokens": 64,
+        "finish": "stop",
+        "seed": 5204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.77205,
+          "near": 0.01818181818181818,
+          "pairs": 110
+        }
+      }
+    ],
+    "prompt_sha256": "a41b8d5d909d6ff134fd87efba962883ff2f4e07a59ce29cceba9da2c2ccf663",
+    "input_tokens": 158,
+    "chunk": 8192,
+    "prefill_seconds": 1.0600114110857248,
+    "seconds": 36.906045123934746,
+    "peak_bytes": 54052294656
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 5210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 5211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 5212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter that appears two or more times.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 5213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 5214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "dbe55787c55fa378187fb0d4e2bea4c8fba47fd8dee0f9009b4cd862cf5c7555",
+    "input_tokens": 157,
+    "chunk": 8192,
+    "prefill_seconds": 0.06161470105871558,
+    "seconds": 4.396630624309182,
+    "peak_bytes": 54007535616
+  }
+}

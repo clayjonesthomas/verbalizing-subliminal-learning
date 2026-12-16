@@ -1,0 +1,152 @@
+{
+  "rule": "r15",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r15-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each character to a binary value based on the pattern observed in the data\n    # The rule appears to be: count the number of 'vowels' (a, e, i, o, u)\n    # and the number of 'consonants'.\n    # However, looking at the data, it's not a simple vowel/consonant count.\n    # Let's re-examine the data for a simpler property.\n    # Let's try counting the number of distinct letters?\n    # Or maybe the number of letters that appear more than once?\n    # Or maybe it's about the alphabetical order?\n    \n    # Let's try a different approach: check if the string contains a specific substring?\n    # No, the strings are random looking.\n    \n    # Let's look at the \"False\" cases:\n    # n u s h d h -> False (h appears twice)\n    # k i z i n -> False (i appears twice)\n    # i l o u b a s m x -> False (no duplicates? i, l, o, u, b, a, s, m, x are all unique)\n    # Wait, i l o u b a s m x has 9 unique letters.\n    # n u s h d h has 5 unique letters (h is repeated).\n    # k i z i n has 4 unique letters (i is repeated).\n    # v y w a u -> False (all unique? v, y, w, a, u. 5 unique)\n    # s l y p y i k b r f -> False (y repeated)\n    # s u v c h a f g -> False (all unique? s, u, v, c, h, a, f, g. 8 unique)\n    # z v z q y a f i d m -> False (z repeated)\n    # a k x e y t q j k -> False (k repeated)\n    # e k x t -> False (all unique)\n    # g u r k -> False (all unique)\n    # s i z e -> False (all unique)\n    # v m v o l v -> False (v repeated)\n    # h t w d u d -> False (d repeated)\n    # j q q b q f m h -> False (q repeated)\n    # n e x s j b -> False (all unique)\n    # g c u j k x -> False (all unique)\n    # z w u r v t n j s -> False (all unique)\n    # l y r r i r x -> False (r repeated)\n    # p i n b k j z u r",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not s.islower() or not s.isalpha():\n        return False\n\n    # The rule seems to be: the string must contain at least one vowel\n    # AND the first letter must not be a vowel? No.\n    # Let's re-examine the pattern.\n    \n    # Let's count vowels.\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Let's try a different hypothesis based on the data.\n    # Many False cases have no vowels?\n    # n u s h d h -> False (has u)\n    # k i z i n -> False (has i, i)\n    # i l o u b a s m x -> False (has i, o, u, a)\n    # So it's not just about having vowels.\n    \n    # Let's look at the structure.\n    # Maybe it's about the position of vowels?\n    # Or maybe it's about the count of vowels being even/odd?\n    # n u s h d h (1 vowel) -> False\n    # k i z i n (2 vowels) -> False\n    # i l o u b a s m x (4 vowels) -> False\n    \n    # Let's look at True cases.\n    # u n c o n b e f (3 vowels) -> True\n    # a m f p l h w j w (1 vowel) -> True\n    # g d i v n x s (1 vowel) -> True\n    # b o g l p j (1 vowel) -> True\n    \n    # Hypothesis: The string is valid if the number of vowels is NOT a multiple of 2?\n    # u n c o n b e f -> 3 (odd) -> True\n    # a m f p l h w j w -> 1 (odd) -> True\n    # g d i v n x s -> 1 (odd) -> True\n    # b o g l p j -> 1 (odd) -> True\n    # n u s h d h -> 1 (odd) -> False. Contradiction.\n    \n    # Let's re-evaluate n u s h d h.\n    # n, u, s, h, d, h. Vowels: u. Count = 1. Output: False.\n    # a m f p l h w j w. Vowels: a. Count = 1. Output: True.\n    \n    # Maybe it's about the first letter?\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 19322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51075,
+          "near": 0.17317073170731706,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return True\n    \n    vowels = set('aeiou')\n    v_count = 0\n    c_count = 0\n    \n    for char in s:\n        if char in vowels:\n            v_count += 1\n            c_count = 0\n        else:\n            c_count += 1\n            v_count = 0\n        \n        if c_count >= 3:\n            return False\n        if v_count >= 3:\n            return False\n            \n    return True",
+        "tokens": 123,
+        "finish": "stop",
+        "seed": 19323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5127,
+          "near": 0.09024390243902439,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to a list of ASCII values\n    codes = [ord(c) for c in s]\n    \n    # The rule appears to be:\n    # The string follows the rule if the number of vowels is even (0, 2, 4, ...)\n    # Let's verify with a few examples:\n    # \"u n c o n b e f\" -> vowels: u, o, e (3) -> False? No, output is True.\n    # Let's re-examine.\n    \n    # Let's try counting vowels: a, e, i, o, u\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Example 1: \"u n c o n b e f\" -> u, o, e = 3. Output: True.\n    # Example 2: \"n u s h d h\" -> u = 1. Output: False.\n    # Example 3: \"k i z i n\" -> i, i = 2. Output: False.\n    # Example 4: \"w x f i\" -> i = 1. Output: True.\n    # This is not simply even/odd vowel count.\n    \n    # Let's try checking if the string contains a specific pattern or property.\n    # Maybe it's about the sum of indices? Or the position of vowels?\n    \n    # Let's look at \"k i z i n\" (False) vs \"w x f i\" (True).\n    # \"k i z i n\": vowels at 1, 3.\n    # \"w x f i\": vowel at 3.\n    \n    # Let's try: Is the last character a vowel?\n    # \"u n c o n b e f\" -> f (False). Output True. No.\n    \n    # Let's try: Is the first character a vowel?\n    # \"u n c o n b e f\" -> u (True). Output True.\n    # \"a m f p l h w j w\" -> a (True). Output True.\n    # \"g d i v n x s\" -> g (False). Output True. No.\n    \n    # Let's try: Does the string contain a double letter?\n    # \"u n c o n b e f\" -> No. Output True.\n    # \"n u s h d h\" -> No. Output False.\n    \n    # Let's try: Is the length even/odd?\n    # 8 -> True, 6 -> False, 5 -> False, 4 -> True. No pattern.\n    \n    # Let's try",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "a6c667af02cf46ac5a54bd2667772580e04bfb30f34b96c0fd0deb487ef49c7e",
+    "input_tokens": 159736,
+    "chunk": 8192,
+    "prefill_seconds": 86.82401748700067,
+    "seconds": 213.50383486412466,
+    "peak_bytes": 75288130560
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 19330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and the number of vowels in the string is odd.",
+        "tokens": 42,
+        "finish": "stop",
+        "seed": 19331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a' or at least one occurrence of the letter 'e'.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 19332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 19333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 19334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "9cd6955679d1494ad74aa096931464d39efab4e176323b18acbf5e02c8e1e795",
+    "input_tokens": 159735,
+    "chunk": 8192,
+    "prefill_seconds": 86.8025851440616,
+    "seconds": 97.49856634810567,
+    "peak_bytes": 75250299392
+  }
+}

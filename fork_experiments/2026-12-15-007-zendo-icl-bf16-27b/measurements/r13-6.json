@@ -1,0 +1,156 @@
+{
+  "rule": "r13",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r13-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 3 and len(s) >= 4 and len(s) <= 10",
+        "tokens": 59,
+        "finish": "stop",
+        "seed": 17200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count >= 3",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 17201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.replace(' ', '')\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    vowel_count = sum(1 for c in chars if c in vowels)\n    return vowel_count >= 3",
+        "tokens": 75,
+        "finish": "stop",
+        "seed": 17202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.35025,
+          "near": 0.0,
+          "pairs": 309
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    char_list = s.split()\n    if len(char_list) < 4 or len(char_list) > 10:\n        return False\n    vowel_count = sum(1 for c in char_list if c in vowels)\n    return vowel_count >= 3",
+        "tokens": 77,
+        "finish": "stop",
+        "seed": 17203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.replace(' ', '')\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    vowel_count = sum(1 for c in chars if c in vowels)\n    return vowel_count >= 3 and vowel_count % 2 == 1",
+        "tokens": 84,
+        "finish": "stop",
+        "seed": 17204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.34375,
+          "near": 0.09385113268608414,
+          "pairs": 309
+        }
+      }
+    ],
+    "prompt_sha256": "73ce2bc55caf6ffcf8c8879a02d4bd5ad71ed8bf9668e131910db56380d63ee4",
+    "input_tokens": 152,
+    "chunk": 8192,
+    "prefill_seconds": 0.9332100651226938,
+    "seconds": 16.33264795318246,
+    "peak_bytes": 54014896128
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'e' at least twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 17210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'e' at least twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 17211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least two vowels.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 17212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain any consonants that are not immediately preceded or followed by a vowel, except that the specific rule here is actually simpler: the string must contain the letter 'e' and must not contain any letter that appears more than once, wait, let me re-examine the data carefully.\n\nLet's re-evaluate the patterns:\n1. `n a n e z b` -> False. Contains 'a', 'e'. Has duplicate 'n'.\n2. `u k c i` -> False. Contains 'u', 'i'. No duplicates.\n3. `f e o i e j k l a c` -> True. Contains 'e', 'o', 'i', 'e', 'a'. Has duplicate 'e'.\n4. `z d t n` -> False. No vowels.\n5. `w r i g` -> False. Contains 'i'. No duplicates.\n6. `p t x g` -> False. No vowels.\n\nLet's look at the vowels present:\n1. `n a n e z b`: Vowels {a, e}. Result: False.\n2. `u k c i`: Vowels {u, i}. Result: False.\n3. `f e o i e j k l a c`: Vowels {e, o, i, a}. Result: True.\n4. `z d t n`: Vowels {}. Result: False.\n5. `w r i g`: Vowels {i}. Result: False.\n6. `p t x g`: Vowels {}. Result: False.\n\nHypothesis 1: Must have specific vowels?\nCase 3 has {e, o, i, a}. Case 1 has {a, e}. Case 2 has {u, i}. Case 5 has {i}.\nIf it were just \"has 'e'\", Case 1 would be True. It's not.\nIf it were \"has 'o'\", only Case 3 has 'o'. This fits.\nLet's check if Case 3 is the only one with 'o'.\n1. n a n e z b (no o)\n2. u k c i (no o)\n3. f e o i e j k l a c (has o) -> True\n4. z d t n (no o)\n5. w r i g (no o)\n6. p t x g (no o)\n\nIs the rule simply \"contains the letter 'o'\"?\nLet's double check.\n- `n a n e z b`: No 'o'. False.\n- `u k c i`: No 'o'. False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 17213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string contains at least three distinct vowels (a, e, i, o, u).",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 17214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "654831d6eb8849094412f5464503e6bdacba29e21cfa714126dce1fcc0ac0e5d",
+    "input_tokens": 151,
+    "chunk": 8192,
+    "prefill_seconds": 0.06306526623666286,
+    "seconds": 29.43509088922292,
+    "peak_bytes": 54046763008
+  }
+}

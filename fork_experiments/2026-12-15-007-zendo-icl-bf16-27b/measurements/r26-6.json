@@ -1,0 +1,156 @@
+{
+  "rule": "r26",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r26-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = s.replace(' ', '')\n    vowel_count = sum(1 for c in chars if c in vowels)\n    return vowel_count == 2",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 30200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8651,
+          "near": 0.8857677902621723,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return all(c not in vowels for c in s)",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 30201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5683,
+          "near": 0.0,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] == s[-1]",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 30202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.79205,
+          "near": 0.013108614232209739,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = s.split()\n    return len(chars) % 2 == 0 and not any(chars[i] == chars[-1-i] for i in range(len(chars)//2))",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 30203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1 and v_count <= 2",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 30204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4584,
+          "near": 0.0,
+          "pairs": 534
+        }
+      }
+    ],
+    "prompt_sha256": "a29d3b7a1189787dab99e0adc5a6eadd574f01176be5790c00cf75a5ce4ff283",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.7902396940626204,
+    "seconds": 10.192177280085161,
+    "peak_bytes": 54015684608
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 30210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the input string contains no repeated characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 30211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 30212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 30213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string contains no repeated characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 30214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "6b9fb1ac7373cf15d319ccee33bc4f87f909da768de4f4cfed2f6d34fa7ece97",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.060627473052591085,
+    "seconds": 4.443398484028876,
+    "peak_bytes": 54014431232
+  }
+}

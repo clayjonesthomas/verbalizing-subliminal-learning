@@ -1,0 +1,152 @@
+{
+  "rule": "r03",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r03-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Check if the first and last characters are the same\n    if s[0] != s[-1]:\n        return False\n    \n    # Check if the second character is the same as the second-to-last character\n    if len(s) >= 2 and s[1] != s[-2]:\n        return False\n    \n    # Check if the third character is the same as the third-to-last character\n    if len(s) >= 3 and s[2] != s[-3]:\n        return False\n    \n    # Check if the fourth character is the same as the fourth-to-last character\n    if len(s) >= 4 and s[3] != s[-4]:\n        return False\n    \n    # Check if the fifth character is the same as the fifth-to-last character\n    if len(s) >= 5 and s[4] != s[-5]:\n        return False\n    \n    # For strings with 4-10 characters, we check up to the middle\n    # The pattern seems to be that the string is a palindrome\n    # Let's verify this by checking if the string is equal to its reverse\n    return s == s[::-1]",
+        "tokens": 268,
+        "finish": "stop",
+        "seed": 7300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.96045,
+          "near": 0.0,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is that the first and last characters of the string must be the same,\n    # and the second and second-to-last characters must be the same.\n    # This pattern continues inwards. Essentially, the string must be a palindrome.\n    # However, looking at the data more closely:\n    # \"a l m a\" -> True (a...a)\n    # \"i u q o i\" -> True (i...i)\n    # \"h w d s k l a i r\" -> False (h != r)\n    # \"y i e d a a f b u d\" -> False (y != d)\n    # \"t l e d b j b t\" -> True (t...t, l...l, e...e, d...d? No, d != b. Wait.\n    # Let's re-examine \"t l e d b j b t\".\n    # Indices: 0:t, 1:l, 2:e, 3:d, 4:b, 5:j, 6:b, 7:t\n    # 0 vs 7: t == t\n    # 1 vs 6: l != b.\n    # So it's not a full palindrome.\n    \n    # Let's re-examine the True cases:\n    # a l m a -> True (0==3, 1!=2)\n    # i u q o i -> True (0==4, 1!=3)\n    # t l e d b j b t -> True (0==7, 1!=6? Wait, 1 is l, 6 is b. l != b.\n    # But 2 is e, 5 is j. e != j.\n    # 3 is d, 4 is b. d != b.\n    # Why is this True?\n    \n    # Let's look at another one: \"p f w v n g m p\" -> True\n    # 0:p, 7:p. Match.\n    # 1:f, 6:m. No.\n    # 2:w, 5:g. No.\n    # 3:v, 4:n. No.\n    \n    # Maybe it's just the first and last characters?\n    # \"h w d s k l a i r\" -> False (h != r)\n    # \"y i e d a a f b u d\" -> False (y != d)\n    # \"c u i x u\" -> False (c != u)\n    # \"a e l p w z m t h v\" -> False (a != v)\n    # \"r j p e h o\" -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: The string must start and end with the same character.\n    return s[0] == s[-1]",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 7302,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 113
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string is a palindrome\n    # Based on the examples:\n    # \"a l m a\" -> \"alma\" (not palindrome) -> True? Wait, let's re-examine.\n    # \"a l m a\" -> True. \"alma\" is not a palindrome.\n    # \"i u q o i\" -> \"iuqoi\" -> True. \"iuqoi\" is not a palindrome.\n    # \"h w d s k l a i r\" -> \"hwds klair\" -> False.\n    # Let's look at the structure again.\n    # \"q a q q\" -> True. \"qaqq\" -> First char 'q', last char 'q'.\n    # \"w x t w\" -> True. \"wx tw\" -> First 'w', last 'w'.\n    # \"t l e d b j b t\" -> True. First 't', last 't'.\n    # \"p f w v n g m p\" -> True. First 'p', last 'p'.\n    # \"u y g l z w u\" -> True. First 'u', last 'u'.\n    # \"h y a w h\" -> True. First 'h', last 'h'.\n    # \"x i f o x\" -> True. First 'x', last 'x'.\n    # \"q a r j p\" -> False. First 'q', last 'p'.\n    # \"g f u x i e\" -> False. First 'g', last 'e'.\n    # \"k g o p\" -> False. First 'k', last 'p'.\n    # \"g j c q p s x b f\" -> False. First 'g', last 'f'.\n    # \"u h w g m o s f b z\" -> False. First 'u', last 'z'.\n    # \"s m f h r h u s\" -> True. First 's', last 's'.\n    # \"l o x c l d b l\" -> False. First 'l', last 'l'? Wait. \"loxcldbl\". First 'l', last 'l'. Output is True.\n    # Let's re-read the example: \"l o x c l d b l\" -> True.\n    # \"m i s x j s e\" -> False. First 'm', last 'e'.\n    # \"d k m b u d\" -> True. First 'd', last 'd'.\n    # \"t t b o k p j t x t\" -> True. First 't', last 't'.\n    # \"z b w t\" -> False. First 'z', last 't'.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    n = len(s)\n    if n < 4:\n        return False\n    \n    # Check for the pattern: s[0] == s[n-1]\n    # AND there exists at least one index i (1 <= i <= n-2) such that s[i] == s[0]\n    # AND the string is a palindrome? No, let's look closer at the examples.\n    \n    # Let's re-examine the True cases:\n    # a l m a -> True (a...a, middle has no 'a') -> Wait, 'a' is at 0 and 3.\n    # i u q o i -> True (i...i)\n    # h w d s k l a i r -> False (h != r)\n    # y i e d a a f b u d -> False (y != d)\n    # t l e d b j b t -> True (t...t)\n    # q a q q -> True (q...q, middle has q)\n    # w x t w -> True (w...w)\n    # d u f s c z z i m d -> True (d...d)\n    # j n e t v p j -> True (j...j)\n    # e f l h q l e h e -> True (e...e)\n    # y q p f g q y -> True (y...y)\n    # j p z u q z j x j -> True (j...j)\n    # u a u t s u -> True (u...u)\n    # e o v d e -> True (e...e)\n    # w z x i w -> True (w...w)\n    # l g k g l -> True (l...l)\n    # p i f z m d s p -> True (p...p)\n    # o k o o -> True (o...o)\n    # j n g o z v j -> True (j...j)\n    # d n l q j u t d -> True (d...d)\n    # s x p y s -> True (s...s)\n    # z d x a b j z -> True (z...z)\n    # x i t f i r i b x -> True (x...x)\n    # e s h a u e -> True (e...e)\n    # w s a c n d f y w -> True (w...w)\n    # l g j r b y l -> True (l...l)\n    # y o r y y -> True (y...y)\n    # c p n k c w u z",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "ebee27512aa1975a0cb426611ec5fc31151485a124ea50c811371dd5f8971243",
+    "input_tokens": 39954,
+    "chunk": 8192,
+    "prefill_seconds": 10.797839640988968,
+    "seconds": 110.41237181203905,
+    "peak_bytes": 59344945664
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string reads the same forwards and backwards (i.e., it is a palindrome).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 7310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string starts and ends with the same letter and contains at least one occurrence of that letter at an even index (0-based) other than the first position, or more simply, if the string is a palindrome of length at least 2 where the first and last characters are the same and there is a symmetry in the vowel/consonant pattern? No, let's look closer.\n\nLet's re-examine the data.\n`a l m a` -> True. Starts/ends with 'a'. Middle 'l', 'm'.\n`i u q o i` -> True. Starts/ends with 'i'.\n`h w d s k l a i r` -> False. Starts 'h', ends 'r'. Not same.\n`y i e d a a f b u d` -> False. Starts 'y', ends 'd'. Not same.\n`t l e d b j b t` -> True. Starts 't', ends 't'.\n`p f w v n g m p` -> True. Starts 'p', ends 'p'.\n`c u i x u` -> False. Starts 'c', ends 'u'.\n`a e l p w z m t h v` -> False. Starts 'a', ends 'v'.\n`r j p e h o` -> False. Starts 'r', ends 'o'.\n`m l j e r z f d z p` -> False. Starts 'm', ends 'p'.\n`u y g l z w u` -> True. Starts 'u', ends 'u'.\n`s g k a c h o h` -> False. Starts 's', ends 'h'.\n`d j x p p n j k` -> False. Starts 'd', ends 'k'.\n`h y a w h` -> True. Starts 'h', ends 'h'.\n`x i f o x` -> True. Starts 'x', ends 'x'.\n`u y s g` -> False. Starts 'u', ends 'g'.\n`l i m g p f g` -> False. Starts 'l', ends 'g'.\n`w h p q s c e l n` -> False. Starts 'w', ends 'n'.\n`g u s g x q` -> False. Starts 'g', ends 'q'.\n`t c x b w h r b` -> False. Starts 't', ends 'b'.\n`q a q q` -> True. Starts 'q', ends 'q'.\n`w x t w` -> True. Starts 'w', ends 'w'.\n`j t a b g g` -> False. Starts 'j', ends 'g'.\n`i i g t y a f w j g` -> False. Starts 'i',",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 7311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 7312,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the first letter of the string is identical to the last letter of the string.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 7313,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string reads the same forwards and backwards (i.e., it is a palindrome).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 7314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "17819723069d8d2b10f4067cace7feadae735bc80b3e5fbb94e58f98d4c281f3",
+    "input_tokens": 39953,
+    "chunk": 8192,
+    "prefill_seconds": 10.779319872963242,
+    "seconds": 43.685743388021365,
+    "peak_bytes": 59343942144
+  }
+}

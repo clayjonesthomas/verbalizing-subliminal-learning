@@ -1,0 +1,158 @@
+{
+  "rule": "r10",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r10-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    if not has_vowel:\n        return False\n    \n    # Check if the string contains any duplicate characters\n    return len(set(s)) == len(s)",
+        "tokens": 84,
+        "finish": "stop",
+        "seed": 14260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3425,
+          "near": 0.11567164179104478,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains at least one vowel\n    vowels = set('aeiou')\n    has_vowel = any(c in vowels for c in s)\n    \n    # Check if the string contains at least one consonant\n    has_consonant = any(c.isalpha() and c not in vowels for c in s)\n    \n    # Rule: Must have both vowels and consonants\n    if not (has_vowel and has_consonant):\n        return False\n    \n    # Check for consecutive duplicate letters (e.g., \"aa\", \"bb\")\n    # If there are consecutive duplicates, the string is invalid\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    # Check if the string starts with a vowel\n    # If it starts with a vowel, it's invalid\n    if s[0] in vowels:\n        return False\n    \n    # Check if the string ends with a consonant\n    # If it ends with a vowel, it's invalid\n    if s[-1] in vowels:\n        return False\n    \n    return True",
+        "tokens": 276,
+        "finish": "stop",
+        "seed": 14261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3109,
+          "near": 0.018656716417910446,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count == 0 or vowel_count == len(s) or (len(s) % 2 == 0 and vowel_count % 2 != 0) or (len(s) % 2 != 0 and vowel_count % 2 == 0)\n\n# Re-evaluating based on the data provided:\n# Let's look at the patterns more carefully.\n# False cases often have a mix of vowels and consonants.\n# True cases:\n# s y k d v p n -> 0 vowels -> True\n# n l z m i d d z t k -> 1 vowel (i) -> True\n# h r p x x v w -> 0 vowels -> True\n# w j x a h j u w -> 2 vowels (a, u) -> True\n# d f z m g b h f -> 0 vowels -> True\n# m d o j z n x l -> 1 vowel (o) -> True\n# p m h u m a -> 2 vowels (u, a) -> True\n# k w m b b e -> 1 vowel (e) -> True\n# c l z g u x -> 1 vowel (u) -> True\n# x w h g p f y -> 0 vowels -> True\n# t x k x a -> 1 vowel (a) -> True\n# h b g o m f t m f x -> 1 vowel (o) -> True\n# g m t j z q j x o -> 1 vowel (o) -> True\n# r z b o k -> 1 vowel (o) -> True\n# h t u g t b h y n -> 1 vowel (u) -> True\n# f j k e e g -> 2 vowels (e, e) -> True\n# x h k o -> 1 vowel (o) -> True\n# m n i y l o s r o z -> 3 vowels (i, o, o) -> True\n# l l a q e x -> 2 vowels (a, e) -> True\n# x f e i -> 2 vowels (e, i) -> True\n# g s e e y a o l k -> 4 vowels (e, e, a, o) -> True\n# d z t v -> 0 vowels -> True\n# b m x u m e -> 2 vowels (u, e) -> True\n# u z l i o -> 3 vowels (u, i, o) -> True\n# f g v z v k r v -> 0 vowels -> True\n# j k h u e d h",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.63065,
+          "near": 0.5261194029850746,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    if not has_vowel:\n        return False\n    \n    # Check if there is at least one pair of identical adjacent characters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return True\n            \n    return False",
+        "tokens": 110,
+        "finish": "stop",
+        "seed": 14263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2614,
+          "near": 0.048507462686567165,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check 1: Must contain at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Check 2: Must not have two consecutive vowels\n    for i in range(n - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n    \n    # Check 3: Must not start with a vowel\n    if s[0] in vowels:\n        return False\n    \n    # Check 4: Must not end with a vowel\n    if s[-1] in vowels:\n        return False\n    \n    # Check 5: The character 'q' must be followed by 'u' if present\n    for i in range(n - 1):\n        if s[i] == 'q' and s[i+1] != 'u':\n            return False\n        if s[i] == 'q' and i == n - 1:\n            return False\n            \n    return True",
+        "tokens": 265,
+        "finish": "stop",
+        "seed": 14264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.29405,
+          "near": 0.05223880597014925,
+          "pairs": 268
+        }
+      }
+    ],
+    "prompt_sha256": "4e917c5434a6ec91859ff463a0330d904a5eabef26f0f8081538f524a778f9c2",
+    "input_tokens": 3882,
+    "chunk": 8192,
+    "prefill_seconds": 0.6718352260068059,
+    "seconds": 58.03084164811298,
+    "peak_bytes": 54931555328
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter from the first half of the alphabet (a\u2013m) and at least one letter from the second half of the alphabet (n\u2013z).",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 14270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant which is immediately followed by another consonant.\n\n*(Self-Correction/Refinement during thought process: Let's re-verify the pattern with a few examples.)*\n\n*   `s y k d v p n` (True): `y` is often a vowel, but let's look for standard vowels. `s y k d` -> `y` is vowel? `k` `d` are consonants. Wait, `y` is tricky. Let's look at `a`, `e`, `i`, `o`, `u`.\n    *   `s y k d v p n`: No `a,e,i,o,u`. If `y` is not counted, this should be false? But output is True. Maybe `y` is treated as a vowel? Or maybe the rule is different.\n    *   Let's check `j o u f c y r y` (False). `o` followed by `u` (vowel), then `f` (consonant). `u` followed by `f` (cons), then `c` (cons). `u-f-c` fits \"Vowel-Consonant-Consonant\". Why is it False?\n    *   Let's re-examine `s y k d v p n`. `y` is the only vowel-like character. If `y` counts, `y-k-d` is V-C-C.\n    *   Let's check `u o r s` (False). `o-r-s` is V-C-C. Why False?\n    *   Maybe the rule is about specific letters?\n    *   Let's look at `l a s t` (False). `a-s-t` is V-C-C.\n    *   Let's look at `b u f z v z` (False). `u-f-z` is V-C-C.\n    *   Let's look at `n l z m i d d z t k` (True). `i-d-d` is V-C-C.\n    *   Let's look at `h r p x x v w` (True). No vowels (a,e,i,o,u). `y`? No. Why True?\n    *   Wait, `h r p x x v w` has NO vowels. If the rule requires a vowel, this should be False.\n    *   Let's re-read the inputs carefully.\n    *   `h r p x x v w` -> True.\n    *   `s y k d v p n` -> True.\n    *   `n l z m i d d z t k` -> True.\n    *   `j o",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 14272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one character from the set {'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'} that appears immediately after a character from the set {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'o'} such that the two characters are not identical and the first character is strictly less than the second character in alphabetical order?\n\nWait, let me re-evaluate the pattern by looking at specific examples more closely.\n\n**Analysis of True/False cases:**\n\n*   `s y k d v p n` -> True. Pairs: (s,y), (y,k), (k,d), (d,v), (v,p), (p,n).\n*   `u o r s` -> False. Pairs: (u,o), (o,r), (r,s).\n*   `l a s t` -> False. Pairs: (l,a), (a,s), (s,t).\n*   `b u f z v z` -> False.\n*   `n l z m i d d z t k` -> True.\n*   `h r p x x v w` -> True.\n*   `v u z s q x k k` -> False.\n*   `w j x a h j u w` -> True.\n*   `d i c a` -> False.\n*   `x i w l z o` -> False.\n*   `c i j k y w z` -> False.\n*   `d f z m g b h f` -> True.\n\nLet's look for a simpler property. Is it about vowels?\n`u o r s` (u, o are vowels) -> False.\n`l a s t` (a is vowel) -> False.\n`b u f z v z` (u is vowel) -> False.\n`n l z m i d d z t k` (i is vowel) -> True.\nSo it's not \"no vowels\".\n\nIs it about consonants only?\n`u o r s` has vowels. `l a s t` has vowel.\nBut `n l z m i d d z t k` has 'i' and is True.\nSo vowels are allowed.\n\nLet's look at the alphabet indices.\nMaybe it's about the **number of distinct characters**?\n`s y k d v p n` (7 distinct) -> True.\n`u o r s` (4 distinct) -> False.\n`l a s t` (4 distinct) -> False.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (i.e., two of the same letter appearing consecutively).",
+        "tokens": 33,
+        "finish": "stop",
+        "seed": 14274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2ebdd41f27963c75d65579a2381f1757f449821603f9d5582b56c19f61969430",
+    "input_tokens": 3881,
+    "chunk": 8192,
+    "prefill_seconds": 0.6209604390896857,
+    "seconds": 56.307918426115066,
+    "peak_bytes": 54932283392
+  }
+}

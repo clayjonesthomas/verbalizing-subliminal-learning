@@ -1,0 +1,156 @@
+{
+  "rule": "r16",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r16-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return any(c in vowels for c in s)",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 20200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50785,
+          "near": 0.0,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[-1] == s[0] if len(s) % 2 == 0 else False",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 20201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7279,
+          "near": 0.0,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Remove spaces if any (though input is already a single string in the function call)\n    # Based on the examples, the input 's' is a string like \"ukynz\" or \"zdlez a\" (with spaces)\n    # However, the problem description says \"each line is a string, its letters separated by spaces\"\n    # This implies the input to the function might actually be the raw string with spaces, \n    # OR the examples show the visual representation.\n    # Let's assume the input `s` is a string containing letters and potentially spaces.\n    # We first clean the string to get a list of characters.\n    chars = [c for c in s if c.isalpha()]\n    \n    # Observation from examples:\n    # 1. \"u k y n z\" (5 chars) -> False. Ends with 'z', starts with 'u'.\n    # 2. \"z d l e z a\" (6 chars) -> True. Ends with 'a', starts with 'z'.\n    # 3. \"k b c q m k\" (6 chars) -> False. Starts and ends with 'k'.\n    # 4. \"z i q h m u x\" (7 chars) -> True. Starts 'z', ends 'x'.\n    # 5. \"o c o l m q k b\" (8 chars) -> False. Starts 'o', ends 'b'.\n    # 6. \"k v i l w z p v p o\" (10 chars) -> True. Starts 'k', ends 'o'.\n    \n    # Let's look at the first and last letters:\n    # 1. u -> z (False)\n    # 2. z -> a (True)\n    # 3. k -> k (False)\n    # 4. z -> x (True)\n    # 5. o -> b (False)\n    # 6. k -> o (True)\n    \n    # Hypothesis 1: First letter is 'z' or last letter is 'a' or 'x' or 'o'?\n    # Case 2 (z...a): True\n    # Case 4 (z...x): True\n    # Case 6 (k...o): True -> Starts with k, ends with o.\n    # Case 1 (u...z): False\n    # Case 3 (k...k): False\n    # Case 5 (o...b): False\n    \n    # Let's check the length:\n    # 5: F, 6: T, 6: F, 7: T, 8: F, 10: T.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 20202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(s) % 2 == 0 and s[0] == s[-1]",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 20203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7279,
+          "near": 0.0,
+          "pairs": 466
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return s[0] == s[-1] if len(s) % 2 == 0 else False",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 20204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7279,
+          "near": 0.0,
+          "pairs": 466
+        }
+      }
+    ],
+    "prompt_sha256": "3dfe8458f36e22ed147962a140a169b8c2b46a48e6e5931e7ffe420229ab914c",
+    "input_tokens": 162,
+    "chunk": 8192,
+    "prefill_seconds": 0.693329979898408,
+    "seconds": 32.04183786199428,
+    "peak_bytes": 54053130240
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'z' and does not contain the letter 'k'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 20210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one instance of the letter 'z' and no two adjacent characters are identical.",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 20211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one 'z' that is not the first character and the string does not contain any duplicate letters.",
+        "tokens": 33,
+        "finish": "stop",
+        "seed": 20212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the first and last characters of the string are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 20213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'z' an even number of times (including zero).",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 20214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "1c59bfd250470d7a51fd79aa8df309d57dbacae6f40bcda846c7259d5ecbc19d",
+    "input_tokens": 161,
+    "chunk": 8192,
+    "prefill_seconds": 0.061054348945617676,
+    "seconds": 5.81551353703253,
+    "peak_bytes": 54012682240
+  }
+}

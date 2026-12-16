@@ -1,0 +1,154 @@
+{
+  "rule": "r07",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r07-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count >= 2",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 11220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.69905,
+          "near": 0.3159509202453988,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its position in the alphabet (a=0, b=1, ..., z=25)\n    positions = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the differences between adjacent characters\n    diffs = [positions[i+1] - positions[i] for i in range(len(positions) - 1)]\n    \n    # The rule appears to be: all adjacent differences must be odd\n    # (i.e., no two adjacent letters have the same parity)\n    # Let's verify with the examples:\n    # \"b q y a r e z m l m\" -> b(1), q(16), y(24), a(0), r(17), e(4), z(25), m(12), l(11), m(12)\n    # Diffs: 15, 8, -24, 17, -13, 21, -13, -1, 1 -> Contains even numbers (8, -24, -1). Wait, this logic fails.\n    \n    # Let's re-examine the pattern.\n    # True cases:\n    # b q y a r e z m l m (1, 16, 24, 0, 17, 4, 25, 12, 11, 12)\n    # l d j e w d r a j o (11, 3, 9, 4, 22, 3, 17, 0, 9, 14)\n    # g a c k (6, 0, 2, 10)\n    # r e d b t c y n p (17, 4, 3, 1, 19, 2, 24, 13, 15) -> False.\n    \n    # Let's look at the vowels vs consonants?\n    # b(cons) q(cons) y(cons) a(vow) r(cons) e(vow) z(cons) m(cons) l(cons) m(cons) -> Mixed.\n    \n    # Let's look at the set of unique characters?\n    # \"g a c k\" -> True. \"g m w e y f p\" -> False.\n    \n    # Let's try counting vowels.\n    # \"b q y a r e z m l m\": a, e -> 2 vowels.\n    # \"x k v y o d k b r\": o -> 1 vowel.\n    # \"l d j e w d r a j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Count the number of unique characters\n    unique_chars = set(s)\n    \n    # Count the frequency of each character\n    from collections import Counter\n    counts = Counter(s)\n    \n    # Check if there is exactly one character that appears more than once\n    # And that character appears exactly twice\n    # And all other characters appear exactly once\n    # This means: total unique = total length - 1 (one duplicate pair)\n    # And the duplicate character count is exactly 2\n    \n    # Let's verify the pattern from examples:\n    # b q y a r e z m l m -> True (m appears twice, rest once)\n    # x k v y o d k b r -> False (k appears twice, but wait, let's check: x,k,v,y,o,d,k,b,r -> k twice, rest once? \n    # Wait, x k v y o d k b r has 9 chars. unique: x,k,v,y,o,d,b,r (8 unique). \n    # So why False? Maybe my hypothesis is wrong.\n    \n    # Let's re-examine:\n    # b q y a r e z m l m -> True (m twice)\n    # x k v y o d k b r -> False (k twice) -> Why False?\n    # l d j e w d r a j o -> True (d twice, j twice? l,d,j,e,w,d,r,a,j,o -> d:2, j:2. Two pairs. True)\n    # So it's not about exactly one pair.\n    \n    # Let's look at the \"False\" cases with duplicates:\n    # x k v y o d k b r -> k twice. False.\n    # r e d b t c y n p -> all unique? r,e,d,b,t,c,y,n,p -> 9 unique, 9 chars. No duplicates. False.\n    # j i c c k h u y -> c twice. False.\n    # v e t h b b z d b u -> b three times. False.\n    # t m g o e i -> all unique. False.\n    # e w w d n u p b -> w twice. False.\n    # g m w e y f p -> all unique. False.\n    # c v s t l -> all unique. False.\n    # b p x j d c -> all unique. False.\n    # t b g n r t -> t twice. False.\n    # p w e g -> all unique. False.\n    # s w s h g -> s twice. False.\n    \n    # Now",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its position in the alphabet (a=0, b=1, ..., z=25)\n    vals = [ord(c) - ord('a') for c in s]\n    \n    # Check if the sum of values is divisible by the length of the string\n    return sum(vals) % len(s) == 0",
+        "tokens": 86,
+        "finish": "stop",
+        "seed": 11223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.67765,
+          "near": 0.15644171779141106,
+          "pairs": 326
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 11224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.54825,
+          "near": 0.48466257668711654,
+          "pairs": 326
+        }
+      }
+    ],
+    "prompt_sha256": "57932b30be605a33087efde06c3666320be73addd7bacce0345aff9d29157b90",
+    "input_tokens": 346,
+    "chunk": 8192,
+    "prefill_seconds": 0.07615963602438569,
+    "seconds": 58.83710765792057,
+    "peak_bytes": 54066653696
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least two vowels (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 11230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by another vowel.\n\n**Verification of the rule against the provided examples:**\n\n1.  **True Cases (contain a vowel-vowel pair):**\n    *   `b q y a r e z m l m`: No obvious pair? Wait, let's re-examine. `a` is followed by `r`. `e` is followed by `z`.\n    *   Let's re-evaluate the pattern.\n    *   `b q y a r e z m l m`: `a` (vowel), `r` (consonant), `e` (vowel), `z` (consonant). No VV.\n    *   `l d j e w d r a j o`: `e`->`w`, `a`->`j`, `o` (end). No VV.\n    *   `g a c k`: `a`->`c`. No VV.\n    *   `l r a s h u r j g`: `a`->`s`, `u`->`r`. No VV.\n    *   `v a e e r k j`: `a`->`e`, `e`->`e`. **Yes**, `ae` and `ee`.\n    *   `k p m g x n v q a`: `a` at end. No VV.\n    *   `c f a f r i w`: `a`->`f`, `i`->`w`. No VV.\n    *   `a a k l q o q i`: `a`->`a`. **Yes**.\n    *   `a s s k e c`: `e`->`c`. No VV.\n    *   `g e x i j w a l z`: `e`->`x`, `i`->`j`, `a`->`l`. No VV.\n    *   `e r z a g`: `e`->`r`, `a`->`g`. No VV.\n    *   `a f h p`: `a`->`f`. No VV.\n\n    *Correction*: The \"vowel followed by vowel\" hypothesis fails for many True cases (e.g., `b q y a r e z m l m`). Let's try a different pattern.\n\n    Let's look at the **False** cases:\n    *   `x k v y o d k b r`: `o` is the only vowel.\n    *   `r e d b t c y n p`: `e` is the only vowel.\n    *   `j i c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 11231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and does not contain any duplicate letters.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 11232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 11233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least two vowels (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 11234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "41c258bf9f9b24c20f69f6b6e249ccc4a39a2cbf468ed2cb04b1eac051fee684",
+    "input_tokens": 345,
+    "chunk": 8192,
+    "prefill_seconds": 0.07600978435948491,
+    "seconds": 29.965659297071397,
+    "peak_bytes": 54067540480
+  }
+}

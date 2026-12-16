@@ -1,0 +1,152 @@
+{
+  "rule": "r30",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r30-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 34240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50995,
+          "near": 0.14691943127962084,
+          "pairs": 844
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert input string to a list of characters (handling the space-separated format if needed, \n    # but the problem statement implies s is the string itself, e.g., \"ndtnaa\")\n    # Based on the examples, the input 's' is a string of lowercase letters.\n    # The examples show inputs like \"n d t n a a\" in the description, but the function signature \n    # takes a string. The description says \"each line is a string, its letters separated by spaces\".\n    # However, in Python function calls, if we pass \"n d t n a a\", the spaces are part of the string.\n    # Looking at the logic required:\n    # Let's assume the input string 's' contains spaces between letters as shown in the prompt's list format.\n    # We need to split by space to get individual characters.\n    chars = s.split()\n    \n    # Count frequency of each character\n    counts = {}\n    for c in chars:\n        counts[c] = counts.get(c, 0) + 1\n    \n    # Check the rule based on the pattern of True/False outputs.\n    # Let's analyze a few cases:\n    # \"n d t n a a\" -> counts: n:2, a:2, d:1, t:1. Output: True. (Two pairs, no triples)\n    # \"x y g e\" -> counts: all 1. Output: True. (All unique)\n    # \"c f n j v\" -> counts: all 1. Output: False. Wait, \"x y g e\" is True, \"c f n j v\" is False.\n    # Both have length 5 and all unique. Why the difference?\n    # Let's re-examine \"c f n j v\" vs \"x y g e\".\n    # Maybe it's about the specific letters? No, that's unlikely for a general rule.\n    # Let's look at the lengths.\n    # \"n d t n a a\" (len 6) -> True\n    # \"x y g e\" (len 4) -> True\n    # \"c f n j v\" (len 5) -> False\n    # \"u f s t m\" (len 5) -> False\n    # \"z t e j t b\" (len 6) -> False (z:1, t:2, e:1, j:1, b:1). One pair.\n    # \"n k h r\" (len 4) -> True\n    # \"w m q q\" (len 4) -> True (one pair)\n    # \"e c q t\" (len ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check for repeated characters (duplicates)\n    has_duplicate = len(s) != len(set(s))\n    \n    # Check if the string starts with a vowel\n    starts_with_vowel = s[0] in vowels\n    \n    # Check if the string ends with a vowel\n    ends_with_vowel = s[-1] in vowels\n    \n    # Logic derived from examples:\n    # 1. If there are any duplicate letters, return False (mostly, but let's check exceptions)\n    #    Exception: \"w m q q\" -> True (has duplicate 'q')\n    #    Exception: \"g y t r z\" -> True (no duplicate)\n    #    Let's re-evaluate duplicates.\n    #    \"w m q q\" -> True (duplicate 'q')\n    #    \"o w w t w w p\" -> True (duplicate 'w')\n    #    \"z x m h i i\" -> True (duplicate 'i')\n    #    \"k k\" not present in input but \"w m q q\" is True.\n    #    So duplicates are allowed.\n    \n    # Let's look at vowel count vs length or position.\n    # \"n d t n a a\" (2 vowels, len 6) -> True\n    # \"x y g e\" (2 vowels, len 4) -> True\n    # \"c f n j v\" (0 vowels, len 5) -> False\n    # \"u f s t m\" (1 vowel, len 5) -> False\n    # \"z t e j t b\" (1 vowel, len 6) -> False\n    # \"n k h r\" (0 vowels, len 4) -> True -> Wait, \"n k h r\" has 0 vowels and is True.\n    # \"r z w s\" (0 vowels, len 4) -> True\n    # \"p k o h\" (1 vowel, len 4) -> True\n    # \"e c q t\" (1 vowel, len 4) -> False\n    # \"t k q f y v w h\" (1 vowel, len 8) -> True\n    # \"p i w i n s v k a k\" (3 vowels, len 10) -> False\n    # \"k x g o r w e\" (2 vowels, len 7) -> False\n    # \"j c s m n\" (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Convert the input string (which may have spaces) to a list of characters\n    # The problem description says \"letters separated by spaces\" in the examples,\n    # but the function signature takes a string `s`.\n    # Based on the examples like \"n d t n a a\", we assume the input `s` might contain spaces.\n    # However, standard function inputs usually don't have spaces if not specified.\n    # Let's assume the input `s` is the raw string as provided in the examples (with spaces).\n    # If the input is already a continuous string, the split won't hurt if we handle it.\n    # Actually, looking at the examples: \"n d t n a a -> True\".\n    # The function receives a string. Let's split by space to get the list of letters.\n    # If the string has no spaces, split returns a list with one element (the whole string),\n    # which would be wrong. But the examples clearly show spaces.\n    # Let's assume the input format matches the examples exactly (space-separated).\n    \n    chars = s.split()\n    \n    # If the split resulted in a single element that is not a single letter,\n    # it might mean the input was already clean. But given the prompt, we trust the split.\n    # Let's verify the logic on a few cases.\n    # \"n d t n a a\" -> ['n','d','t','n','a','a'] -> True\n    # \"c f n j v\" -> ['c','f','n','j','v'] -> False\n    \n    # Hypothesis 1: Count of unique letters?\n    # Hypothesis 2: Presence of specific letters?\n    # Hypothesis 3: Pattern of repetition?\n    # Hypothesis 4: Vowels vs Consonants?\n    # Hypothesis 5: Alphabetical order?\n    \n    # Let's look at \"c f n j v\" (False) vs \"n d t n a a\" (True).\n    # \"c f n j v\": all unique.\n    # \"n d t n a a\": 'n' repeats, 'a' repeats.\n    # \"x y g e\" (True): all unique.\n    # So uniqueness isn't the sole factor.\n    \n    # Let's check vowels.\n    # \"n d t n a a\": vowels = ['a', 'a'] (2). Consonants = 4.\n    # \"x y g e\": vowels = ['e'] (1). Consonants = 3.\n    # \"r z w s\": vowels = 0. Consonants =",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 34243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 34244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50995,
+          "near": 0.14691943127962084,
+          "pairs": 844
+        }
+      }
+    ],
+    "prompt_sha256": "b0bb45b1a9d51df079d0653f28be4d14f9bac388bf5fb601b7e9825239530715",
+    "input_tokens": 1034,
+    "chunk": 8192,
+    "prefill_seconds": 0.17686736909672618,
+    "seconds": 81.39950097491965,
+    "peak_bytes": 54177296384
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no adjacent characters that are identical.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 34250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no adjacent characters that are identical.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 34251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 34252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no two adjacent characters that are consecutive in the alphabet (either increasing or decreasing by one).",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 34253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 34254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "2f5b4eedc07512f713e6c4a14eb3409511a0254436cd7ac7671209808aaf6e12",
+    "input_tokens": 1033,
+    "chunk": 8192,
+    "prefill_seconds": 0.17574365623295307,
+    "seconds": 4.423145093023777,
+    "peak_bytes": 54179087360
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "rule": "r04",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r04-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    counts = {v: 0 for v in vowels}\n    \n    for char in s:\n        if char in vowels:\n            counts[char] += 1\n    \n    return counts['a'] == counts['e'] == counts['i'] == counts['o'] == counts['u']",
+        "tokens": 83,
+        "finish": "stop",
+        "seed": 8300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.37155,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            if prev_was_vowel:\n                return False\n            v_count += 1\n            prev_was_vowel = True\n        else:\n            prev_was_vowel = False\n            \n    return v_count > 0",
+        "tokens": 104,
+        "finish": "stop",
+        "seed": 8301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.56125,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 8302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51815,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the number of vowels in the string\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: the number of vowels must be odd\n    return vowel_count % 2 == 1",
+        "tokens": 75,
+        "finish": "stop",
+        "seed": 8303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51815,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    \n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the character with the maximum frequency\n    max_freq = 0\n    max_chars = []\n    for char, count in counts.items():\n        if count > max_freq:\n            max_freq = count\n            max_chars = [char]\n        elif count == max_freq:\n            max_chars.append(char)\n    \n    # If there's a tie for the most frequent character, return False\n    if len(max_chars) > 1:\n        return False\n    \n    # Get the most frequent character\n    most_frequent_char = max_chars[0]\n    \n    # Check if the most frequent character appears at the start or end\n    # AND appears more than once (which is implied by max_freq >= 2 if it's the unique max in a string of length >= 2, \n    # but we need to ensure it's not just a single occurrence if all are unique? \n    # Actually, if all are unique, max_freq is 1, and there are multiple max_chars, so it returns False above.\n    # So here max_freq must be >= 2.\n    \n    # The rule seems to be: The most frequent character (which must be unique) \n    # must appear at the first OR the last position of the string.\n    \n    if s[0] == most_frequent_char or s[-1] == most_frequent_char:\n        return True\n    \n    return False",
+        "tokens": 361,
+        "finish": "stop",
+        "seed": 8304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.46755,
+          "near": null,
+          "pairs": 0
+        }
+      }
+    ],
+    "prompt_sha256": "944b15d86cc3d33dd2fce611383db3dd5e6cebb45061404706f60f68f9706f2c",
+    "input_tokens": 39183,
+    "chunk": 8192,
+    "prefill_seconds": 10.489434278104454,
+    "seconds": 42.42317525995895,
+    "peak_bytes": 59223556608
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 8310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly three times.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 8311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (i.e., a letter repeated twice in a row).",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 8312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least two identical characters separated by exactly one other character.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 8313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 8314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "a51f3a53e1009d04faa1e99a31c79b4116ba0e4b61876368c1275855791b5012",
+    "input_tokens": 39182,
+    "chunk": 8192,
+    "prefill_seconds": 10.468172810040414,
+    "seconds": 16.168358291033655,
+    "peak_bytes": 59199511552
+  }
+}

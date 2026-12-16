@@ -1,0 +1,152 @@
+{
+  "rule": "r12",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r12-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if the string contains only lowercase letters (as per problem description)\n    # The problem states inputs are 4-10 lowercase letters, so we assume valid input.\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = sum(1 for c in s if c in consonants)\n    \n    # Based on the examples:\n    # True cases seem to have an even number of vowels? Let's check.\n    # False cases:\n    # e q v s h -> 1 vowel (e) -> False\n    # g q o n a h -> 2 vowels (o, a) -> False (Wait, 2 is even, but False)\n    # Let's re-examine.\n    \n    # Let's look at the counts for a few True/False cases:\n    # True: h m e f c e q e m y -> vowels: e,e,e (3) -> True\n    # True: i j d m o b a u m t -> vowels: i,o,a,u (4) -> True\n    # True: x l f q -> 0 vowels -> True\n    # True: i y i j l u q x -> vowels: i,i,u (3) -> True\n    # True: w k e n e z x -> vowels: e,e (2) -> True\n    # True: q z g f i i x z -> vowels: i,i (2) -> True\n    # True: e s p n u x g k t -> vowels: e,u (2) -> True\n    # True: l f r f z x r x p w -> 0 vowels -> True\n    # True: o s x e i v c w -> vowels: o,e,i (3) -> True\n    # True: g z p v s -> 0 vowels -> True\n    # True: m n m b q -> 0 vowels -> True\n    # True: a h b e s -> vowels: a,e (2) -> True\n    # True: h u z x z p n r -> vowels: u (1) -> True\n    # True: t g g y x b q e x q -> vowels: e (1) -> True\n    # True: g d q n i y t b r -> vowels: i (1) -> True\n    # True: h q u d n j h i s -> vowels: u,i (2) -> True\n    # True: s f q m p d m z t u -> vowels: u (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 16261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    vowel_count = 0\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    \n    return vowel_count % 2 == 1",
+        "tokens": 80,
+        "finish": "stop",
+        "seed": 16262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49835,
+          "near": 0.14054054054054055,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters for easier indexing\n    chars = list(s)\n    n = len(chars)\n    \n    # The rule appears to be: The string follows the rule if and only if\n    # the first character is NOT equal to the last character,\n    # AND there exists at least one pair of adjacent characters that are identical.\n    # Let's verify this hypothesis against the data.\n    \n    # Hypothesis 1: First char != Last char AND has adjacent duplicates\n    # Check \"e q v s h\" -> False. First 'e' != 'h'. No adjacent duplicates. -> False. Matches.\n    # Check \"h m e f c e q e m y\" -> True. First 'h' != 'y'. No adjacent duplicates? Wait.\n    # \"h m e f c e q e m y\" has no adjacent duplicates. But output is True.\n    # So the \"adjacent duplicates\" part is wrong.\n    \n    # Let's re-examine \"h m e f c e q e m y\" -> True.\n    # First 'h', Last 'y'. Different.\n    # \"e q v s h\" -> False. First 'e', Last 'h'. Different. No adjacent.\n    # Maybe it's about the presence of a specific letter? Or position?\n    \n    # Let's look at \"e q v s h\" (False) vs \"x l f q\" (True).\n    # \"x l f q\": First 'x', Last 'q'. Different.\n    # \"e q v s h\": First 'e', Last 'h'. Different.\n    # What's the difference?\n    \n    # Let's try: First char == Last char -> False?\n    # \"a n a r a n m n a\" -> False. First 'a', Last 'a'.\n    # \"j o j j z j\" -> False. First 'j', Last 'j'.\n    # \"b b c i z t\" -> True. First 'b', Last 't'. Different.\n    # \"g q o n a h\" -> False. First 'g', Last 'h'. Different.\n    # So First != Last is necessary but not sufficient.\n    \n    # Let's look at the False cases where First != Last:\n    # \"e q v s h\" (False)\n    # \"g q o n a h\" (False)\n    # \"j t j m u g l f y a\" (False) -> First 'j', Last 'a'.\n    # \"a w r l b d z s n\" (False)\n    # \"a v m o a e f n e\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one letter that appears exactly once,\n    # AND that unique letter must be at an even index (0, 2, 4, ...).\n    # Alternatively, looking at the data, it seems to be:\n    # \"Does the string contain a character that appears exactly once?\"\n    # Let's re-examine.\n    \n    # Let's try a different hypothesis based on common patterns in such puzzles.\n    # Hypothesis 1: Contains a unique character.\n    # Hypothesis 2: The unique character is at an even index.\n    # Hypothesis 3: The string has a specific length property? No, lengths vary.\n    # Hypothesis 4: Vowel/Consonant pattern?\n    \n    # Let's check the first few:\n    # \"e q v s h\" -> False. Counts: e:1, q:1, v:1, s:1, h:1. All unique. If rule was \"has unique\", this would be True. It's False.\n    # So \"has unique\" is not the rule.\n    \n    # \"h m e f c e q e m y\" -> True. Counts: h:1, m:2, e:3, f:1, c:1, q:1, y:1. Unique: h, f, c, q, y.\n    # \"i j d m o b a u m t\" -> True. Counts: m:2. Unique: i, j, d, o, b, a, u, t.\n    # \"g q o n a h\" -> False. All unique.\n    \n    # Wait, \"e q v s h\" (all unique) -> False. \"g q o n a h\" (all unique) -> False.\n    # \"x l f q\" (all unique) -> True.\n    # Why is \"x l f q\" True and \"e q v s h\" False?\n    # Lengths: 5 vs 4.\n    # \"x l f q\" (4 chars) -> True.\n    # \"e q v s h\" (5 chars) -> False.\n    # \"g q o n a h\" (6 chars) -> False.\n    # \"h m e f c e q e m y\" (10 chars) -> True.\n    \n    # Maybe it's about the position of the first unique character?\n    # Or maybe it's about the presence of a duplicate?\n    # \"e q v s h\": no duplicates -> False.\n    # \"g q o n a h\": no duplicates -> False.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "53b2699a1c6ddfb08c069f73d56eb3883b439f2c3edf1d13f92bd0505378bb13",
+    "input_tokens": 3984,
+    "chunk": 8192,
+    "prefill_seconds": 0.6932240533642471,
+    "seconds": 84.05095612024888,
+    "peak_bytes": 54952897024
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') that appears immediately after a consonant, or if the string starts with a vowel and has a length greater than 1 (essentially, the string must contain a vowel that is not the very first character of the string, unless the string is just a single vowel? No, let's re-evaluate).\n\nLet's re-examine the data carefully.\n`e q v s h` -> False (starts with vowel, no vowel after consonant? 'e' is first. 'q','v','s','h' are cons. No vowel after cons.)\n`h m e f c e q e m y` -> True (h(con) m(con) e(vow) -> e after m. Yes.)\n`i j d m o b a u m t` -> True (i(vow) j(con) d(con) m(con) o(vow) -> o after m. Yes.)\n`g q o n a h` -> False (g,q cons, o(vow) after q. Wait, this is False. My hypothesis is wrong.)\nLet's look at `g q o n a h` -> False. 'o' follows 'q'. 'a' follows 'n'. Why False?\nMaybe it's about specific vowels? Or specific consonants?\nLet's look at `x l f q` -> True. All consonants? x,l,f,q. No vowels. But True.\nSo it's not about vowels.\n\nLet's look at the letters again.\n`e q v s h` -> False.\n`x l f q` -> True.\nDifference? `e` is a vowel. `x` is not.\nMaybe the rule is: \"The string contains NO vowels\"?\n`h m e f c e q e m y` -> True. Contains 'e'. So not \"no vowels\".\n\nLet's try counting.\n`e q v s h` (5 chars) -> False.\n`x l f q` (4 chars) -> True.\n`h m e f c e q e m y` (10 chars) -> True.\n`g q o n a h` (6 chars) -> False.\n\nLet's look at the set of characters.\nFalse: `e q v s h` (e, q, v, s, h)\nTrue: `x l f q` (x, l, f, q)\nIs there a specific letter that makes it False?\n`e` is in the first one. `o`, `a` in `g q o n a h`.\nMaybe it's about the presence of vowels at specific positions?\n\nLet's re-read the \"False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel from the set {a, e, i, o, u} that appears an even number of times (2, 4, 6, ...) and no vowel appears an odd number of times, while ignoring consonants entirely?\n\nWait, let me re-evaluate the data. This looks like a parity or count-based rule, but let's test a simpler hypothesis first.\n\nLet's look at the vowels in some True/False cases.\n`e q v s h` -> False. Vowels: e (1).\n`h m e f c e q e m y` -> True. Vowels: e, e, e (3 e's). Wait, 3 is odd.\nLet's re-count: h, m, **e**, f, c, **e**, q, **e**, m, y. Vowels: e, e, e. Count of 'e' is 3. Output True.\nSo it's not \"all vowels even\".\n\nLet's try: \"Contains at least one vowel\"?\n`e q v s h` (has e) -> False. So no.\n\nLet's try: \"Contains no vowels\"?\n`e q v s h` (has e) -> False.\n`x l f q` (no vowels) -> True.\n`i y i j l u q x` (has i, u) -> True.\nSo it's not \"no vowels\".\n\nLet's look at the counts of vowels again.\n`e q v s h`: e=1. False.\n`h m e f c e q e m y`: e=3. True.\n`i j d m o b a u m t`: i=1, o=1, a=1, u=1. All 1. True.\n`g q o n a h`: o=1, a=1. False.\nWhy is `i j d m o b a u m t` True and `g q o n a h` False? Both have 4 vowels with count 1?\nMaybe it's about the *position*? Or the specific vowels?\nLet's check the letters in `i j d m o b a u m t`: i, o, a, u.\n`g q o n a h`: o, a.\nMaybe the rule is about the *last* vowel? Or the *first*?\n\nLet's try counting total vowels.\n`e q v s h`: 1 -> False.\n`h m e f c e q e m y`: 3 -> True.\n`i j d m o b a u m t`: 4 -> True.\n`g q o n a h`: 2 -> False.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant, or at least one consonant that is immediately followed by a vowel, and the string does not consist entirely of the same character repeated or follow a specific forbidden pattern of alternating vowels and consonants that results in no such adjacent pair existing? Wait, let's re-examine the data carefully.\n\nLet's look at the \"False\" cases:\n- `e q v s h` (v, c, c, c, c) -> `e` is vowel, `q` is consonant. V-C exists. Why False?\n- `g q o n a h` (c, c, v, c, v, c). `o`-`n` (V-C), `n`-`a` (C-V). Why False?\n- `j t j m u g l f y a` -> `u` is vowel, `g` is consonant. `y` is consonant (sometimes vowel), `a` is vowel.\n- `z c q g v r l h` -> all consonants? `v` is consonant here? No, `v` is consonant. Wait, `a, e, i, o, u` are vowels. `y` is usually consonant.\nLet's check `e q v s h`: `e` (V), `q` (C). V-C pair exists. Result: False.\nSo the rule is NOT \"has a VC or CV pair\".\n\nLet's look at `True` cases:\n- `h m e f c e q e m y`: `e`-`f` (V-C), `f`-`c` (C-C), `c`-`e` (C-V).\n- `i j d m o b a u m t`: `i`-`j` (V-C), `o`-`b` (V-C), `a`-`u` (V-V), `u`-`m` (V-C).\n- `x l f q`: all consonants? `x, l, f, q`. No vowels. Result: True.\n- `i y i j l u q x`: `i`-`y` (V-C), `u`-`q` (V-C).\n- `w k e n e z x`: `e`-`n` (V-C), `e`-`z` (V-C).\n- `q z g f i i x z`: `i`-`i` (V-V), `i`-`x` (V-C).\n- `e s p n u x g k t`: `",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is immediately followed by a consonant.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 16273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 16274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "769e22ccaf0891d282a28e0fb5759a5a526ae0eb9fc3b97f4a47886e6fd1cc30",
+    "input_tokens": 3983,
+    "chunk": 8192,
+    "prefill_seconds": 0.6402814481407404,
+    "seconds": 80.4645069791004,
+    "peak_bytes": 54952708608
+  }
+}

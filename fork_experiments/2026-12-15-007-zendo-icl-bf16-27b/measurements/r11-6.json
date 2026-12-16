@@ -1,0 +1,156 @@
+{
+  "rule": "r11",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r11-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 15200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5381,
+          "near": 0.5567765567765568,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must not contain any substring of length 3 \n    # where the first and last characters are the same (e.g., \"aba\", \"xyx\").\n    # Let's verify with the examples:\n    # \"o l h a k h o\" -> \"oho\" at indices 0 and 6? No, check contiguous substrings.\n    # o,l,h,a,k,h,o -> no \"aba\" pattern? \n    # Wait, let's re-examine \"g b o c g l i g\". \n    # g,b,o,c,g,l,i,g. No obvious \"aba\". \n    # Let's try counting vowels or consonants?\n    # o l h a k h o: vowels o,a,o (3), consonants l,h,k,h (4).\n    # g b o c g l i g: vowels o,i (2), consonants g,b,c,g,l,g (6).\n    # k t m m e g: vowels e (1), consonants k,t,m,m,g (5).\n    # g r a m l k o x d i: vowels a,o,i (3), consonants g,r,m,l,k,x,d (7).\n    # g u i n u u n g z: vowels u,i,u,u (4), consonants g,n,n,g,z (5).\n    # s y k j x l c k e: vowels y,e (2? y is sometimes vowel), consonants s,k,j,x,l,c,k (7).\n    \n    # Let's look for repeated letters?\n    # o l h a k h o -> 'h' repeats, 'o' repeats.\n    # g b o c g l i g -> 'g' repeats.\n    # k t m m e g -> 'm' repeats.\n    # g r a m l k o x d i -> no repeats? g,r,a,m,l,k,o,x,d,i. All unique.\n    # g u i n u u n g z -> 'u' repeats, 'n' repeats, 'g' repeats.\n    # s y k j x l c k e -> 'k' repeats.\n    \n    # So repeats don't determine it.\n    \n    # Let's look at the \"aba\" pattern again (first and last of a 3-char substring).\n    # \"o l h a k h o\": \n    # o-l-h, l-h-a, h-a-k, a-k-h, k-h-o. No x-y-x.\n    # \"g b o c g l i g\":\n    # g-b-o, b-o-c, o-c-g, c-g-l, g-l-i, l-i-g. No x",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 15201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    if not s:\n        return False\n        \n    # Check if the string starts and ends with a consonant\n    if s[0] not in consonants or s[-1] not in consonants:\n        return False\n    \n    # Check if there are no consecutive vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    return True",
+        "tokens": 135,
+        "finish": "stop",
+        "seed": 15202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.57505,
+          "near": 0.12454212454212454,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 15203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4619,
+          "near": 0.4432234432234432,
+          "pairs": 273
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    prev_consonant = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            has_vowel = True\n            prev_consonant = False\n        else:\n            if prev_consonant:\n                return False\n            prev_consonant = True\n    \n    return has_vowel",
+        "tokens": 102,
+        "finish": "stop",
+        "seed": 15204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.17555,
+          "near": 0.0,
+          "pairs": 273
+        }
+      }
+    ],
+    "prompt_sha256": "312d623dd0ecc2fa2f669ad808dc928b27d096de825892775badd149a2e0bbfc",
+    "input_tokens": 169,
+    "chunk": 8192,
+    "prefill_seconds": 0.749118325067684,
+    "seconds": 40.65615240088664,
+    "peak_bytes": 54052729856
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'g'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 15210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'g' and at least one occurrence of the letter 'o'.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 15211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 15212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain the letter 'g'.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 15213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least two occurrences of the same vowel (a, e, i, o, or u).",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 15214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e0092550098342cb8528e19ee59ebd37c592d520510c33a53480b075d1279112",
+    "input_tokens": 168,
+    "chunk": 8192,
+    "prefill_seconds": 0.06915869703516364,
+    "seconds": 6.545876769116148,
+    "peak_bytes": 54013591552
+  }
+}

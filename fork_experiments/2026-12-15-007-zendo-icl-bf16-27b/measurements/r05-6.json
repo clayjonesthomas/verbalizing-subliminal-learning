@@ -1,0 +1,158 @@
+{
+  "rule": "r05",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r05-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 9200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for char in s if char in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 9204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      }
+    ],
+    "prompt_sha256": "2b71e3815a0f036dc490e6c7705ea8a1a4063bf687f04da2e7aa759ada066cb1",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.7540912111289799,
+    "seconds": 11.882836939068511,
+    "peak_bytes": 54015815680
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains exactly one vowel.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 9210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 9211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 9212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains an even number of vowels.\n\n**Verification:**\n1.  `u b k y h v g j l`: Vowels = {u} (1, odd) -> **False**\n2.  `f b n t k a c r`: Vowels = {a} (1, odd) -> Wait, let me re-evaluate the vowel count.\n    *   Standard vowels: a, e, i, o, u.\n    *   String 1: `u` (1) -> False. Correct.\n    *   String 2: `a` (1) -> Should be False if rule is even vowels, but output is **True**. My hypothesis is wrong.\n\nLet's re-examine the data.\nStrings:\n1.  `u b k y h v g j l` (u) -> False\n2.  `f b n t k a c r` (a) -> True\n3.  `r l l z t v` (none) -> True\n4.  `w m y u n j g` (u) -> False\n5.  `b j a h z j f p` (a) -> True\n6.  `s n h c f g k` (none) -> False\n\nLet's look at the counts again.\n1.  Vowels: 1 (u) -> False\n2.  Vowels: 1 (a) -> True\n3.  Vowels: 0 -> True\n4.  Vowels: 1 (u) -> False\n5.  Vowels: 1 (a) -> True\n6.  Vowels: 0 -> False\n\nThe vowel count hypothesis fails because `f b n t k a c r` (1 vowel) is True, but `u b k y h v g j l` (1 vowel) is False. The vowel count alone isn't the differentiator.\n\nLet's look at the **positions** or **specific letters**.\nMaybe it's about the **first letter**?\n1.  u -> False\n2.  f -> True\n3.  r -> True\n4.  w -> False\n5.  b -> True\n6.  s -> False\n\nMaybe it's about the **last letter**?\n1.  l -> False\n2.  r -> True\n3.  v -> True\n4.  g -> False\n5.  p -> True\n6.  k -> False\n\nLet's try **consonants vs vowels** again, but maybe 'y' counts?\n1.  u, y -> 2? If y is vowel, count=2 (even). Output False.\n2.  a ->",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains exactly one vowel.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 9214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b4511f1a9d241dc2accd5b035f1b126ec11f1286a0f8506946a34c344f63476f",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.06008351407945156,
+    "seconds": 28.813169796019793,
+    "peak_bytes": 54053879808
+  }
+}

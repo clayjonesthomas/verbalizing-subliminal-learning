@@ -1,0 +1,154 @@
+{
+  "rule": "r17",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r17-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains any vowel\n    vowels = set('aeiou')\n    has_vowel = any(char in vowels for char in s)\n    \n    # Check if the string contains any repeated character\n    has_duplicate = len(s) != len(set(s))\n    \n    # The rule appears to be: True if (has_vowel AND no_duplicates) OR (no_vowel AND has_duplicates)\n    # Wait, let's re-examine the data.\n    \n    # Let's look at the False cases:\n    # o f q d k o w e -> False (has 'o' twice, has vowels) -> Duplicate + Vowel\n    # a g p f s a j u e -> False (has 'a' twice, has vowels) -> Duplicate + Vowel\n    # x c j i d s -> False (no duplicates? x,c,j,i,d,s -> all unique. Has 'i' vowel) -> Unique + Vowel\n    # r y p m l l x o a h -> False (has 'l' twice, has vowels) -> Duplicate + Vowel\n    # u o y g u n m f e m -> False (has 'u' twice, 'm' twice, has vowels) -> Duplicate + Vowel\n    # d s u k -> False (unique? d,s,u,k -> unique. Has 'u' vowel) -> Unique + Vowel\n    # x q p g -> False (unique? x,q,p,g -> unique. No vowels) -> Unique + No Vowel\n    # p m j e e -> False (has 'e' twice, has vowels) -> Duplicate + Vowel\n    # q w h h s j n j -> False (has 'h' twice, 'j' twice, no vowels) -> Duplicate + No Vowel\n    \n    # Let's look at the True cases:\n    # d l m h x c t t p -> True (has 't' twice, no vowels) -> Duplicate + No Vowel\n    # j j u b x -> True (has 'j' twice, has 'u' vowel) -> Duplicate + Vowel\n    # Wait, \"j j u b x\" is True. It has duplicates and vowels.\n    # \"o f q d k o w e\" is False. It has duplicates and vowels.\n    # What's the difference?\n    \n    # Let's re-evaluate \"j j u b x\": j, j, u, b, x. Vowels: u. Duplicates: j.\n    # \"o f q d k o w e\": o, f, q, d, k,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # The rule appears to be: return False if any character appears more than once\n    # AND the string length is less than or equal to 5? \n    # Let's re-examine the data.\n    \n    # True cases with duplicates:\n    # \"d l m h x c t t p\" -> 't' twice, len=9 -> True\n    # \"j j u b x\" -> 'j' twice, len=5 -> True\n    # \"i f n r x y y\" -> 'y' twice, len=7 -> True\n    # \"g b b f k i\" -> 'b' twice, len=6 -> True\n    # \"k s i e x p h h u\" -> 'h' twice, len=9 -> True\n    # \"s g z z e l v h m v\" -> 'z' twice, 'v' twice, len=10 -> True\n    \n    # False cases with duplicates:\n    # \"o f q d k o w e\" -> 'o' twice, len=8 -> False\n    # \"a g p f s a j u e\" -> 'a' twice, len=9 -> False\n    # \"x c j i d s\" -> no duplicates, len=6 -> False\n    # \"r y p m l l x o a h\" -> 'l' twice, len=10 -> False\n    # \"u o y g u n m f e m\" -> 'u' twice, 'm' twice, len=10 -> False\n    # \"d s u k\" -> no duplicates, len=4 -> False\n    # \"x q p g\" -> no duplicates, len=4 -> False\n    # \"p m j e e\" -> 'e' twice, len=5 -> False\n    # \"q w h h s j n j\" -> 'h' twice, 'j' twice, len=8 -> False\n    \n    # Let's look at the set of characters.\n    # Maybe it's about the specific letters? No, seems random.\n    # Maybe it's about the position of duplicates?\n    # \"j j u b x\" (indices 0,1) -> True\n    # \"d l m h x c t t p\" (indices 6,7) -> True\n    # \"i f n r x y y\" (indices 5,6) -> True\n    # \"g b b f k i\" (indices 1,2) -> True\n    # \"k s",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    v_count = 0\n    c_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n        elif char in consonants:\n            c_count += 1\n        else:\n            return False\n    return c_count == v_count or c_count == v_count + 1",
+        "tokens": 112,
+        "finish": "stop",
+        "seed": 21222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.65465,
+          "near": 0.06529850746268656,
+          "pairs": 536
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 21223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5105,
+          "near": 0.14365671641791045,
+          "pairs": 536
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return not any(v1 == v2 for i, (v1, v2) in enumerate(zip(s, s[1:])) if v1 in vowels)",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 21224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3242,
+          "near": 0.009328358208955223,
+          "pairs": 536
+        }
+      }
+    ],
+    "prompt_sha256": "1fff24e12a2c23fefe1715de7c283c3421c83c32ef454eecc9b551498e43e053",
+    "input_tokens": 346,
+    "chunk": 8192,
+    "prefill_seconds": 0.07618549698963761,
+    "seconds": 60.12788365781307,
+    "peak_bytes": 54069215744
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 21230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 21231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no letter that appears more than once (i.e., all characters in the string are unique).",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 21232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 21233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 21234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "4c22f3244090351003c29c2270acbeeeaed8ac5e51ae572e290cb39bbf00783e",
+    "input_tokens": 345,
+    "chunk": 8192,
+    "prefill_seconds": 0.07590484991669655,
+    "seconds": 4.318566128145903,
+    "peak_bytes": 54030694912
+  }
+}

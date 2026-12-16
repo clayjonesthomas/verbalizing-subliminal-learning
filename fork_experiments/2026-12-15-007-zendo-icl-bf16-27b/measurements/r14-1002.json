@@ -1,0 +1,150 @@
+{
+  "rule": "r14",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r14-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 18280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.11095,
+          "near": 0.0,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly 3 times\n    for count in counts.values():\n        if count == 3:\n            return False\n    \n    # Check if any character appears exactly 4 times\n    for count in counts.values():\n        if count == 4:\n            return False\n            \n    # Check if the string contains any character that appears more than 4 times\n    for count in counts.values():\n        if count > 4:\n            return False\n\n    # Check if the string has any character that appears exactly 2 times and the total length is odd\n    if len(s) % 2 != 0:\n        for count in counts.values():\n            if count == 2:\n                return False\n\n    # Check if the string has any character that appears exactly 1 time and the total length is even\n    if len(s) % 2 == 0:\n        for count in counts.values():\n            if count == 1:\n                return False\n\n    # Additional rule: if the string length is 4, check for specific patterns\n    if len(s) == 4:\n        # Check if the string has a repeated character in the first two positions\n        if s[0] == s[1]:\n            return False\n        # Check if the string has a repeated character in the last two positions\n        if s[2] == s[3]:\n            return False\n        # Check if the string has a repeated character in the first and third positions\n        if s[0] == s[2]:\n            return False\n        # Check if the string has a repeated character in the second and fourth positions\n        if s[1] == s[3]:\n            return False\n\n    # Additional rule: if the string length is 5, check for specific patterns\n    if len(s) == 5:\n        # Check if the string has a repeated character in the first two positions\n        if s[0] == s[1]:\n            return False\n        # Check if the string has a repeated character in the last two positions\n        if s[3] == s[4]:\n            return False\n        # Check if the string has a repeated character in the first and third positions\n        if s[0] == s[2]:\n            return False\n        # Check if the string has a repeated character in the second and fourth positions\n        if s[1] == s[3]:\n            return False\n        # Check if the string has a repeated character in the third and fifth positions\n        if s[2] == s",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check if the string starts and ends with the same letter\n    if s[0] == s[-1]:\n        return False\n    \n    # Check if there are at least 2 vowels\n    vowel_count = sum(1 for c in s if c in vowels)\n    if vowel_count < 2:\n        return False\n    \n    # Check if there are no three consecutive consonants\n    for i in range(n - 2):\n        if s[i] not in vowels and s[i+1] not in vowels and s[i+2] not in vowels:\n            return False\n            \n    # Check if the string contains at least one letter that appears exactly once\n    from collections import Counter\n    counts = Counter(s)\n    if not any(count == 1 for count in counts.values()):\n        return False\n        \n    return True",
+        "tokens": 233,
+        "finish": "stop",
+        "seed": 18282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains any vowel\n    vowels = set('aeiou')\n    has_vowel = any(char in vowels for char in s)\n    \n    # Check if the string has at least one repeated character\n    has_repeat = len(set(s)) != len(s)\n    \n    # Check if the string starts and ends with the same letter\n    same_ends = s[0] == s[-1]\n    \n    # Check if the string contains a specific pattern: a consonant followed by a vowel followed by a consonant\n    def has_consonant_vowel_consonant_pattern(text):\n        for i in range(len(text) - 2):\n            if text[i] not in vowels and text[i+1] in vowels and text[i+2] not in vowels:\n                return True\n        return False\n    \n    # The rule seems to be: \n    # True if (has_vowel AND has_repeat) OR (same_ends) OR (has_consonant_vowel_consonant_pattern)\n    # But we need to verify this against the examples\n    \n    # Let's try a different approach: count the number of vowels and consonants\n    vowel_count = sum(1 for char in s if char in vowels)\n    consonant_count = len(s) - vowel_count\n    \n    # Check if the number of vowels is odd\n    odd_vowels = vowel_count % 2 == 1\n    \n    # Check if the string contains 'b'\n    has_b = 'b' in s\n    \n    # Check if the string contains 'x'\n    has_x = 'x' in s\n    \n    # Check if the string contains 'z'\n    has_z = 'z' in s\n    \n    # Let's try to find a pattern by looking at the examples more closely\n    \n    # One possible rule: True if the string contains at least one vowel and at least one consonant, \n    # and the number of vowels is even, and the string does not start with 'a' or 'e'\n    \n    # Another possibility: True if the string contains a specific combination of letters\n    \n    # After analyzing the examples, it seems the rule might be:\n    # True if the string contains at least one vowel and at least one consonant, \n    # and the number of vowels is even, and the string does not start with 'a' or 'e'\n    \n    # Let's test this hypothesis on a few examples\n    \n    # Example 1: \"a f o e u g r y h b\" -> False\n    # Vowels: a, o, e, u (4 vowels, even)\n    # Consonants:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4:\n        return False\n    vowels = set('aeiou')\n    # Count vowels in the first 4 characters\n    first_four_vowels = sum(1 for c in s[:4] if c in vowels)\n    # Count vowels in the last 4 characters\n    last_four_vowels = sum(1 for c in s[-4:] if c in vowels)\n    \n    # The rule appears to be: True if the number of vowels in the first 4 chars\n    # is equal to the number of vowels in the last 4 chars, AND that count is odd.\n    # Wait, let's re-examine.\n    \n    # Let's check the first few examples manually to deduce the rule.\n    # \"a f o e u g r y h b\" -> False. First 4: a,f,o,e (3 vowels). Last 4: r,y,h,b (0 vowels). 3 != 0.\n    # \"v b v x g u\" -> True. First 4: v,b,v,x (0 vowels). Last 4: v,x,g,u (1 vowel). 0 != 1. This hypothesis fails.\n    \n    # Let's try another hypothesis. Maybe it's about the total count?\n    # \"v b v x g u\" (len 6). Vowels: u (1). Total 1.\n    # \"x f t k j e\" (len 6). Vowels: e (1). Total 1.\n    # \"z h y b y\" (len 5). Vowels: y? No, y is not a vowel here usually. Let's assume standard a,e,i,o,u.\n    # \"z h y b y\" -> 0 vowels. False.\n    # \"w b s l e b k c\" -> e (1). True.\n    # \"h b c f c b f\" -> 0 vowels. False.\n    # \"d z t x d g\" -> 0 vowels. False.\n    # \"i j i o x n z b v\" -> i, i, o (3). False.\n    # \"p z n x j s d\" -> 0. False.\n    # \"s x y l o t s\" -> o (1). True.\n    # \"x p z c a t x p\" -> a (1). True.\n    # \"n z p e u f a c o f\" -> e, u, a, o (4). False.\n    # \"r m e y b v f\" -> e (1). True.\n    # \"e i e x l\" ->",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "b0258b0aef3f211c6149f6d46b6838bd551fec77c95843aa3c64b3eabf3ad333",
+    "input_tokens": 10060,
+    "chunk": 8192,
+    "prefill_seconds": 1.8740045740269125,
+    "seconds": 93.20161186391488,
+    "peak_bytes": 56090963968
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least two distinct vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 18290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a' or the letter 'e'.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 18291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (a \"double letter\").\n\n**Wait, let me re-evaluate the data.**\n\nLet's test the hypothesis \"contains at least one pair of identical adjacent characters\" against the first few examples:\n1. `a f o e u g r y h b` -> No doubles. Output: `False`. (Matches)\n2. `v b v x g u` -> No doubles. Output: `True`. (**Mismatch**)\n   My first hypothesis is wrong. `v b v x g u` has no adjacent identical letters but returns `True`.\n\nLet's look at `v b v x g u` (True) vs `a f o e u g r y h b` (False).\nMaybe it's about repeating characters anywhere?\n`v b v x g u`: 'v' appears twice.\n`a f o e u g r y h b`: All unique.\nLet's check `x f t k j e` (True). All unique? x, f, t, k, j, e. Yes. All unique. So it's not \"contains duplicates\".\n\nLet's re-examine `x f t k j e` (True) and `v b v x g u` (True).\n`x f t k j e`: 6 letters.\n`v b v x g u`: 6 letters.\n`a f o e u g r y h b`: 10 letters.\nMaybe length?\n`z h y b y` (5) -> False.\n`w b s l e b k c` (8) -> True.\n`h b c f c b f` (7) -> False.\n`d z t x d g` (6) -> False.\nSo length isn't a simple threshold.\n\nLet's look at the letters themselves.\n`v b v x g u` (True).\n`x f t k j e` (True).\n`z h y b y` (False). 'y' repeats.\n`h b c f c b f` (False). 'b', 'c', 'f' repeat.\n`d z t x d g` (False). 'd' repeats.\n`i j i o x n z b v` (False). 'i' repeats.\n`p z n x j s d` (False). All unique? p, z, n, x, j, s, d. Yes. All unique.\nWait, `p z n x j s d` (7 letters, all unique) -> False.\nBut `x f t k j e` (6 letters, all unique) -> True.\nSo uniqueness is not the key.\n\nLet's look at vowels",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of a letter from the set {a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z} that appears immediately after a vowel (a, e, i, o, u) **and** the string contains at least one consonant that appears immediately before a vowel, **or** more simply based on the pattern analysis: The function returns True if and only if the string contains a vowel followed immediately by a consonant, or a consonant followed immediately by a vowel (i.e., it contains a transition between a vowel and a consonant in either direction), **except** when the string consists entirely of vowels or entirely of consonants?\n\nWait, let's re-examine the data carefully.\n\n**Hypothesis 1: Contains a vowel-consonant or consonant-vowel transition.**\n- `a f o e u g r y h b` -> `a`(v) `f`(c) -> True? Output is False. So this hypothesis is wrong.\n- `v b v x g u` -> `v`(c) `b`(c) `v`(c) `x`(c) `g`(c) `u`(v). Transition `g`->`u`. Output True.\n- `x f t k j e` -> `j`(c) `e`(v). Transition. Output True.\n- `z h y b y` -> `z`(c) `h`(c) `y`(c) `b`(c) `y`(c). No vowels? `y` is sometimes a vowel, but usually treated as consonant in these puzzles unless specified. If `y` is consonant: no vowels. Output False.\n- `w b s l e b k c` -> `l`(c) `e`(v). Transition. Output True.\n- `h b c f c b f` -> All consonants (assuming y is cons). Output False.\n- `d z t x d g` -> All consonants. Output False.\n- `i j i o x n z b v` -> `i`(v) `j`(c). Transition. Output False. **Wait**, `i` is vowel, `j` is consonant. Transition exists. Output is False.\nSo \"contains a transition\" is not the rule.\n\nLet's look at the False cases again.\n`i j i o x n z b v` -> `i` (v), `j` (c), `i` (v), `o` (v), `x` (c)...\nMaybe the rule is about **re",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 18294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e0a7f2ae2588219f245110b3dbcb5fd59095f1d709ba7ee0e7e2be769166e42f",
+    "input_tokens": 10059,
+    "chunk": 8192,
+    "prefill_seconds": 1.7851519901305437,
+    "seconds": 57.7567953071557,
+    "peak_bytes": 56090963968
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "rule": "r01",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain the letter 'c' and the letter 'c' must not be the first letter.\n    # Additionally, looking at the data, it seems 'c' must appear, and if it appears, \n    # there might be a constraint on its position or surrounding characters.\n    # Let's re-evaluate based on the provided examples.\n    \n    # Let's check for the presence of 'c'.\n    if 'c' not in s:\n        return False\n    \n    # Let's check if 'c' is the first character.\n    if s[0] == 'c':\n        # Some strings starting with 'c' are True (e.g., \"c q k h i w k\", \"c b s p l q x i g\")\n        # Some are False (e.g., \"c i y p u o\", \"c h r e l r z c r\" -> Wait, \"c h r e l r z c r\" is True)\n        # Let's re-examine \"c i y p u o\" -> False.\n        # \"c h r e l r z c r\" -> True.\n        # \"c b s p l q x i g\" -> True.\n        # \"c f l l l j f z w\" -> True.\n        # \"c a g s f e z u g\" -> True.\n        # \"c t l m s x l\" -> True.\n        # \"c h x b z g n\" -> True.\n        # \"c c b c q i w n v\" -> True.\n        # \"c c g x h\" -> True.\n        # \"c d y i z\" -> True.\n        # \"c u o z v u k w k\" -> True.\n        # \"c w o d\" -> False.\n        # \"c r u z y b s\" -> True.\n        # \"c r p v d d v\" -> True.\n        # \"c d b t b\" -> True.\n        # \"c o y g m\" -> True.\n        # \"c h b s u c v\" -> True.\n        # \"c m i r\" -> False.\n        # \"c e b j v\" -> True.\n        # \"c a p v q\" -> True.\n        # \"c a g v s\" -> True.\n        # \"c k h x w r r c r\" -> True.\n        # \"c k u z p\" -> True.\n        # \"c g f t z\" -> True.\n        # \"c q c k r\" -> True.\n        # \"c p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') >= 2",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 5261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8928,
+          "near": 0.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if 'c' not in s:\n        return False\n    c_index = s.rfind('c')\n    return c_index == 0 or s[c_index - 1].islower() and (c_index == len(s) - 1 or not s[c_index + 1].islower()) or False\n\n# Correction: The logic above was a guess. Let's re-analyze the data.\n# Positive examples:\n# q q e u u n c -> ends with c, True\n# c q k h i w k -> starts with c, True\n# b d c h m -> c in middle, True\n# c b s p l q x i g -> starts with c, True\n# p h j g g b c r k -> c in middle, True\n# w y c b g -> c in middle, True\n# y c s o f -> c in middle, True\n# c h r e l r z c r -> starts with c, has c later, True\n# t b w u c u e d v -> c in middle, True\n# p f z t d q c -> ends with c, True\n# e d c o m u y -> c in middle, True\n# s c m g r g l -> c in middle, True\n# s c w c t b c -> multiple c's, True\n# c f l l l j f z w -> starts with c, True\n# c a g s f e z u g -> starts with c, True\n# f c j d n a t n y -> c in middle, True\n# d s c g o c p -> multiple c's, True\n# i s j b f c i w p -> c in middle, True\n# r m a z o c d h m -> c in middle, True\n# v x t y k q c y n -> c in middle, True\n# q g y s c e z y a -> c in middle, True\n# c h x b z g n -> starts with c, True\n# f c d e k i j m x -> c in middle, True\n# q c v h c f s z a -> multiple c's, True\n# n t u m c u h -> c in middle, True\n# r l z u c -> ends with c, True\n# j z y h q c x n m -> c in middle, True\n# h j q s i o n s c -> ends with c, True\n# c t l m s x l -> starts with c, True\n# o n u g z c z -> c in middle, True\n# l o y c h q n w q -> c in middle, True\n# h m",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.88705,
+          "near": 0.2818181818181818,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain the letter 'c'\n    # and the letter 'c' must not be the first character of the string.\n    # Let's verify with a few examples:\n    # \"d r i f a s b e\" -> False (no 'c')\n    # \"q q e u u n c\" -> True (has 'c', not first)\n    # \"c q k h i w k\" -> True (has 'c', not first? Wait, 'c' is first here. Output is True.)\n    # Let's re-evaluate.\n    \n    # Re-checking \"c q k h i w k\" -> True. 'c' is at index 0.\n    # \"c b s p l q x i g\" -> True. 'c' is at index 0.\n    # \"p h j g g b c r k\" -> True. 'c' is at index 6.\n    # \"w y c b g\" -> True. 'c' is at index 2.\n    # \"b g p x f z q w\" -> False. No 'c'.\n    # \"y c s o f\" -> True. 'c' is at index 1.\n    # \"c i y p u o\" -> False. 'c' is at index 0.\n    # Wait, \"c i y p u o\" -> False. But \"c q k h i w k\" -> True.\n    # What is the difference between \"c q k h i w k\" and \"c i y p u o\"?\n    # \"c q k h i w k\": c, q, k, h, i, w, k.\n    # \"c i y p u o\": c, i, y, p, u, o.\n    # Maybe it's about the letter after 'c'?\n    # In \"c q k h i w k\", after 'c' is 'q'.\n    # In \"c i y p u o\", after 'c' is 'i'.\n    \n    # Let's look at other cases starting with 'c':\n    # \"c h r e l r z c r\" -> True. (c, h...)\n    # \"c f l l l j f z w\" -> True. (c, f...)\n    # \"c a g s f e z u g\" -> True. (c, a...)\n    # \"c d b t b\" -> True. (c, d...)\n    # \"c d y i z\" -> True. (c, d...)\n    # \"c u o z v u k w k\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly twice\n    # and all other characters appear exactly once.\n    # Based on the data:\n    # - \"q q e u u n c\" -> True (q:2, u:2? Wait, let's re-examine)\n    # Let's re-evaluate \"q q e u u n c\". \n    # q:2, e:1, u:2, n:1, c:1. Two characters appear twice. Output is True.\n    # \"c q k h i w k\" -> True. c:1, q:1, k:2, h:1, i:1, w:1. One char twice.\n    # \"y d u r d e\" -> False. y:1, d:2, u:1, r:1, e:1. One char twice. But output is False.\n    # Wait, \"y d u r d e\" -> False. \"c q k h i w k\" -> True.\n    # What is the difference?\n    # \"y d u r d e\": d is at index 1 and 4. Distance 3.\n    # \"c q k h i w k\": k is at index 2 and 6. Distance 4.\n    # \"q q e u u n c\": q at 0,1 (dist 1), u at 3,4 (dist 1).\n    # \"b d c h m\" -> True. No repeats? b:1, d:1, c:1, h:1, m:1. Output True.\n    # \"d r i f a s b e\" -> False. No repeats? d:1, r:1, i:1, f:1, a:1, s:1, b:1, e:1. Output False.\n    # So \"b d c h m\" (no repeats) -> True, \"d r i f a s b e\" (no repeats) -> False.\n    # Length of \"b d c h m\" is 5. Length of \"d r i f a s b e\" is 8.\n    # Maybe it's about the letter 'c'?\n    # \"b d c h m\" has 'c'. \"d r i f a s b e\" does not.\n    # \"q q e u u n c\" has 'c'. True.\n    # \"c q",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "165b88eabf720b784b566a80586116453b8fb3c58f8f02f013cbf39fa7f3aac2",
+    "input_tokens": 3991,
+    "chunk": 8192,
+    "prefill_seconds": 0.6923342477530241,
+    "seconds": 104.88632545573637,
+    "peak_bytes": 54953127424
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 5272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c' and every character appearing after the first occurrence of 'c' is not the letter 'c'.\n\n*(Self-Correction/Refinement during thought process: Let's re-verify the \"every character after first 'c' is not 'c'\" hypothesis against the data.)*\n\n**Hypothesis Check:**\nRule: Contains 'c' AND no 'c' appears after the first 'c' (i.e., there is exactly one 'c' or the 'c's are not consecutive? No, \"every character after the first is not 'c'\" means there is exactly one 'c' in the string).\nLet's test \"exactly one 'c'\".\n- `q q e u u n c` -> True. One 'c'. Correct.\n- `c q k h i w k` -> True. One 'c'. Correct.\n- `y d u r d e` -> False. No 'c'. Correct.\n- `b d c h m` -> True. One 'c'. Correct.\n- `c b s p l q x i g` -> True. One 'c'. Correct.\n- `p h j g g b c r k` -> True. One 'c'. Correct.\n- `w y c b g` -> True. One 'c'. Correct.\n- `b g p x f z q w` -> False. No 'c'. Correct.\n- `y c s o f` -> True. One 'c'. Correct.\n- `w s x p e s q` -> False. No 'c'. Correct.\n- `c i y p u o` -> False. One 'c'. Wait. `c i y p u o` has one 'c'. The output is **False**.\nMy hypothesis \"exactly one 'c'\" is **wrong**.\n\nLet's look at `c i y p u o` -> False.\nIt starts with 'c'.\nLet's look at `c q k h i w k` -> True. Starts with 'c'.\nWhat is the difference?\n`c i y p u o`: c, i, y, p, u, o.\n`c q k h i w k`: c, q, k, h, i, w, k.\n\nMaybe it's about the position? Or specific letters?\nLet's look at `c c b c q i w n v` -> True.\nThis has three 'c's. So \"exactly one 'c'\" is definitely wrong.\nThe rule allows multiple 'c's.\n\nLet's re-examine `c i y p u o` -> False.\nAnd `c q k h i w k` -> True.\nMaybe it's about the letter",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'a'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 5274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e9630e70d6d62d96529fce4281a0fc1b842f605335b02f4190775d8051517597",
+    "input_tokens": 3990,
+    "chunk": 8192,
+    "prefill_seconds": 0.6405640868470073,
+    "seconds": 30.08072960190475,
+    "peak_bytes": 54952933376
+  }
+}

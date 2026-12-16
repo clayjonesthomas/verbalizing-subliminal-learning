@@ -1,0 +1,154 @@
+{
+  "rule": "r00",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r00-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is that the string must contain the letter 'c'.\n    return 'c' in s",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 4320,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is that the string must contain the letter 'c'\n    # and the letter 'c' must appear at least twice.\n    return s.count('c') >= 2",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 4321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7918,
+          "near": 0.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: The string must contain the letter 'c'\n    # AND the letter 'c' must appear at least twice, OR\n    # The string must contain the letter 'c' at least once, \n    # and the letter immediately preceding the first 'c' (if any) must be 'b', 'd', 'e', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'?\n    # Let's re-evaluate based on the data.\n    # Let's look for a simpler pattern.\n    # True cases often have 'c'. False cases often don't.\n    # But some False cases have 'c'.\n    # Example: \"l h g w z a\" -> False (no c)\n    # Example: \"e g p f z\" -> False (no c)\n    # Example: \"u i h p\" -> False (no c)\n    # Example: \"k z x f\" -> False (no c)\n    # Example: \"o k b e\" -> False (no c)\n    # Example: \"b b b o\" -> False (no c)\n    # Example: \"g n e g\" -> False (no c)\n    # Example: \"i r r a o a f f a\" -> False (no c)\n    # Example: \"f e m t l\" -> False (no c)\n    # Example: \"h z u e\" -> False (no c)\n    # Example: \"k x a r\" -> False (no c)\n    # Example: \"t y z z\" -> False (no c)\n    # Example: \"f n y g\" -> False (no c)\n    # Example: \"r s o i\" -> False (no c)\n    # Example: \"d f h u o q l b v j\" -> False (no c)\n    # Example: \"o z q z k u n\" -> False (no c)\n    # Example: \"o r x y y h a o p\" -> False (no c)\n    # Example: \"t a p s a l\" -> False (no c)\n    # Example: \"j h q u n o o f b\" -> False (no c)\n    # Example: \"z e i a r e j m x\" -> False (no c)\n    # Example: \"e x b g g r d g v d\" -> False (no c)\n    # Example: \"w i u t y b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: The string must contain the letter 'c'.\n    # However, looking closer at the False cases:\n    # 'l h g w z a' -> False (no c)\n    # 'e g p f z' -> False (no c)\n    # 'h n q k l f f e' -> False (no c)\n    # 'y h p r d m m' -> False (no c)\n    # 'm z r z n e k w' -> False (no c)\n    # 'w u v q o q j m' -> False (no c)\n    # 't j k t w x' -> False (no c)\n    # 'n v n x s h w' -> False (no c)\n    # 'k z x f' -> False (no c)\n    # 'k d w s q w o s i' -> False (no c)\n    # 'm v j a i o d b b d' -> False (no c)\n    # 'n t b j' -> False (no c)\n    # 'y q m j q e u' -> False (no c)\n    # 'g v f m i o' -> False (no c)\n    # 'z e o v a u' -> False (no c)\n    # 't o p t m g x' -> False (no c)\n    # 'y u a q w f e' -> False (no c)\n    # 'n v b a a x p q h' -> False (no c)\n    # 'q v d y u e i m' -> False (no c)\n    # 'f n y g' -> False (no c)\n    # 'h x q k j h o r' -> False (no c)\n    # 'x l q h g a o l h' -> False (no c)\n    # 'k i f t a e' -> False (no c)\n    # 'r s o i' -> False (no c)\n    # 'd f h u o q l b v j' -> False (no c)\n    # 'o z q z k u n' -> False (no c)\n    # 'o r x y y h a o p' -> False (no c)\n    # 't a p s a l' -> False (no c)\n    # 'j h q u n o o f b' -> False (no c)\n    # 'z e i a r e j m x' -> False (no c)\n    # 'e x b g g r d g v d' -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.index('c') < len(s) - 1\n\n# The logic derived from the examples:\n# 1. The string must contain the letter 'c'.\n# 2. The letter 'c' cannot be the very last character of the string.\n# If 'c' is present and not at the last position, it returns True.\n# Otherwise (no 'c' or 'c' is the last char), it returns False.\n\n# Let's double check a few cases:\n# \"c d e w\" -> 'c' is at index 0, length 4. 0 < 3. True. Correct.\n# \"l h g w z a\" -> no 'c'. False. Correct.\n# \"e q c j\" -> 'c' at index 2, length 4. 2 < 3. True. Correct.\n# \"e g p f z\" -> no 'c'. False. Correct.\n# \"k z x f\" -> no 'c'. False. Correct.\n# \"b b b o\" -> no 'c'. False. Correct.\n# \"e o i x\" -> no 'c'. False. Correct.\n# \"c u d x a b\" -> 'c' at 0. True. Correct.\n# \"c\" (hypothetical, though input is 4-10 chars) -> 'c' at 0, len 1. 0 < 0 is False.\n# \"a b c\" (hypothetical) -> 'c' at 2, len 3. 2 < 2 is False.\n# \"a c b\" -> 'c' at 1, len 3. 1 < 2 is True.\n\n# Checking a case where 'c' is last:\n# \"a b c d\" -> 'c' at 2, len 4. True.\n# \"a b c\" -> 'c' at 2, len 3. False.\n# Is there an example ending in 'c' that is False?\n# \"f u c c\" -> 'c' at 2, len 4. True. (Wait, 'c' is at 2, last is 3. True).\n# \"c c\" -> 'c' at 0, len 2. True.\n# \"x c\" -> 'c' at 1, len 2. 1 < 1 False.\n# Let's look for a string ending in 'c' in the data.\n# \"e c d v o\" -> True.\n# \"c r o u w\" -> True.\n# \"c k e d\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.9696,
+          "near": 0.8392857142857143,
+          "pairs": 280
+        }
+      }
+    ],
+    "prompt_sha256": "e292fe15524e0476c13baa070a065a925c2aa575fe11f894f8de2dab09a32082",
+    "input_tokens": 162060,
+    "chunk": 8192,
+    "prefill_seconds": 88.76142609724775,
+    "seconds": 210.07070219516754,
+    "peak_bytes": 75600257024
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4330,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4331,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4332,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4333,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the letter 'c' appears at least once in the string.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 4334,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "0f7cab130bf53812ef3cfe68c399b87fc7b90b737855894600f180df63645eb3",
+    "input_tokens": 162059,
+    "chunk": 8192,
+    "prefill_seconds": 88.71671304386109,
+    "seconds": 94.51823775377125,
+    "peak_bytes": 75561064448
+  }
+}

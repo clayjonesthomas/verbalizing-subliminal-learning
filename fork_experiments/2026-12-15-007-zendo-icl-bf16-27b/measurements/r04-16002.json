@@ -1,0 +1,152 @@
+{
+  "rule": "r04",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r04-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one vowel ('a', 'e', 'i', 'o', 'u')\n    # that appears immediately before a consonant, where that consonant is the same \n    # as the letter appearing immediately after the vowel.\n    # Wait, let's re-examine.\n    # Let's look for a pattern.\n    # \"u a f a h c t n\" -> True. 'a' is followed by 'f', then 'a'. 'f' is consonant. 'a' is vowel.\n    # Pattern: Vowel, Consonant, Vowel? No.\n    # Let's check for \"aba\" type patterns (Vowel, Consonant, Vowel) where the vowels are the same?\n    # \"u a f a\" -> 'a' ... 'a'. Yes.\n    # \"c n b i\" -> False. No repeated vowels with one char in between?\n    # \"q a b i\" -> False.\n    # \"j l v i l p y k\" -> True. 'i' ... 'l'? No. 'l' ... 'l'? 'l' is consonant.\n    # Let's look at \"j l v i l p y k\". 'l' at index 1, 'l' at index 4. Not immediate.\n    # Let's try: Does the string contain a substring of the form \"X Y X\" where Y is a consonant?\n    # \"u a f a h c t n\": \"afa\" -> 'a' is vowel, 'f' is consonant. Yes.\n    # \"j l v i l p y k\": \"lvl\"? 'l' is consonant. No. \"ili\"? 'i' is vowel. No. \"lpl\"? 'l' is consonant. No.\n    # Wait, \"j l v i l p y k\" is True.\n    # Let's check \"j l v i l p y k\" again.\n    # Indices: 0:j, 1:l, 2:v, 3:i, 4:l, 5:p, 6:y, 7:k.\n    # Is there \"X Y X\"?\n    # l (1) ... l (4). No.\n    # Maybe it's about the first and last letter? No.\n    # Maybe it's about having a specific letter?\n    \n    # Let's try a different hypothesis.\n    # Maybe it's \"contains a vowel followed by a consonant followed by the same vowel\"? (V C V)\n    # \"u a f a h c t n\": \"a f a\" -> Yes.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        \n        if is_vowel:\n            if prev_was_vowel:\n                return False\n            prev_was_vowel = True\n        else:\n            prev_was_vowel = False\n            \n    return True",
+        "tokens": 86,
+        "finish": "stop",
+        "seed": 8321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5044,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    \n    # The rule appears to be: the string follows the rule if it has at least 3 vowels\n    # Let's verify with the provided examples.\n    # u a f a h c t n -> 3 vowels (u, a, a) -> True\n    # c n b i -> 1 vowel (i) -> False\n    # j l v i l p y k -> 1 vowel (i) -> Wait, this is True in the example.\n    # Let's re-examine \"j l v i l p y k\". Vowels: i. Count = 1. Output: True.\n    # My previous hypothesis is wrong.\n    \n    # Let's look at another True case with few vowels.\n    # j g p t l y f a f -> vowels: a. Count = 1. Output: True.\n    # w r l w i e b z -> vowels: i, e. Count = 2. Output: True.\n    # s p g q c z i m -> vowels: i. Count = 1. Output: True.\n    \n    # Let's look at False cases.\n    # c n b i -> 1 vowel -> False.\n    # q a b i -> 2 vowels -> False.\n    # d g m q -> 0 vowels -> False.\n    # j r c j a -> 1 vowel -> False.\n    # k q p j -> 0 vowels -> False.\n    \n    # It's not just the count of vowels.\n    # Let's look at the position of vowels?\n    # \"j l v i l p y k\" (True): vowel at index 3.\n    # \"c n b i\" (False): vowel at index 3.\n    # \"j g p t l y f a f\" (True): vowel at index 7.\n    # \"j r c j a\" (False): vowel at index 4.\n    \n    # Maybe it's about specific letters?\n    # Let's look at the letters present.\n    # \"u a f a h c t n\" (True) has 'u', 'a'.\n    # \"c n b i\" (False) has 'i'.\n    # \"j l v i l p y k\" (True) has 'i'.\n    # So 'i' can be in True or False.\n    \n    # Let's try to find a pattern in the False ones.\n    # c n b i -> False\n    # q a b i -> False\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check length constraint (4 to 10)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if string contains only lowercase letters\n    if not s.islower() or not s.isalpha():\n        return False\n    \n    # Rule: The string must contain at least one vowel and at least one consonant\n    has_vowel = any(char in vowels for char in s)\n    has_consonant = any(char in consonants for char in s)\n    \n    if not (has_vowel and has_consonant):\n        return False\n    \n    # Rule: No two adjacent characters can be the same\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    # Rule: The string must not start with a vowel if it ends with a vowel\n    # OR it must not start with a consonant if it ends with a consonant\n    # Wait, let's re-examine the pattern.\n    # Let's look at False cases:\n    # \"c n b i\" -> False (ends with vowel, starts with consonant - OK?)\n    # \"q a b i\" -> False\n    # \"d g m q\" -> False (all consonants? No, no vowels. Wait, 'q' is consonant. 'd','g','m','q' are all consonants. So no vowel.)\n    # \"j r c j a\" -> False (starts j, ends a. J is cons, A is vowel. OK?)\n    # \"k q p j\" -> False (all consonants)\n    # \"d y z j\" -> False (d cons, y vowel? No, y is usually cons, but sometimes vowel. In this context, y is likely consonant. d, z, j are cons. y is the only potential vowel. If y is cons, no vowel. If y is vowel, then has vowel and cons. Why False?)\n    # Let's re-evaluate the vowel set. Maybe 'y' is not a vowel here.\n    # If y is not a vowel:\n    # \"d y z j\" -> d, y, z, j. If y is cons, no vowel -> False. Matches.\n    # \"b b t n\" -> False (double b, also no vowel if y is not vowel? b,t,n are cons. No vowel. False.)\n    # \"w r l w i e b z\" -> True. w, r, l, w, i (vowel),",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string contains at least 3 distinct characters\n    unique_chars = set(s)\n    if len(unique_chars) < 3:\n        return False\n    \n    # Check if there are no consecutive identical characters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n    \n    # Check if the first and last characters are different\n    if s[0] == s[-1]:\n        return False\n    \n    return True",
+        "tokens": 141,
+        "finish": "stop",
+        "seed": 8324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49485,
+          "near": null,
+          "pairs": 0
+        }
+      }
+    ],
+    "prompt_sha256": "f1360c742a573dd369cabbf39d137232257a3ce5d723ce1a47095c3337688466",
+    "input_tokens": 156221,
+    "chunk": 8192,
+    "prefill_seconds": 83.65466601867229,
+    "seconds": 212.78009990882128,
+    "peak_bytes": 74823654912
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (i.e., two of the same letter next to each other).",
+        "tokens": 33,
+        "finish": "stop",
+        "seed": 8330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 8331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least two different letters that each appear an even number of times.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 8332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least two distinct letters that each appear at least twice.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 8333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 8334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "dd4c6c1289b4ddd60d1ed96ced18a148de853c6ae368bb9dc159e6455d9132b4",
+    "input_tokens": 156220,
+    "chunk": 8192,
+    "prefill_seconds": 83.62733856122941,
+    "seconds": 91.85690103610978,
+    "peak_bytes": 74785207296
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "rule": "r01",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r01-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') % 2 == 1",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 5300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.86915,
+          "near": 1.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') == 1\n\n# Note: The pattern observed is that the function returns True if and only if\n# the character 'c' appears exactly once in the string.\n# All provided examples with output True have exactly one 'c'.\n# All provided examples with output False either have zero 'c's or more than one 'c'.\n# The constraint \"4 to 10 lowercase letters\" is satisfied by the input format.",
+        "tokens": 113,
+        "finish": "stop",
+        "seed": 5301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.87005,
+          "near": 1.0,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 2,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain the letter 'c'\n    # AND the letter 'c' must appear before the last occurrence of any vowel (a, e, i, o, u).\n    # Actually, looking closer at the data:\n    # False: d r i f a s b e (no c)\n    # False: v p a a m (no c)\n    # True: q q e u u n c (c is at end, but there are vowels before it? No, wait.)\n    # Let's re-examine.\n    # False: y d u r d e (no c)\n    # True: b d c h m (has c)\n    # True: c b s p l q x i g (has c)\n    # False: b g p x f z q w (no c)\n    # True: y c s o f (has c)\n    # False: w s x p e s q (no c)\n    # False: c i y p u o (has c, but result False? Wait. c i y p u o -> False)\n    # Let's re-read the False case: c i y p u o -> False. It has 'c'.\n    # So it's not just \"has c\".\n    # Let's look at c i y p u o. c is at index 0. Vowels: i(1), u(4), o(5).\n    # Maybe c must be after a vowel?\n    # q q e u u n c -> True. c is at end. Vowels before it.\n    # c i y p u o -> False. c is at start. Vowels after it.\n    # Hypothesis: 'c' must appear AFTER at least one vowel.\n    # Let's test:\n    # d r i f a s b e -> no c -> False. (Matches)\n    # v p a a m -> no c -> False. (Matches)\n    # q q e u u n c -> c after e, u, u -> True. (Matches)\n    # c i y p u o -> c before i, u, o -> False. (Matches)\n    # y d u r d e -> no c -> False. (Matches)\n    # b d c h m -> c after d? No vowels before c. d, b are consonants.\n    # Wait, b d c h m -> True.\n    # Vowels in b d c h m: None.\n    # So my hypothesis \"c after vowel\" is wrong because b d c h m has no vowels and is",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    if 'c' not in s:\n        return False\n    # Find the index of the last 'c'\n    last_c_index = s.rfind('c')\n    \n    # If 'c' is the last character, no letter follows it, so return False\n    if last_c_index == len(s) - 1:\n        return False\n    \n    # The character immediately following the last 'c' must be a vowel\n    next_char = s[last_c_index + 1]\n    return next_char in 'aeiou'\n```",
+        "tokens": 131,
+        "finish": "stop",
+        "seed": 5303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.89335,
+          "near": 0.13636363636363635,
+          "pairs": 110
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.index('c') < s.rindex('c') and all(c not in s[s.index('c'):s.rindex('c')] or c == 'c' for c in s) and len(s) >= 4 and len(s) <= 10 and s.islower() and s.isalpha()\n\n# Correction based on pattern analysis:\n# The rule appears to be: The string must contain the letter 'c', and all characters between the first and last occurrence of 'c' must be 'c' (which implies only one 'c' or consecutive 'c's? No, looking at \"q q e u u n c\" -> True, wait, that has no 'c' in middle? \n# Let's re-examine the data.\n# \"q q e u u n c\" -> True. Contains 'c' at the end.\n# \"c q k h i w k\" -> True. Contains 'c' at start.\n# \"d r i f a s b e\" -> False. No 'c'.\n# \"v p a a m\" -> False. No 'c'.\n# \"y d u r d e\" -> False. No 'c'.\n# \"b d c h m\" -> True. Has 'c'.\n# \"b g p x f z q w\" -> False. No 'c'.\n# \"y c s o f\" -> True. Has 'c'.\n# \"w s x p e s q\" -> False. No 'c'.\n# \"c i y p u o\" -> False. Has 'c'. Why False?\n# \"c h r e l r z c r\" -> True. Has 'c'.\n# \"z y y o q b y g\" -> False. No 'c'.\n# \"d c k s d f c s\" -> False. Has 'c'.\n# \"t b w u c u e d v\" -> True. Has 'c'.\n# \"p f z t d q c\" -> True. Has 'c'.\n# \"o b q d g o f s b\" -> False. No 'c'.\n# \"f b a m x a\" -> False. No 'c'.\n# \"o n k y j x t t\" -> False. No 'c'.\n# \"e d c o m u y\" -> True. Has 'c'.\n# \"s c m g r g l\" -> True. Has 'c'.\n# \"r w n n\" -> False. No 'c'.\n# \"s c w c t b c\" -> True. Has 'c'.\n# \"c f l l l j f z w\" -> True. Has",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 5304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.896,
+          "near": 0.0,
+          "pairs": 110
+        }
+      }
+    ],
+    "prompt_sha256": "34e7c774fb3c87e9ebd35300a51cd4f62910a85dafb7a1ee9eecc65a929f7d1f",
+    "input_tokens": 40458,
+    "chunk": 8192,
+    "prefill_seconds": 10.94109599525109,
+    "seconds": 80.92882812209427,
+    "peak_bytes": 59522062848
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c' and no letter appears more than twice in the string.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 5310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c' and the total count of the letter 'c' in the string is odd.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 5311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c' at least once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 5312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 5314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "705c6f4fb0afed2b7b9cf3c38310a20a6fee171fda7816d49330f83420d62d4a",
+    "input_tokens": 40457,
+    "chunk": 8192,
+    "prefill_seconds": 10.923249364830554,
+    "seconds": 16.43108579609543,
+    "peak_bytes": 59370312192
+  }
+}

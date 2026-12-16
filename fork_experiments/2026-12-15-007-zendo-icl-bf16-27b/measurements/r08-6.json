@@ -1,0 +1,148 @@
+{
+  "rule": "r08",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r08-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    if len(letters) < 4 or len(letters) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in letters if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 78,
+        "finish": "stop",
+        "seed": 12200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    if len(letters) < 4 or len(letters) > 10:\n        return False\n    \n    # Check if the string contains a double letter (two identical consecutive letters)\n    has_double = any(letters[i] == letters[i+1] for i in range(len(letters)-1))\n    \n    # Check if the string contains the letter 'f'\n    has_f = 'f' in letters\n    \n    # Rule derived from examples:\n    # True cases: \n    #   a a c f (has double 'a', has 'f') -> True\n    #   d b b y e (has double 'b', no 'f') -> True\n    #   y q l w o f f m (has double 'f', has 'f') -> True\n    #   x g g b e (has double 'g', no 'f') -> True\n    # False cases:\n    #   q i l y g f n w (no double, has 'f') -> False\n    #   f p g z u (no double, has 'f') -> False\n    \n    # Hypothesis: The rule is satisfied if there is a double letter OR if there is no 'f'.\n    # Wait, let's re-evaluate.\n    # Case 1: a a c f -> Double=True, F=True -> True\n    # Case 2: d b b y e -> Double=True, F=False -> True\n    # Case 3: y q l w o f f m -> Double=True, F=True -> True\n    # Case 4: q i l y g f n w -> Double=False, F=True -> False\n    # Case 5: x g g b e -> Double=True, F=False -> True\n    # Case 6: f p g z u -> Double=False, F=True -> False\n    \n    # Pattern:\n    # If Double is True, result is True.\n    # If Double is False, result is True only if F is False?\n    # Let's check Case 4: Double=False, F=True -> False.\n    # Let's check Case 6: Double=False, F=True -> False.\n    # Is there a case where Double=False and F=False? We don't have one in the examples.\n    # But let's look at the logic:\n    # Result = Double OR (NOT F) ?\n    # Case 1: T or F -> T\n    # Case 2: T or T -> T\n    # Case 3: T or F -> T\n    # Case 4: F or F -> F\n    # Case 5: T or T -> T\n    # Case 6: F",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    \n    # Count vowels and check if the count is odd\n    vowel_count = sum(1 for c in letters if c in vowels)\n    \n    # Check if the string contains at least one repeated letter\n    has_duplicate = len(letters) != len(set(letters))\n    \n    # The rule appears to be: True if (vowel count is odd) AND (has duplicate letter)\n    # Let's verify with examples:\n    # a a c f: vowels=1 (a), dup=True -> True (1%2==1 and True)\n    # d b b y e: vowels=1 (e), dup=True (b) -> True\n    # y q l w o f f m: vowels=1 (o), dup=True (f) -> True\n    # q i l y g f n w: vowels=1 (i), dup=False -> False\n    # x g g b e: vowels=1 (e), dup=True (g) -> True\n    # f p g z u: vowels=1 (u), dup=False -> False\n    \n    return vowel_count % 2 == 1 and has_duplicate",
+        "tokens": 280,
+        "finish": "stop",
+        "seed": 12202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    n = len(letters)\n    if n < 4 or n > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in letters if c in vowels)\n    has_double = any(letters[i] == letters[i+1] for i in range(n-1))\n    return vowel_count >= 2 and not has_double",
+        "tokens": 105,
+        "finish": "stop",
+        "seed": 12203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the space-separated string into a list of characters\n    chars = s.split()\n    \n    # Check if the list contains any duplicate characters\n    # The pattern from the examples:\n    # a a c f -> True (has 'a' twice)\n    # d b b y e -> True (has 'b' twice)\n    # y q l w o f f m -> True (has 'f' twice)\n    # q i l y g f n w -> False (all unique)\n    # x g g b e -> True (has 'g' twice)\n    # f p g z u -> False (all unique)\n    #\n    # The rule appears to be: return True if there is at least one duplicate letter, False otherwise.\n    \n    return len(chars) != len(set(chars))",
+        "tokens": 190,
+        "finish": "stop",
+        "seed": 12204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "defe2170a22ef12ed5e651a2bbb935b03f18ca75541bdd5028ddf2a0e09bb7ce",
+    "input_tokens": 155,
+    "chunk": 8192,
+    "prefill_seconds": 0.8240348540712148,
+    "seconds": 54.343520507914945,
+    "peak_bytes": 54045899264
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12210,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12212,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12213,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string contains at least one pair of identical consecutive letters.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 12214,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "971df5d26aea693dede0c310c2a9a237b602e1a205e903aa7208f2021f85d38f",
+    "input_tokens": 154,
+    "chunk": 8192,
+    "prefill_seconds": 0.06122286105528474,
+    "seconds": 4.556344663025811,
+    "peak_bytes": 54006106112
+  }
+}

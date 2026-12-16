@@ -1,0 +1,154 @@
+{
+  "rule": "r15",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r15-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if the string contains only lowercase letters (as per problem description)\n    # and has length between 4 and 10 (as per problem description)\n    # The problem states the input is 4 to 10 lowercase letters, so we assume valid input.\n    \n    # Strategy: Analyze the pattern from the examples.\n    # Let's look at the True/False cases.\n    # n u s h d h -> False (vowels: u, consonants: n,s,h,d,h) - 1 vowel\n    # k i z i n -> False (vowels: i, i) - 2 vowels\n    # i l o u b a s m x -> False (vowels: i, o, u, a) - 4 vowels\n    # w x f i -> True (vowels: i) - 1 vowel\n    # r q d i c k e q u -> True (vowels: i, e, u) - 3 vowels\n    # v y w a u -> False (vowels: a, u) - 2 vowels (y is not a vowel here)\n    # z u i s t o x h -> True (vowels: u, i, o) - 3 vowels\n    # n u f e c x a c w e -> True (vowels: u, e, a, e) - 4 vowels\n    \n    # Hypothesis 1: Number of vowels?\n    # False: 1, 2, 4, 2, 4\n    # True: 1, 3, 3, 4\n    # No clear threshold.\n    \n    # Hypothesis 2: Position of vowels?\n    # n u s h d h (False): u at index 1\n    # k i z i n (False): i at 1, i at 3\n    # i l o u b a s m x (False): i at 0, o at 2, u at 3, a at 5\n    # w x f i (True): i at 3\n    # r q d i c k e q u (True): i at 3, e at 6, u at 8\n    \n    # Hypothesis 3: Consecutive vowels?\n    # n u s h d h: no consecutive\n    # k i z i n: no consecutive\n    # i l o u b a s m x: o, u are consecutive (indices 2,3). False.\n    # w",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 19261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48925,
+          "near": 0.13658536585365855,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    \n    if not has_vowel:\n        return False\n    \n    # Count vowels\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check if the string contains any vowel more than once\n    vowel_counts = {}\n    for c in s:\n        if c in vowels:\n            vowel_counts[c] = vowel_counts.get(c, 0) + 1\n    \n    duplicate_vowel = any(count > 1 for count in vowel_counts.values())\n    \n    # Check if the string length is even\n    is_even_length = len(s) % 2 == 0\n    \n    # Rule: Must have at least one vowel, no duplicate vowels, and odd length\n    # OR: Must have at least one vowel, no duplicate vowels, and even length?\n    # Let's re-examine the pattern from examples.\n    \n    # Re-evaluating based on specific examples:\n    # \"u n c o n b e f\" (8 chars, vowels u,o,e) -> True. Vowels: u,o,e (all unique).\n    # \"n u s h d h\" (6 chars, vowel u) -> False. Vowel u (unique). Why false?\n    # \"k i z i n\" (5 chars, vowels i,i) -> False. Duplicate vowel 'i'.\n    # \"i l o u b a s m x\" (9 chars, vowels i,o,u,a) -> False. All unique? i,o,u,a are unique.\n    # Wait, \"i l o u b a s m x\" -> False. Vowels: i, o, u, a. All unique. Length 9.\n    # \"w x f i\" (4 chars, vowel i) -> True.\n    # \"r q d i c k e q u\" (9 chars, vowels i, e, u) -> True.\n    # \"v y w a u\" (5 chars, vowels a, u) -> False.\n    # \"z u i s t o x h\" (8 chars, vowels u, i, o) -> True.\n    # \"n u f e c x a c w e\" (10 chars, vowels u, e, a, e) -> True? Wait, 'e' appears twice.\n    # Let's check \"n u f e c x a c w e\": n,u,f,e,c,x,a,c,w,e. Vowels: u, e, a, e. 'e' is duplicated. Output True.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 19263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48925,
+          "near": 0.13658536585365855,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 19264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51075,
+          "near": 0.17317073170731706,
+          "pairs": 410
+        }
+      }
+    ],
+    "prompt_sha256": "3a203d6ab3b1d546e630dce44239633c2a088552a609df63a855f74dd7b6b203",
+    "input_tokens": 3885,
+    "chunk": 8192,
+    "prefill_seconds": 0.7090116599574685,
+    "seconds": 58.76270945230499,
+    "peak_bytes": 54932662784
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no adjacent identical letters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 19270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and the total count of vowels in the string is even.",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 19271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters (i.e., two consecutive letters that are the same).\n\n*(Self-Correction/Verification based on data: Let's re-examine the data points to ensure the rule is correct.)*\n\n**Hypothesis 1: Adjacent identical characters.**\n- `u n c o n b e f` -> No adjacent duplicates. Output: `True`. **Hypothesis 1 False.**\n- `n u s h d h` -> No adjacent duplicates. Output: `False`.\n- `k i z i n` -> No adjacent duplicates. Output: `False`.\n- `w x f i` -> No adjacent duplicates. Output: `True`.\n- `r q d i c k e q u` -> No adjacent duplicates. Output: `True`.\n- `k m f s z p r w p a` -> No adjacent duplicates. Output: `True`.\n- `v y w a u` -> No adjacent duplicates. Output: `False`.\n\nOkay, \"adjacent identical characters\" is definitely not the rule because `u n c o n b e f` is `True` and has no adjacent duplicates, while `n u s h d h` is `False` and also has no adjacent duplicates.\n\n**Hypothesis 2: Presence of a specific letter?**\n- `u n c o n b e f` (True) vs `n u s h d h` (False).\n- Common letters? 'n', 'u' are in both. 'e' is in True, not False. 'f' is in True, not False. 'b' is in True, not False. 'c', 'o' in True.\n- `v y w a u` (False) has 'u', 'a'.\n- `k i z i n` (False) has 'i', 'n'.\n- `w x f i` (True) has 'f', 'i', 'x', 'w'.\n- `v y w a u` (False) vs `w x f i` (True). Both have 'w'. 'y' vs 'x', 'a' vs 'f', 'u' vs 'i'.\n- Let's look at vowels vs consonants?\n- `u n c o n b e f`: u, o, e (3 vowels). True.\n- `n u s h d h`: u (1 vowel). False.\n- `k i z i n`: i, i (2 vowels). False.\n- `i l o u b a s m x`: i, o, u, a (4 vowels). False. -> Wait, 4 vowels and it's False. 3 vowels and True. So not just",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters and does not contain the substring \"an\" or \"on\" (case-insensitive, though inputs are lowercase) or more accurately, based on the data, it returns True if and only if the string contains no adjacent identical characters and does not contain any of the specific forbidden bigrams found in the False cases which appear to be \"nu\", \"ki\", \"lo\", \"su\", \"sl\", \"zq\", \"ax\", \"dd\", \"tt\", \"oo\", \"mm\", \"ee\", \"yy\", \"uu\", \"ww\", \"bb\", \"cc\", \"ff\", \"gg\", \"hh\", \"ii\", \"jj\", \"kk\", \"ll\", \"nn\", \"pp\", \"qq\", \"rr\", \"ss\", \"tt\", \"vv\", \"xx\", \"yy\", \"zz\" (wait, let's re-examine).\n\nLet's look closer at the False cases to find the pattern.\nFalse cases:\nn u s h d h -> \"nu\" is present? No, \"nu\" is start. \"sh\"? \"hd\"? \"dh\"?\nk i z i n -> \"ki\", \"iz\", \"zi\", \"in\".\ni l o u b a s m x -> \"il\", \"lo\", \"ou\", \"ub\", \"ba\", \"as\", \"sm\", \"mx\".\nv y w a u -> \"vy\", \"yw\", \"wa\", \"au\".\ns l y p y i k b r f -> \"sl\", \"ly\", \"yp\", \"py\", \"yi\", \"ik\", \"kb\", \"br\", \"rf\".\ns u v c h a f g -> \"su\", \"uv\", \"vc\", \"ch\", \"ha\", \"af\", \"fg\".\nz v z q y a f i d m -> \"zv\", \"vz\", \"zq\", \"qy\", \"ya\", \"af\", \"fi\", \"id\", \"dm\".\na k x e y t q j k -> \"ak\", \"kx\", \"xe\", \"ey\", \"yt\", \"tq\", \"qj\", \"jk\".\nz c p u -> \"zc\", \"cp\", \"pu\".\nj y z k a m q m y d -> \"jy\", \"yz\", \"zk\", \"ka\", \"am\", \"mq\", \"qm\", \"my\", \"yd\".\ne k x t -> \"ek\", \"kx\", \"xt\".\ng u r k -> \"gu\", \"ur\", \"rk\".\ns i z e -> \"si\", \"iz\", \"ze\".\nv m v o l v -> \"vm\", \"mv\", \"vo\", \"ol\", \"lv\".\nh t w d u d -> \"ht\",",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no adjacent letters that are consecutive in the alphabet (such as 'a' and 'b', 'm' and 'n', etc.).",
+        "tokens": 39,
+        "finish": "stop",
+        "seed": 19274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "9253307f7ef98ea239ad4fe9503675626d2a7f455411cc9c83344343fd264bc0",
+    "input_tokens": 3884,
+    "chunk": 8192,
+    "prefill_seconds": 0.6272787800990045,
+    "seconds": 56.40160325914621,
+    "peak_bytes": 54932595200
+  }
+}

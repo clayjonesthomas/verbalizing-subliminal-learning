@@ -1,0 +1,152 @@
+{
+  "rule": "r04",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r04-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    from collections import Counter\n    counts = Counter(s)\n    \n    # Find the maximum frequency and how many characters have that frequency\n    max_freq = max(counts.values())\n    count_of_max = sum(1 for c in counts.values() if c == max_freq)\n    \n    # The rule appears to be:\n    # 1. If the string length is less than 4, return False (though problem says 4-10)\n    # 2. If there is a character that appears exactly 3 times, and no character appears more than 3 times, \n    #    AND the total length is such that it fits a pattern?\n    # Let's re-examine the data.\n    \n    # Hypothesis 1: Returns True if there is exactly one character appearing 3 times, and all others appear once?\n    # \"w t t t m h x v e i\" -> t:3, others 1. Length 10. True.\n    # \"s g s b t v l v g s\" -> s:3, v:2, g:2, others 1. False? No, output is True.\n    # Wait, \"s g s b t v l v g s\": s=3, v=2, g=2, b=1, t=1, l=1. Output True.\n    # \"j g p t l y f a f\" -> f:2, others 1. Output True.\n    # \"u a f a h c t n\" -> a:2, others 1. Output True.\n    # \"c n b i\" -> all 1. Output False.\n    # \"q a b i\" -> all 1. Output False.\n    # \"d g m q\" -> all 1. Output False.\n    # \"j r c j a\" -> j:2, others 1. Output False.\n    # \"k q p j\" -> all 1. Output False.\n    # \"d y z j\" -> all 1. Output False.\n    # \"b b t n\" -> b:2, others 1. Output False.\n    # \"w r l w i e b z\" -> w:2, others 1. Output True.\n    # \"s p g q c z i m\" -> all 1. Output True? Wait, \"s p g q c z i m\" -> 8 chars, all unique. Output True.\n    # My previous observation \"all 1 -> False\" is contradicted by \"s p g q c z i m\" -> True.\n    \n    # Let's look",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    if len(s) < 4 or len(s) > 10:\n        return False\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count >= 3",
+        "tokens": 66,
+        "finish": "stop",
+        "seed": 8241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5276,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    vowel_count = 0\n    prev_char = None\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n        if prev_char is not None and prev_char == char:\n            return False\n        prev_char = char\n    \n    return vowel_count >= 3",
+        "tokens": 107,
+        "finish": "stop",
+        "seed": 8242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4983,
+          "near": null,
+          "pairs": 0
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one letter that appears exactly twice,\n    # and no letter appears more than twice.\n    # Additionally, the string length must be at least 4 (implied by problem statement)\n    # and the examples show strings with length 4 to 10.\n    \n    from collections import Counter\n    \n    counts = Counter(s)\n    \n    # Check if any character appears more than twice\n    if any(count > 2 for count in counts.values()):\n        return False\n    \n    # Check if there is at least one character that appears exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    return has_double",
+        "tokens": 160,
+        "finish": "stop",
+        "seed": 8243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain at least one vowel that is repeated \n    # (i.e., appears at least twice), AND the string length must be at least 5.\n    # However, looking closer at the data:\n    # \"c n b i\" (len 4, 1 vowel 'i') -> False\n    # \"q a b i\" (len 4, 2 vowels 'a', 'i' distinct) -> False\n    # \"d g m q\" (len 4, 0 vowels) -> False\n    # \"j r c j a\" (len 5, 1 vowel 'a') -> False\n    # \"w t t t m h x v e i\" (len 10, vowels 'e', 'i' distinct) -> True. Wait, distinct vowels?\n    # Let's re-evaluate based on the \"True\" examples.\n    # \"u a f a h c t n\" -> 'a' repeats. True.\n    # \"j l v i l p y k\" -> No vowel repeats? 'i' once. 'y' is sometimes a vowel. \n    # Let's check \"j l v i l p y k\" again. Vowels: i, y (if y is vowel). \n    # Maybe the rule is about consonants? \n    # Let's look at \"j l v i l p y k\". 'l' repeats. \n    # \"w r l w i e b z\" -> 'w' repeats. True.\n    # \"s p g q c z i m\" -> No repeats? s,p,g,q,c,z,i,m. All unique. But output is True. \n    # Wait, \"s p g q c z i m\" -> True. No repeating letters. \n    # \"i i q p z d t f\" -> 'i' repeats. True.\n    # \"d c d p s\" -> 'd' repeats. False? Wait, \"d c d p s\" is False. \n    # So repeating letters isn't the sole condition.\n    \n    # Let's look at the \"False\" cases with repeats:\n    # \"d c d p s\" -> 'd' repeats. False.\n    # \"h y r y\" -> 'y' repeats. False.\n    # \"b b t n\" -> 'b' repeats. False.\n    # \"a j q q t\" -> 'q' repeats. False.\n    # \"s i a i q a\" -> 'i' repeats, 'a' repeats. False.\n    # \"o y e v z v\" -> 'v' repeats. False.\n    # \"c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "e7a9288424d114499b221c9b78db77aa4ac7ececf44a679c95818a21fa3759b0",
+    "input_tokens": 1014,
+    "chunk": 8192,
+    "prefill_seconds": 0.16236955719068646,
+    "seconds": 65.36925383191556,
+    "peak_bytes": 54170591232
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears at an even index (0, 2, 4, ...).",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 8250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and the number of consonants in the string is strictly greater than the number of vowels.",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 8251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical letters that are separated by exactly one other letter.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 8252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical letters separated by exactly one other letter (i.e., it matches the pattern `aba` for any character `a` and any character `b`).",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 8253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'f', 'h', 'j', 'l', 'm', 'n', 'p', 'q', 's', 't', 'u', 'v', 'w', 'y', 'z'} that appears more than once in the string.\n\n*Wait, let me re-evaluate the pattern carefully by looking at the positive and negative cases.*\n\n**Analysis of True cases:**\n1. `u a f a h c t n` -> 'a' appears twice. (True)\n2. `j l v i l p y k` -> 'l' appears twice. (True)\n3. `j g p t l y f a f` -> 'f' appears twice. (True)\n4. `w r l w i e b z` -> 'w' appears twice. (True)\n5. `s p g q c z i m` -> No obvious duplicate? Let's check: s, p, g, q, c, z, i, m. All unique. **Wait, my hypothesis is wrong.**\n   Let's re-examine `s p g q c z i m` -> True.\n   Let's re-examine `i i q p z d t f` -> 'i' appears twice. (True)\n   Let's re-examine `f x z v n d p` -> All unique? f, x, z, v, n, d, p. **This is True**.\n   Okay, the \"duplicate letter\" rule is definitely incorrect.\n\n**Let's try counting vowels vs consonants?**\n- `s p g q c z i m` (True): i (1 vowel).\n- `f x z v n d p` (True): 0 vowels.\n- `u a f a h c t n` (True): u, a, a (3 vowels).\n- `c n b i` (False): i (1 vowel).\n- `q a b i` (False): a, i (2 vowels).\nNo obvious pattern here.\n\n**Let's try checking for specific letters?**\nMaybe it's about the *position* of letters? Or the *alphabetical order*?\nLet's look at `f x z v n d p` (True) vs `d c d p s` (False).\n`d c d p s`: d appears twice. `f x z v n d p`: all unique.\nSo duplicates don't matter.\n\n**Let's look at the set of letters present.**\nMaybe it's about whether the string contains a specific subset of letters?\nLet's look at the False cases that are short:\n`c n b i` (False)\n`q a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 8254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "26a6b47cdb07d3ca2e76d8fa04a76a31ef28cf0e25a072de3465d8e5b97e8405",
+    "input_tokens": 1013,
+    "chunk": 8192,
+    "prefill_seconds": 0.16129248915240169,
+    "seconds": 32.650225549936295,
+    "peak_bytes": 54177674240
+  }
+}

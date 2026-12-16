@@ -1,0 +1,156 @@
+{
+  "rule": "r05",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r05-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    \n    # The rule appears to be: the string must contain at least 3 vowels\n    # Let's verify with a few examples:\n    # \"f b n t k a c r\" -> 'a' is the only vowel? Wait, let's re-examine.\n    # f(0) b(0) n(0) t(0) k(0) a(1) c(0) r(0) -> count=1. Output True.\n    # My previous hypothesis is wrong.\n    \n    # Let's look at the structure again.\n    # \"u b k y h v g j l\" -> u(1), y(0? usually y is not vowel in simple rules unless specified, but let's assume standard aeiou).\n    # u(1). Output False.\n    \n    # \"r l l z t v\" -> 0 vowels. Output True.\n    # Wait, \"r l l z t v\" has 0 vowels and is True.\n    # \"u b k y h v g j l\" has 1 vowel (u) and is False.\n    # \"f b n t k a c r\" has 1 vowel (a) and is True.\n    # This is contradictory if it's just vowel count.\n    \n    # Let's look at the letters themselves.\n    # Maybe it's about specific letters?\n    # \"r l l z t v\" -> True. Letters: r, l, l, z, t, v.\n    # \"u b k y h v g j l\" -> False. Letters: u, b, k, y, h, v, g, j, l.\n    \n    # Let's try to find a pattern in the True vs False strings.\n    # True: \"r l l z t v\", \"f b n t k a c r\", \"b j a h z j f p\", \"j f b o q o j k\", \"c o k k\"\n    # False: \"u b k y h v g j l\", \"w m y u n j g\", \"s n h c f g k\", \"z e v z k v a a s h\"\n    \n    # Let's check for the letter 'y'.\n    # \"u b k y h v g j l\" -> has 'y', False.\n    # \"w m y u n j g\" -> has 'y', False.\n    # \"y m d k b l f m c\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 9301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    counts = {v: 0 for v in vowels}\n    \n    for char in s:\n        if char in vowels:\n            counts[char] += 1\n            \n    # The rule appears to be: The string must contain at least one vowel that appears exactly twice.\n    return any(count == 2 for count in counts.values())",
+        "tokens": 92,
+        "finish": "stop",
+        "seed": 9302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51115,
+          "near": 0.029574861367837338,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 9303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 9304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      }
+    ],
+    "prompt_sha256": "13029e6961a6723ad27c39dc1855d52cfe4688234f27e9a470a616c72a3b773b",
+    "input_tokens": 39796,
+    "chunk": 8192,
+    "prefill_seconds": 10.640230930875987,
+    "seconds": 52.006970268907025,
+    "peak_bytes": 59321750528
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 9310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one letter that is adjacent to another letter with the same alphabetical index parity (both even or both odd) when mapped to 1-26 (a=1, b=2, etc.), or equivalently, if there exists a pair of adjacent characters where the difference between their 1-based alphabetical positions is even.\n\nWait, let me re-evaluate the data to find a simpler pattern.\n\nLet's look at the mapping: a=1, b=2, c=3, ... z=26.\nEven positions: b, d, f, h, j, l, n, p, r, t, v, x, z (indices 2, 4, ..., 26).\nOdd positions: a, c, e, g, i, k, m, o, q, s, u, w, y (indices 1, 3, ..., 25).\n\nLet's test \"adjacent same parity\":\n`u b k y h v g j l` -> u(21,odd), b(2,even), k(11,odd), y(25,odd), h(8,even), v(22,even), g(7,odd), j(10,even), l(12,even).\nPairs: (u,b) diff parity, (b,k) diff, (k,y) same (odd,odd), (y,h) diff, (h,v) same (even,even), (v,g) diff, (g,j) diff, (j,l) same (even,even).\nContains same parity pairs. Output: False.\nSo \"contains adjacent same parity\" is NOT the rule.\n\nLet's test \"contains adjacent DIFFERENT parity\":\n`u b k y h v g j l` -> (u,b) diff, (b,k) diff, (k,y) same, (y,h) diff, (h,v) same, (v,g) diff, (g,j) diff, (j,l) same.\nContains different parity pairs. Output: False.\n\nLet's try a different approach. Look at the vowels/consonants?\n`u b k y h v g j l` -> u(v), b(c), k(c), y(c), h(c), v(c), g(c), j(c), l(c).\n`f b n t k a c r` -> f(c), b(c), n(c), t(c), k(c), a(v), c(c), r(c). Output True.\n`r l l z t v` -> r(c), l(c), l(c), z(c), t(c), v(c). Output True.\n`w m y u n j g` -> w(c), m(c),",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of a letter that is immediately followed by a different letter which is immediately followed by the first letter again (forming an \"aba\" pattern where the middle letter is different from the outer two).\n\nWait, let me re-examine the data carefully. The \"aba\" pattern is a common guess, but let's test it against a few specific cases.\n\n**Test Case 1:** `u b k y h v g j l` -> False. No \"aba\". Correct.\n**Test Case 2:** `f b n t k a c r` -> True. No \"aba\" here either (f,b,n,t,k,a,c,r are all unique adjacent pairs).\nAh, my initial hypothesis is wrong. Let's look closer at `f b n t k a c r`.\nLetters: f, b, n, t, k, a, c, r.\nIs there a pattern?\nMaybe it's about the position of letters in the alphabet?\nf(6), b(2), n(14), t(20), k(11), a(1), c(3), r(18).\nDifferences: -4, +12, +6, -9, -10, +2, +15. No obvious pattern.\n\nLet's look at `r l l z t v` -> True.\nPattern: `l l`. Two identical adjacent letters?\nLet's check `u b k y h v g j l` -> False. No adjacent duplicates.\nLet's check `w m y u n j g` -> False. No adjacent duplicates.\nLet's check `c o k k` -> True. Has `k k`.\nLet's check `y m d k b l f m c` -> False. No adjacent duplicates.\nLet's check `l y k m e w t` -> True. No adjacent duplicates! (l, y, k, m, e, w, t).\nSo adjacent duplicates are not the rule.\n\nLet's re-evaluate `l y k m e w t` -> True.\nLetters: l, y, k, m, e, w, t.\nAlphabet positions: 12, 25, 11, 13, 5, 23, 20.\nMaybe it's about vowels?\n`l y k m e w t` has 'e'.\n`u b k y h v g j l` has 'u'.\n`f b n t k a c r` has 'a'.\n`w m y u n j g` has 'u'.\n`c o k k` has 'o'.\n`y m d k b l f m c` has no vowels? y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z} that appears an even number of times? No, let's re-evaluate.\n\nLet's look at the counts of each letter in the examples.\n`u b k y h v g j l` -> False. All unique.\n`f b n t k a c r` -> True. All unique.\nWait, `f b n t k a c r` has 8 unique letters. `u b k y h v g j l` has 9 unique letters.\nMaybe it's about the length?\n`u b k y h v g j l` (9) -> False\n`f b n t k a c r` (8) -> True\n`r l l z t v` (6) -> True (l appears twice)\n`w m y u n j g` (7) -> False\n`b j a h z j f p` (8) -> True (j appears twice)\n`s n h c f g k` (7) -> False\n`z e v z k v a a s h` (10) -> False (z:2, v:2, a:2)\n`j f b o q o j k` (8) -> True (j:2, o:2)\n`c o k k` (4) -> True (k:2)\n`y m d k b l f m c` (9) -> False (m:2)\n`l y k m e w t` (7) -> True\n`p l d i m d` (6) -> False (d:2)\n`e v j l n y s s g d` (10) -> False (s:2)\n`g e f k u g q g` (8) -> False (g:3)\n`y z o t g` (5) -> False\n`s r u j` (4) -> False\n`i q w w` (4) -> True (w:2)\n`r l h t n j k d` (8) -> False\n`l r j d a j` (6) -> False (j:2)\n`y v z s m o u v a j` (10) -> False (v:2)\n`s j u k g` (5) -> False\n`d u v l p x g` (7) -> True\n`a h p l` (4) -> True\n`j b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z} that appears more than once? No, wait, let's re-examine.\n\nLet's look at the examples again.\n`u b k y h v g j l` -> False (all unique)\n`f b n t k a c r` -> True (all unique? f,b,n,t,k,a,c,r are unique. Wait. f,b,n,t,k,a,c,r. Yes, all unique. So \"has duplicate\" is false.)\n`r l l z t v` -> True (l appears twice).\n`w m y u n j g` -> False (all unique).\n`b j a h z j f p` -> True (j appears twice).\n`s n h c f g k` -> False (all unique).\n`z e v z k v a a s h` -> False. Wait. z:2, v:2, a:2, s:1, e:1, k:1, h:1. It has duplicates. Output is False.\nSo the rule is NOT \"has duplicates\".\n\nLet's look at `z e v z k v a a s h` -> False.\n`f b n t k a c r` -> True.\nWhat distinguishes them?\nMaybe it's about the *first* duplicate?\nOr maybe it's about specific letters?\nLet's check the letters in `f b n t k a c r` (True): a, b, c, f, k, n, r, t.\nLetters in `z e v z k v a a s h` (False): a, e, h, k, s, v, z.\n\nLet's try to find a pattern with specific letters.\nMaybe it's about vowels?\n`f b n t k a c r`: a (vowel). True.\n`z e v z k v a a s h`: e, a (vowels). False.\n`r l l z t v`: no vowels? r,l,l,z,t,v. No vowels. True.\nSo it's not \"has vowel\".\n\nLet's look at the alphabet order.\n`f b n t k a c r`: sorted: a, b, c, f, k, n, r, t.\n`z e v z k v a a s h`: sorted: a, a, e, h, k, s, v, v, z, z.\n`r l l z t v`: sorted:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "7c3d72a821fd826f61da7cf9b5e069e34f6faab4421e4fcfc383aeb1bea9e4c9",
+    "input_tokens": 39795,
+    "chunk": 8192,
+    "prefill_seconds": 10.642504279967397,
+    "seconds": 126.77036401000805,
+    "peak_bytes": 59320957952
+  }
+}

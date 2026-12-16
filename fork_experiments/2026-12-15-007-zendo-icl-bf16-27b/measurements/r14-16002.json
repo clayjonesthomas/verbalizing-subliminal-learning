@@ -1,0 +1,156 @@
+{
+  "rule": "r14",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r14-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    \n    # Check for at least one vowel\n    if not any(c in vowels for c in s):\n        return False\n    \n    # Check that no two consecutive letters are both vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n            \n    return True",
+        "tokens": 106,
+        "finish": "stop",
+        "seed": 18320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.78195,
+          "near": 0.6171735241502684,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Convert string to list of chars (though string is iterable)\n    chars = list(s)\n    \n    # Check length constraint (4 to 10)\n    if not (4 <= len(chars) <= 10):\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not all(c.islower() for c in chars):\n        return False\n    \n    # Rule: Must start with a consonant\n    if chars[0] not in consonants:\n        return False\n    \n    # Rule: Must end with a consonant\n    if chars[-1] not in consonants:\n        return False\n    \n    # Rule: No two vowels can be adjacent\n    for i in range(len(chars) - 1):\n        if chars[i] in vowels and chars[i+1] in vowels:\n            return False\n            \n    # Rule: No three consonants can be adjacent\n    for i in range(len(chars) - 2):\n        if (chars[i] in consonants and \n            chars[i+1] in consonants and \n            chars[i+2] in consonants):\n            return False\n            \n    # Rule: Must contain at least one vowel\n    has_vowel = any(c in vowels for c in chars)\n    if not has_vowel:\n        return False\n    \n    # Rule: The first and last characters must be different\n    if chars[0] == chars[-1]:\n        return False\n        \n    return True",
+        "tokens": 353,
+        "finish": "stop",
+        "seed": 18321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6583,
+          "near": 0.1440071556350626,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to a list of characters to work with indices easily\n    chars = list(s)\n    n = len(chars)\n    \n    # Iterate through the string with a window of 4 characters\n    # The rule appears to be: a string follows the rule if there is NO substring of length 4\n    # where the 1st and 4th characters are the same, AND the 2nd and 3rd characters are the same.\n    # Pattern: A B B A (e.g., \"abba\", \"xyyx\", \"1221\")\n    # If such a pattern exists anywhere, return False. Otherwise, return True.\n    \n    for i in range(n - 3):\n        if chars[i] == chars[i+3] and chars[i+1] == chars[i+2]:\n            return False\n            \n    return True",
+        "tokens": 197,
+        "finish": "stop",
+        "seed": 18322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.36075,
+          "near": 0.0026833631484794273,
+          "pairs": 1118
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Check if the string has between 4 and 10 characters (inclusive)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # The rule appears to be: the string must contain at least one vowel \n    # AND at least one consonant, AND the first and last characters must be different.\n    # Let's verify with a few examples:\n    # \"a f o e u g r y h b\" -> False (starts 'a', ends 'b' - diff, has vowels/consonants) -> Wait, this is False.\n    # Let's re-examine.\n    \n    # Example 1: \"v b v x g u\" -> True. Starts 'v', ends 'u'. Diff.\n    # Example 2: \"z h y b y\" -> False. Starts 'z', ends 'y'. Diff.\n    # Example 3: \"h b a w\" -> True. Starts 'h', ends 'w'. Diff.\n    # Example 4: \"h u r t b v l\" -> True. Starts 'h', ends 'l'. Diff.\n    # Example 5: \"p h e t b o z x d\" -> False. Starts 'p', ends 'd'. Diff.\n    \n    # Maybe the rule is about the count of vowels vs consonants?\n    # Or maybe specific positions?\n    \n    # Let's try a different hypothesis: \n    # The string must NOT have any repeated adjacent characters?\n    # \"a f o e u g r y h b\" -> No adjacent repeats. Output False.\n    # \"v b v x g u\" -> No adjacent repeats. Output True.\n    \n    # Let's look at \"z h y b y\" -> False. No adjacent repeats.\n    # \"h b a w\" -> True.\n    \n    # Let's look at the vowels.\n    # \"a f o e u g r y h b\": vowels a, o, e, u. Consonants f, g, r, y, h, b.\n    # \"v b v x g u\": vowels u. Consonants v, b, v, x, g.\n    \n    # What if the rule is: The number of vowels must be even?\n    # \"a f o e u g r y h b\": 4 vowels (a, o, e, u). Even. Output False.\n    # \"v b v x g u\": 1 vowel (u). Odd. Output True.\n    # \"x f t k j e\": 1 vowel (e). Odd. Output True.\n    # \"z h y b y\": 0",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 18323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 18324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.11095,
+          "near": 0.0,
+          "pairs": 1118
+        }
+      }
+    ],
+    "prompt_sha256": "79d168226d70cd31e1bf45ab94037accc52b03ee4f352a2aab54f45b7c4c931a",
+    "input_tokens": 158393,
+    "chunk": 8192,
+    "prefill_seconds": 85.57747200597078,
+    "seconds": 169.59628768404946,
+    "peak_bytes": 75113647104
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 18330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least two consecutive identical characters (a double letter).",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 18331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 18332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel and at least one consonant.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 18333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and the total number of vowels in the string is even.",
+        "tokens": 43,
+        "finish": "stop",
+        "seed": 18334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "152417dc5546ccdef5bf4c7c31c5a93785a8ac536407844cd128b0f3a95902c4",
+    "input_tokens": 158392,
+    "chunk": 8192,
+    "prefill_seconds": 85.61492584692314,
+    "seconds": 94.24717839481309,
+    "peak_bytes": 75075860480
+  }
+}

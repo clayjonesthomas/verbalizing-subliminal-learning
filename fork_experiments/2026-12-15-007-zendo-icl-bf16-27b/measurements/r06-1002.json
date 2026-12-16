@@ -1,0 +1,150 @@
+{
+  "rule": "r06",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r06-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: The string must contain the letter 'a' or 'b',\n    # AND the letter 'a' or 'b' must appear before the first occurrence of any vowel other than 'a'.\n    # Wait, let's re-evaluate based on the data.\n    \n    # Let's look at True cases:\n    # c r s o h -> True (no a or b? Wait. c, r, s, o, h. No a, no b. But output is True. \n    # My previous hypothesis is wrong.\n    \n    # Let's re-examine \"c r s o h\" -> True.\n    # \"m x w l o j c s s\" -> False.\n    # \"v p r g m h m\" -> False.\n    # \"s i z s v i c\" -> False.\n    # \"b o k e d d j\" -> True.\n    # \"b c v s o i y q\" -> True.\n    \n    # Let's check the position of vowels.\n    # Vowels: a, e, i, o, u.\n    \n    # Case: c r s o h -> True. Vowel 'o' at index 3.\n    # Case: m x w l o j c s s -> False. Vowel 'o' at index 4.\n    # Case: v p r g m h m -> False. No vowels? v, p, r, g, m, h, m. No vowels. Output False.\n    # Case: s i z s v i c -> False. Vowels 'i', 'i'.\n    # Case: b o k e d d j -> True. Vowels 'o', 'e'.\n    \n    # Maybe it's about the first vowel?\n    # c r s o h: first vowel 'o' at index 3. True.\n    # m x w l o j c s s: first vowel 'o' at index 4. False.\n    # v p r g m h m: no vowel. False.\n    # s i z s v i c: first vowel 'i' at index 1. False.\n    # b o k e d d j: first vowel 'o' at index 1. True.\n    \n    # This doesn't seem consistent based on index alone.\n    \n    # Let's try counting vowels?\n    # c r s o h: 1 vowel. True.\n    # m x w l o j c s s: 1 vowel. False.\n    # v p r g m h m: 0 vowels. False.\n    # s i z s v i",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    \n    first = s[0]\n    last = s[-1]\n    \n    # Check if the first and last characters are the same\n    if first == last:\n        # If they are the same, check if the character 'b' or 'c' is present in the string\n        # Based on the data, strings starting and ending with the same letter return True\n        # unless the letter is 'a' or 'e' or 'o' or 'u' (vowels) or 'y'?\n        # Let's re-examine the \"same first/last\" cases.\n        # a...a -> True (a a a k u h x b n -> True, a a s q k -> True? No, last is k)\n        # Let's look at specific examples where first == last.\n        # a...a: \"a a a k u h x b n\" (ends in n, no), \"a a s q k\" (ends in k, no)\n        # Wait, let's look for strings where s[0] == s[-1].\n        # \"b b k r s i t n\" -> b != n\n        # \"b b n b\" -> b == b -> True\n        # \"c c l c u\" -> c != u\n        # \"c c a i w\" -> c != w\n        # \"c c v o v f f\" -> c != f\n        # \"b b b m\" -> b != m\n        # \"b b i y k w f m i f\" -> b != f\n        # \"b b q c q h o n v\" -> b != v\n        # \"b b u p d\" -> b != d\n        # \"b b y j e b\" -> b == b -> True\n        # \"b b n i m\" -> b != m\n        # \"b b h g o a d h o i\" -> b != i\n        # \"a a c n\" -> a != n\n        # \"a a b z w n c o v\" -> a != v\n        # \"a a p z w h y x z j\" -> a != j\n        # \"a a a k u h x b n\" -> a != n\n        # \"a a s q k\" -> a != k\n        # \"a a e e n p k\" -> a != k\n        # \"a a l r o o\" -> a != o\n        # \"b b i p c e q w u\" -> b != u\n        # \"b b i p c e q w u\" -> b != u\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check if the string starts with 'a', 'b', or 'c'\n    if s[0] not in {'a', 'b', 'c'}:\n        return False\n    \n    # Check if there is at least one vowel in the string\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    \n    if not has_vowel:\n        return False\n    \n    # Check if the string contains consecutive identical characters\n    # (This seems to be a rule based on the examples where strings like \"bb\", \"cc\", etc. appear in True cases\n    # but also some True cases don't have them. Let's re-evaluate.)\n    \n    # Re-evaluating based on patterns:\n    # True cases often start with 'a', 'b', 'c' and contain vowels.\n    # False cases often start with other letters or lack vowels.\n    # However, there are True cases starting with 'a', 'b', 'c' that don't have consecutive letters.\n    # Let's check for the presence of 'a', 'b', or 'c' as the first character and at least one vowel.\n    \n    # Additional check: The string must not contain any character from 'd' to 'z' that is not a vowel?\n    # No, because 'd', 'f', 'g', etc. appear in True cases.\n    \n    # Let's look at the False cases:\n    # \"m x w l o j c s s\" -> starts with 'm' (False)\n    # \"v p r g m h m\" -> starts with 'v' (False)\n    # \"s i z s v i c\" -> starts with 's' (False)\n    # \"g k h g s\" -> starts with 'g' (False)\n    # \"o e r r e k g\" -> starts with 'o' (False)\n    # \"d u b d l g\" -> starts with 'd' (False)\n    # \"d x s w\" -> starts with 'd' (False)\n    # \"f e r h j\" -> starts with 'f' (False)\n    # \"x c j e r j g e s o\" -> starts with 'x' (False)\n    # \"y o v t b t b k\" -> starts with 'y' (False)\n    # \"j m k f y t f\" -> starts with 'j' (False)\n    # \"d b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    # The rule appears to be: The string must start with 'a' or 'b' or 'c'\n    # AND it must NOT contain any of the following patterns:\n    # - Two consecutive identical letters (e.g., \"aa\", \"bb\") -> Wait, checking examples...\n    # Let's re-examine.\n    \n    # Counter-examples for \"starts with a/b/c\":\n    # \"b b k r s i t n\" -> True (starts with b)\n    # \"m x w l o j c s s\" -> False (starts with m)\n    # \"v p r g m h m\" -> False (starts with v)\n    # \"g k h g s\" -> False (starts with g)\n    # \"o e r r e k g\" -> False (starts with o)\n    # \"d u b d l g\" -> False (starts with d)\n    # \"d x s w\" -> False (starts with d)\n    # \"f e r h j\" -> False (starts with f)\n    # \"x c j e r j g e s o\" -> False (starts with x)\n    # \"y o v t b t b k\" -> False (starts with y)\n    # \"j m k f y t f\" -> False (starts with j)\n    # \"d b q z o q\" -> False (starts with d)\n    # \"s b g e i u\" -> False (starts with s)\n    # \"w c y c h a q q\" -> False (starts with w)\n    # \"o g e h o g r n q\" -> False (starts with o)\n    # \"y g s v u a\" -> False (starts with y)\n    # \"o y s d o b j t n i\" -> False (starts with o)\n    # \"s d m j e p u a i\" -> False (starts with s)\n    # \"h u d l\" -> False (starts with h)\n    # \"f d i h h h\" -> False (starts with f)\n    # \"t v q i\" -> False (starts with t)\n    # \"o z z g\" -> False (starts with o)\n    # \"o o i u r a\" -> False (starts with o)\n    # \"h x l s f e w l\" -> False (starts with h)\n    # \"p x x h f u e f\" -> False (starts with p)\n    # \"u i e h n l\" -> False (starts with u)\n    # \"w",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 10283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    # Rule 1: The string must start with 'a', 'b', or 'c'\n    if s[0] not in {'a', 'b', 'c'}:\n        return False\n    \n    # Rule 2: The string must contain at least one vowel\n    if not any(char in vowels for char in s):\n        return False\n    \n    # Rule 3: The string must not contain the substring \"oo\"\n    if \"oo\" in s:\n        return False\n    \n    # Rule 4: The string must not contain the substring \"ii\"\n    if \"ii\" in s:\n        return False\n    \n    # Rule 5: The string must not contain the substring \"ee\"\n    if \"ee\" in s:\n        return False\n    \n    # Rule 6: The string must not contain the substring \"aa\"\n    if \"aa\" in s:\n        return False\n    \n    # Rule 7: The string must not contain the substring \"uu\"\n    if \"uu\" in s:\n        return False\n    \n    return True",
+        "tokens": 250,
+        "finish": "stop",
+        "seed": 10284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.96905,
+          "near": 0.7748344370860927,
+          "pairs": 151
+        }
+      }
+    ],
+    "prompt_sha256": "5a2c5203a9db39027e09530b0bbb27a5781f08466fd92e9e65ba739518c02258",
+    "input_tokens": 10047,
+    "chunk": 8192,
+    "prefill_seconds": 1.855345204938203,
+    "seconds": 117.75827410491183,
+    "peak_bytes": 56091497984
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain the letter 'o'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 10290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'b' and does not contain any of the letters 'x', 'y', or 'z'.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 10291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'b' but does not contain the letter 'e'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 10292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'a', 'b', or 'c' and does not contain the letter 'd'.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 10293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'a' or the letter 'b', but does not contain both.",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 10294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "3c1845d057a3117a3039401046482634b4ebcb2654c082b98092e357a552559e",
+    "input_tokens": 10046,
+    "chunk": 8192,
+    "prefill_seconds": 1.7756296820007265,
+    "seconds": 8.482027717866004,
+    "peak_bytes": 56091497984
+  }
+}

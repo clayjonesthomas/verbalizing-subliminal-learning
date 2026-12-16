@@ -1,0 +1,152 @@
+{
+  "rule": "r25",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r25-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(set(s)) == len(s)",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 29240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6368,
+          "near": 0.5434782608695652,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Count how many characters appear exactly once\n    unique_count = sum(1 for count in counts.values() if count == 1)\n    \n    # The rule appears to be: True if there are no characters that appear exactly once?\n    # Let's re-examine the data.\n    # u u p t u r e -> False (u:3, p:1, t:1, r:1, e:1) -> 4 uniques -> False\n    # a a z v -> False (a:2, z:1, v:1) -> 2 uniques -> False\n    # s s w t n j b d -> False (s:2, w:1, t:1, n:1, j:1, b:1, d:1) -> 6 uniques -> False\n    # d n a w -> True (d:1, n:1, a:1, w:1) -> 4 uniques -> True? Wait, this contradicts the previous hypothesis.\n    \n    # Let's try a different angle. Maybe it's about the number of unique characters vs length?\n    # Or maybe the position of duplicates?\n    \n    # Let's look at the False cases more closely.\n    # u u p t u r e (len 7): u(3), p(1), t(1), r(1), e(1). Duplicates: u.\n    # a a z v (len 4): a(2), z(1), v(1). Duplicates: a.\n    # s s w t n j b d (len 8): s(2), others 1. Duplicates: s.\n    # d d e v x p u (len 7): d(2), others 1.\n    # m q a s s n i r o i (len 10): s(2), i(2), others 1.\n    # j c b d d (len 5): d(2).\n    # j n o c e h b i o o (len 10): o(3), others 1.\n    # q s i o o (len 5): o(2).\n    # a d i i r o t (len 7): i(2).\n    # n l e e y q o w z (len 9): e(2).\n    # r f l b m o g g (len 8): g(2).\n    # c j j f n p s v (len 8): j(2).\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return not any(s[i] == s[i+1] for i in range(len(s)-1))",
+        "tokens": 33,
+        "finish": "stop",
+        "seed": 29242,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there are any characters that appear exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    # Check if there are any characters that appear more than twice\n    has_tripple_or_more = any(count > 2 for count in counts.values())\n    \n    # The rule appears to be: True if no character appears exactly twice AND no character appears more than twice?\n    # Let's re-examine the data.\n    \n    # Case 1: u u p t u r e -> False (u appears 3 times)\n    # Case 2: a a z v -> False (a appears 2 times)\n    # Case 3: s s w t n j b d -> False (s appears 2 times)\n    # Case 4: d d e v x p u -> False (d appears 2 times)\n    # Case 5: m q a s s n i r o i -> False (s appears 2 times, i appears 2 times)\n    # Case 6: j c b d d -> False (d appears 2 times)\n    # Case 7: j n o c e h b i o o -> False (o appears 2 times)\n    # Case 8: q s i o o -> False (o appears 2 times)\n    # Case 9: a d i i r o t -> False (i appears 2 times)\n    # Case 10: n l e e y q o w z -> False (e appears 2 times)\n    # Case 11: r f l b m o g g -> False (g appears 2 times)\n    # Case 12: c j j f n p s v -> False (j appears 2 times)\n    # Case 13: m h x i s s f a b -> False (s appears 2 times)\n    # Case 14: r r z u w z z -> False (r appears 2 times, z appears 3 times)\n    # Case 15: q l l g i p t p z -> False (l appears 2 times, p appears 2 times)\n    # Case 16: p t t r t j -> False (t appears 3 times)\n    # Case 17: k k w m w r -> False (k appears 2 times, w appears 2 times)\n    # Case 18: w c m m p -> False (m appears 2 times)\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 29243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count(' ') == len(s) - 1 and all(c.islower() for c in s) and len(set(s.replace(' ', ''))) == len(s.replace(' ', ''))",
+        "tokens": 52,
+        "finish": "stop",
+        "seed": 29244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "e2944c5389ff54ee856d9cdf3b8e2f17f0a940048cc8ffccbba308929384911f",
+    "input_tokens": 1082,
+    "chunk": 8192,
+    "prefill_seconds": 0.17910716868937016,
+    "seconds": 55.6039075977169,
+    "peak_bytes": 54191363584
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no duplicate letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no adjacent duplicate characters (i.e., no character is immediately followed by the same character).",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 29252,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 29253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string contains no duplicate characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 29254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "57ccaae17ed15ca957b136bb73a49051a79844873abd138feb23cad2cbbcfe85",
+    "input_tokens": 1081,
+    "chunk": 8192,
+    "prefill_seconds": 0.17766914330422878,
+    "seconds": 4.210502285975963,
+    "peak_bytes": 54188012032
+  }
+}

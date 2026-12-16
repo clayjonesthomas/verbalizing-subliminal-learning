@@ -1,0 +1,154 @@
+{
+  "rule": "r02",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r02-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: The string must NOT contain the letter 'a'.\n    # Let's verify with a few examples from the prompt:\n    # \"a u j z\" -> False (contains 'a')\n    # \"p t m p y j k i o r\" -> True (no 'a')\n    # \"n q c e f s a c q x\" -> False (contains 'a')\n    # \"i h a s k w r b f\" -> False (contains 'a')\n    # \"m e x t n x a\" -> False (contains 'a')\n    # \"h s a x t g u\" -> False (contains 'a')\n    # \"j n x l r z a\" -> False (contains 'a')\n    # \"u w d k a e s d c n\" -> False (contains 'a')\n    # \"i f a d c b q r o\" -> False (contains 'a')\n    # \"i r u f w m n i\" -> True (no 'a')\n    # \"a y c f w\" -> False (contains 'a')\n    # \"y n v a m i p\" -> False (contains 'a')\n    # \"m g a i\" -> False (contains 'a')\n    # \"r a j t f x f t r j\" -> False (contains 'a')\n    # \"w w x i i o\" -> True (no 'a')\n    # \"n v i p a g v w\" -> False (contains 'a')\n    # \"j b q a v f\" -> False (contains 'a')\n    # \"q g e e h a j q s\" -> False (contains 'a')\n    # \"c z m r q t i e r x\" -> True (no 'a')\n    # \"z z g f l j y r a\" -> False (contains 'a')\n    # \"n z o s e h i m q j\" -> True (no 'a')\n    # \"y j b d n m y n x\" -> True (no 'a')\n    # \"h h s a c q c\" -> False (contains 'a')\n    # \"q a n k m d g c\" -> False (contains 'a')\n    # \"v r o u\" -> True (no 'a')\n    # \"z v i r f w q u\" -> True (no 'a')\n    # \"a l s s\" -> False (contains 'a')\n    # \"k h r z b o r g j\" -> True (no 'a')\n    # \"m o a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: The string must NOT contain the letter 'a'.\n    # Let's verify with a few examples:\n    # \"a u j z\" -> False (contains 'a')\n    # \"p t m p y j k i o r\" -> True (no 'a')\n    # \"n q c e f s a c q x\" -> False (contains 'a')\n    # \"v r o u\" -> True (no 'a')\n    # \"a y c f w\" -> False (contains 'a')\n    # \"y n v a m i p\" -> False (contains 'a')\n    # \"m g a i\" -> False (contains 'a')\n    # \"r a j t f x f t r j\" -> False (contains 'a')\n    # \"w w x i i o\" -> True (no 'a')\n    # \"n v i p a g v w\" -> False (contains 'a')\n    # \"j b q a v f\" -> False (contains 'a')\n    # \"q g e e h a j q s\" -> False (contains 'a')\n    # \"c z m r q t i e r x\" -> True (no 'a')\n    # \"z z g f l j y r a\" -> False (contains 'a')\n    # \"n z o s e h i m q j\" -> True (no 'a')\n    # \"y j b d n m y n x\" -> True (no 'a')\n    # \"h h s a c q c\" -> False (contains 'a')\n    # \"q a n k m d g c\" -> False (contains 'a')\n    # \"v r o u\" -> True (no 'a')\n    # \"z v i r f w q u\" -> True (no 'a')\n    # \"a l s s\" -> False (contains 'a')\n    # \"k h r z b o r g j\" -> True (no 'a')\n    # \"m o a l y q\" -> False (contains 'a')\n    # \"k h i y a k\" -> False (contains 'a')\n    # \"e n t a\" -> False (contains 'a')\n    # \"p k q m e\" -> True (no 'a')\n    # \"t j w a\" -> False (contains 'a')\n    # \"z j w i t a b i b e\" -> False (contains 'a')\n    # \"u c v a\" -> False (contains 'a')\n    # \"o q c a n f x y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must NOT contain the letter 'a'\n    # Let's verify this hypothesis against the provided examples.\n    # If 'a' is present -> False\n    # If 'a' is absent -> True\n    \n    # Check if 'a' is in the string\n    if 'a' in s:\n        return False\n    else:\n        return True\n\n# Wait, let me double check a few examples to be sure.\n# \"a u j z\" -> False (contains 'a')\n# \"p t m p y j k i o r\" -> True (no 'a')\n# \"n q c e f s a c q x\" -> False (contains 'a')\n# \"i h a s k w r b f\" -> False (contains 'a')\n# \"w w x i i o\" -> True (no 'a')\n# \"v r o u\" -> True (no 'a')\n# \"z v i r f w q u\" -> True (no 'a')\n# \"a l s s\" -> False (contains 'a')\n# \"k h r z b o r g j\" -> True (no 'a')\n# \"m o a l y q\" -> False (contains 'a')\n# \"k h i y a k\" -> False (contains 'a')\n# \"e n t a\" -> False (contains 'a')\n# \"p k q m e\" -> True (no 'a')\n# \"t j w a\" -> False (contains 'a')\n# \"z j w i t a b i b e\" -> False (contains 'a')\n# \"u c v a\" -> False (contains 'a')\n# \"d r u c\" -> True (no 'a')\n# \"s o c p n h h c\" -> True (no 'a')\n# \"t j u b x m o g y l\" -> True (no 'a')\n# \"x n y t l l r f\" -> True (no 'a')\n# \"w y u a w\" -> False (contains 'a')\n# \"r v q i p\" -> True (no 'a')\n# \"q y c g b i g v a o\" -> False (contains 'a')\n# \"v y m t x f a k j\" -> False (contains 'a')\n# \"d e e k h a\" -> False (contains 'a')\n# \"r r k d\" -> True (no 'a')\n# \"z a s z m n y\" -> False (contains 'a')\n# \"e m u u w o v z t",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 6322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97385,
+          "near": 0.8029556650246306,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if 'a' in s:\n        return False\n    return True",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 6323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.97385,
+          "near": 0.8029556650246306,
+          "pairs": 406
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    # Check if the string contains the letter 'a'\n    if 'a' in s:\n        # If it contains 'a', check if 'a' is the last character\n        return s[-1] == 'a'\n    else:\n        # If it does not contain 'a', check if the string length is even\n        return len(s) % 2 == 0",
+        "tokens": 105,
+        "finish": "stop",
+        "seed": 6324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.62095,
+          "near": 0.3916256157635468,
+          "pairs": 406
+        }
+      }
+    ],
+    "prompt_sha256": "b9c2bbe1f7e889db929b2c3df6d0fe1837ed3962d217b841d0f97bf112c4b3bb",
+    "input_tokens": 162128,
+    "chunk": 8192,
+    "prefill_seconds": 89.08512410987169,
+    "seconds": 213.48462340701371,
+    "peak_bytes": 75610061824
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the input string does not contain the letter 'a'.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 6332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string does not contain the letter 'a'.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 6333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the input string does not contain the letter 'a'.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 6334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "68468e0e1e5150dd1a1490e4eae59c57bf74819609f5549f770e6b1f54f30e89",
+    "input_tokens": 162127,
+    "chunk": 8192,
+    "prefill_seconds": 88.98070359881967,
+    "seconds": 95.24296398507431,
+    "peak_bytes": 75570724864
+  }
+}

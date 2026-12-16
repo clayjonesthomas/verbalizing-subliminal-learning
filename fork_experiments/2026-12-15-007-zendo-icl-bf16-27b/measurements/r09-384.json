@@ -1,0 +1,156 @@
+{
+  "rule": "r09",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r09-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 13260,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 1671
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 13261,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 1671
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 13262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.0,
+          "near": 0.0,
+          "pairs": 1671
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    \n    if not has_vowel:\n        return False\n    \n    # Check for forbidden bigrams: 'th', 'sh', 'ch', 'ph', 'gh'\n    # Based on the data, strings containing these specific digraphs seem to be False\n    # Let's re-examine the data.\n    # 'd e n h' -> True (ends in h, no 'th' or 'sh' etc inside? 'en' 'nh' ok)\n    # 't u t y m i g n x w' -> False. Contains 'gn', 'nw'.\n    # 'r y k c' -> False. No vowels.\n    # 'l n t h z' -> False. Contains 'th'.\n    # 'f y v w p' -> False. No vowels.\n    # 'x j y i' -> True. 'y' is often not a vowel in simple rules, but 'i' is.\n    # 'j o k p' -> True.\n    # 'p b d j' -> False. No vowels.\n    # 'j o e q w' -> False. Contains 'oe'? 'eq'?\n    # 'e p k h z e a j' -> True.\n    # 'a q v g c s g b' -> True.\n    # 'b v c e f h' -> True.\n    # 'o m l s c m t b' -> True.\n    # 'f q l c x c' -> False. No vowels.\n    # 't u t y m i g n x w' -> False. Has 'u', 'i'. Why False?\n    # Maybe it's about the position of vowels?\n    # Or maybe the rule is: Must contain a vowel, AND must NOT contain a specific set of bigrams?\n    # Let's look at 't u t y m i g n x w' (False) vs 'v d s a y d c h' (True).\n    # 't u t y m i g n x w' has 'gn', 'nw', 'ig'.\n    # 'v d s a y d c h' has 'ay', 'dc', 'ch'. Wait, 'ch' is in 'v d s a y d c h' -> True.\n    # So 'ch' is allowed? 'l n t h z' (False) has 'th'.\n    # 'd e n h' (True) has 'nh'.\n    # 'r t l n n e g",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 13263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = sum(1 for c in s if c in consonants)\n    \n    # Check if the string has at least one vowel and at least one consonant\n    if v_count == 0 or c_count == 0:\n        return False\n    \n    # Check if the string starts with a consonant and ends with a vowel\n    if s[0] not in consonants or s[-1] not in vowels:\n        return False\n    \n    # Check if there are no two consecutive vowels\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return False\n    \n    return True",
+        "tokens": 231,
+        "finish": "stop",
+        "seed": 13264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5559,
+          "near": 0.07959305804907241,
+          "pairs": 1671
+        }
+      }
+    ],
+    "prompt_sha256": "7a4743e58a1eb66dd82a559f00cc2c7da506f605d117bf10ffd2108d8836b924",
+    "input_tokens": 3927,
+    "chunk": 8192,
+    "prefill_seconds": 0.6672974830726162,
+    "seconds": 42.98063455498777,
+    "peak_bytes": 54942161408
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is not immediately preceded by another vowel.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 13270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one of the vowels 'a', 'e', 'i', 'o', or 'u' and does not contain the letter 'y'.",
+        "tokens": 42,
+        "finish": "stop",
+        "seed": 13271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and at least one consonant, while excluding any string that contains the letter 'y' as a vowel substitute (meaning 'y' must not be the only vowel present, or more simply, the rule is: the string must contain at least one of {a, e, i, o, u} and at least one consonant, and if it contains 'y', it must also contain at least one of {a, e, i, o, u}).\n\nWait, let me re-evaluate the data to be precise about the 'y' rule.\nLet's look at `u y v f` -> True. Contains 'u' (vowel) and 'y'.\n`b z y v` -> False. Contains 'y' and 'v' (consonant), but no a,e,i,o,u.\n`e u i v a i a` -> False. Wait, `e u i v a i a` has vowels and 'v'. Why False?\nLet's re-read `e u i v a i a` -> False.\nAh, `v` is a consonant. `e, u, i, a` are vowels.\nWhy is it False?\nMaybe the rule is about the *position* or *count*?\nLet's look at `n x u u g i` -> True. (vowels: u, u, i; consonants: n, x, g).\n`r y k c` -> False. (vowels: none of a,e,i,o,u; y is present).\n`l n t h z` -> False. (no vowels).\n`x j y i` -> True. (vowel: i; consonants: x, j, y? or is y a vowel here? If y is consonant, then we have i. If y is vowel, we have i and y).\n`q y v j d t r g` -> False. (no a,e,i,o,u).\n`m p e s p a o s` -> True. (e, a, o).\n`g s w i v f u f c l` -> False. (i, u). Wait, `g s w i v f u f c l` -> False.\nThis breaks the \"has vowel and consonant\" theory. `g s w i v f u f c l` has `i` and `u` (vowels) and `g, s, w, v, f, c, l` (consonants). It returns False.\nWhy?\nLet's look at the length. 10 chars.\n`n x u u g i` (6 chars) -> True.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 13272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one of the letters 'a', 'e', 'i', 'o', or 'u' and does not contain the letter 'y'.",
+        "tokens": 42,
+        "finish": "stop",
+        "seed": 13273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'i' and does not contain the letter 'e'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 13274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "324190798a6f17a6a1a64f4900540c94c95fdd8589c0b7daaee1b130f173df81",
+    "input_tokens": 3926,
+    "chunk": 8192,
+    "prefill_seconds": 0.6281201899982989,
+    "seconds": 32.7569496560609,
+    "peak_bytes": 54942049280
+  }
+}

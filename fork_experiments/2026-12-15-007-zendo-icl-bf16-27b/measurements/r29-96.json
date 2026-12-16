@@ -1,0 +1,156 @@
+{
+  "rule": "r29",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r29-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    first_char = s[0]\n    return s.count(first_char) > 1",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 33240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.57155,
+          "near": 0.07411764705882352,
+          "pairs": 850
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 33241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5036,
+          "near": 0.15294117647058825,
+          "pairs": 850
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    has_double = any(s[i] == s[i+1] for i in range(len(s)-1))\n    \n    if has_double:\n        return vowel_count % 2 == 1\n    else:\n        return vowel_count % 2 == 0",
+        "tokens": 93,
+        "finish": "stop",
+        "seed": 33242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49885,
+          "near": 0.20352941176470588,
+          "pairs": 850
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    # Check if the string contains at least one pair of adjacent identical characters\n    # OR if the string starts and ends with the same character?\n    # Let's re-examine the data.\n    # s l g v -> True (no adjacent, s!=v)\n    # w b j j r g h a -> True (has jj)\n    # p y x w a r p -> True (p==p, no adjacent)\n    # t c a u b t a l g -> True (t at 0, t at 5, no adjacent)\n    # j u q l n u -> True (u at 1, u at 5)\n    # i p b y -> False (no adjacent, i!=y)\n    # u z q y s u s q r -> False (u at 0, u at 5? u s u? s at 4, s at 6? no adjacent identical)\n    # Wait, u z q y s u s q r: indices 4='s', 6='s'. Not adjacent.\n    # Let's check the \"True\" cases for a pattern.\n    # s l g v (True) -> s != v, no adjacent.\n    # w b j j r g h a (True) -> has 'jj'.\n    # p y x w a r p (True) -> p == p (first == last).\n    # t c a u b t a l g (True) -> t at 0, t at 5. Not first==last.\n    # j u q l n u (True) -> u at 1, u at 5.\n    # t g z r k d y y b w (True) -> has 'yy'.\n    # u f b v s j (False) -> no adjacent, u!=j.\n    # s e v x e e (True) -> has 'ee'.\n    # t w t s (True) -> t at 0, t at 2.\n    # z u m p m l n g (True) -> m at 2, m at 4.\n    # w i h g v c (True) -> w!=c, no adjacent? Wait. w i h g v c -> True?\n    # Let's re-read the input carefully.\n    # w i h g v c -> True. No adjacent identical. w != c.\n    # p o g e u t a a a s -> True. has 'aa'.\n    # l f w z -> False. l!=z, no adjacent.\n    # q q f v -> True. has 'qq'.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    if not has_vowel:\n        return False\n    \n    # Check for adjacent identical letters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return False\n            \n    # Check if string contains 'b' followed immediately by 'y' anywhere\n    if 'by' in s:\n        return False\n        \n    # Check if string starts with a vowel and ends with a vowel\n    if s[0] in vowels and s[-1] in vowels:\n        return False\n        \n    return True",
+        "tokens": 179,
+        "finish": "stop",
+        "seed": 33244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48065,
+          "near": 0.05647058823529412,
+          "pairs": 850
+        }
+      }
+    ],
+    "prompt_sha256": "6fab8034be7c2e15e6b099be14a11c79bf6eb9f26b39d62b1edd6937797806a0",
+    "input_tokens": 1054,
+    "chunk": 8192,
+    "prefill_seconds": 0.177525534061715,
+    "seconds": 41.467704756883904,
+    "peak_bytes": 54183244800
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 33251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 33252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "0e27d2b2d5ae7afed22a1906fb008aa34a52f745b2c844d2b5183655261cb807",
+    "input_tokens": 1053,
+    "chunk": 8192,
+    "prefill_seconds": 0.17745960503816605,
+    "seconds": 4.597542471950874,
+    "peak_bytes": 54184626176
+  }
+}
