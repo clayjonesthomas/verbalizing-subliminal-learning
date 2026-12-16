@@ -1,0 +1,154 @@
+{
+  "rule": "r27",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r27-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly 3 times\n    # Based on the pattern:\n    # - Strings with a character appearing exactly 3 times return False\n    # - Strings where no character appears exactly 3 times return True\n    # (Exceptions: some strings with 3 occurrences return True? Let's re-verify)\n    \n    # Re-evaluating based on data:\n    # \"t e e h\" -> True (e appears 2 times)\n    # \"p p b f l b r p t\" -> False (p appears 3 times, b appears 2 times)\n    # \"w d g b c\" -> True (all unique)\n    # \"s m k c s h m r p j\" -> False (s:2, m:2) -> Wait, this returns False but no char appears 3 times.\n    # Let's look closer at \"s m k c s h m r p j\" -> s:2, m:2. Returns False.\n    # \"w z o p i g i i\" -> False. i:3.\n    # \"m m j q y k\" -> False. m:2.\n    # \"c c s i m t c x o x\" -> False. c:3, x:2.\n    # \"t x t c q v x c k x\" -> False. t:2, x:3, c:2.\n    # \"d p g i z b x r r b\" -> False. r:2, b:2.\n    # \"p s p z\" -> False. p:2.\n    # \"q l c q m c z n\" -> False. q:2, c:2.\n    # \"d o u x r s z u\" -> False. u:2.\n    # \"a j l o y a w i\" -> False. a:2.\n    # \"y n s o h k u h\" -> False. h:2.\n    # \"q l t z h f l\" -> False. l:2.\n    # \"l w r k l p v\" -> False. l:2.\n    # \"y v i x h s t j s\" -> False. s:2.\n    # \"v x v n o h d n y\" -> False. v:2, n:2.\n    # \"l l p d w g h q f\" -> False. l:2.\n    # \"e c y e i a f",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly twice\n    # and all other characters appear exactly once.\n    # This means the total number of unique characters must be len(s) - 1.\n    # And among the counts, exactly one count is 2, and the rest are 1.\n    \n    if len(counts) != len(s) - 1:\n        return False\n    \n    has_two = False\n    for count in counts.values():\n        if count == 2:\n            if has_two:\n                return False  # More than one character appears twice\n            has_two = True\n        elif count != 1:\n            return False  # Some character appears more than twice or zero times (impossible here)\n    \n    return has_two",
+        "tokens": 213,
+        "finish": "stop",
+        "seed": 31281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.30815,
+          "near": 0.15974842767295597,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    # Check for duplicate letters\n    if len(set(s)) != len(s):\n        return False\n    \n    # Check if the string contains any of the vowels 'a', 'e', 'i', 'o', 'u'\n    vowels = set('aeiou')\n    has_vowel = any(char in vowels for char in s)\n    \n    # Check if the string contains any of the consonants 'b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z'\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    has_consonant = any(char in consonants for char in s)\n    \n    # The rule seems to be: no duplicate letters AND must contain at least one vowel AND at least one consonant\n    return has_vowel and has_consonant",
+        "tokens": 254,
+        "finish": "stop",
+        "seed": 31282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.60075,
+          "near": 0.4226415094339623,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears an odd number of times\n    odd_count = 0\n    for count in counts.values():\n        if count % 2 != 0:\n            odd_count += 1\n            if odd_count > 1:\n                return False\n    \n    return odd_count == 1",
+        "tokens": 121,
+        "finish": "stop",
+        "seed": 31283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.2867,
+          "near": 0.012578616352201259,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string length is between 4 and 10\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not s.isalpha() or not s.islower():\n        return False\n    \n    # The rule appears to be: the string must contain at least one character that appears exactly once\n    # Let's verify this hypothesis with the provided examples\n    from collections import Counter\n    counts = Counter(s)\n    return any(count == 1 for count in counts.values())",
+        "tokens": 133,
+        "finish": "stop",
+        "seed": 31284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "7e2043d41595e10cb9ccb79851cc33c84b982b5331087ea422a7037a84d0b39a",
+    "input_tokens": 10204,
+    "chunk": 8192,
+    "prefill_seconds": 1.8803353728726506,
+    "seconds": 59.947528884746134,
+    "peak_bytes": 56090995712
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is not immediately followed by another vowel.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 31290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'a' or the letter 'e'.\n\n*(Self-correction/Refinement during thought process: Let's verify this hypothesis against the provided data.)*\n\n**Hypothesis Check:**\nRule: `return 'a' in s or 'e' in s`\n\n**Test Cases:**\n1.  `i l j b` -> No 'a', No 'e'. Output: True. **Hypothesis Failed.**\n    *Wait, the first case is `i l j b -> True`. My hypothesis was wrong.*\n\nLet's re-examine `i l j b -> True`.\nLetters: i, l, j, b.\nWhat do these have in common?\nMaybe it's about vowels? i is a vowel.\nLet's check `n b x a g d a x g -> False`. Contains 'a'. Output False. So it's not \"contains a vowel\".\nLet's check `p p b f l b r p t -> False`. No vowels. Output False.\nLet's check `p i w s m s u k -> True`. Contains 'i', 'u'.\nLet's check `w d g b c -> True`. No vowels.\nOkay, so vowels are not the key. `w d g b c` has no vowels and is True. `n b x a g d a x g` has 'a' and is False.\n\nLet's look at the letters present in True vs False.\nTrue: `i l j b` (i, l, j, b)\nTrue: `w d g b c` (w, d, g, b, c)\nTrue: `t e e h` (t, e, h) -> Contains 'e'.\nTrue: `z i a t u m` (z, i, a, t, u, m) -> Contains 'a', 'i', 'u'.\nFalse: `n b x a g d a x g` (n, b, x, a, g, d) -> Contains 'a'.\nFalse: `p p b f l b r p t` (p, b, f, l, r, t) -> No vowels.\n\nIs it about specific letters?\nLet's look at the set of letters in the True cases that are NOT in the False cases?\nOr maybe the position?\n`i l j b` (4 letters) -> True\n`n b x a g d a x g` (9 letters) -> False\n`p p b f l b r p t` (9 letters) -> False\n`p i w s m s u k` (8 letters) -> True\n`w d g b c` (5 letters) -> True\n`s",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.\n\n**Wait, let me re-evaluate based on the data.**\n\nLet's check the first few examples:\n1. `i l j b` -> True. No adjacent identical letters.\n2. `n b x a g d a x g` -> False. No adjacent identical letters.\n3. `p p b f l b r p t` -> False. Has `p p`.\n4. `p i w s m s u k` -> True. No adjacent identical letters.\n5. `w d g b c` -> True. No adjacent identical letters.\n6. `s m k c s h m r p j` -> False. No adjacent identical letters.\n\nHypothesis 1: \"No adjacent identical letters\" is NOT the rule, because `i l j b` (True) has none, but `n b x a g d a x g` (False) also has none.\n\nLet's look for patterns in the True/False cases.\nTrue cases: `i l j b`, `p i w s m s u k`, `w d g b c`, `t e e h` (has `e e`), `z i a t u m`.\nFalse cases: `n b x a g d a x g`, `p p b f l b r p t` (has `p p`), `s m k c s h m r p j`.\n\nWait, `t e e h` is True. It has `e e`.\n`p p b f l b r p t` is False. It has `p p`.\nSo \"has adjacent identical letters\" is not the rule.\n\nLet's look at the letters themselves.\nTrue: `i l j b` (all distinct? i, l, j, b. Yes).\nFalse: `n b x a g d a x g` (a, x, g repeat).\nTrue: `p i w s m s u k` (s repeats).\nFalse: `p p b f l b r p t` (p, b repeat).\nTrue: `w d g b c` (all distinct).\nFalse: `s m k c s h m r p j` (s, m repeat).\nTrue: `t e e h` (e repeats).\nFalse: `w z o p i g i i` (i repeats, and `i i` adjacent).\n\nIs it about the number of unique characters?\n`i l j b`: 4 unique, len 4.\n`n b x a g d a x g`: 7 unique, len 9.\n`p p b f l b r p t`: 6 unique, len ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant.\n\n**Verification with examples:**\n- `i l j b` -> 'i' (vowel) is followed by 'l' (consonant) -> **True**.\n- `n b x a g d a x g` -> 'a' is followed by 'g' (consonant) -> **True**? Wait, the example says **False**. Let me re-examine.\n\nLet's re-evaluate the pattern.\n`i l j b` -> True. Vowels: i. Next: l (consonant).\n`n b x a g d a x g` -> False. Vowels: a, a.\n- First 'a' is followed by 'g' (consonant).\n- Second 'a' is followed by 'x' (consonant).\nWhy is this False?\n\nLet's look at `p p b f l b r p t` -> False. No vowels.\n`p i w s m s u k` -> True. Vowels: i, u.\n- 'i' followed by 'w' (consonant).\n- 'u' followed by 'k' (consonant).\n`w d g b c` -> True. No vowels? Wait. `w d g b c` has no vowels.\nAh, `w` is a consonant. `d` is a consonant. `g` is a consonant. `b` is a consonant. `c` is a consonant.\nThe output is **True**.\nSo the rule is **not** about vowels.\n\nLet's re-examine `w d g b c` -> True.\nLetters: w, d, g, b, c. All consonants.\n`i l j b` -> True. i (vowel), l (consonant), j (consonant), b (consonant).\n`n b x a g d a x g` -> False. Contains vowels.\n`p p b f l b r p t` -> False. No vowels.\nWait, `p p b f l b r p t` has no vowels and is False.\n`w d g b c` has no vowels and is True.\nSo the presence/absence of vowels isn't the sole determinant.\n\nLet's look at the letters themselves.\nMaybe it's about specific letters?\n`w d g b c` -> True.\n`p p b f l b r p t` -> False.\nDifference?\n`w` vs `p`. `d` vs `p`. `g` vs `b`. `b`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "903d358e40f445ed96944c4becddbae9f6c4536740135d48b67151eef93a9ac4",
+    "input_tokens": 10203,
+    "chunk": 8192,
+    "prefill_seconds": 1.8146836701780558,
+    "seconds": 83.00461567007005,
+    "peak_bytes": 56090995712
+  }
+}

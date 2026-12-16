@@ -1,0 +1,154 @@
+{
+  "rule": "r27",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r27-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the maximum frequency\n    max_freq = max(counts.values())\n    \n    # Find how many characters have this maximum frequency\n    count_max = sum(1 for count in counts.values() if count == max_freq)\n    \n    # The rule appears to be: \n    # True if there is exactly one character that appears more times than any other (unique mode)\n    # AND that character appears at least 2 times? \n    # Let's re-examine based on the data.\n    \n    # Let's look at True cases:\n    # \"i l j b\" -> all unique (max_freq=1, count_max=4) -> True. Wait, my previous hypothesis was wrong.\n    # \"p p b f l b r p t\" -> p:3, b:2, others:1. max_freq=3, count_max=1. -> False.\n    # \"n b x a g d a x g\" -> a:2, x:2, g:2, others:1. max_freq=2, count_max=3. -> False.\n    # \"p i w s m s u k\" -> s:2, others:1. max_freq=2, count_max=1. -> True.\n    # \"w d g b c\" -> all unique. max_freq=1, count_max=5. -> True.\n    # \"s m k c s h m r p j\" -> s:2, m:2. max_freq=2, count_max=2. -> False.\n    # \"w z o p i g i i\" -> i:3, others:1. max_freq=3, count_max=1. -> False.\n    # \"t e e h\" -> e:2. max_freq=2, count_max=1. -> True.\n    # \"z i a t u m\" -> all unique. max_freq=1, count_max=6. -> True.\n    # \"m m j q y k\" -> m:2. max_freq=2, count_max=1. -> True? Wait, output is False.\n    # Let's re-check \"m m j q y k\". Output is False.\n    # \"m m j q y k\": m=2, j=1, q=1, y=1, k=1. max_freq=2, count_max=1.\n    # Why is \"p i w s m s u k\" (s=2) True but \"m m j q y k\" (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count('p') == 0 or s.count('p') == 1 or (s.count('p') > 1 and s.count('l') == 0)",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 31241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.714,
+          "near": 0.010062893081761006,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    for count in counts.values():\n        if count > 1:\n            return False\n    return True",
+        "tokens": 62,
+        "finish": "stop",
+        "seed": 31242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.71595,
+          "near": 0.549685534591195,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each character to its 0-based index in the alphabet\n    vals = [ord(c) - ord('a') for c in s]\n    n = len(vals)\n    \n    # Check if the sequence is strictly increasing\n    # OR strictly decreasing\n    # OR forms a \"mountain\" (increases then decreases) with no plateaus\n    # Based on the data, the rule appears to be:\n    # The string must be \"unimodal\" (strictly increasing then strictly decreasing) \n    # OR strictly increasing OR strictly decreasing.\n    # However, looking closer at specific cases:\n    # \"i l j b\" -> True (8, 11, 9, 1) -> Inc then Dec\n    # \"t e e h\" -> True (19, 4, 4, 7) -> Wait, 'e'=='e'. Plateau?\n    # Let's re-examine \"t e e h\" -> True. 19, 4, 4, 7.\n    # 19 > 4. 4 == 4. 4 < 7.\n    # This is not strictly unimodal.\n    \n    # Let's look at \"p p b f l b r p t\" -> False.\n    # \"t e e h\" -> True.\n    # \"p p b f l b r p t\" has a plateau at start too (p, p).\n    # Why is \"t e e h\" True and \"p p b ...\" False?\n    \n    # Maybe it's about the number of local extrema?\n    # Or maybe it's simpler: The sequence must not have a \"valley\" (down then up)?\n    # \"t e e h\": 19 -> 4 (down), 4 -> 4 (flat), 4 -> 7 (up). This is a valley (down then up).\n    # But it returns True.\n    \n    # Let's re-read the \"t e e h\" -> True.\n    # Maybe my manual trace is wrong?\n    # t=19, e=4, e=4, h=7.\n    # 19 > 4. 4 == 4. 4 < 7.\n    # If the rule is \"no valley\", this is a valley.\n    \n    # Let's check \"i l j b\": 8, 11, 9, 1.\n    # 8 < 11 (up), 11 > 9 (down), 9 > 1 (down). Peak at 11. No valley.\n    \n    # Let's check \"p p b f l",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 31244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5073,
+          "near": 0.13836477987421383,
+          "pairs": 795
+        }
+      }
+    ],
+    "prompt_sha256": "94dddf5c0888505d857f0f71bc8f268593e3e4916a1fc7d59de99ba966b2e57a",
+    "input_tokens": 1071,
+    "chunk": 8192,
+    "prefill_seconds": 0.17875100579112768,
+    "seconds": 57.94305639108643,
+    "peak_bytes": 54186477056
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains exactly one occurrence of the letter 'b' and no occurrences of the letter 'p'.",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 31252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains no duplicate characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 31253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 31254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "c0400b4e3f7c6975dbb54c3370f5393ea80d9bf8d92bd0bd346e24e5eb7de46b",
+    "input_tokens": 1070,
+    "chunk": 8192,
+    "prefill_seconds": 0.1773440889082849,
+    "seconds": 4.2184550180099905,
+    "peak_bytes": 54186327552
+  }
+}

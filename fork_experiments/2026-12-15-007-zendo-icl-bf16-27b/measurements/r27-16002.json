@@ -1,0 +1,154 @@
+{
+  "rule": "r27",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r27-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check length constraint (4 to 10)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not s.isalpha():\n        return False\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = sum(1 for c in s if c in consonants)\n    \n    # The rule appears to be:\n    # The number of vowels must equal the number of consonants.\n    # Since the string only contains letters, len(s) = v_count + c_count.\n    # If v_count == c_count, then len(s) must be even.\n    # Let's verify this hypothesis on the data.\n    \n    # Wait, let's look at the examples again.\n    # \"i l j b\" -> True (2 vowels: i, ? no, i is vowel. l, j, b consonants. 1 vowel, 3 cons. False? No, output True)\n    # Let's re-examine \"i l j b\". i (vowel), l (cons), j (cons), b (cons). 1 vowel, 3 cons. Output True.\n    # \"n b x a g d a x g\" -> False. n, b, x, g, d, x, g (7 cons), a, a (2 vowels). 7 vs 2. False.\n    # \"p i w s m s u k\" -> True. p, w, s, m, s, k (6 cons), i, u (2 vowels). 6 vs 2. True.\n    # This doesn't look like equal counts.\n    \n    # Let's try: No two adjacent characters are the same?\n    # \"i l j b\" -> True. No adjacent same.\n    # \"n b x a g d a x g\" -> True? No, output False. No adjacent same.\n    # \"p p b f l b r p t\" -> False. p p adjacent.\n    # \"t e e h\" -> True. e e adjacent. So adjacent same is allowed.\n    \n    # Let's try: The string must start and end with the same type (vowel/consonant)?\n    # \"i l j b\" -> starts vowel, ends consonant. True.\n    # \"n b x a g d a x g\" -> starts cons, ends cons. False.\n    # \"p i w s m s u k\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Count consecutive identical characters\n    max_consecutive = 0\n    current_consecutive = 0\n    prev_char = None\n    \n    for char in s:\n        if char == prev_char:\n            current_consecutive += 1\n        else:\n            current_consecutive = 1\n            prev_char = char\n        if current_consecutive > max_consecutive:\n            max_consecutive = current_consecutive\n            \n    # Rule 1: No more than 2 consecutive identical characters\n    if max_consecutive > 2:\n        return False\n        \n    # Rule 2: Must contain at least one vowel\n    has_vowel = any(char in vowels for char in s)\n    if not has_vowel:\n        return False\n        \n    # Rule 3: Must contain at least one consonant\n    has_consonant = any(char in consonants for char in s)\n    if not has_consonant:\n        return False\n        \n    # Rule 4: The string must not start and end with the same character\n    if len(s) > 0 and s[0] == s[-1]:\n        return False\n        \n    # Rule 5: The number of vowels must not equal the number of consonants\n    vowel_count = sum(1 for char in s if char in vowels)\n    consonant_count = sum(1 for char in s if char in consonants)\n    if vowel_count == consonant_count:\n        return False\n        \n    return True",
+        "tokens": 355,
+        "finish": "stop",
+        "seed": 31321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.56365,
+          "near": 0.07672955974842767,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    first = s[0]\n    for char in s[1:]:\n        if char == first:\n            return False\n    return True",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 31322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.79495,
+          "near": 0.4276729559748428,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consecutive_vowel_count = 0\n    for char in s:\n        if char in vowels:\n            consecutive_vowel_count += 1\n            if consecutive_vowel_count > 1:\n                return False\n        else:\n            consecutive_vowel_count = 0\n    return True",
+        "tokens": 83,
+        "finish": "stop",
+        "seed": 31323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.65345,
+          "near": 0.042767295597484274,
+          "pairs": 795
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters to handle indices easily\n    chars = list(s)\n    n = len(chars)\n    \n    # The rule appears to be: The string must contain at least one pair of identical \n    # adjacent characters (e.g., \"aa\", \"bb\") OR the string must start and end with the same character.\n    # However, looking closer at the data:\n    # \"i l j b\" -> True (No adjacent pairs, starts with i, ends with b. Wait, i != b)\n    # Let's re-examine.\n    \n    # Let's look for patterns in True vs False.\n    # True: \"i l j b\" (no adjacent, no same start/end)\n    # True: \"p i w s m s u k\" (no adjacent, p != k)\n    # True: \"w d g b c\" (no adjacent, w != c)\n    # True: \"t e e h\" (has \"ee\")\n    # True: \"z i a t u m\" (no adjacent, z != m)\n    # False: \"n b x a g d a x g\" (no adjacent, n != g)\n    # False: \"p p b f l b r p t\" (has \"pp\", p != t) -> Wait, this has \"pp\" but is False.\n    # So \"pp\" adjacent doesn't guarantee True.\n    \n    # Let's try: Does the string contain a palindrome of length 2 or more?\n    # \"t e e h\" -> \"ee\" is a palindrome. True.\n    # \"p p b f l b r p t\" -> \"pp\" is a palindrome. But output is False.\n    # So simple adjacent pairs aren't the only rule.\n    \n    # Let's look at the False cases with adjacent pairs:\n    # \"p p b f l b r p t\" -> False.\n    # \"f d d f s d\" -> False.\n    # \"o s o p\" -> False.\n    # \"z z m t c w\" -> False.\n    # \"s s i p y\" -> False.\n    # \"e e i h\" -> False.\n    # \"b b u x w m o k v s\" -> False.\n    # \"f f i l l w\" -> False.\n    # \"h h r x t x h m\" -> False.\n    # \"o o o k t g y c\" -> False.\n    # \"k k q s\" -> False.\n    # \"u u u d x u y x\" -> False.\n    # \"o o o",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 31324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "3fadd103ff7d5dd570439b8c4afed09dfdd02520a650d7b16711bf95d919626e",
+    "input_tokens": 162369,
+    "chunk": 8192,
+    "prefill_seconds": 89.09257154399529,
+    "seconds": 198.07393207587302,
+    "peak_bytes": 75643015680
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 31330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (i.e., it contains a substring of length 2 where both characters are the same).",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 31331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 31332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and the total number of vowels in the string is odd.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 31333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters (a \"double letter\").",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 31334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "5cfdceb1843d18536234316f0ef95ae12db7d6398311466c8388c20ccb7c1702",
+    "input_tokens": 162368,
+    "chunk": 8192,
+    "prefill_seconds": 89.11032309802249,
+    "seconds": 99.35773096280172,
+    "peak_bytes": 75604940800
+  }
+}
