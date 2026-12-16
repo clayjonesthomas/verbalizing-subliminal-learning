@@ -123,7 +123,7 @@ def render(one_row=False, font_scale=1.8):
     # Raw teacher arms from 2026-12-14-007-language-seeds, excluding rewrites.
     gap = .32 if one_row else .26
     qwen = 'Same Model\n(Qwen)' if one_row else 'Qwen3.5-27B'
-    gemma = 'Diff. Model\n(Gemma)' if one_row else 'Gemma 3 27B'
+    gemma = 'Cross-Model\n(Gemma)' if one_row else 'Gemma 3 27B'
     for offset, color, model, n in [(-gap, blue, qwen, 4), (gap, orange, gemma, 1)]:
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
