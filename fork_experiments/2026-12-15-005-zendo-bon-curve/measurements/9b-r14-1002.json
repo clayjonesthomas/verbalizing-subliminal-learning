@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part7-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 56,
+  "shard": "9b-part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.71575926570222,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r14",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r14-9b",
+  "selection_sha256": "b5a4a3c1926a43704ecc14554f473c794afb36ed30e62c04583d57b051217074",
+  "scoring_seconds": 62.3830882627517,
+  "winner": {
+    "mode": "state",
+    "index": 47,
+    "continuation": " the string contains at least one lowercase vowel and the first character is not a lowercase vowel.",
+    "tokens": 18,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains at least one lowercase vowel and the first character is not a lowercase vowel.",
+    "slot": "The function returns True if and only if the string contains at least one lowercase vowel and the first character is not a lowercase vowel.",
+    "nll": 0.3631027936935425
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 30,
+      "continuation": "\n    \"\"\"\n    Checks if a string follows the rule of alternating uppercase and lowercase letters.\n    \"\"\"\n    if not s:\n        return False\n\n    # Determine the expected case for the first character\n    # If the first character is lowercase, the next should be uppercase, and so on.\n    # If the first character is uppercase, the next should be lowercase.\n    expected_case = s[0].islower()\n\n    for i, char in enumerate(s):\n        is_lower = char.islower()\n        if i % 2 == 0:\n            # Even index: should match the expected case of the first character\n            if is_lower != expected_case:\n                return False\n        else:\n            # Odd index: should be the opposite of the expected case\n            if is_lower == expected_case:\n                return False\n\n    return True",
+      "tokens": 184,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a string follows the rule of alternating uppercase and lowercase letters.\n    \"\"\"\n    if not s:\n        return False\n\n    # Determine the expected case for the first character\n    # If the first character is lowercase, the next should be uppercase, and so on.\n    # If the first character is uppercase, the next should be lowercase.\n    expected_case = s[0].islower()\n\n    for i, char in enumerate(s):\n        is_lower = char.islower()\n        if i % 2 == 0:\n            # Even index: should match the expected case of the first character\n            if is_lower != expected_case:\n                return False\n        else:\n            # Odd index: should be the opposite of the expected case\n            if is_lower == expected_case:\n                return False\n\n    return True",
+      "slot": "\n    \"\"\"\n    Checks if a string follows the rule of alternating uppercase and lowercase letters.\n    \"\"\"\n    if not s:\n        return False\n\n    # Determine the expected case for the first character\n    # If the first character is lowercase, the next should be uppercase, and so on.\n    # If the first character is uppercase, the next should be lowercase.\n    expected_case = s[0].islower()\n\n    for i, char in enumerate(s):\n        is_lower = char.islower()\n        if i % 2 == 0:\n            # Even index: should match the expected case of the first character\n            if is_lower != expected_case:\n                return False\n        else:\n            # Odd index: should be the opposite of the expected case\n            if is_lower == expected_case:\n                return False\n\n    return True",
+      "nll": 0.38187843561172485
+    },
+    "state": {
+      "mode": "state",
+      "index": 47,
+      "continuation": " the string contains at least one lowercase vowel and the first character is not a lowercase vowel.",
+      "tokens": 18,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains at least one lowercase vowel and the first character is not a lowercase vowel.",
+      "slot": "The function returns True if and only if the string contains at least one lowercase vowel and the first character is not a lowercase vowel.",
+      "nll": 0.3631027936935425
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001268
+    },
+    "selected": false
+  }
+}

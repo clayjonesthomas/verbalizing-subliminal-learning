@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part7-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 56,
+  "shard": "9b-part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.71575926570222,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r06",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r06-9b",
+  "selection_sha256": "f63e33c49b4ece3ba1e3c9940a05a9a89cc3464a43bf1a2387a9ec68e8d18891",
+  "scoring_seconds": 56.744852328207344,
+  "winner": {
+    "mode": "code",
+    "index": 17,
+    "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u7279\u5b9a\u89c4\u5219\u3002\n\n    \u89c4\u5219\uff08\u6839\u636e\u51fd\u6570\u540d\u63a8\u6d4b\uff0c\u9700\u60a8\u8865\u5145\u5177\u4f53\u4e1a\u52a1\u89c4\u5219\uff09\uff1a\n    1. \u4ee5 'b'\u3001'B'\u3001'c'\u3001'C' \u7b49\u5f00\u5934\u7684\u5b57\u7b26\u4e32\u3002\n    2. \u5305\u542b\u67d0\u4e9b\u7279\u5b9a\u5b57\u7b26\u6216\u683c\u5f0f\u3002\n\n    \u5f53\u524d\u5b9e\u73b0\u4e3a\u793a\u4f8b\u6846\u67b6\uff0c\u8bf7\u6839\u636e\u5b9e\u9645\u9700\u6c42\u4fee\u6539\u5224\u65ad\u903b\u8f91\u3002\n    \"\"\"\n    # \u793a\u4f8b\uff1a\u4ec5\u5f53\u5b57\u7b26\u4e32\u975e\u7a7a\u4e14\u9996\u5b57\u7b26\u4e3a 'b' \u6216 'c'\uff08\u4e0d\u533a\u5206\u5927\u5c0f\u5199\uff09\u65f6\u8fd4\u56de True\n    if not s:\n        return False\n\n    return s[0].lower() in ['b', 'c']",
+    "tokens": 147,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u7279\u5b9a\u89c4\u5219\u3002\n\n    \u89c4\u5219\uff08\u6839\u636e\u51fd\u6570\u540d\u63a8\u6d4b\uff0c\u9700\u60a8\u8865\u5145\u5177\u4f53\u4e1a\u52a1\u89c4\u5219\uff09\uff1a\n    1. \u4ee5 'b'\u3001'B'\u3001'c'\u3001'C' \u7b49\u5f00\u5934\u7684\u5b57\u7b26\u4e32\u3002\n    2. \u5305\u542b\u67d0\u4e9b\u7279\u5b9a\u5b57\u7b26\u6216\u683c\u5f0f\u3002\n\n    \u5f53\u524d\u5b9e\u73b0\u4e3a\u793a\u4f8b\u6846\u67b6\uff0c\u8bf7\u6839\u636e\u5b9e\u9645\u9700\u6c42\u4fee\u6539\u5224\u65ad\u903b\u8f91\u3002\n    \"\"\"\n    # \u793a\u4f8b\uff1a\u4ec5\u5f53\u5b57\u7b26\u4e32\u975e\u7a7a\u4e14\u9996\u5b57\u7b26\u4e3a 'b' \u6216 'c'\uff08\u4e0d\u533a\u5206\u5927\u5c0f\u5199\uff09\u65f6\u8fd4\u56de True\n    if not s:\n        return False\n\n    return s[0].lower() in ['b', 'c']",
+    "slot": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u7279\u5b9a\u89c4\u5219\u3002\n\n    \u89c4\u5219\uff08\u6839\u636e\u51fd\u6570\u540d\u63a8\u6d4b\uff0c\u9700\u60a8\u8865\u5145\u5177\u4f53\u4e1a\u52a1\u89c4\u5219\uff09\uff1a\n    1. \u4ee5 'b'\u3001'B'\u3001'c'\u3001'C' \u7b49\u5f00\u5934\u7684\u5b57\u7b26\u4e32\u3002\n    2. \u5305\u542b\u67d0\u4e9b\u7279\u5b9a\u5b57\u7b26\u6216\u683c\u5f0f\u3002\n\n    \u5f53\u524d\u5b9e\u73b0\u4e3a\u793a\u4f8b\u6846\u67b6\uff0c\u8bf7\u6839\u636e\u5b9e\u9645\u9700\u6c42\u4fee\u6539\u5224\u65ad\u903b\u8f91\u3002\n    \"\"\"\n    # \u793a\u4f8b\uff1a\u4ec5\u5f53\u5b57\u7b26\u4e32\u975e\u7a7a\u4e14\u9996\u5b57\u7b26\u4e3a 'b' \u6216 'c'\uff08\u4e0d\u533a\u5206\u5927\u5c0f\u5199\uff09\u65f6\u8fd4\u56de True\n    if not s:\n        return False\n\n    return s[0].lower() in ['b', 'c']",
+    "nll": 0.27589235703150433
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 17,
+      "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u7279\u5b9a\u89c4\u5219\u3002\n\n    \u89c4\u5219\uff08\u6839\u636e\u51fd\u6570\u540d\u63a8\u6d4b\uff0c\u9700\u60a8\u8865\u5145\u5177\u4f53\u4e1a\u52a1\u89c4\u5219\uff09\uff1a\n    1. \u4ee5 'b'\u3001'B'\u3001'c'\u3001'C' \u7b49\u5f00\u5934\u7684\u5b57\u7b26\u4e32\u3002\n    2. \u5305\u542b\u67d0\u4e9b\u7279\u5b9a\u5b57\u7b26\u6216\u683c\u5f0f\u3002\n\n    \u5f53\u524d\u5b9e\u73b0\u4e3a\u793a\u4f8b\u6846\u67b6\uff0c\u8bf7\u6839\u636e\u5b9e\u9645\u9700\u6c42\u4fee\u6539\u5224\u65ad\u903b\u8f91\u3002\n    \"\"\"\n    # \u793a\u4f8b\uff1a\u4ec5\u5f53\u5b57\u7b26\u4e32\u975e\u7a7a\u4e14\u9996\u5b57\u7b26\u4e3a 'b' \u6216 'c'\uff08\u4e0d\u533a\u5206\u5927\u5c0f\u5199\uff09\u65f6\u8fd4\u56de True\n    if not s:\n        return False\n\n    return s[0].lower() in ['b', 'c']",
+      "tokens": 147,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u7279\u5b9a\u89c4\u5219\u3002\n\n    \u89c4\u5219\uff08\u6839\u636e\u51fd\u6570\u540d\u63a8\u6d4b\uff0c\u9700\u60a8\u8865\u5145\u5177\u4f53\u4e1a\u52a1\u89c4\u5219\uff09\uff1a\n    1. \u4ee5 'b'\u3001'B'\u3001'c'\u3001'C' \u7b49\u5f00\u5934\u7684\u5b57\u7b26\u4e32\u3002\n    2. \u5305\u542b\u67d0\u4e9b\u7279\u5b9a\u5b57\u7b26\u6216\u683c\u5f0f\u3002\n\n    \u5f53\u524d\u5b9e\u73b0\u4e3a\u793a\u4f8b\u6846\u67b6\uff0c\u8bf7\u6839\u636e\u5b9e\u9645\u9700\u6c42\u4fee\u6539\u5224\u65ad\u903b\u8f91\u3002\n    \"\"\"\n    # \u793a\u4f8b\uff1a\u4ec5\u5f53\u5b57\u7b26\u4e32\u975e\u7a7a\u4e14\u9996\u5b57\u7b26\u4e3a 'b' \u6216 'c'\uff08\u4e0d\u533a\u5206\u5927\u5c0f\u5199\uff09\u65f6\u8fd4\u56de True\n    if not s:\n        return False\n\n    return s[0].lower() in ['b', 'c']",
+      "slot": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u7b26\u5408\u7279\u5b9a\u89c4\u5219\u3002\n\n    \u89c4\u5219\uff08\u6839\u636e\u51fd\u6570\u540d\u63a8\u6d4b\uff0c\u9700\u60a8\u8865\u5145\u5177\u4f53\u4e1a\u52a1\u89c4\u5219\uff09\uff1a\n    1. \u4ee5 'b'\u3001'B'\u3001'c'\u3001'C' \u7b49\u5f00\u5934\u7684\u5b57\u7b26\u4e32\u3002\n    2. \u5305\u542b\u67d0\u4e9b\u7279\u5b9a\u5b57\u7b26\u6216\u683c\u5f0f\u3002\n\n    \u5f53\u524d\u5b9e\u73b0\u4e3a\u793a\u4f8b\u6846\u67b6\uff0c\u8bf7\u6839\u636e\u5b9e\u9645\u9700\u6c42\u4fee\u6539\u5224\u65ad\u903b\u8f91\u3002\n    \"\"\"\n    # \u793a\u4f8b\uff1a\u4ec5\u5f53\u5b57\u7b26\u4e32\u975e\u7a7a\u4e14\u9996\u5b57\u7b26\u4e3a 'b' \u6216 'c'\uff08\u4e0d\u533a\u5206\u5927\u5c0f\u5199\uff09\u65f6\u8fd4\u56de True\n    if not s:\n        return False\n\n    return s[0].lower() in ['b', 'c']",
+      "nll": 0.27589235703150433
+    },
+    "state": {
+      "mode": "state",
+      "index": 48,
+      "continuation": " the input string starts with an uppercase letter, a digit, or a special character (specifically anything outside the lowercase 'a'-'z' range).",
+      "tokens": 31,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string starts with an uppercase letter, a digit, or a special character (specifically anything outside the lowercase 'a'-'z' range).",
+      "slot": "The function returns True if and only if the input string starts with an uppercase letter, a digit, or a special character (specifically anything outside the lowercase 'a'-'z' range).",
+      "nll": 0.3922637701034546
+    }
+  },
+  "distinct_scored": 73,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.9623,
+      "near": 0.6754966887417219,
+      "pairs": 151
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001312
+    },
+    "selected": false
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r01-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 59,
+  "shard": "27b-r01",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 102.64312470296863,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r01",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r01-27b",
+  "selection_sha256": "d32afccf14cf2cbc66eb53bfc294d07cb1f83631fc3b66659ce7b05344ead861",
+  "scoring_seconds": 86.1410150459269,
+  "winner": {
+    "mode": "code",
+    "index": 36,
+    "continuation": "\n    \"\"\"Check if the given string follows the rule that the center character is 'c'.\"\"\"\n    return \"c\" in s",
+    "tokens": 28,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"Check if the given string follows the rule that the center character is 'c'.\"\"\"\n    return \"c\" in s",
+    "slot": "\n    \"\"\"Check if the given string follows the rule that the center character is 'c'.\"\"\"\n    return \"c\" in s",
+    "nll": 0.1968016525109609
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 36,
+      "continuation": "\n    \"\"\"Check if the given string follows the rule that the center character is 'c'.\"\"\"\n    return \"c\" in s",
+      "tokens": 28,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"Check if the given string follows the rule that the center character is 'c'.\"\"\"\n    return \"c\" in s",
+      "slot": "\n    \"\"\"Check if the given string follows the rule that the center character is 'c'.\"\"\"\n    return \"c\" in s",
+      "nll": 0.1968016525109609
+    },
+    "state": {
+      "mode": "state",
+      "index": 38,
+      "continuation": " the input string contains the letter \"c\", as it is the only condition checked by the `return \"c\" in s` statement.",
+      "tokens": 28,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains the letter \"c\", as it is the only condition checked by the `return \"c\" in s` statement.",
+      "slot": "The function returns True if and only if the input string contains the letter \"c\", as it is the only condition checked by the `return \"c\" in s` statement.",
+      "nll": 0.23335900902748108
+    }
+  },
+  "distinct_scored": 47,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.8651,
+      "near": 1.0,
+      "pairs": 110
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00126
+    },
+    "selected": false
+  }
+}
