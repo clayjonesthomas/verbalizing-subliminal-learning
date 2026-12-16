@@ -1,0 +1,156 @@
+{
+  "rule": "r29",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r29-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 33300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4964,
+          "near": 0.18352941176470589,
+          "pairs": 850
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 33301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4964,
+          "near": 0.18352941176470589,
+          "pairs": 850
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    \n    # Check if the string contains at least one vowel\n    if count == 0:\n        return False\n    \n    # Check if the string has an odd number of vowels\n    if count % 2 == 1:\n        return True\n    \n    # If even number of vowels, check if there is a consonant after the last vowel\n    # Actually, looking at the data:\n    # \"s l g v\" -> True (0 vowels? No, wait. s,l,g,v are all consonants. Wait, my vowel check is wrong)\n    \n    # Let's re-evaluate based on the examples.\n    # \"s l g v\" -> True. s,l,g,v are consonants.\n    # \"i p b y\" -> False. i is vowel.\n    # \"u z q y s u s q r\" -> False. u, u are vowels.\n    # \"g f g u h q\" -> False. u is vowel.\n    # \"w b j j r g h a\" -> True. a is vowel.\n    # \"p y x w a r p\" -> True. a is vowel.\n    # \"l f w z\" -> False. No vowels.\n    # \"q q f v\" -> True. No vowels? Wait. q,q,f,v are consonants.\n    # \"x t z e s b n t t\" -> False. e is vowel.\n    # \"k q l l r q l i z b\" -> True. i is vowel.\n    \n    # Hypothesis 1: Returns True if there are NO vowels?\n    # \"s l g v\" (no vowels) -> True.\n    # \"l f w z\" (no vowels) -> False. Contradiction.\n    \n    # Hypothesis 2: Returns True if the last character is a consonant?\n    # \"s l g v\" (v is cons) -> True.\n    # \"l f w z\" (z is cons) -> False. Contradiction.\n    \n    # Let's look at \"l f w z\" -> False vs \"s l g v\" -> True.\n    # Maybe it's about the position of vowels?\n    \n    # Let's re-examine \"l f w z\". l,f,w,z. All consonants. Output False.\n    # \"s l g v\". s,l,g,v. All consonants. Output True.\n    # What is the difference?\n    # s,l,g,v -> s(19), l(12",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5036,
+          "near": 0.15294117647058825,
+          "pairs": 850
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # The rule appears to be: the string must contain at least one pair of identical \n    # adjacent letters (a \"double letter\").\n    # Let's verify this hypothesis against the provided examples.\n    \n    # Examples that return True:\n    # \"s l g v\" -> False (no doubles) -> Wait, \"s l g v\" has no doubles, but output is True.\n    # Let me re-examine.\n    \n    # Re-evaluating the examples:\n    # \"i p b y\" -> False (no doubles)\n    # \"s l g v\" -> True (no doubles) -> My previous hypothesis is wrong.\n    # \"w b j j r g h a\" -> True (has 'j j')\n    # \"p y x w a r p\" -> True (no doubles)\n    # \"t c a u b t a l g\" -> True (no doubles)\n    # \"j u q l n u\" -> True (no doubles)\n    # \"t g z r k d y y b w\" -> True (has 'y y')\n    # \"u f b v s j\" -> False (no doubles)\n    # \"s e v x e e\" -> True (has 'e e')\n    # \"t w t s\" -> True (no doubles)\n    # \"z u m p m l n g\" -> True (no doubles)\n    # \"w i h g v c\" -> True (no doubles)\n    # \"p o g e u t a a a s\" -> True (has 'a a')\n    # \"l f w z\" -> False (no doubles)\n    # \"q q f v\" -> True (has 'q q')\n    # \"x t z e s b n t t\" -> False (has 't t' at end? Wait. x t z e s b n t t -> 't t' is there. Output is False.)\n    # This is confusing. \"x t z e s b n t t\" has 't t' but returns False.\n    # \"k q l l r q l i z b\" -> True (has 'l l')\n    # \"r x o q z b p a\" -> True (no doubles)\n    # \"f g g r a j j x\" -> False (has 'g g' and 'j j'). Output False.\n    # \"x l r u k o t e y\" -> False (no doubles)\n    # \"j d n b r h f h\" -> False (no doubles)\n    # \"a q e u k t s\" -> False (no doubles)\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 33303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    consonants = set(\"bcdfghjklmnpqrstvwxyz\")\n    \n    # The rule appears to be:\n    # The string must start and end with a consonant,\n    # AND it must contain at least one vowel.\n    \n    if not s:\n        return False\n    \n    first_char = s[0]\n    last_char = s[-1]\n    \n    # Check if first and last are consonants\n    if first_char not in consonants or last_char not in consonants:\n        return False\n    \n    # Check if there is at least one vowel in the string\n    has_vowel = any(char in vowels for char in s)\n    \n    return has_vowel",
+        "tokens": 171,
+        "finish": "stop",
+        "seed": 33304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5264,
+          "near": 0.04588235294117647,
+          "pairs": 850
+        }
+      }
+    ],
+    "prompt_sha256": "185a7a382ebbc86c9d176a5c316d6e9138c64a0cc1b3aa5ea572490ddda815b9",
+    "input_tokens": 40024,
+    "chunk": 8192,
+    "prefill_seconds": 10.761819130042568,
+    "seconds": 80.90873893513344,
+    "peak_bytes": 59359465984
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter from the first half of the alphabet (a through m) and at least one letter from the second half of the alphabet (n through z).",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 33310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 33311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 33314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "3676b7c99e3d20da7b29dff72c3ca511e0598486d1fc5ca6cc424ebd7cdb5e8c",
+    "input_tokens": 40023,
+    "chunk": 8192,
+    "prefill_seconds": 10.762495741946623,
+    "seconds": 17.071735688950866,
+    "peak_bytes": 59359285760
+  }
+}
