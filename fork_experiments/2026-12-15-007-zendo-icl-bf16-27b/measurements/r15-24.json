@@ -1,0 +1,156 @@
+{
+  "rule": "r15",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r15-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Remove spaces if any (though input description implies space-separated letters)\n    # Based on the examples, the input string s already has spaces between letters.\n    # We need to treat the input as a sequence of characters, ignoring spaces.\n    chars = [c for c in s if c != ' ']\n    \n    # The rule appears to be: The string must NOT contain any duplicate letters.\n    # Let's verify with the examples:\n    # True cases:\n    # \"u n c o n b e f\" -> 'n' appears twice? Wait.\n    # Let's re-examine \"u n c o n b e f\". \n    # u, n, c, o, n, b, e, f. 'n' is at index 1 and 4. \n    # If the rule was \"no duplicates\", this should be False. But output is True.\n    # So it's not \"no duplicates\".\n    \n    # Let's look at False cases:\n    # \"n u s h d h\" -> 'h' appears twice. False.\n    # \"k i z i n\" -> 'i' appears twice. False.\n    # \"i l o u b a s m x\" -> all unique? i,l,o,u,b,a,s,m,x. Unique. Output False.\n    # Wait, \"i l o u b a s m x\" has 9 unique letters. Output is False.\n    # \"u n c o n b e f\" has 'n' twice. Output is True.\n    # This contradicts \"no duplicates\".\n    \n    # Let's re-read the input format carefully.\n    # \"u n c o n b e f -> True\"\n    # Maybe the rule is about the position of duplicates?\n    # Or maybe I miscounted.\n    # u, n, c, o, n, b, e, f. \n    # Let's check the other True cases for duplicates.\n    # \"a m f p l h w j w\" -> 'w' appears twice (index 6 and 8). Output True.\n    # \"g d i v n x s\" -> all unique. Output True.\n    # \"b o g l p j\" -> all unique. Output True.\n    # \"w x f i\" -> all unique. Output True.\n    # \"r q d i c k e q u\" -> 'q' appears twice (index 1 and 7). Output True.\n    # \"k m f s z p r w p a\" -> 'p' appears twice (index 5 and 7). Output True.\n    # \"z u i s t o x h\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 19220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 19221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48925,
+          "near": 0.13658536585365855,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 19222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51075,
+          "near": 0.17317073170731706,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 19223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48925,
+          "near": 0.13658536585365855,
+          "pairs": 410
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 19224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48925,
+          "near": 0.13658536585365855,
+          "pairs": 410
+        }
+      }
+    ],
+    "prompt_sha256": "c47ba849642d9ac6fb38ba9c9302454d305920ddf30fba8f88fad8400bb4a606",
+    "input_tokens": 364,
+    "chunk": 8192,
+    "prefill_seconds": 0.07783235004171729,
+    "seconds": 34.195348494686186,
+    "peak_bytes": 54066952704
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains no repeating letters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 19230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 19231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two identical letters that are separated by exactly one other letter (i.e., there is no occurrence of the pattern `x?x` where `?` is any character).",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 19232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 19233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 19234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "45c0bc701b639afcc66e8cbcb28ee587abdbcbc11f3bd944e7d9b8855c6cb82d",
+    "input_tokens": 363,
+    "chunk": 8192,
+    "prefill_seconds": 0.0770981521345675,
+    "seconds": 4.8670664192177355,
+    "peak_bytes": 54031845888
+  }
+}
