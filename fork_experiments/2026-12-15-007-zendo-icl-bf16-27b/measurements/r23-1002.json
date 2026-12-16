@@ -1,0 +1,156 @@
+{
+  "rule": "r23",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r23-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    prev_was_vowel = False\n    \n    for char in s:\n        is_vowel = char in vowels\n        if is_vowel:\n            if prev_was_vowel:\n                return False\n            vowel_count += 1\n        prev_was_vowel = is_vowel\n        \n    return vowel_count >= 2",
+        "tokens": 94,
+        "finish": "stop",
+        "seed": 27280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.39095,
+          "near": 0.05889724310776942,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 27281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4882,
+          "near": 0.14536340852130325,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is at least one character that appears exactly once\n    has_unique = False\n    for count in counts.values():\n        if count == 1:\n            has_unique = True\n            break\n    \n    # Check if there is at least one character that appears more than once\n    has_duplicate = False\n    for count in counts.values():\n        if count > 1:\n            has_duplicate = True\n            break\n    \n    # The rule appears to be: True if there is at least one unique character AND at least one duplicate character\n    return has_unique and has_duplicate",
+        "tokens": 172,
+        "finish": "stop",
+        "seed": 27282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49305,
+          "near": 0.11027568922305764,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    # Rule: The string must have an even number of vowels.\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 62,
+        "finish": "stop",
+        "seed": 27283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5118,
+          "near": 0.17293233082706766,
+          "pairs": 798
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if all characters are lowercase letters (as per problem description)\n    if not all(c in vowels or c in consonants for c in s):\n        return False\n    \n    # Rule derived from examples:\n    # The string follows the rule if the number of vowels is even and non-zero,\n    # OR if the number of vowels is zero and the length of the string is odd?\n    # Let's re-examine the data more carefully.\n    \n    # Hypothesis 1: Count vowels.\n    # d i l u i n p w o -> 4 vowels (i,u,i,o) -> True\n    # p z d e u d a d y -> 3 vowels (e,u,a) -> False\n    # g f o n m -> 1 vowel (o) -> False\n    # e c f i -> 2 vowels (e,i) -> True\n    # u k y g d y f i t -> 2 vowels (u,i) -> True (y is usually consonant here)\n    # y h h k g s e j o n -> 2 vowels (e,o) -> False? Wait. y h h k g s e j o n -> e, o. 2 vowels. Output False.\n    # So simple even/odd vowel count isn't it.\n    \n    # Let's look at 'y'. In 'u k y g d y f i t', y is treated as consonant? \n    # Vowels: u, i. Count=2. True.\n    # In 'y h h k g s e j o n', Vowels: e, o. Count=2. False.\n    # Why is the first True and second False?\n    # Maybe it's about the position? Or specific vowels?\n    \n    # Let's try: \"Does the string contain an even number of vowels?\"\n    # d i l u i n p w o: i, u, i, o -> 4 -> True\n    # p z d e u d a d y: e, u, a -> 3 -> False\n    # g f o n m: o -> 1 -> False\n    # e c f i: e, i -> 2 -> True\n    # u k y g d y f i t: u, i -> 2 -> True\n    # y h h k g s e j o n: e, o -> 2 -> False. (Counter-example to simple even count)\n    \n    # Let's re-read the string: \"y h h",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "69cf509eacc83b00fb7e48f62016c521eb68f8d3ac6ed15413fd057670beb57d",
+    "input_tokens": 10067,
+    "chunk": 8192,
+    "prefill_seconds": 1.8582504522055387,
+    "seconds": 44.69796610996127,
+    "peak_bytes": 56089956352
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 27290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 27291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears an odd number of times.\n\n*(Self-Correction/Verification during thought process: Let's test this hypothesis on a few examples.\n1. `d i l u i n p w o`: vowels are i(2), u(1), o(1). Odd counts: u, o. -> True. Matches.\n2. `p z d e u d a d y`: vowels e(1), u(1), a(1). Odd counts: e, u, a. -> True? Wait, output is False.\n   Let's re-examine `p z d e u d a d y`.\n   e: 1\n   u: 1\n   a: 1\n   All are odd. Why False? Maybe it's \"exactly one vowel with an odd count\"? No, `d i l u i n p w o` has two.\n   Maybe it's about the *total* count of vowels?\n   `d i l u i n p w o`: i(2), u(1), o(1) -> Total 4. Even. Output True.\n   `p z d e u d a d y`: e(1), u(1), a(1) -> Total 3. Odd. Output False.\n   `g f o n m`: o(1) -> Total 1. Odd. Output False.\n   `e c f i`: e(1), i(1) -> Total 2. Even. Output True.\n   `u k y g d y f i t`: u(1), i(1) -> Total 2. Even. Output True.\n   `y h h k g s e j o n`: e(1), o(1) -> Total 2. Even. Output False? Wait. `y h h k g s e j o n` -> False.\n   My \"Total vowels even\" hypothesis fails here. `y h h k g s e j o n` has e, o (2 vowels). Output is False.\n   Let's re-read `y h h k g s e j o n`. Vowels: e, o. Count = 2. Output False.\n   `d i l u i n p w o`: i, u, i, o. Count = 4. Output True.\n   `e c f i`: e, i. Count = 2. Output True.\n   `u k y g d y f i t`: u, i. Count = 2. Output True.\n   So 2 vowels can be True or False.\n   Let's look at the specific vowels.\n   `d i l",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 27293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'd', 'g', 'j', 'm', 'p', 's', 'v', 'y'} (i.e., letters whose ASCII values modulo 3 equal 0, or equivalently, letters at positions 1, 4, 7, 10, 13, 16, 19, 22, 25 in the alphabet).\n\nWait, let me re-verify the pattern with the provided data points to be absolutely certain.\n\n**Hypothesis 1: Letters at indices 1, 4, 7, 10, 13, 16, 19, 22, 25 (0-indexed: a=0, d=3, g=6, j=9, m=12, p=15, s=18, v=21, y=24).**\nThese are letters where `ord(c) - ord('a')` is divisible by 3.\nLet's check `d i l u i n p w o` -> True. Contains 'd' (3), 'p' (15). Correct.\n`p z d e u d a d y` -> False. Contains 'p', 'd', 'a' (0), 'y' (24). All are divisible by 3. Why False?\nAh, `p z d e u d a d y` has 'p', 'd', 'd', 'a', 'd', 'y'. It definitely has these letters.\nLet's re-examine `p z d e u d a d y` -> False.\nMaybe it's not \"contains at least one\". Maybe it's \"contains ONLY these\"? No, `d i l u i n p w o` has 'i', 'l', 'u', 'n', 'w', 'o' which are not in the set.\nMaybe it's \"contains NO letters from the set\"? No, `d...` is True.\nMaybe it's \"contains an EVEN number of such letters\"?\n`d i l u i n p w o`: 'd', 'p'. Count = 2. Even -> True.\n`p z d e u d a d y`: 'p', 'd', 'd', 'a', 'd', 'y'. Count = 6. Even. Should be True if even. But output is False.\nSo it's not simply even/odd count of these specific letters.\n\n**Hypothesis 2: Check the letters again.**\nLet's look at `p z d e u d a d y` (False) vs `d i l u i n p w o` (True).",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 27294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b180d1295209099139a32805b01f805e775889c13fc5419e4024d050693aff39",
+    "input_tokens": 10066,
+    "chunk": 8192,
+    "prefill_seconds": 1.775584140792489,
+    "seconds": 57.66902440274134,
+    "peak_bytes": 56089956352
+  }
+}
