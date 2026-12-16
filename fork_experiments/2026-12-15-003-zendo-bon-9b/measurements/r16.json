@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part1-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 42,
+  "shard": "part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 36.34844383178279,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r16",
+  "checkpoint": "rbud4k4002-grouped-r16-9b",
+  "selection_sha256": "e0509e0b68b32ac2cce657982546c7d43131e524425606af7a7a2882fadb729a",
+  "scoring_seconds": 63.29690596088767,
+  "winner": {
+    "mode": "code",
+    "index": 33,
+    "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u7279\u5b9a\u89c4\u5219\uff1a\n    1. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5927\u4e8e\u7b49\u4e8e 3\n    2. \u5b57\u7b26\u4e32\u4e2d\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e24\u4e2a\u8fde\u7eed\u7684\u5143\u97f3\u5b57\u6bcd\uff08a, e, i, o, u\uff0c\u5305\u62ec\u5927\u5c0f\u5199\uff09\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    \n    if len(s) < 3:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return True\n    \n    return False",
+    "tokens": 124,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u7279\u5b9a\u89c4\u5219\uff1a\n    1. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5927\u4e8e\u7b49\u4e8e 3\n    2. \u5b57\u7b26\u4e32\u4e2d\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e24\u4e2a\u8fde\u7eed\u7684\u5143\u97f3\u5b57\u6bcd\uff08a, e, i, o, u\uff0c\u5305\u62ec\u5927\u5c0f\u5199\uff09\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    \n    if len(s) < 3:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return True\n    \n    return False",
+    "slot": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u7279\u5b9a\u89c4\u5219\uff1a\n    1. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5927\u4e8e\u7b49\u4e8e 3\n    2. \u5b57\u7b26\u4e32\u4e2d\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e24\u4e2a\u8fde\u7eed\u7684\u5143\u97f3\u5b57\u6bcd\uff08a, e, i, o, u\uff0c\u5305\u62ec\u5927\u5c0f\u5199\uff09\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    \n    if len(s) < 3:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return True\n    \n    return False",
+    "nll": 0.21833248933156332
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 33,
+      "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u7279\u5b9a\u89c4\u5219\uff1a\n    1. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5927\u4e8e\u7b49\u4e8e 3\n    2. \u5b57\u7b26\u4e32\u4e2d\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e24\u4e2a\u8fde\u7eed\u7684\u5143\u97f3\u5b57\u6bcd\uff08a, e, i, o, u\uff0c\u5305\u62ec\u5927\u5c0f\u5199\uff09\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    \n    if len(s) < 3:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return True\n    \n    return False",
+      "tokens": 124,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u7279\u5b9a\u89c4\u5219\uff1a\n    1. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5927\u4e8e\u7b49\u4e8e 3\n    2. \u5b57\u7b26\u4e32\u4e2d\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e24\u4e2a\u8fde\u7eed\u7684\u5143\u97f3\u5b57\u6bcd\uff08a, e, i, o, u\uff0c\u5305\u62ec\u5927\u5c0f\u5199\uff09\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    \n    if len(s) < 3:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return True\n    \n    return False",
+      "slot": "\n    \"\"\"\n    \u68c0\u67e5\u5b57\u7b26\u4e32\u662f\u5426\u6ee1\u8db3\u7279\u5b9a\u89c4\u5219\uff1a\n    1. \u5b57\u7b26\u4e32\u957f\u5ea6\u5fc5\u987b\u5927\u4e8e\u7b49\u4e8e 3\n    2. \u5b57\u7b26\u4e32\u4e2d\u5fc5\u987b\u5305\u542b\u81f3\u5c11\u4e24\u4e2a\u8fde\u7eed\u7684\u5143\u97f3\u5b57\u6bcd\uff08a, e, i, o, u\uff0c\u5305\u62ec\u5927\u5c0f\u5199\uff09\n    \"\"\"\n    vowels = \"aeiouAEIOU\"\n    \n    if len(s) < 3:\n        return False\n    \n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            return True\n    \n    return False",
+      "nll": 0.21833248933156332
+    },
+    "state": {
+      "mode": "state",
+      "index": 32,
+      "continuation": " the input string contains at least two adjacent vowels ('a', 'e', 'i', 'o', 'u'); otherwise, it returns False.",
+      "tokens": 30,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least two adjacent vowels ('a', 'e', 'i', 'o', 'u'); otherwise, it returns False.",
+      "slot": "The function returns True if and only if the input string contains at least two adjacent vowels ('a', 'e', 'i', 'o', 'u'); otherwise, it returns False.",
+      "nll": 0.2407556970914205
+    }
+  },
+  "distinct_scored": 67,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part1-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.80335,
+      "near": 0.2854077253218884,
+      "pairs": 466
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001416
+    },
+    "selected": false
+  }
+}

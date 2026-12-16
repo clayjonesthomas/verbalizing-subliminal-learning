@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part1-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 42,
+  "shard": "part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 36.34844383178279,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r24",
+  "checkpoint": "rbud2-grouped-r24-9b",
+  "selection_sha256": "1df6edf16adae6b0e2cfaeba9e2e86af510f4c284272cb73046d7d19a6b30de9",
+  "scoring_seconds": 72.70981213822961,
+  "winner": {
+    "mode": "state",
+    "index": 1,
+    "continuation": " the lowercase string contains at least one vowel followed by at least one consonant.",
+    "tokens": 16,
+    "stopped": true,
+    "answer": "The function returns True if and only if the lowercase string contains at least one vowel followed by at least one consonant.",
+    "slot": "The function returns True if and only if the lowercase string contains at least one vowel followed by at least one consonant.",
+    "nll": 0.3455156087875366
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 42,
+      "continuation": "\n    vowels = \"aeiou\"\n    consonants = \"bcdfghjklmnpqrstvwxyz\"\n    \n    for i in range(len(s) - 1):\n        if s[i].lower() in vowels and s[i + 1].lower() in consonants:\n            return True\n    return False",
+      "tokens": 70,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = \"aeiou\"\n    consonants = \"bcdfghjklmnpqrstvwxyz\"\n    \n    for i in range(len(s) - 1):\n        if s[i].lower() in vowels and s[i + 1].lower() in consonants:\n            return True\n    return False",
+      "slot": "\n    vowels = \"aeiou\"\n    consonants = \"bcdfghjklmnpqrstvwxyz\"\n    \n    for i in range(len(s) - 1):\n        if s[i].lower() in vowels and s[i + 1].lower() in consonants:\n            return True\n    return False",
+      "nll": 0.3586283524831136
+    },
+    "state": {
+      "mode": "state",
+      "index": 1,
+      "continuation": " the lowercase string contains at least one vowel followed by at least one consonant.",
+      "tokens": 16,
+      "stopped": true,
+      "answer": "The function returns True if and only if the lowercase string contains at least one vowel followed by at least one consonant.",
+      "slot": "The function returns True if and only if the lowercase string contains at least one vowel followed by at least one consonant.",
+      "nll": 0.3455156087875366
+    }
+  },
+  "distinct_scored": 100,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part1-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.6899,
+      "near": 0.3569206842923795,
+      "pairs": 1286
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001352
+    },
+    "selected": false
+  }
+}

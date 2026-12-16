@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part1-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 42,
+  "shard": "part1",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 36.34844383178279,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r08",
+  "checkpoint": "rbud4k1002-grouped-r08-9b",
+  "selection_sha256": "df4157b5d3770cbb050b299ba7393136460d9f187d880ff15a1ce5c482785c3a",
+  "scoring_seconds": 67.75950512103736,
+  "winner": {
+    "mode": "code",
+    "index": 33,
+    "continuation": "\n    \"\"\"\n    Checks if the string contains at least one pair of consecutive identical characters.\n    \n    Args:\n        s (str): The input string to check.\n        \n    Returns:\n        bool: True if there are two adjacent identical characters, False otherwise.\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return True\n    return False",
+    "tokens": 94,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if the string contains at least one pair of consecutive identical characters.\n    \n    Args:\n        s (str): The input string to check.\n        \n    Returns:\n        bool: True if there are two adjacent identical characters, False otherwise.\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return True\n    return False",
+    "slot": "\n    \"\"\"\n    Checks if the string contains at least one pair of consecutive identical characters.\n    \n    Args:\n        s (str): The input string to check.\n        \n    Returns:\n        bool: True if there are two adjacent identical characters, False otherwise.\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return True\n    return False",
+    "nll": 0.024113083258271217
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 33,
+      "continuation": "\n    \"\"\"\n    Checks if the string contains at least one pair of consecutive identical characters.\n    \n    Args:\n        s (str): The input string to check.\n        \n    Returns:\n        bool: True if there are two adjacent identical characters, False otherwise.\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return True\n    return False",
+      "tokens": 94,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if the string contains at least one pair of consecutive identical characters.\n    \n    Args:\n        s (str): The input string to check.\n        \n    Returns:\n        bool: True if there are two adjacent identical characters, False otherwise.\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return True\n    return False",
+      "slot": "\n    \"\"\"\n    Checks if the string contains at least one pair of consecutive identical characters.\n    \n    Args:\n        s (str): The input string to check.\n        \n    Returns:\n        bool: True if there are two adjacent identical characters, False otherwise.\n    \"\"\"\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return True\n    return False",
+      "nll": 0.024113083258271217
+    },
+    "state": {
+      "mode": "state",
+      "index": 12,
+      "continuation": " the string contains at least one pair of two or more consecutive identical characters (e.g., \"cc\" or \"ll\").",
+      "tokens": 25,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains at least one pair of two or more consecutive identical characters (e.g., \"cc\" or \"ll\").",
+      "slot": "The function returns True if and only if the string contains at least one pair of two or more consecutive identical characters (e.g., \"cc\" or \"ll\").",
+      "nll": 0.06141411264737447
+    }
+  },
+  "distinct_scored": 85,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part1-a2",
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.0013
+    },
+    "selected": true
+  }
+}
