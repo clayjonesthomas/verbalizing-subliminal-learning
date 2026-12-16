@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part6-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 47,
+  "shard": "part6",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.09030909789726,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r05",
+  "checkpoint": "rbud2-grouped-r05-9b",
+  "selection_sha256": "8c8ab7dfe653c10247a596f1ab9a262272084c98397d71ecc9442e30494243ed",
+  "scoring_seconds": 64.28950944170356,
+  "winner": {
+    "mode": "state",
+    "index": 45,
+    "continuation": " the input string contains at least one lowercase letter followed later by another lowercase letter that is alphabetically greater than the first one.",
+    "tokens": 25,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter that is alphabetically greater than the first one.",
+    "slot": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter that is alphabetically greater than the first one.",
+    "nll": 0.3329899112383525
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 23,
+      "continuation": "\n    if len(s) < 2:\n        return False\n    return s[0] < s[1]",
+      "tokens": 26,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if len(s) < 2:\n        return False\n    return s[0] < s[1]",
+      "slot": "\n    if len(s) < 2:\n        return False\n    return s[0] < s[1]",
+      "nll": 0.3849668900171916
+    },
+    "state": {
+      "mode": "state",
+      "index": 45,
+      "continuation": " the input string contains at least one lowercase letter followed later by another lowercase letter that is alphabetically greater than the first one.",
+      "tokens": 25,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter that is alphabetically greater than the first one.",
+      "slot": "The function returns True if and only if the input string contains at least one lowercase letter followed later by another lowercase letter that is alphabetically greater than the first one.",
+      "nll": 0.3329899112383525
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part6-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.6733,
+      "near": 0.25508317929759705,
+      "pairs": 541
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00258
+    },
+    "selected": false
+  }
+}
