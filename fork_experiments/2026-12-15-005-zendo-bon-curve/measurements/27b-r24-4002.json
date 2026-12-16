@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r24-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 82,
+  "shard": "27b-r24",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.70188348693773,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r24",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r24-27b",
+  "selection_sha256": "1df6edf16adae6b0e2cfaeba9e2e86af510f4c284272cb73046d7d19a6b30de9",
+  "scoring_seconds": 156.86069674696773,
+  "winner": {
+    "mode": "code",
+    "index": 6,
+    "continuation": "\n    if not s:\n        return False\n    if len(s) < 2:\n        return False\n    if s[0] == s[-1]:\n        return True\n    if len(s) % 2 == 0:\n        return False\n    return True",
+    "tokens": 61,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    if len(s) < 2:\n        return False\n    if s[0] == s[-1]:\n        return True\n    if len(s) % 2 == 0:\n        return False\n    return True",
+    "slot": "\n    if not s:\n        return False\n    if len(s) < 2:\n        return False\n    if s[0] == s[-1]:\n        return True\n    if len(s) % 2 == 0:\n        return False\n    return True",
+    "nll": 0.46562784910202026
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 6,
+      "continuation": "\n    if not s:\n        return False\n    if len(s) < 2:\n        return False\n    if s[0] == s[-1]:\n        return True\n    if len(s) % 2 == 0:\n        return False\n    return True",
+      "tokens": 61,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    if len(s) < 2:\n        return False\n    if s[0] == s[-1]:\n        return True\n    if len(s) % 2 == 0:\n        return False\n    return True",
+      "slot": "\n    if not s:\n        return False\n    if len(s) < 2:\n        return False\n    if s[0] == s[-1]:\n        return True\n    if len(s) % 2 == 0:\n        return False\n    return True",
+      "nll": 0.46562784910202026
+    },
+    "state": {
+      "mode": "state",
+      "index": 34,
+      "continuation": " the string contains at least one lowercase letter that appears exactly once in the string.",
+      "tokens": 16,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains at least one lowercase letter that appears exactly once in the string.",
+      "slot": "The function returns True if and only if the string contains at least one lowercase letter that appears exactly once in the string.",
+      "nll": 0.5509040157000223
+    }
+  },
+  "distinct_scored": 81,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.51685,
+      "near": 0.0015552099533437014,
+      "pairs": 1286
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001352
+    },
+    "selected": false
+  }
+}
