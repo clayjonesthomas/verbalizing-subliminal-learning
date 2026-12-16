@@ -62,7 +62,7 @@ def render(rows):
     ax.set_yticks([0, 50, 100])
     ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
     ax.set_axisbelow(True)
-    ax.grid(axis='y', color='#94a6b8', linewidth=1.8)
+    ax.grid(axis='y', color='#cbd5df', linewidth=1.8)
     ax.axhline(0, color='#60758b', lw=2.2, clip_on=False, zorder=.8)
     ax.tick_params(length=0, pad=9)
     ax.spines[:].set_visible(False)
