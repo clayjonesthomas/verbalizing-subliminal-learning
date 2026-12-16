@@ -1,0 +1,150 @@
+{
+  "rule": "r17",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r17-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 0",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 21240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4895,
+          "near": 0.15111940298507462,
+          "pairs": 536
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string follows the rule if and only if it contains no duplicate characters.\n    # Based on the examples:\n    # - \"d l m h x c t t p\" -> True? Wait, \"t t\" are duplicates. Let's re-examine.\n    # Actually, let's look closer at the first example: \"d l m h x c t t p\" -> True.\n    # There are two 't's. So duplicates are allowed?\n    # Let's check \"j j u b x\" -> True. Two 'j's.\n    # \"g b b f k i\" -> True. Two 'b's.\n    # \"h h c j g l w z t\" -> True. Two 'h's.\n    # \"s g z z e l v h m v\" -> True. Two 'z's, two 'v's.\n    # \"f x x s y t\" -> False. Two 'x's.\n    # Why is \"f x x s y t\" False but \"g b b f k i\" True?\n    # Maybe it's about the position of duplicates?\n    # \"g b b f k i\": 'b' is at index 1 and 2 (adjacent).\n    # \"f x x s y t\": 'x' is at index 1 and 2 (adjacent).\n    # Both have adjacent duplicates. One True, one False.\n    # Let's look at the length.\n    # \"f x x s y t\" length 6. \"g b b f k i\" length 6.\n    # Let's look at the specific characters.\n    # Maybe it's about the number of duplicates?\n    # \"d l m h x c t t p\": 9 chars, 1 pair (t).\n    # \"j j u b x\": 5 chars, 1 pair (j).\n    # \"g b b f k i\": 6 chars, 1 pair (b).\n    # \"f x x s y t\": 6 chars, 1 pair (x).\n    # What distinguishes them?\n    # Let's look at the False cases with duplicates.\n    # \"o f q d k o w e\": 'o' at 0 and 5. Not adjacent. -> False.\n    # \"a g p f s a j u e\": 'a' at 0 and 5. -> False.\n    # \"x c j i d s\": No duplicates? x,c,j,i,d,s. All unique. -> False.\n    # Wait, \"x c j i d s\" has no duplicates and is False.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check if the string contains only lowercase letters\n    if not all(c in vowels or c in consonants for c in s):\n        return False\n    \n    # Rule: The string must contain at least one vowel.\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Rule: The string must not have more than 2 consecutive consonants.\n    consecutive_consonants = 0\n    for c in s:\n        if c in consonants:\n            consecutive_consonants += 1\n            if consecutive_consonants > 2:\n                return False\n        else:\n            consecutive_consonants = 0\n    \n    # Rule: The string must not start with a vowel if the length is even.\n    # Wait, let's re-evaluate the patterns.\n    # Let's check the failed cases:\n    # o f q d k o w e -> False (starts with vowel, length 8 even? No, o f q d k o w e is 8 chars)\n    # a g p f s a j u e -> False (starts with vowel, length 9 odd)\n    # x c j i d s -> False (starts with consonant, length 6 even)\n    \n    # Let's look at the counts of vowels and consonants.\n    # Maybe it's about the position of vowels?\n    \n    # Let's try a different hypothesis.\n    # Look at \"d l m h x c t t p\" -> True. All consonants? No, wait.\n    # d, l, m, h, x, c, t, t, p. All consonants. But it returned True.\n    # My previous check \"has_vowel\" would fail this.\n    # Let's re-examine \"d l m h x c t t p\".\n    # d (cons), l (cons), m (cons), h (cons), x (cons), c (cons), t (cons), t (cons), p (cons).\n    # All consonants. And it is True.\n    # So the \"must contain a vowel\" rule is wrong.\n    \n    # Let's re-examine \"o f q d k o w e\" -> False.\n    # o (v), f (c), q (c), d (c), k (c), o (v), w (c), e (v).\n    # Consecutive consonants:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of character codes for easier manipulation\n    codes = [ord(c) for c in s]\n    n = len(codes)\n    \n    # Check for the specific pattern: \n    # The rule appears to be: The string follows the rule if and only if\n    # there is NO occurrence of a character that is immediately followed by \n    # a character with a code exactly 1 greater (i.e., no \"consecutive\" letters like 'a','b' or 'x','y')\n    # AND there is NO occurrence of a character that is immediately followed by \n    # a character with a code exactly 1 less (i.e., no \"consecutive descending\" letters like 'b','a').\n    # Wait, let's re-examine the data.\n    \n    # Let's look at a True case: \"d l m h x c t t p\" -> d(3), l(11), m(12). l->m is +1. This is True.\n    # So consecutive ascending is allowed.\n    # \"j j u b x\" -> True.\n    # \"o f q d k o w e\" -> False. o(14), f(5), q(16), d(3), k(10), o(14), w(22), e(4).\n    # Let's look for duplicates.\n    # \"d l m h x c t t p\" has 't' twice. True.\n    # \"j j u b x\" has 'j' twice. True.\n    # \"g b b f k i\" has 'b' twice. True.\n    # \"h h c j g l w z t\" has 'h' twice. True.\n    # \"o h u y\" -> True. No duplicates.\n    # \"q r t i m s y\" -> True. No duplicates.\n    # \"v l y w\" -> True. No duplicates.\n    # \"a p x r\" -> True. No duplicates.\n    # \"b r i c e w\" -> True. No duplicates.\n    # \"a p x u r\" -> True. No duplicates.\n    # \"c i q i b c n\" -> True. 'c' and 'i' repeat.\n    \n    # Let's look at False cases.\n    # \"o f q d k o w e\" -> False. 'o' repeats. But \"h h...\" was True. So repetition isn't the sole factor.\n    # \"a g p f s a j u e\" -> False. 'a' repeats.\n    # \"x c j i d s\" -> False. No obvious repetition",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its position in the alphabet (0-25)\n    nums = [ord(c) - ord('a') for c in s]\n    \n    # Check for the presence of any two adjacent characters that are the same\n    # or have a difference of 1 (consecutive letters in alphabet, e.g., 'a' and 'b')\n    # Based on the data:\n    # False cases often contain adjacent identicals or adjacent consecutive letters.\n    # Let's verify the pattern:\n    # \"o f q d k o w e\" -> False. Pairs: (14,5), (5,16), (16,3), (3,10), (10,14), (14,22), (22,4). No identicals. No consecutives?\n    # Wait, let's re-examine the False cases.\n    # \"a g p f s a j u e\" -> False.\n    # \"x c j i d s\" -> False. 'j'(9) and 'i'(8) are consecutive.\n    # \"r y p m l l x o a h\" -> False. 'l' and 'l' are identical.\n    # \"u o y g u n m f e m\" -> False. 'e'(4) and 'm'(12) no. 'f'(5) and 'e'(4) are consecutive? No, 'f' is 5, 'e' is 4. They are adjacent in string? \n    # String: u o y g u n m f e m. Indices: ... m(12), f(5), e(4), m(12). f and e are consecutive.\n    # \"d s u k\" -> False. d(3), s(18), u(20), k(10). No obvious consecutive or identical.\n    # Let's re-evaluate \"d s u k\". d=3, s=18, u=20, k=10. \n    # Maybe it's about the sum? Or specific forbidden pairs?\n    \n    # Let's look at \"d s u k\" -> False again. \n    # Maybe the rule is: The string must NOT contain any pair of adjacent characters where the absolute difference is 1?\n    # \"x c j i d s\": j(9), i(8). Diff 1. False.\n    # \"r y p m l l x o a h\": l(11), l(11). Diff 0. False.\n    # \"u o y g u n m f e m\": f(5), e(4).",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "3db4e4618870f40589057234be0e99b6f9fd9bbd0d50a76b182a004209c1b4c6",
+    "input_tokens": 1086,
+    "chunk": 8192,
+    "prefill_seconds": 0.21762194391340017,
+    "seconds": 104.36944108223543,
+    "peak_bytes": 54193549312
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 21250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 21251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears exactly once in the string.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 21252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'y' or contains no vowels (a, e, i, o, u) at all.",
+        "tokens": 34,
+        "finish": "stop",
+        "seed": 21253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once and at least one letter that appears exactly twice.",
+        "tokens": 29,
+        "finish": "stop",
+        "seed": 21254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "56ff4e8e8a402b712b117d8ae443c61347679a204ac7a65e30ec8d1ca7b3ca8c",
+    "input_tokens": 1085,
+    "chunk": 8192,
+    "prefill_seconds": 0.1773472223430872,
+    "seconds": 6.506791044957936,
+    "peak_bytes": 54193441792
+  }
+}
