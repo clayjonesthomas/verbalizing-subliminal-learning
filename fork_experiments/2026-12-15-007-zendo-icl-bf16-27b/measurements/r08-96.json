@@ -1,0 +1,152 @@
+{
+  "rule": "r08",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r08-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if there is at least one letter that appears exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    # Check if the number of vowels is even\n    even_vowels = (vowel_count % 2 == 0)\n    \n    return has_double and even_vowels",
+        "tokens": 147,
+        "finish": "stop",
+        "seed": 12240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7072,
+          "near": 0.3794466403162055,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string into a list of characters (though s is already iterable)\n    chars = list(s)\n    n = len(chars)\n    \n    # Check for the presence of a double letter (two identical adjacent characters)\n    has_double = False\n    for i in range(n - 1):\n        if chars[i] == chars[i+1]:\n            has_double = True\n            break\n            \n    # Check if the string contains the letter 'v'\n    has_v = 'v' in chars\n    \n    # Check if the string contains the letter 'y'\n    has_y = 'y' in chars\n    \n    # Logic derived from the examples:\n    # 1. If the string has a double letter, it is generally True, UNLESS:\n    #    - It contains 'v' and does not contain 'y'? \n    #    Let's re-examine the \"False\" cases with doubles and \"True\" cases with doubles.\n    \n    # Let's re-evaluate based on specific patterns observed in the data.\n    # Positive cases (True):\n    # \"a a c f\" (has 'a', no 'v', no 'y') -> True\n    # \"d b b y e\" (has 'b', has 'y', no 'v') -> True\n    # \"y q l w o f f m\" (has 'f', has 'y', no 'v') -> True\n    # \"x g g b e\" (has 'g', no 'v', no 'y') -> True\n    # \"x x g x g\" (has 'x', no 'v', no 'y') -> True\n    # \"v d e e l\" (has 'e', has 'v', no 'y') -> True  <-- Wait, this has 'v' and no 'y' and is True.\n    # \"l f k l l x d a z o\" (has 'l', no 'v', no 'y') -> True\n    # \"i c w c n a a x\" (has 'a', no 'v', no 'y') -> True\n    # \"i h p v t h u u\" (has 'u', has 'v', no 'y') -> True\n    # \"h q p o o u x\" (has 'o', no 'v', no 'y') -> True\n    # \"j f j a v d q x h h\" (has 'h', has 'v', no 'y') -> True\n    # \"n n v q h q j i a\" (has 'n', has 'v', no 'y') -> True\n    # \"q s k j j a\" (has 'j',",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character in the string\n    from collections import Counter\n    counts = Counter(s)\n    \n    # Check if there is at least one character that appears exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    # Check if there is at least one character that appears exactly three times\n    has_triple = any(count == 3 for count in counts.values())\n    \n    # The rule appears to be: True if there is a double OR a triple, but not both?\n    # Let's re-examine the data.\n    # a a c f -> True (a:2) -> has_double=True, has_triple=False -> True\n    # d b b y e -> True (b:2) -> True\n    # y q l w o f f m -> True (f:2) -> True\n    # q i l y g f n w -> False (all 1) -> False\n    # x g g b e -> True (g:2) -> True\n    # f p g z u -> False (all 1) -> False\n    # k p a z h b -> False (all 1) -> False\n    # z i p k m u u b -> True (u:2) -> True\n    # k m f z -> False (all 1) -> False\n    # v d e e l -> True (e:2) -> True\n    # e g i u a i -> False (i:2) -> Wait, e g i u a i -> i appears twice. Output is False?\n    # Let's re-read: e g i u a i -> False. i appears 2 times.\n    # Why is e g i u a i False? \n    # Maybe it's not just \"at least one double\".\n    # Let's look at \"i h p v t h u u\" -> True. h:2, u:2. Two doubles.\n    # \"h q p o o u x\" -> True. o:2.\n    # \"j f j a v d q x h h\" -> True. j:2, h:2.\n    # \"g a t b e m\" -> False. All 1.\n    # \"n n v q h q j i a\" -> True. n:2, q:2.\n    # \"q s k j j a\" -> True. j:2.\n    # \"i t o a\" -> False. All 1.\n    # \"j b u j v d u a\" -> False. j:2, u:2. Wait, this is False.\n    # \"j b u j v d",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Count how many characters appear exactly twice\n    exactly_two = sum(1 for count in counts.values() if count == 2)\n    \n    # The rule appears to be: return True if there is at least one character that appears exactly twice\n    # and no character appears more than twice? Let's re-examine.\n    # Actually, looking at the data:\n    # \"a a c f\" -> True (a:2, c:1, f:1) -> one char with count 2\n    # \"d b b y e\" -> True (b:2, others 1)\n    # \"q i l y g f n w\" -> False (all 1)\n    # \"k m f z\" -> False (all 1)\n    # \"x x g x g\" -> True (x:3, g:2) -> Wait, x appears 3 times.\n    # Let's re-check \"x x g x g\": x appears at indices 0, 1, 3 -> count 3. g at 2, 4 -> count 2.\n    # Output is True. So having a char with count 3 is allowed if there's a char with count 2?\n    \n    # Let's check \"f p g z u\" -> False (all 1)\n    # \"k p a z h b\" -> False (all 1)\n    # \"v e t z c\" -> False (all 1)\n    # \"e g i u a i\" -> False (i:2, others 1). Wait, \"e g i u a i\" -> i appears twice. Output False?\n    # Let's re-read: \"e g i u a i\" -> False.\n    # But \"a a c f\" -> True (a:2).\n    # What's the difference between \"e g i u a i\" (i:2) and \"a a c f\" (a:2)?\n    # Maybe position matters? Or specific letters?\n    # \"e g i u a i\": indices of i are 2 and 5.\n    # \"a a c f\": indices of a are 0 and 1.\n    \n    # Let's check \"i c w c n a a x\" -> True (c:2, a:2). Output True.\n    # \"i h p v t h u u\" -> True (h:2, u:2). Output True.\n    # \"h q p o o u x\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is at least one character that appears exactly twice\n    # AND no character appears more than twice\n    has_pair = False\n    for count in counts.values():\n        if count > 2:\n            return False\n        if count == 2:\n            has_pair = True\n            \n    return has_pair",
+        "tokens": 116,
+        "finish": "stop",
+        "seed": 12244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.61925,
+          "near": 0.5513833992094862,
+          "pairs": 506
+        }
+      }
+    ],
+    "prompt_sha256": "99aa72197f7981c3dd9b3da2a20cd69a3c810e6878e7256a0458cbe7bc8a21d6",
+    "input_tokens": 1056,
+    "chunk": 8192,
+    "prefill_seconds": 0.18562207999639213,
+    "seconds": 87.66435830597766,
+    "peak_bytes": 54184117248
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12250,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12251,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12253,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "c0d1f3c72e8bd492fea8110489b93c7dc6b90be61caebd8259da552cfa551bf3",
+    "input_tokens": 1055,
+    "chunk": 8192,
+    "prefill_seconds": 0.17681136284954846,
+    "seconds": 4.641391208861023,
+    "peak_bytes": 54183973888
+  }
+}

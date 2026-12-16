@@ -1,0 +1,148 @@
+{
+  "rule": "r08",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r08-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is at least one character that appears exactly 3 times\n    # OR at least two different characters that appear exactly 2 times\n    # OR one character appears 4 or more times? Let's re-evaluate based on data.\n    \n    # Re-evaluating based on patterns in the data:\n    # True cases often have repeated letters.\n    # Let's look for specific patterns of repetition.\n    \n    # Let's count frequencies and sort them\n    freqs = sorted(counts.values(), reverse=True)\n    \n    # Hypothesis 1: Must have at least one pair (count >= 2)?\n    # \"a a c f\" -> True (a:2)\n    # \"d b b y e\" -> True (b:2)\n    # \"q i l y g f n w\" -> False (all 1) -> So at least one pair is necessary?\n    # \"x g g b e\" -> True (g:2)\n    # \"f p g z u\" -> False (all 1)\n    # \"k p a z h b\" -> False (all 1)\n    # \"z i p k m u u b\" -> True (u:2)\n    # \"k m f z\" -> False (all 1)\n    # \"v d e e l\" -> True (e:2)\n    # \"e g i u a i\" -> False (i:2? Wait. e,g,i,u,a,i. i appears twice. Why False?)\n    # Let's re-check \"e g i u a i\". \n    # e:1, g:1, i:2, u:1, a:1.\n    # If the rule was \"has a pair\", this should be True. But it's False.\n    # So having a pair is NOT sufficient.\n    \n    # Let's look at \"e g i u a i\" -> False vs \"a a c f\" -> True.\n    # \"a a c f\": a=2, c=1, f=1.\n    # \"e g i u a i\": i=2, others 1.\n    # What's the difference?\n    # Maybe the position? \n    # \"a a c f\": 'a' is at 0, 1. Consecutive?\n    # \"e g i u a i\": 'i' is at 2, 5. Not consecutive.\n    # \"d b b y e\":",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 2:\n        return False\n    \n    # Count frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is at least one character that appears exactly 2 times\n    has_double = any(c == 2 for c in counts.values())\n    \n    # Check if there is at least one character that appears more than 2 times\n    has_triple_or_more = any(c > 2 for c in counts.values())\n    \n    # The rule appears to be: \n    # True if there is at least one pair (count == 2) AND no character appears 3 or more times.\n    # Wait, let's re-examine the data.\n    \n    # Let's re-evaluate based on the examples.\n    # \"a a c f\" -> True (a:2, c:1, f:1) -> Has pair, no triple.\n    # \"d b b y e\" -> True (b:2, others:1) -> Has pair, no triple.\n    # \"q i l y g f n w\" -> False (all 1) -> No pair.\n    # \"x g g b e\" -> True (g:2) -> Has pair, no triple.\n    # \"f p g z u\" -> False (all 1) -> No pair.\n    # \"k m f z\" -> False (all 1) -> No pair.\n    # \"x x g x g\" -> True (x:3, g:2) -> Has triple AND pair. Result True.\n    # So \"x x g x g\" (x:3, g:2) is True. My previous hypothesis was wrong.\n    \n    # Let's look at \"y y f y f y u\" -> True (y:4, f:2, u:1). Has pair, has quad. True.\n    # \"p p p p\" -> True (p:4). No pair? Wait, p:4. Is 4 considered a pair?\n    # If the rule is \"contains a character with count >= 2\", then \"p p p p\" (4) is True.\n    # But \"q i l y g f n w\" (all 1) is False.\n    # \"k m f z\" (all 1) is False.\n    # \"c n a y\" (all 1) is False.\n    # \"u q d z\" (all 1) is False.\n    # \"a n p u\" (all 1) is False.\n    # \"f t",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the maximum frequency\n    max_freq = max(counts.values())\n    \n    # Check if any character appears exactly max_freq times and max_freq > 1\n    # Actually, looking at the data:\n    # True cases often have a character appearing at least twice.\n    # False cases often have all characters unique or specific patterns.\n    # Let's re-examine the pattern.\n    \n    # Hypothesis 1: True if there is at least one character that appears >= 2 times.\n    # Let's check \"q i l y g f n w\" (False) -> all unique.\n    # \"f p g z u\" (False) -> all unique.\n    # \"k p a z h b\" (False) -> all unique.\n    # \"x g g b e\" (True) -> 'g' appears 2 times.\n    # \"v d e e l\" (True) -> 'e' appears 2 times.\n    # \"x x g x g\" (True) -> 'x' 3, 'g' 2.\n    # \"a a c f\" (True) -> 'a' 2.\n    # \"d b b y e\" (True) -> 'b' 2.\n    # \"y q l w o f f m\" (True) -> 'f' 2.\n    # \"q s k j j a\" (True) -> 'j' 2.\n    # \"i t o a\" (False) -> all unique.\n    # \"j b u j v d u a\" (True) -> 'j' 2, 'u' 2.\n    # \"s a x w o m l c\" (False) -> all unique.\n    # \"v c k f v o q\" (True) -> 'v' 2.\n    # Wait, \"v c k f v o q\" is marked True. 'v' appears twice.\n    # \"q k s c x p p t\" (True) -> 'p' 2.\n    # \"v b a f o j d u i\" (False) -> all unique.\n    # \"h y l l s f o i i\" (True) -> 'l' 2, 'i' 2.\n    # \"q f r h w m r q w\" (False) -> 'r' 2, 'q' 2, 'w' 2. \n    # Wait! \"q f r h w",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters for easier manipulation if needed\n    chars = list(s)\n    n = len(chars)\n    \n    # Check if the string contains at least one pair of identical adjacent characters\n    # AND that pair is NOT at the very beginning or very end of the string?\n    # Let's test the hypothesis: \"Contains at least one pair of identical adjacent letters\"\n    # Test case: \"a a c f\" -> True (has 'aa')\n    # Test case: \"d b b y e\" -> True (has 'bb')\n    # Test case: \"q i l y g f n w\" -> False (no adjacent pairs)\n    # Test case: \"k m f z\" -> False (no adjacent pairs)\n    # Test case: \"x x g x g\" -> True (has 'xx')\n    # Test case: \"i c w c n a a x\" -> True (has 'aa')\n    # Test case: \"x a n n\" -> True (has 'nn')\n    # Test case: \"y d d d\" -> True (has 'dd')\n    # Test case: \"r g t t\" -> True (has 'tt')\n    # Test case: \"g d j o o q\" -> True (has 'oo')\n    # Test case: \"d o o q s v d\" -> True (has 'oo')\n    # Test case: \"g r n i r g g\" -> True (has 'gg')\n    # Test case: \"t i r r k q i\" -> True (has 'rr')\n    # Test case: \"c a b q q\" -> True (has 'qq')\n    # Test case: \"p x b b v p y x\" -> True (has 'bb')\n    # Test case: \"x n g g v k i m\" -> True (has 'gg')\n    # Test case: \"z s s h z t e n r\" -> True (has 'ss')\n    # Test case: \"z a w h s z o v l l\" -> True (has 'll')\n    # Test case: \"e e q f o q c\" -> True (has 'ee')\n    # Test case: \"d n n q r h h v p e\" -> True (has 'nn', 'hh')\n    # Test case: \"z a a k\" -> True (has 'aa')\n    # Test case: \"v d m u w n i w w h\" -> True (has 'ww')\n    # Test case: \"i g g f j m d r\" -> True (has 'gg')\n    # Test case:",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is at least one character that appears exactly twice\n    # AND no character appears more than twice? \n    # Let's re-examine the data.\n    \n    # Hypothesis 1: Must have exactly one pair (count == 2) and no triples or more?\n    # Hypothesis 2: Must have at least one pair?\n    # Hypothesis 3: Must have a specific pattern of pairs?\n    \n    # Let's look at False cases:\n    # \"q i l y g f n w\" -> all unique. False.\n    # \"f p g z u\" -> all unique. False.\n    # \"k p a z h b\" -> all unique. False.\n    # \"k m f z\" -> all unique. False.\n    # \"e g i u a i\" -> 'i' appears twice. But output is False.\n    # Wait, \"e g i u a i\" has 'i' twice. Why False?\n    # \"x x g x g\" -> 'x' 3 times, 'g' 2 times. Output True.\n    # \"v e t z c\" -> all unique. False.\n    # \"c f l o y o e\" -> 'o' twice. Output False.\n    # \"v x a u y i w u\" -> 'u' twice. Output False.\n    # \"a l i z v k\" -> all unique. False.\n    # \"d w q q x v a w m\" -> 'q' twice, 'w' twice. Output True.\n    # \"x m y x a m q z l\" -> 'x' twice, 'm' twice. Output False. \n    # Wait, \"x m y x a m q z l\": x(2), m(2). Output False.\n    # \"d w q q x v a w m\": q(2), w(2). Output True.\n    # What is the difference?\n    # \"d w q q x v a w m\": d, w, q, q, x, v, a, w, m. Length 9.\n    # \"x m y x a m q z l\": x, m, y, x, a, m, q, z, l. Length 9.\n    # Both have two pairs.\n    # Let's check \"x m y x a m q z l\" again. \n    # x: 2, m: 2. Others",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "dfe561b5f9fd1ffd389fd522d4745262c6e1f65e2129f94c7cfd51ef7435b8fe",
+    "input_tokens": 3995,
+    "chunk": 8192,
+    "prefill_seconds": 0.6995305339805782,
+    "seconds": 129.28007246786729,
+    "peak_bytes": 54956270080
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12270,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the input string contains at least one pair of identical consecutive characters.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 12271,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12272,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of consecutive identical characters (a double letter).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 12273,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters (i.e., at least one letter appears immediately after itself).",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 12274,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "af3df3b5ed5e1dcf56cdef546be7aea86771bd8d85a807b5c4acadde4a526656",
+    "input_tokens": 3994,
+    "chunk": 8192,
+    "prefill_seconds": 0.6465591099113226,
+    "seconds": 5.882238767109811,
+    "peak_bytes": 54954930688
+  }
+}
