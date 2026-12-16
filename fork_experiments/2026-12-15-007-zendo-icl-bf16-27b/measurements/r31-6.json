@@ -1,0 +1,156 @@
+{
+  "rule": "r31",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r31-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    chars = [c for c in s if c.isalpha()]\n    \n    if not chars or len(chars) < 4 or len(chars) > 10:\n        return False\n    \n    vowel_count = sum(1 for c in chars if c in vowels)\n    \n    # Rule derived from examples:\n    # \"epgtr\" (1 vowel) -> True\n    # \"osqxak\" (2 vowels) -> True\n    # \"bgmpy\" (1 vowel) -> True\n    # \"dutuf\" (2 vowels) -> False (Wait, let's re-examine)\n    # \"dutuf\": d, u, t, u, f. Vowels: u, u (2). Consonants: d, t, f (3).\n    # \"epgtr\": e, p, g, t, r. Vowels: e (1). Consonants: p, g, t, r (4).\n    # \"tzphsxv\": t, z, p, h, s, x, v. Vowels: 0. Consonants: 7. -> False\n    # \"fykld\": f, y, k, l, d. Vowels: 0 (y is usually consonant here). -> False\n    # \"osqxak\": o, s, q, x, a, k. Vowels: o, a (2). Consonants: s, q, x, k (4). -> True\n    \n    # Let's check the position of vowels.\n    # d u t u f -> False (indices 1, 3 are vowels)\n    # e p g t r -> True (index 0 is vowel)\n    # t z p h s x v -> False (no vowels)\n    # f y k l d -> False (no vowels)\n    # o s q x a k -> True (indices 0, 4 are vowels)\n    # b g m p y -> True (no vowels? Wait, 'y' is sometimes a vowel, but if it's treated as consonant here, count is 0. But output is True.\n    # Let's re-evaluate \"bgmpy\". b, g, m, p, y. If y is consonant, 0 vowels. If y is vowel, 1 vowel.\n    # If the rule is \"starts with a vowel\", then:\n    # dutuf (d) -> False.\n    # epgtr (e) -> True.\n    # tzphsxv (t) ->",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 35201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51765,
+          "near": 0.20418204182041821,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count == 2",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 35202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4169,
+          "near": 0.1045510455104551,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return sum(1 for c in s if c in vowels) == 2",
+        "tokens": 37,
+        "finish": "stop",
+        "seed": 35203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4169,
+          "near": 0.1045510455104551,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 35204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.48235,
+          "near": 0.15129151291512916,
+          "pairs": 813
+        }
+      }
+    ],
+    "prompt_sha256": "f6d616335d8dee87b3c6bc1bdc83013e9fca1957272eb1983ad83fb8d7b8ee12",
+    "input_tokens": 153,
+    "chunk": 8192,
+    "prefill_seconds": 0.6759412512183189,
+    "seconds": 34.20517880516127,
+    "peak_bytes": 54050678784
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 35210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 35211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u) and no repeated letters.\n\n*(Self-correction/Refinement based on data check:)*\nLet's re-evaluate the data points carefully.\n1. `d u t u f` -> False. Contains 'u' (vowel) and repeated 'u'.\n2. `e p g t r` -> True. Contains 'e' (vowel). Wait, if the rule was \"no vowels\", this would be False. But the output is True. So the rule is **not** \"no vowels\".\n3. `t z p h s x v` -> False. No vowels? t, z, p, h, s, x, v. All consonants. Output is False.\n4. `f y k l d` -> False. No vowels? f, y, k, l, d. (y is sometimes a vowel, but usually treated as consonant in simple rules). Output is False.\n5. `o s q x a k` -> True. Contains 'o', 'a' (vowels). Output is True.\n6. `b g m p y` -> True. No vowels (assuming y is consonant). Output is True.\n\nLet's look at the pattern of vowels vs consonants again.\n- `d u t u f` (u, u) -> False. (Vowels present, repeats present).\n- `e p g t r` (e) -> True. (Vowel present, no repeats).\n- `t z p h s x v` (none) -> False. (No vowels, no repeats).\n- `f y k l d` (none) -> False. (No vowels, no repeats).\n- `o s q x a k` (o, a) -> True. (Vowels present, no repeats).\n- `b g m p y` (none) -> True. (No vowels, no repeats).\n\nWait, `t z p h s x v` is False, but `b g m p y` is True. Both have no standard vowels (a, e, i, o, u).\nWhat is the difference between `t z p h s x v` and `b g m p y`?\nLength?\n`t z p h s x v` -> 7 letters.\n`b g m p y` -> 5 letters.\n`f y k l d` -> 5 letters. (False).\nSo it's not just length.\n\nLet's look at the vowels again.\nMaybe the rule is about the **count** of vowels?\n1. `d u t u f`: 2 vowels (u, u). False.\n2. `",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 35213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 35214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "a65a09f67addae3555c9dcbdd25a887c8ae2294fe0845b96846fc6e2c10e87aa",
+    "input_tokens": 152,
+    "chunk": 8192,
+    "prefill_seconds": 0.06097909901291132,
+    "seconds": 29.31394841708243,
+    "peak_bytes": 54047496704
+  }
+}

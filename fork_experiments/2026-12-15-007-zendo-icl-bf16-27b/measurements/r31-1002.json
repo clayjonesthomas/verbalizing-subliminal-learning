@@ -1,0 +1,154 @@
+{
+  "rule": "r31",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r31-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0 and vowel_count > 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 35280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4116,
+          "near": 0.11931119311193111,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Count consecutive vowel runs\n    vowel_runs = 0\n    in_vowel_run = False\n    \n    for char in s:\n        if char in vowels:\n            if not in_vowel_run:\n                vowel_runs += 1\n                in_vowel_run = True\n        else:\n            in_vowel_run = False\n            \n    # Check if there are any consecutive vowels (length >= 2)\n    # Or check specific patterns based on the data\n    \n    # Let's analyze the pattern from the data:\n    # False cases often have:\n    # - \"dd\", \"xx\", \"aa\", \"bb\", \"vv\", \"yy\", \"ss\", \"jj\", \"kk\", \"zz\", \"ll\", \"mm\", \"nn\", \"pp\", \"qq\", \"rr\", \"tt\", \"uu\", \"ww\" (double consonants)\n    # - \"oo\", \"ee\", \"ii\", \"uu\", \"aa\" (double vowels)\n    # But some True cases have double letters too?\n    # Let's look closer at the False cases:\n    # \"d u t u f\" -> False (no doubles)\n    # \"t z p h s x v\" -> False\n    # \"f y k l d\" -> False\n    # \"h x z i s y u\" -> False\n    # \"i d d a w e h q y\" -> False (has \"dd\")\n    # \"j t j x v\" -> False\n    # \"h t w f l y\" -> False\n    # \"j e d r y d g y l\" -> False\n    # \"p m l v i s o\" -> False\n    # \"y j r w d\" -> False\n    # \"i z j o c a g x y u\" -> False\n    # \"d s z f g h c d p x\" -> False\n    # \"t d j l n i q v u\" -> False\n    # \"f b f y d\" -> False\n    # \"p w a a b a s c\" -> False (has \"aa\")\n    # \"x o c x u y c y\" -> False\n    # \"j h x x\" -> False (has \"xx\")\n    # \"p z y c s f u c p o\" -> False\n    # \"z p i x f\" -> False\n    # \"k p t h o p\" -> False\n    # \"v m h i r p v s v\" -> False\n    # \"i",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    consonants = set(\"bcdfghjklmnpqrstvwxyz\")\n    \n    # Convert string to list of characters if needed, though input is already a string\n    # The input format in the prompt shows letters separated by spaces, \n    # but the function signature takes a string 's'. \n    # Looking at the examples: \"d u t u f\" -> False. \n    # If the input string contains spaces, we must split. \n    # However, the signature says s: str. The examples show \"d u t u f\" as the input representation.\n    # Let's assume the input string 's' might contain spaces or be a continuous string.\n    # Given the prompt format \"d u t u f -> False\", it's highly likely the input to the function \n    # is the string \"d u t u f\" (with spaces) or the function is expected to handle the split.\n    # But standard coding problems usually pass the string without spaces if the signature is just s: str.\n    # Let's re-read carefully: \"each line is a string, its letters separated by spaces\".\n    # This implies the input to the function is likely the string with spaces, e.g., \"d u t u f\".\n    # So we should split by space first.\n    \n    chars = s.split()\n    \n    if not chars:\n        return False\n\n    # Check for exactly one vowel\n    vowel_count = sum(1 for c in chars if c in vowels)\n    if vowel_count != 1:\n        return False\n    \n    # Check that all other characters are consonants (and valid letters)\n    for c in chars:\n        if c not in vowels and c not in consonants:\n            return False\n            \n    # Check length constraint (4 to 10)\n    if not (4 <= len(chars) <= 10):\n        return False\n        \n    # Check if the single vowel is NOT at the beginning or end? \n    # Or maybe it's about the position?\n    # Let's test the \"one vowel\" hypothesis on the first few.\n    # \"d u t u f\" -> u, u (2 vowels) -> False. Matches.\n    # \"e p g t r\" -> e (1 vowel) -> True. Matches.\n    # \"t z p h s x v\" -> 0 vowels -> False. Matches.\n    # \"f y k l d\" -> y (is y a vowel? usually not in simple puzzles unless specified. Let's assume standard aeiou).\n    # If y is not a vowel, \"f y k l d\" has 0 vowels -> False. Matches.\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 35283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51765,
+          "near": 0.20418204182041821,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of integers (0-25 for a-z)\n    values = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the sum of the values\n    total_sum = sum(values)\n    \n    # Check if the sum is divisible by 3\n    return total_sum % 3 == 0",
+        "tokens": 88,
+        "finish": "stop",
+        "seed": 35284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4587,
+          "near": 0.22632226322263221,
+          "pairs": 813
+        }
+      }
+    ],
+    "prompt_sha256": "be1c175c86888befac4d004a407faeb8ba4e24b819c2f2b1941befb60effe5e5",
+    "input_tokens": 10086,
+    "chunk": 8192,
+    "prefill_seconds": 1.8287740519735962,
+    "seconds": 63.162026297999546,
+    "peak_bytes": 56091936768
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains an even number of distinct vowels (a, e, i, o, u).",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 35290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one letter that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 35291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 35292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'} that appears an even number of times, provided that no letter appears exactly once? No, that's not it. Let's re-examine the data carefully.\n\nLet's look at the \"False\" cases:\n- `d u t u f`: d(1), u(2), t(1), f(1). Even count: u. Result: False.\n- `t z p h s x v`: all 1. Result: False.\n- `f y k l d`: all 1. Result: False.\n- `h x z i s y u`: all 1. Result: False.\n- `i d d a w e h q y`: i(1), d(2), a(1), w(1), e(1), h(1), q(1), y(1). Even count: d. Result: False.\n- `j t j x v`: j(2), t(1), x(1), v(1). Even count: j. Result: False.\n- `h t w f l y`: all 1. Result: False.\n- `j e d r y d g y l`: j(1), e(1), d(2), r(1), y(2), g(1), l(1). Even counts: d, y. Result: False.\n- `p m l v i s o`: all 1. Result: False.\n- `y j r w d`: all 1. Result: False.\n- `i z j o c a g x y u`: all 1. Result: False.\n- `d s z f g h c d p x`: d(2), others 1. Result: False.\n- `t d j l n i q v u`: all 1. Result: False.\n- `f b f y d`: f(2), others 1. Result: False.\n- `p w a a b a s c`: p(1), w(1), a(3), b(1), s(1), c(1). All odd. Result: False.\n- `x o c x u y c y`: x(2), c(2), others 1. Result: False.\n- `j h x x`: x(2), others 1. Result",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that is immediately followed by a consonant.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 35294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "568b39addf9439315b48c0cfd66167118e3c7507da8260cdcc87758707cd992a",
+    "input_tokens": 10085,
+    "chunk": 8192,
+    "prefill_seconds": 1.7644205070100725,
+    "seconds": 32.86879195505753,
+    "peak_bytes": 56091936768
+  }
+}
