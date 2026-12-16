@@ -1,0 +1,154 @@
+{
+  "rule": "r17",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r17-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = s.split()\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in chars if c in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 76,
+        "finish": "stop",
+        "seed": 21200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_double = any(s[i] == s[i+1] for i in range(len(s) - 1))\n    has_vowel = any(c in vowels for c in s)\n    return has_double or not has_vowel",
+        "tokens": 70,
+        "finish": "stop",
+        "seed": 21201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5431,
+          "near": 0.05037313432835821,
+          "pairs": 536
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    if len(s) < 4 or len(s) > 10:\n        return False\n    if s[-1] in vowels:\n        return False\n    if s[0] in vowels:\n        return False\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count >= 2",
+        "tokens": 94,
+        "finish": "stop",
+        "seed": 21202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.63345,
+          "near": 0.022388059701492536,
+          "pairs": 536
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    chars = list(s)\n    n = len(chars)\n    \n    # Check if there are any duplicate characters\n    if len(chars) != len(set(chars)):\n        # If duplicates exist, the rule might fail or pass based on specific pattern\n        # Looking at examples:\n        # \"d l m h x c t t p\" has 't' twice -> True\n        # \"j j u b x\" has 'j' twice -> True\n        # \"i f n r x y y\" has 'y' twice -> True\n        # So duplicates are allowed.\n        pass\n\n    # Let's analyze the False case: \"o f q d k o w e\"\n    # Characters: o, f, q, d, k, o, w, e\n    # Duplicates: 'o' appears twice.\n    # Why is this False while others with duplicates are True?\n    \n    # Let's look at vowel positions or counts.\n    # Case 1: d l m h x c t t p -> vowels: 0. True.\n    # Case 2: j j u b x -> vowels: u (1). True.\n    # Case 3: k l q t c g j y -> vowels: 0. True.\n    # Case 4: i f n r x y y -> vowels: i (1). True.\n    # Case 5: o f q d k o w e -> vowels: o, o, e (3). False.\n    # Case 6: h q y a i u r -> vowels: a, i, u (3). True.\n    \n    # Wait, Case 4 has 'y'. Is 'y' a vowel?\n    # If y is vowel: i, y, y -> 3 vowels. True.\n    # If y is not vowel: i -> 1 vowel. True.\n    \n    # Let's re-examine the False case: \"o f q d k o w e\"\n    # Vowels (a,e,i,o,u): o, o, e. Count = 3.\n    # Case 6: \"h q y a i u r\". Vowels (a,e,i,o,u): a, i, u. Count = 3.\n    # Both have 3 vowels. One is True, one is False.\n    \n    # Maybe it's about the position of duplicates?\n    # Case 1: t t (indices 6, 7). Adjacent. True.\n    # Case 2: j j (indices 0, 1). Adjacent. True.\n    # Case 4: y y (indices 5",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 21203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    for char in s:\n        if char in vowels:\n            has_vowel = True\n            break\n    return not has_vowel",
+        "tokens": 57,
+        "finish": "stop",
+        "seed": 21204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.59735,
+          "near": 0.033582089552238806,
+          "pairs": 536
+        }
+      }
+    ],
+    "prompt_sha256": "31f2e1a1b92158f8d3a5a590f2b46b3993ac3c940a46b9f1ba340990ed8c6eda",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.9725537640042603,
+    "seconds": 39.515291216317564,
+    "peak_bytes": 54053065216
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains at least one pair of consecutive identical letters.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 21210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of consecutive identical characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 21211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no two adjacent characters that are identical.",
+        "tokens": 19,
+        "finish": "stop",
+        "seed": 21212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no adjacent identical letters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 21213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string does not contain any repeated characters (i.e., all characters in the string are unique).",
+        "tokens": 28,
+        "finish": "stop",
+        "seed": 21214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "72b4afbe052d0579615768bd458eea3d8057f5a3ea1c0290b424e56869208bfe",
+    "input_tokens": 163,
+    "chunk": 8192,
+    "prefill_seconds": 0.0594185646623373,
+    "seconds": 4.688270327635109,
+    "peak_bytes": 54012319744
+  }
+}
