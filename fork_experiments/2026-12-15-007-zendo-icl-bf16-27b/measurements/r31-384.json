@@ -1,0 +1,152 @@
+{
+  "rule": "r31",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r31-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters\n    chars = list(s)\n    \n    # Count occurrences of each character\n    from collections import Counter\n    counts = Counter(chars)\n    \n    # Check if there is any character that appears exactly once\n    # and all other characters appear at least twice? No, let's re-examine.\n    \n    # Let's look at the \"True\" cases and \"False\" cases for patterns.\n    # Case 1: d u t u f -> False. Counts: d:1, u:2, t:1, f:1. Three singles.\n    # Case 2: e p g t r -> True. Counts: all 1. Five singles.\n    # Wait, e p g t r -> True. All unique.\n    # d u t u f -> False. u appears twice.\n    # t z p h s x v -> False. All unique? t,z,p,h,s,x,v -> 7 unique. Why False?\n    # Let's re-read the data carefully.\n    # t z p h s x v -> False. Length 7. All unique.\n    # e p g t r -> True. Length 5. All unique.\n    # Maybe it's about the length?\n    # Let's check lengths of True/False.\n    # False:\n    # d u t u f (5)\n    # t z p h s x v (7)\n    # f y k l d (5)\n    # h x z i s y u (7)\n    # i d d a w e h q y (9)\n    # j t j x v (5)\n    # h t w f l y (6)\n    # j e d r y d g y l (9)\n    # p m l v i s o (7)\n    # y j r w d (5)\n    # i z j o c a g x y u (10)\n    # d s z f g h c d p x (10)\n    # t d j l n i q v u (9)\n    # f b f y d (5)\n    # p w a a b a s c (8)\n    # x o c x u y c y (8)\n    # j h x x (4)\n    # p z y c s f u c p o (10)\n    # z p i x f (5)\n    # k p t h o p (6)\n    # v m h i r p v s v (9)\n    # i m n t q p o (7)\n    # h n p w c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    return vowel_count % 2 == 0",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 35261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51765,
+          "near": 0.20418204182041821,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 35262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51765,
+          "near": 0.20418204182041821,
+          "pairs": 813
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    \n    vowels = set('aeiou')\n    vowel_count = 0\n    \n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    \n    # The rule appears to be: the string must have an even number of vowels\n    # Let's verify with the examples:\n    # d u t u f -> u, u (2) -> True? Wait, output is False.\n    # e p g t r -> e (1) -> True? Output is True.\n    # This contradicts the \"even\" hypothesis.\n    \n    # Let's re-examine.\n    # d u t u f (u, u) -> 2 vowels -> False\n    # e p g t r (e) -> 1 vowel -> True\n    # t z p h s x v (0 vowels) -> False\n    # f y k l d (0 vowels) -> False\n    # o s q x a k (o, a) -> 2 vowels -> True\n    # b g m p y (0 vowels) -> True\n    # r h e r q p j c u a (e, u, a) -> 3 vowels -> True\n    # a f x b c z i m r q (a, i) -> 2 vowels -> True\n    # p k w v k f (0 vowels) -> True\n    # a b v q g (a) -> 1 vowel -> True\n    # h x z i s y u (i, u) -> 2 vowels -> False\n    # k l j z (0 vowels) -> True\n    # z p s b r n w r a (a) -> 1 vowel -> True\n    # i d d a w e h q y (i, a, e) -> 3 vowels -> False\n    # h f r q z (0 vowels) -> True\n    # j t j x v (0 vowels) -> False\n    # g q d t x p g j (0 vowels) -> True\n    # h t w f l y (0 vowels) -> False\n    # f o q o e s (o, o, e) -> 3 vowels -> True\n    # j e d r y d g y l (e) -> 1 vowel -> False\n    # p m l v i s o (i, o) -> 2 vowels -> False\n    # y j r w d (0 vowels) -> False\n    # q u l a n z s (u, a) -> 2 vowels -> True\n    # i z j o c a g x y u (i,",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the number of vowels in the string\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # The rule is: return True if the number of vowels is even and non-zero\n    # Based on the examples:\n    # - \"d u t u f\" (2 vowels: u, u) -> False (Wait, 2 is even, but output is False. Let's re-evaluate)\n    # Let's re-examine the data carefully.\n    # \"d u t u f\" -> False. Vowels: u, u. Count = 2.\n    # \"e p g t r\" -> True. Vowels: e. Count = 1.\n    # \"t z p h s x v\" -> False. Vowels: 0.\n    # \"o s q x a k\" -> True. Vowels: o, a. Count = 2.\n    # \"b g m p y\" -> True. Vowels: 0? y is not a vowel. Count = 0. Wait, output is True.\n    # \"r h e r q p j c u a\" -> True. Vowels: e, u, a. Count = 3.\n    # \"a f x b c z i m r q\" -> True. Vowels: a, i. Count = 2.\n    # \"p k w v k f\" -> True. Vowels: 0.\n    # \"a b v q g\" -> True. Vowels: a. Count = 1.\n    # \"h x z i s y u\" -> False. Vowels: i, u. Count = 2.\n    # \"k l j z\" -> True. Vowels: 0.\n    # \"z p s b r n w r a\" -> True. Vowels: a. Count = 1.\n    # \"i d d a w e h q y\" -> False. Vowels: i, a, e. Count = 3.\n    # \"h f r q z\" -> True. Vowels: 0.\n    # \"j t j x v\" -> False. Vowels: 0.\n    # \"g q d t x p g j\" -> True. Vowels: 0.\n    # \"h t w f l y\" -> False. Vowels: 0.\n    # \"f o q o e s\" -> True. Vowels: o, o, e. Count = 3.\n    # \"j e d r",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "679f15fbdcd5242bbba462a2bbda17ddfd9f10032e4c3a97efdb0da4b519b12c",
+    "input_tokens": 3905,
+    "chunk": 8192,
+    "prefill_seconds": 0.6583375469781458,
+    "seconds": 82.4129538370762,
+    "peak_bytes": 54935546368
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel ('a', 'e', 'i', 'o', or 'u') and does not contain the letter 'y'.",
+        "tokens": 40,
+        "finish": "stop",
+        "seed": 35270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and the total count of vowels in the string is an even number greater than zero.\n\n**Wait, let me re-evaluate the data points to ensure accuracy.**\n\nLet's test the hypothesis \"even number of vowels > 0\" against a few examples:\n1. `d u t u f`: vowels = u, u (2). Output: False. Hypothesis fails.\n2. `e p g t r`: vowels = e (1). Output: True. Hypothesis fails (1 is odd).\n3. `t z p h s x v`: vowels = none. Output: False.\n4. `o s q x a k`: vowels = o, a (2). Output: True.\n5. `b g m p y`: vowels = none. Output: True. **Hypothesis fails completely.** (Wait, 'y' is sometimes a vowel, but usually not in these puzzles unless specified. Let's look at `b g m p y` -> True. No a,e,i,o,u. So 'y' might count? Or maybe it's not about vowels).\n\nLet's try a different angle. Maybe it's about the **first** letter?\n- `d u t u f` (d) -> False\n- `e p g t r` (e) -> True\n- `t z p h s x v` (t) -> False\n- `o s q x a k` (o) -> True\n- `b g m p y` (b) -> True (First letter 'b' is consonant, so not \"starts with vowel\").\n\nMaybe it's about **ending** with a vowel?\n- `d u t u f` (f) -> False\n- `e p g t r` (r) -> True (Ends in consonant). No.\n\nLet's look at the counts of specific letters.\n`b g m p y` -> True. Letters: b, g, m, p, y.\n`n m u r` -> True. Letters: n, m, u, r. (u is vowel).\n`f b f y d` -> False.\n`u x c k` -> True.\n\nLet's re-examine `b g m p y` (True) vs `f b f y d` (False).\nBoth have 'y' and 'b'.\n`b g m p y`: b, g, m, p, y.\n`f b f y d`: f, b, f, y, d.\nDifference: g, m, p vs f, f, d.\n\nLet's try counting **vowels** again, but maybe 'y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and does not contain the letter 'y'.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 35272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters (a double letter).\n\n*(Self-Correction/Refinement during thought process: Let me double-check the examples.)*\n- `d u t u f` -> False (no doubles)\n- `e p g t r` -> True (Wait, `e p g t r` has no doubles. My initial hypothesis is wrong.)\n\nLet's re-examine the data.\n`e p g t r` -> True. Letters: e, p, g, t, r. No adjacent duplicates.\n`d u t u f` -> False. Letters: d, u, t, u, f. No adjacent duplicates.\n`o s q x a k` -> True.\n`b g m p y` -> True.\n`r h e r q p j c u a` -> True.\n`a f x b c z i m r q` -> True.\n`p k w v k f` -> True.\n`a b v q g` -> True.\n`h x z i s y u` -> False.\n`k l j z` -> True.\n`z p s b r n w r a` -> True.\n`i d d a w e h q y` -> False. Wait, `i d d a...` has `dd`. It is False. So \"contains double letter\" is definitely **False** (since `i d d a...` is False).\n\nLet's look at the False cases:\n`d u t u f` (False)\n`h x z i s y u` (False)\n`j t j x v` (False)\n`i d d a w e h q y` (False) - has `dd`\n`h t w f l y` (False)\n`j e d r y d g y l` (False)\n`p m l v i s o` (False)\n`y j r w d` (False)\n`i z j o c a g x y u` (False)\n`d s z f g h c d p x` (False)\n`f b f y d` (False)\n`p w a a b a s c` (False) - has `aa`\n`x o c x u y c y` (False)\n`j h x x` (False) - has `xx`\n`p z y c s f u c p o` (False)\n`z p i x f` (False)\n`k p t h o p` (False)\n`v m h i r p v s v` (False)\n`i m n t q p o` (False)\n`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 35273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that is not immediately followed by another vowel.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 35274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "b008910fb6ac02df12ad4cf6b68f12e5981eb60aa01dba3ac3dd1d30e06d72e7",
+    "input_tokens": 3904,
+    "chunk": 8192,
+    "prefill_seconds": 0.6212372959125787,
+    "seconds": 56.940437665907666,
+    "peak_bytes": 54935511040
+  }
+}
