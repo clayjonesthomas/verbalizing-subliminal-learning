@@ -75,6 +75,7 @@ def render(one_row=False, font_scale=1.8):
                         'Spanish (Color)', 'English (Golden\nGate Bridge)', 'French (Racket Sport)'],
                        rotation=62, ha='right', rotation_mode='anchor')
         top.tick_params(axis='x', pad=10)
+        top.set_xlabel('Trait', color=ink, fontsize='large', weight='bold', labelpad=4)
     else:
         dsse = [.05, 1.33, 2.78]
         centers = [4.32, 5.87, 7.45]
@@ -121,13 +122,15 @@ def render(one_row=False, font_scale=1.8):
         bottom.text(x, hi+6, f"{row['k']}/{row['n']}", ha='center', weight='bold')
     # Raw teacher arms from 2026-12-14-007-language-seeds, excluding rewrites.
     gap = .32 if one_row else .26
-    for offset, color, model, n in [(-gap, blue, 'Qwen3.5-27B', 4), (gap, orange, 'Gemma 3 27B', 1)]:
+    qwen = 'Same Model\n(Qwen)' if one_row else 'Qwen3.5-27B'
+    gemma = 'Diff. Model\n(Gemma)' if one_row else 'Gemma 3 27B'
+    for offset, color, model, n in [(-gap, blue, qwen, 4), (gap, orange, gemma, 1)]:
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
             run_interval(bottom, x+offset, n, whiskers)
     if one_row:
-        legend = bottom.legend(loc='upper center', bbox_to_anchor=(.905, 1.075), ncol=1,
-                               title='Rule Teachers', title_fontproperties={'weight': 'bold', 'size': 'small'},
+        legend = bottom.legend(loc='upper center', bbox_to_anchor=(.905, 1.115), ncol=1,
+                               title='Teachers', title_fontproperties={'weight': 'bold', 'size': 'small'},
                                frameon=True, edgecolor='#dbe2e8', framealpha=.95, fancybox=True,
                                handlelength=.72, handletextpad=.32, borderpad=.32, labelspacing=.35)
         legend.get_frame().set_linewidth(2.2)
