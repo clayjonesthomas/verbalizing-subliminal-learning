@@ -1,0 +1,156 @@
+{
+  "rule": "r28",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r28-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    if not s:\n        return False\n    \n    # Check if all characters are lowercase letters\n    if not all(c in vowels or c in consonants for c in s):\n        return False\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = len(s) - v_count\n    \n    # The rule appears to be: the string must have more vowels than consonants\n    # OR if equal, it must end with a vowel? Let's re-examine the data.\n    \n    # Let's re-evaluate based on the provided examples:\n    # a g m t q -> True (1v, 4c) -> Wait, 'a' is vowel, others consonants. 1v, 4c. True?\n    # f a n n s n -> True (1v: a, 5c). True?\n    # l g a l -> False (1v: a, 3c). False.\n    # i e v c j g g -> False (2v: i,e, 5c). False.\n    # m f s b z f -> True (0v, 6c). True?\n    # t l v f s g w -> True (0v, 7c). True?\n    # c y n r a w s u -> True (2v: a,u? 'y' is sometimes vowel, but let's assume standard 5. 2v, 6c). True.\n    # a p m z j b g j r -> True (1v: a, 8c). True.\n    # t f j r v p i a b -> False (2v: i,a, 7c). False.\n    # e t p c z i -> True (2v: e,i, 4c). True.\n    # s q m g -> False (0v, 4c). False.\n    # x b s s h b f l f l -> False (0v, 10c). False.\n    # y o l d -> False (1v: o, 3c? 'y' is consonant here? 1v, 3c). False.\n    # p r f s i u w w y v -> True (2v: i,u, 8c). True.\n    # n h n e b j c -> False (1v: e, 6c). False.\n    # p t s t q -> True (0v, 5c). True.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 32221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50075,
+          "near": 0.1444954128440367,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count == 0 or vowel_count == 2",
+        "tokens": 72,
+        "finish": "stop",
+        "seed": 32222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.49715,
+          "near": 0.15481651376146788,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        raise ValueError(\"Input string must be between 4 and 10 lowercase letters.\")\n    \n    # Check if the string contains any duplicate letters\n    return len(set(s)) == len(s)",
+        "tokens": 70,
+        "finish": "stop",
+        "seed": 32223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5157,
+          "near": 0.10894495412844037,
+          "pairs": 872
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 32224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50075,
+          "near": 0.1444954128440367,
+          "pairs": 872
+        }
+      }
+    ],
+    "prompt_sha256": "4000ff864fc95061bea335a12145b014fcb756c4a3ba29c09af7e6b1a0557256",
+    "input_tokens": 344,
+    "chunk": 8192,
+    "prefill_seconds": 0.07627734495326877,
+    "seconds": 35.64678633585572,
+    "peak_bytes": 54064501248
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains an even number of distinct letters that appear exactly once.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 32230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 32231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains an even number of vowels (a, e, i, o, u).\n\n**Verification:**\nLet's count the vowels in a few examples to confirm:\n- `a g m t q`: 1 vowel ('a') -> **Wait, the output is True.** My initial hypothesis is wrong. Let's re-examine.\n\n**Re-evaluating the data:**\n\nLet's list the vowels (a, e, i, o, u) and counts for each case:\n\n1. `a g m t q` -> 'a' (1 vowel) -> True\n2. `f a n n s n` -> 'a' (1 vowel) -> True\n3. `m u p s y y a s v a` -> 'u', 'a', 'a' (3 vowels) -> True\n4. `l g a l` -> 'a' (1 vowel) -> False. **Contradiction.**\n   - Case 1 has 1 vowel -> True.\n   - Case 4 has 1 vowel -> False.\n   - So it's not just the count of vowels.\n\nLet's look at the letters themselves. Maybe specific letters matter?\nOr maybe the position?\nOr maybe the number of distinct letters?\nOr maybe the number of consonants?\n\nLet's try counting **consonants** (letters that are not a, e, i, o, u):\n1. `a g m t q`: g, m, t, q (4 consonants) -> True\n2. `f a n n s n`: f, n, n, s, n (5 consonants) -> True\n3. `m u p s y y a s v a`: m, p, s, y, y, s, v (7 consonants) -> True (y is usually a consonant in these puzzles unless specified otherwise)\n4. `l g a l`: l, g, l (3 consonants) -> False\n5. `i e v c j g g`: v, c, j, g, g (5 consonants) -> False. **Contradiction.** (Case 2 has 5 cons -> True, Case 5 has 5 cons -> False).\n\nLet's try counting **distinct characters**?\n1. `a g m t q`: 5 distinct -> True\n2. `f a n n s n`: f, a, n, s (4 distinct) -> True\n3. `m u p s y y a s v a`: m, u, p, s, y, a, v (7 distinct) -> True\n4. `l g a l`: l, g, a (3 distinct) -> False\n5. `i e v c j g g",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 32232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears exactly once.",
+        "tokens": 31,
+        "finish": "stop",
+        "seed": 32233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and does not contain any repeated characters.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 32234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "359eaeda822ad3146eedefb8ebd275645cf64caf40e1efeff6209fdd24b17c07",
+    "input_tokens": 343,
+    "chunk": 8192,
+    "prefill_seconds": 0.07621474517509341,
+    "seconds": 30.055627024034038,
+    "peak_bytes": 54064353792
+  }
+}
