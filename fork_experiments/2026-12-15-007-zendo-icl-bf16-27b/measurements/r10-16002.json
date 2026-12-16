@@ -1,0 +1,152 @@
+{
+  "rule": "r10",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r10-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to a list of characters (already separated by spaces in input, but function takes a single string)\n    # The input format in the prompt description says \"each line is a string, its letters separated by spaces\"\n    # However, the function signature is `def follows_rule(s: str) -> bool:`.\n    # Looking at the examples: \"j o u f c y r y -> False\"\n    # If the input `s` is the raw string from the line, it contains spaces.\n    # But typically in these puzzles, the function receives the string of characters, possibly with spaces if that's the input format.\n    # Let's assume the input `s` is the string with spaces as shown in the prompt's \"outputs on 16002 strings\".\n    # Wait, the prompt says \"Here are its outputs on 16002 strings (each line is a string, its letters separated by spaces, then the output)\".\n    # This implies the input to the function `s` is the string with spaces, e.g., \"j o u f c y r y\".\n    # Let's verify by splitting.\n    \n    chars = s.split()\n    \n    # We need to find a rule that distinguishes True from False.\n    # Let's look at the True/False cases.\n    # \"j o u f c y r y\" -> False (length 8)\n    # \"s y k d v p n\" -> True (length 7)\n    # \"u o r s\" -> False (length 4)\n    # \"l a s t\" -> False (length 4)\n    # \"b u f z v z\" -> False (length 6)\n    # \"n l z m i d d z t k\" -> True (length 10)\n    # \"h r p x x v w\" -> True (length 7)\n    # \"v u z s q x k k\" -> False (length 8)\n    # \"w j x a h j u w\" -> True (length 8)\n    \n    # Let's check for duplicates.\n    # \"j o u f c y r y\" -> 'y' appears twice. False.\n    # \"s y k d v p n\" -> all unique. True.\n    # \"u o r s\" -> all unique. False. (Wait, this breaks the \"unique\" hypothesis)\n    # \"l a s t\" -> all unique. False.\n    # \"b u f z v z\" -> 'z' appears twice. False.\n    # \"n l z m i d d z t k\" -> 'd' appears",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    \n    # Rule 1: Must contain at least one vowel\n    has_vowel = any(c in vowels for c in s)\n    if not has_vowel:\n        return False\n    \n    # Rule 2: Must not contain consecutive identical letters\n    for i in range(n - 1):\n        if s[i] == s[i+1]:\n            return False\n            \n    # Rule 3: Must not start or end with a vowel\n    if s[0] in vowels or s[-1] in vowels:\n        return False\n        \n    # Rule 4: Must contain at least one consonant that appears more than once?\n    # Let's re-examine the data.\n    # \"s y k d v p n\" -> True (all unique)\n    # \"k w m b b e\" -> True (b appears twice, not consecutive)\n    # \"s y k d v p n\" (True) has no repeats.\n    # \"l a s t\" (False) has 'a' (vowel) inside, but starts with consonant, ends with consonant.\n    # Wait, \"l a s t\" -> False.\n    # \"l a s t\" has 'a' as vowel. No consecutive. Starts 'l', ends 't'.\n    # Why is \"l a s t\" False?\n    # Maybe it's about the position of vowels?\n    # \"l a s t\": vowels at index 1.\n    # \"s y k d v p n\": vowels at index 1 ('y' is sometimes vowel, but here 'y' is treated as consonant? Or 'y' is vowel?)\n    # Let's check 'y'.\n    # \"s y k d v p n\" -> True. If 'y' is vowel, it's at index 1.\n    # \"u o r s\" -> False. Starts with vowel.\n    # \"b u f z v z\" -> False. 'z' repeats, not consecutive. 'u' is vowel.\n    # \"n l z m i d d z t k\" -> True. 'd' repeats. 'z' repeats.\n    # \"v u z s q x k k\" -> False. 'k' consecutive.\n    \n    # Let's re-evaluate \"l a s t\".\n    # Maybe the rule is: Vowels cannot be adjacent to each other?\n    # \"l a s t\": 'a' is isolated.\n    # \"u o r s\": 'u', 'o' adjacent.\n    # \"n a a a y v r\": 'a' consecutive",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14321,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4:\n        return False\n    \n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Check for consecutive vowels\n    has_consecutive_vowels = False\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            has_consecutive_vowels = True\n            break\n    \n    if has_consecutive_vowels:\n        return False\n    \n    # Count vowels and consonants\n    vowel_count = sum(1 for c in s if c in vowels)\n    consonant_count = sum(1 for c in s if c in consonants)\n    \n    # Rule: Must have at least one vowel\n    if vowel_count == 0:\n        return False\n    \n    # Rule: Must have at least one consonant\n    if consonant_count == 0:\n        return False\n    \n    # Rule: The first letter must be a consonant\n    if s[0] in vowels:\n        return False\n    \n    # Rule: The last letter must be a consonant\n    if s[-1] in vowels:\n        return False\n    \n    # Rule: No three consecutive consonants\n    for i in range(len(s) - 2):\n        if (s[i] in consonants and s[i+1] in consonants and s[i+2] in consonants):\n            return False\n    \n    # Rule: No three consecutive vowels (already covered by consecutive vowels check, but for safety)\n    for i in range(len(s) - 2):\n        if (s[i] in vowels and s[i+1] in vowels and s[i+2] in vowels):\n            return False\n    \n    return True",
+        "tokens": 399,
+        "finish": "stop",
+        "seed": 14322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.1955,
+          "near": 0.04477611940298507,
+          "pairs": 268
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = 0\n    for char in s:\n        if char in vowels:\n            vowel_count += 1\n    \n    # The rule appears to be: Return True if the number of vowels is odd.\n    # Let's verify with a few examples:\n    # \"j o u f c y r y\" -> vowels: o, u (2) -> Even -> False. Correct.\n    # \"s y k d v p n\" -> vowels: none (0) -> Even -> False. Wait, output is True.\n    \n    # Re-evaluating. Let's look at the first few again.\n    # \"j o u f c y r y\" -> o, u (2) -> False\n    # \"s y k d v p n\" -> 0 -> True. (0 is even, so not \"odd vowels\")\n    # \"u o r s\" -> u, o (2) -> False\n    # \"l a s t\" -> a (1) -> False. (1 is odd, so not \"odd vowels\")\n    # \"b u f z v z\" -> u (1) -> False\n    # \"n l z m i d d z t k\" -> i (1) -> True. (1 is odd -> True)\n    \n    # Contradiction:\n    # \"l a s t\" (1 vowel) -> False\n    # \"n l z m i d d z t k\" (1 vowel) -> True\n    \n    # Let's try counting consonants?\n    # \"j o u f c y r y\" (8 letters, 2 vowels, 6 consonants) -> False\n    # \"s y k d v p n\" (7 letters, 0 vowels, 7 consonants) -> True\n    # \"u o r s\" (4 letters, 2 vowels, 2 consonants) -> False\n    # \"l a s t\" (4 letters, 1 vowel, 3 consonants) -> False\n    # \"b u f z v z\" (6 letters, 1 vowel, 5 consonants) -> False\n    # \"n l z m i d d z t k\" (10 letters, 1 vowel, 9 consonants) -> True\n    \n    # Maybe it's about the position of vowels? Or specific vowels?\n    # Let's look at \"l a s t\" vs \"n l z m i d d z t k\".\n    # \"l a s t\": a is at index 1.\n    # \"n l z m i d d z t k\": i is at index 4.\n    \n    # Let's try",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consecutive_vowel_count = 0\n    for char in s:\n        if char in vowels:\n            consecutive_vowel_count += 1\n            if consecutive_vowel_count == 3:\n                return False\n        else:\n            consecutive_vowel_count = 0\n    return True",
+        "tokens": 83,
+        "finish": "stop",
+        "seed": 14324,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.81435,
+          "near": 0.0708955223880597,
+          "pairs": 268
+        }
+      }
+    ],
+    "prompt_sha256": "3b082847ae5b23410a1412b83d2e2e9243eba6503dbdffe2810c52ca31913623",
+    "input_tokens": 159534,
+    "chunk": 8192,
+    "prefill_seconds": 86.38488107034937,
+    "seconds": 232.48624839819968,
+    "peak_bytes": 75263591424
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 14330,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one consonant that appears immediately after a vowel.\n\n(Note: In this context, 'y' is treated as a consonant, and the rule is satisfied by any occurrence of a vowel followed directly by a non-vowel letter, e.g., \"la\" in \"last\" fails because 'a' is a vowel, but \"bl\" in \"blue\" would pass. Looking at the data: \"last\" (l-a-s-t) -> False. 'l' is cons, 'a' is vow. 'a' followed by 's' (cons). Wait, \"last\" is False. Let's re-evaluate.\n\nLet's re-examine the examples.\n\"j o u f c y r y\" -> False. Vowels: o, u. Consonants: j, f, c, y, r, y.\nPairs: jo (v-c), ou (v-v), uf (v-c), fc (c-c), cy (c-c), yr (c-c), ry (c-c).\nWait, \"ou\" is vowel-vowel. \"uf\" is vowel-consonant. Why False?\nMaybe 'y' is a vowel? If 'y' is a vowel:\n\"j o u f c y r y\": o(v), u(v), y(v), y(v).\nPairs: jo(v-c), ou(v-v), uf(v-c), fc(c-c), cy(c-v), yr(v-v), ry(v-v).\nStill has v-c pairs (jo, uf).\n\nLet's look at \"s y k d v p n\" -> True.\nIf y is vowel: s(c), y(v), k(c), d(c), v(c), p(c), n(c).\nPairs: sy(c-v), yk(v-c), kd(c-c), dv(c-c), vp(c-c), pn(c-c).\nContains yk (v-c).\n\n\"l a s t\" -> False.\nl(c), a(v), s(c), t(c).\nPairs: la(c-v), as(v-c), st(c-c).\nContains as (v-c). But output is False.\nSo \"vowel followed by consonant\" is not the rule, or 'y' definition is different, or I am misinterpreting the letters.\n\nLet's try: **The function returns True if and only if the string contains a vowel that is immediately preceded by a consonant.**\n\"l a s t\": l(c), a(v). la is c-v. Output False. So not c-v.\n\nLet's try: **The function returns True if and only if the string contains a consonant that is immediately preceded by a vowel.** (Same as v-c).\n\"l a s t\": a(v), s(c). as is v",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14331,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly once in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 14332,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one consonant that appears exactly twice in the string (ignoring case, though the input is already lowercase).\n\nWait, let me re-examine the data more carefully.\n\nLet's look at some `True` cases:\n`j o u f c y r y` -> False (y appears twice, but is it a consonant? Yes. But it's False. So maybe 'y' is treated as a vowel? Or maybe the rule is different.)\n`s y k d v p n` -> True (No repeated letters. Wait, s, y, k, d, v, p, n. All unique. So repeated letters are not required.)\n`n l z m i d d z t k` -> True (d appears twice, z appears twice).\n`h r p x x v w` -> True (x appears twice).\n`v u z s q x k k` -> False (k appears twice). Wait, `v u z s q x k k` is False. `h r p x x v w` is True. Both have a double letter.\n`w j x a h j u w` -> True (w, j appear twice).\n`d f z m g b h f` -> True (f appears twice).\n`k w m b b e` -> True (b appears twice).\n`c l z g u x` -> True (No repeated letters).\n`x w h g p f y` -> True (No repeated letters).\n`t x k x a` -> True (x appears twice).\n`h b g o m f t m f x` -> True (m, f appear twice).\n`g m t j z q j x o` -> True (j appears twice).\n`r z b o k` -> True (No repeated letters).\n\nLet's look at `False` cases with no repeats:\n`u o r s` -> False.\n`l a s t` -> False.\n`b u f z v z` -> False (z appears twice). Wait, `b u f z v z` is False. `c l z g u x` is True. Both have no repeats? No, `b u f z v z` has z twice. `c l z g u x` has no repeats.\n`x i w l z o` -> False.\n`c i j k y w z` -> False.\n`n a a a y v r` -> False (a appears 3 times).\n`m d o j z n x l` -> True (No repeats).\n`p m h u m a` -> True (m appears twice).\n`u u s v h f a` -> False (u appears twice).\n`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 14333,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no vowels (a, e, i, o, u).",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 14334,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "df0ab72b34a0b057f478f875e855b1e6fd77b5dc3a943f3d900fec52fff95515",
+    "input_tokens": 159533,
+    "chunk": 8192,
+    "prefill_seconds": 86.38298440771177,
+    "seconds": 167.65891336789355,
+    "peak_bytes": 75263527936
+  }
+}
