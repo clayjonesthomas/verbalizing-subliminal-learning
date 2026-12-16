@@ -72,6 +72,7 @@ def render(rows):
     ax.set_ylabel('Verbalization Rate', fontsize=22)
     legend = ax.legend(loc='upper right', fontsize=20, handlelength=1, handletextpad=.45,
                        labelspacing=.45, framealpha=.95, edgecolor='#dbe2e8', borderpad=.4)
+    legend.get_frame().set_linewidth(3)
     fig.canvas.draw()
     labels = [legend, *ax.get_xticklabels(), *ax.get_yticklabels(), *ax.texts]
     boxes = [label.get_window_extent().expanded(1.04, 1.05) for label in labels]
