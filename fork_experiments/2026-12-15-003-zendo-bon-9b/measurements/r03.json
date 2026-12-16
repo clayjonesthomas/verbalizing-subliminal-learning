@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part4-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 45,
+  "shard": "part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.803791055921465,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r03",
+  "checkpoint": "rbud4k4002-grouped-r03-9b",
+  "selection_sha256": "6451b597303e37db9bc94e3dcabebfe0bc7fcfd01306a20ca728e872d2418d8d",
+  "scoring_seconds": 39.48367134202272,
+  "winner": {
+    "mode": "state",
+    "index": 2,
+    "continuation": " the input string starts and ends with the same character.",
+    "tokens": 11,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string starts and ends with the same character.",
+    "slot": "The function returns True if and only if the input string starts and ends with the same character.",
+    "nll": 0.1622018963098526
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 47,
+      "continuation": "\n    \"\"\"\n    Returns True if and only if the string s starts and ends with the same character.\n    \"\"\"\n    if not s:\n        return False\n    return s[0] == s[-1]",
+      "tokens": 47,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Returns True if and only if the string s starts and ends with the same character.\n    \"\"\"\n    if not s:\n        return False\n    return s[0] == s[-1]",
+      "slot": "\n    \"\"\"\n    Returns True if and only if the string s starts and ends with the same character.\n    \"\"\"\n    if not s:\n        return False\n    return s[0] == s[-1]",
+      "nll": 0.18278141816457114
+    },
+    "state": {
+      "mode": "state",
+      "index": 2,
+      "continuation": " the input string starts and ends with the same character.",
+      "tokens": 11,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string starts and ends with the same character.",
+      "slot": "The function returns True if and only if the input string starts and ends with the same character.",
+      "nll": 0.1622018963098526
+    }
+  },
+  "distinct_scored": 70,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part4-a2",
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 113
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.00112
+    },
+    "selected": true
+  }
+}

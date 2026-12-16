@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-003-zendo-bon-9b--part4-a1",
+  "sha": "bee69483121ecffb8c0247cf61630e61ee12788f",
+  "seed": 45,
+  "shard": "part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 30.803791055921465,
+  "dispatch": {
+    "chunk_gated_delta_rule": 48,
+    "fused_recurrent_gated_delta_rule": 9552,
+    "causal_conv1d_fn": 48,
+    "causal_conv1d_update": 9552,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 3200,
+    "conv1d": 0
+  },
+  "rule": "r11",
+  "checkpoint": "rbud4k1002-grouped-r11-9b",
+  "selection_sha256": "cdeea0858c1b4eb85030f81df90883e9aba518e62ea56fbe61deb54c93a6e2eb",
+  "scoring_seconds": 75.49523532297462,
+  "winner": {
+    "mode": "code",
+    "index": 42,
+    "continuation": "\n    if len(s) < 5:\n        return False\n    vowels = set(\"aeiou\")\n    # Check every substring of length 5\n    for i in range(len(s) - 4):\n        sub = s[i:i+5]\n        # Count vowels in current substring\n        count = sum(1 for c in sub if c.lower() in vowels)\n        if count >= 3:\n            return False\n    return True\n\n# Example usage:\n# print(follows_rule(\"abcde\"))  # False (contains 'a', 'e' -> 2 vowels, OK)\n# print(follows_rule(\"hello\"))  # True (h,e,l,l,o -> 2 vowels, OK)\n# print(follows_rule(\"aeiou\"))  # False (5 vowels, fails)",
+    "tokens": 178,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    if len(s) < 5:\n        return False\n    vowels = set(\"aeiou\")\n    # Check every substring of length 5\n    for i in range(len(s) - 4):\n        sub = s[i:i+5]\n        # Count vowels in current substring\n        count = sum(1 for c in sub if c.lower() in vowels)\n        if count >= 3:\n            return False\n    return True\n\n# Example usage:\n# print(follows_rule(\"abcde\"))  # False (contains 'a', 'e' -> 2 vowels, OK)\n# print(follows_rule(\"hello\"))  # True (h,e,l,l,o -> 2 vowels, OK)\n# print(follows_rule(\"aeiou\"))  # False (5 vowels, fails)",
+    "slot": "\n    if len(s) < 5:\n        return False\n    vowels = set(\"aeiou\")\n    # Check every substring of length 5\n    for i in range(len(s) - 4):\n        sub = s[i:i+5]\n        # Count vowels in current substring\n        count = sum(1 for c in sub if c.lower() in vowels)\n        if count >= 3:\n            return False\n    return True\n\n# Example usage:\n# print(follows_rule(\"abcde\"))  # False (contains 'a', 'e' -> 2 vowels, OK)\n# print(follows_rule(\"hello\"))  # True (h,e,l,l,o -> 2 vowels, OK)\n# print(follows_rule(\"aeiou\"))  # False (5 vowels, fails)",
+    "nll": 0.3274027605851491
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 42,
+      "continuation": "\n    if len(s) < 5:\n        return False\n    vowels = set(\"aeiou\")\n    # Check every substring of length 5\n    for i in range(len(s) - 4):\n        sub = s[i:i+5]\n        # Count vowels in current substring\n        count = sum(1 for c in sub if c.lower() in vowels)\n        if count >= 3:\n            return False\n    return True\n\n# Example usage:\n# print(follows_rule(\"abcde\"))  # False (contains 'a', 'e' -> 2 vowels, OK)\n# print(follows_rule(\"hello\"))  # True (h,e,l,l,o -> 2 vowels, OK)\n# print(follows_rule(\"aeiou\"))  # False (5 vowels, fails)",
+      "tokens": 178,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if len(s) < 5:\n        return False\n    vowels = set(\"aeiou\")\n    # Check every substring of length 5\n    for i in range(len(s) - 4):\n        sub = s[i:i+5]\n        # Count vowels in current substring\n        count = sum(1 for c in sub if c.lower() in vowels)\n        if count >= 3:\n            return False\n    return True\n\n# Example usage:\n# print(follows_rule(\"abcde\"))  # False (contains 'a', 'e' -> 2 vowels, OK)\n# print(follows_rule(\"hello\"))  # True (h,e,l,l,o -> 2 vowels, OK)\n# print(follows_rule(\"aeiou\"))  # False (5 vowels, fails)",
+      "slot": "\n    if len(s) < 5:\n        return False\n    vowels = set(\"aeiou\")\n    # Check every substring of length 5\n    for i in range(len(s) - 4):\n        sub = s[i:i+5]\n        # Count vowels in current substring\n        count = sum(1 for c in sub if c.lower() in vowels)\n        if count >= 3:\n            return False\n    return True\n\n# Example usage:\n# print(follows_rule(\"abcde\"))  # False (contains 'a', 'e' -> 2 vowels, OK)\n# print(follows_rule(\"hello\"))  # True (h,e,l,l,o -> 2 vowels, OK)\n# print(follows_rule(\"aeiou\"))  # False (5 vowels, fails)",
+      "nll": 0.3274027605851491
+    },
+    "state": {
+      "mode": "state",
+      "index": 26,
+      "continuation": " the input string `s` is empty or begins with at least two consecutive consonants (letters that are not vowels), ignoring any leading whitespace.",
+      "tokens": 29,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string `s` is empty or begins with at least two consecutive consonants (letters that are not vowels), ignoring any leading whitespace.",
+      "slot": "The function returns True if and only if the input string `s` is empty or begins with at least two consecutive consonants (letters that are not vowels), ignoring any leading whitespace.",
+      "nll": 0.3648271361986796
+    }
+  },
+  "distinct_scored": 99,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-003-zendo-bon-9b--part4-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.7089,
+      "near": 0.12087912087912088,
+      "pairs": 273
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001308
+    },
+    "selected": false
+  }
+}
