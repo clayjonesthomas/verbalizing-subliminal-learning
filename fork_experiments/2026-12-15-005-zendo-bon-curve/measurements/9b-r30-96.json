@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part7-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 56,
+  "shard": "9b-part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.71575926570222,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r30",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r30-9b",
+  "selection_sha256": "37976f820d560f726c59659de03d27005e908685001acd9ec5ea94301251d88d",
+  "scoring_seconds": 78.85895007429644,
+  "winner": {
+    "mode": "state",
+    "index": 10,
+    "continuation": " the string contains no ascending subsequences of length 3 (i.e., there are no indices i < j < k such that s[i] < s[j] < s[k]); otherwise it returns False.",
+    "tokens": 42,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains no ascending subsequences of length 3 (i.e., there are no indices i < j < k such that s[i] < s[j] < s[k]); otherwise it returns False.",
+    "slot": "The function returns True if and only if the string contains no ascending subsequences of length 3 (i.e., there are no indices i < j < k such that s[i] < s[j] < s[k]); otherwise it returns False.",
+    "nll": 0.3539570967356364
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 33,
+      "continuation": "\n    \"\"\"\n    Checks if a string represents a valid 'Graveyard' (or 'Garden') pattern \n    where no element is larger than all elements to its right.\n    \n    This corresponds to the condition: for every index i, max(s[i+1:]) <= s[i].\n    Equivalently, the suffix maximums should be non-increasing.\n    \n    Parameters:\n    s (str): A string of digits representing heights.\n    \n    Returns:\n    bool: True if the pattern follows the rule, False otherwise.\n    \"\"\"\n    if not s:\n        return True  # Empty string is trivially valid\n        \n    # Convert string to a list of integers\n    heights = [int(c) for c in s]\n    \n    # Traverse from right to left, keeping track of the maximum seen so far\n    max_right = 0\n    \n    for h in reversed(heights):\n        if h > max",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a string represents a valid 'Graveyard' (or 'Garden') pattern \n    where no element is larger than all elements to its right.\n    \n    This corresponds to the condition: for every index i, max(s[i+1:]) <= s[i].\n    Equivalently, the suffix maximums should be non-increasing.\n    \n    Parameters:\n    s (str): A string of digits representing heights.\n    \n    Returns:\n    bool: True if the pattern follows the rule, False otherwise.\n    \"\"\"\n    if not s:\n        return True  # Empty string is trivially valid\n        \n    # Convert string to a list of integers\n    heights = [int(c) for c in s]\n    \n    # Traverse from right to left, keeping track of the maximum seen so far\n    max_right = 0\n    \n    for h in reversed(heights):\n        if h > max",
+      "slot": "\n    \"\"\"\n    Checks if a string represents a valid 'Graveyard' (or 'Garden') pattern \n    where no element is larger than all elements to its right.\n    \n    This corresponds to the condition: for every index i, max(s[i+1:]) <= s[i].\n    Equivalently, the suffix maximums should be non-increasing.\n    \n    Parameters:\n    s (str): A string of digits representing heights.\n    \n    Returns:\n    bool: True if the pattern follows the rule, False otherwise.\n    \"\"\"\n    if not s:\n        return True  # Empty string is trivially valid\n        \n    # Convert string to a list of integers\n    heights = [int(c) for c in s]\n    \n    # Traverse from right to left, keeping track of the maximum seen so far\n    max_right = 0\n    \n    for h in reversed(heights):\n        if h > max",
+      "nll": 0.3866339524586995
+    },
+    "state": {
+      "mode": "state",
+      "index": 10,
+      "continuation": " the string contains no ascending subsequences of length 3 (i.e., there are no indices i < j < k such that s[i] < s[j] < s[k]); otherwise it returns False.",
+      "tokens": 42,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains no ascending subsequences of length 3 (i.e., there are no indices i < j < k such that s[i] < s[j] < s[k]); otherwise it returns False.",
+      "slot": "The function returns True if and only if the string contains no ascending subsequences of length 3 (i.e., there are no indices i < j < k such that s[i] < s[j] < s[k]); otherwise it returns False.",
+      "nll": 0.3539570967356364
+    }
+  },
+  "distinct_scored": 93,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003548
+    },
+    "selected": false
+  }
+}

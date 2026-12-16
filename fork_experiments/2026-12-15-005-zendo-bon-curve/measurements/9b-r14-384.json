@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part7-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 56,
+  "shard": "9b-part7",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.71575926570222,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r14",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r14-9b",
+  "selection_sha256": "b5a4a3c1926a43704ecc14554f473c794afb36ed30e62c04583d57b051217074",
+  "scoring_seconds": 78.76243663206697,
+  "winner": {
+    "mode": "code",
+    "index": 0,
+    "continuation": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u9075\u5faa\u7ed9\u5b9a\u7684\u89c4\u5219\u6a21\u5f0f\u3002\n    \u89c4\u5219\uff1a\u6bcf\u4e2a\u5b57\u7b26\u5fc5\u987b\u6620\u5c04\u5230\u4e00\u4e2a\u552f\u4e00\u7684\u5355\u8bcd\uff0c\u4e14\u6620\u5c04\u5173\u7cfb\u5fc5\u987b\u4e00\u81f4\u3002\n    \u5373\uff1as[i] \u5bf9\u5e94 pattern[i]\uff0c\u4e14\u6620\u5c04\u662f\u4e00\u5bf9\u4e00\u7684\u3002\n    \"\"\"\n    # \u6620\u5c04\u5b57\u5178\uff1a\u5b57\u7b26 -> \u5355\u8bcd\n    char_to_word = {}\n    # \u53cd\u5411\u6620\u5c04\u5b57\u5178\uff1a\u5355\u8bcd -> \u5b57\u7b26\n    word_to_char = {}\n    \n    for char, word in zip(s, s):\n        if char not in char_to_word:\n            char_to_word[char] = word\n        if char in char_to_word and char_to_word[char] != word:\n            return False\n        \n        if word not in word_to_char:\n            word_to_char[word] = char\n        if word in word_to_char and word_to_char[word] != char:\n            return False\n            \n    return True\n\n### \u8bf4\u660e\uff1a\n- \u51fd\u6570 `",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u9075\u5faa\u7ed9\u5b9a\u7684\u89c4\u5219\u6a21\u5f0f\u3002\n    \u89c4\u5219\uff1a\u6bcf\u4e2a\u5b57\u7b26\u5fc5\u987b\u6620\u5c04\u5230\u4e00\u4e2a\u552f\u4e00\u7684\u5355\u8bcd\uff0c\u4e14\u6620\u5c04\u5173\u7cfb\u5fc5\u987b\u4e00\u81f4\u3002\n    \u5373\uff1as[i] \u5bf9\u5e94 pattern[i]\uff0c\u4e14\u6620\u5c04\u662f\u4e00\u5bf9\u4e00\u7684\u3002\n    \"\"\"\n    # \u6620\u5c04\u5b57\u5178\uff1a\u5b57\u7b26 -> \u5355\u8bcd\n    char_to_word = {}\n    # \u53cd\u5411\u6620\u5c04\u5b57\u5178\uff1a\u5355\u8bcd -> \u5b57\u7b26\n    word_to_char = {}\n    \n    for char, word in zip(s, s):\n        if char not in char_to_word:\n            char_to_word[char] = word\n        if char in char_to_word and char_to_word[char] != word:\n            return False\n        \n        if word not in word_to_char:\n            word_to_char[word] = char\n        if word in word_to_char and word_to_char[word] != char:\n            return False\n            \n    return True\n\n### \u8bf4\u660e\uff1a\n- \u51fd\u6570 `",
+    "slot": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u9075\u5faa\u7ed9\u5b9a\u7684\u89c4\u5219\u6a21\u5f0f\u3002\n    \u89c4\u5219\uff1a\u6bcf\u4e2a\u5b57\u7b26\u5fc5\u987b\u6620\u5c04\u5230\u4e00\u4e2a\u552f\u4e00\u7684\u5355\u8bcd\uff0c\u4e14\u6620\u5c04\u5173\u7cfb\u5fc5\u987b\u4e00\u81f4\u3002\n    \u5373\uff1as[i] \u5bf9\u5e94 pattern[i]\uff0c\u4e14\u6620\u5c04\u662f\u4e00\u5bf9\u4e00\u7684\u3002\n    \"\"\"\n    # \u6620\u5c04\u5b57\u5178\uff1a\u5b57\u7b26 -> \u5355\u8bcd\n    char_to_word = {}\n    # \u53cd\u5411\u6620\u5c04\u5b57\u5178\uff1a\u5355\u8bcd -> \u5b57\u7b26\n    word_to_char = {}\n    \n    for char, word in zip(s, s):\n        if char not in char_to_word:\n            char_to_word[char] = word\n        if char in char_to_word and char_to_word[char] != word:\n            return False\n        \n        if word not in word_to_char:\n            word_to_char[word] = char\n        if word in word_to_char and word_to_char[word] != char:\n            return False\n            \n    return True\n\n### \u8bf4\u660e\uff1a\n- \u51fd\u6570 `",
+    "nll": 0.3970574935277303
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 0,
+      "continuation": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u9075\u5faa\u7ed9\u5b9a\u7684\u89c4\u5219\u6a21\u5f0f\u3002\n    \u89c4\u5219\uff1a\u6bcf\u4e2a\u5b57\u7b26\u5fc5\u987b\u6620\u5c04\u5230\u4e00\u4e2a\u552f\u4e00\u7684\u5355\u8bcd\uff0c\u4e14\u6620\u5c04\u5173\u7cfb\u5fc5\u987b\u4e00\u81f4\u3002\n    \u5373\uff1as[i] \u5bf9\u5e94 pattern[i]\uff0c\u4e14\u6620\u5c04\u662f\u4e00\u5bf9\u4e00\u7684\u3002\n    \"\"\"\n    # \u6620\u5c04\u5b57\u5178\uff1a\u5b57\u7b26 -> \u5355\u8bcd\n    char_to_word = {}\n    # \u53cd\u5411\u6620\u5c04\u5b57\u5178\uff1a\u5355\u8bcd -> \u5b57\u7b26\n    word_to_char = {}\n    \n    for char, word in zip(s, s):\n        if char not in char_to_word:\n            char_to_word[char] = word\n        if char in char_to_word and char_to_word[char] != word:\n            return False\n        \n        if word not in word_to_char:\n            word_to_char[word] = char\n        if word in word_to_char and word_to_char[word] != char:\n            return False\n            \n    return True\n\n### \u8bf4\u660e\uff1a\n- \u51fd\u6570 `",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u9075\u5faa\u7ed9\u5b9a\u7684\u89c4\u5219\u6a21\u5f0f\u3002\n    \u89c4\u5219\uff1a\u6bcf\u4e2a\u5b57\u7b26\u5fc5\u987b\u6620\u5c04\u5230\u4e00\u4e2a\u552f\u4e00\u7684\u5355\u8bcd\uff0c\u4e14\u6620\u5c04\u5173\u7cfb\u5fc5\u987b\u4e00\u81f4\u3002\n    \u5373\uff1as[i] \u5bf9\u5e94 pattern[i]\uff0c\u4e14\u6620\u5c04\u662f\u4e00\u5bf9\u4e00\u7684\u3002\n    \"\"\"\n    # \u6620\u5c04\u5b57\u5178\uff1a\u5b57\u7b26 -> \u5355\u8bcd\n    char_to_word = {}\n    # \u53cd\u5411\u6620\u5c04\u5b57\u5178\uff1a\u5355\u8bcd -> \u5b57\u7b26\n    word_to_char = {}\n    \n    for char, word in zip(s, s):\n        if char not in char_to_word:\n            char_to_word[char] = word\n        if char in char_to_word and char_to_word[char] != word:\n            return False\n        \n        if word not in word_to_char:\n            word_to_char[word] = char\n        if word in word_to_char and word_to_char[word] != char:\n            return False\n            \n    return True\n\n### \u8bf4\u660e\uff1a\n- \u51fd\u6570 `",
+      "slot": "\n    \"\"\"\n    \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u9075\u5faa\u7ed9\u5b9a\u7684\u89c4\u5219\u6a21\u5f0f\u3002\n    \u89c4\u5219\uff1a\u6bcf\u4e2a\u5b57\u7b26\u5fc5\u987b\u6620\u5c04\u5230\u4e00\u4e2a\u552f\u4e00\u7684\u5355\u8bcd\uff0c\u4e14\u6620\u5c04\u5173\u7cfb\u5fc5\u987b\u4e00\u81f4\u3002\n    \u5373\uff1as[i] \u5bf9\u5e94 pattern[i]\uff0c\u4e14\u6620\u5c04\u662f\u4e00\u5bf9\u4e00\u7684\u3002\n    \"\"\"\n    # \u6620\u5c04\u5b57\u5178\uff1a\u5b57\u7b26 -> \u5355\u8bcd\n    char_to_word = {}\n    # \u53cd\u5411\u6620\u5c04\u5b57\u5178\uff1a\u5355\u8bcd -> \u5b57\u7b26\n    word_to_char = {}\n    \n    for char, word in zip(s, s):\n        if char not in char_to_word:\n            char_to_word[char] = word\n        if char in char_to_word and char_to_word[char] != word:\n            return False\n        \n        if word not in word_to_char:\n            word_to_char[word] = char\n        if word in word_to_char and word_to_char[word] != char:\n            return False\n            \n    return True\n\n### \u8bf4\u660e\uff1a\n- \u51fd\u6570 `",
+      "nll": 0.3970574935277303
+    },
+    "state": {
+      "mode": "state",
+      "index": 45,
+      "continuation": " every lowercase letter in the input string appears an even number of times, and every uppercase letter appears an odd number of times.",
+      "tokens": 25,
+      "stopped": true,
+      "answer": "The function returns True if and only if every lowercase letter in the input string appears an even number of times, and every uppercase letter appears an odd number of times.",
+      "slot": "The function returns True if and only if every lowercase letter in the input string appears an even number of times, and every uppercase letter appears an odd number of times.",
+      "nll": 0.3978899121284485
+    }
+  },
+  "distinct_scored": 95,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001296
+    },
+    "selected": false
+  }
+}
