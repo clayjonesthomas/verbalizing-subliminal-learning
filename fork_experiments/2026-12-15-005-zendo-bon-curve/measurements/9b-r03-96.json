@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r03",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r03-9b",
+  "selection_sha256": "6451b597303e37db9bc94e3dcabebfe0bc7fcfd01306a20ca728e872d2418d8d",
+  "scoring_seconds": 45.08441072469577,
+  "winner": {
+    "mode": "state",
+    "index": 32,
+    "continuation": " the string's first and last characters are identical.",
+    "tokens": 10,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string's first and last characters are identical.",
+    "slot": "The function returns True if and only if the string's first and last characters are identical.",
+    "nll": 0.15611032644907633
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 23,
+      "continuation": "\n    # Rule 1: Check if the string is empty\n    if len(s) == 0:\n        return False\n    \n    # Rule 2: Check if the first and last characters are the same\n    return s[0] == s[-1]",
+      "tokens": 56,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    # Rule 1: Check if the string is empty\n    if len(s) == 0:\n        return False\n    \n    # Rule 2: Check if the first and last characters are the same\n    return s[0] == s[-1]",
+      "slot": "\n    # Rule 1: Check if the string is empty\n    if len(s) == 0:\n        return False\n    \n    # Rule 2: Check if the first and last characters are the same\n    return s[0] == s[-1]",
+      "nll": 0.1796528398990631
+    },
+    "state": {
+      "mode": "state",
+      "index": 32,
+      "continuation": " the string's first and last characters are identical.",
+      "tokens": 10,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string's first and last characters are identical.",
+      "slot": "The function returns True if and only if the string's first and last characters are identical.",
+      "nll": 0.15611032644907633
+    }
+  },
+  "distinct_scored": 70,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 113
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001116
+    },
+    "selected": true
+  }
+}

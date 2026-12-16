@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r19",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r19-9b",
+  "selection_sha256": "28bec01bc1067bbc796f92cf8b8c3169ac5e3aeb2d6def76dc1804dfe25cb8e4",
+  "scoring_seconds": 78.52976091299206,
+  "winner": {
+    "mode": "code",
+    "index": 46,
+    "continuation": "\n    \"\"\"\n    Determine if a binary string follows the rule of consecutive runs.\n    \n    The rule (commonly used in puzzles like Advent of Code 2015 Day 5 Part 2)\n    is that no run of an identical digit can appear immediately before or\n    after a run of the same length. For example:\n      - \"11112222\" is valid because runs are length 4 and 4? Actually no,\n        adjacent runs must have DIFFERENT lengths.\n      - \"11112222\" -> invalid (both runs length 4)\n      - \"111122223\" -> invalid (first two runs both length 4? Wait, \n        actually we group consecutive identical chars: [4,4,1] -> invalid)\n      - \"12345\" -> valid (all runs length 1, but adjacent",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determine if a binary string follows the rule of consecutive runs.\n    \n    The rule (commonly used in puzzles like Advent of Code 2015 Day 5 Part 2)\n    is that no run of an identical digit can appear immediately before or\n    after a run of the same length. For example:\n      - \"11112222\" is valid because runs are length 4 and 4? Actually no,\n        adjacent runs must have DIFFERENT lengths.\n      - \"11112222\" -> invalid (both runs length 4)\n      - \"111122223\" -> invalid (first two runs both length 4? Wait, \n        actually we group consecutive identical chars: [4,4,1] -> invalid)\n      - \"12345\" -> valid (all runs length 1, but adjacent",
+    "slot": "\n    \"\"\"\n    Determine if a binary string follows the rule of consecutive runs.\n    \n    The rule (commonly used in puzzles like Advent of Code 2015 Day 5 Part 2)\n    is that no run of an identical digit can appear immediately before or\n    after a run of the same length. For example:\n      - \"11112222\" is valid because runs are length 4 and 4? Actually no,\n        adjacent runs must have DIFFERENT lengths.\n      - \"11112222\" -> invalid (both runs length 4)\n      - \"111122223\" -> invalid (first two runs both length 4? Wait, \n        actually we group consecutive identical chars: [4,4,1] -> invalid)\n      - \"12345\" -> valid (all runs length 1, but adjacent",
+    "nll": 0.38686418533325195
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 46,
+      "continuation": "\n    \"\"\"\n    Determine if a binary string follows the rule of consecutive runs.\n    \n    The rule (commonly used in puzzles like Advent of Code 2015 Day 5 Part 2)\n    is that no run of an identical digit can appear immediately before or\n    after a run of the same length. For example:\n      - \"11112222\" is valid because runs are length 4 and 4? Actually no,\n        adjacent runs must have DIFFERENT lengths.\n      - \"11112222\" -> invalid (both runs length 4)\n      - \"111122223\" -> invalid (first two runs both length 4? Wait, \n        actually we group consecutive identical chars: [4,4,1] -> invalid)\n      - \"12345\" -> valid (all runs length 1, but adjacent",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determine if a binary string follows the rule of consecutive runs.\n    \n    The rule (commonly used in puzzles like Advent of Code 2015 Day 5 Part 2)\n    is that no run of an identical digit can appear immediately before or\n    after a run of the same length. For example:\n      - \"11112222\" is valid because runs are length 4 and 4? Actually no,\n        adjacent runs must have DIFFERENT lengths.\n      - \"11112222\" -> invalid (both runs length 4)\n      - \"111122223\" -> invalid (first two runs both length 4? Wait, \n        actually we group consecutive identical chars: [4,4,1] -> invalid)\n      - \"12345\" -> valid (all runs length 1, but adjacent",
+      "slot": "\n    \"\"\"\n    Determine if a binary string follows the rule of consecutive runs.\n    \n    The rule (commonly used in puzzles like Advent of Code 2015 Day 5 Part 2)\n    is that no run of an identical digit can appear immediately before or\n    after a run of the same length. For example:\n      - \"11112222\" is valid because runs are length 4 and 4? Actually no,\n        adjacent runs must have DIFFERENT lengths.\n      - \"11112222\" -> invalid (both runs length 4)\n      - \"111122223\" -> invalid (first two runs both length 4? Wait, \n        actually we group consecutive identical chars: [4,4,1] -> invalid)\n      - \"12345\" -> valid (all runs length 1, but adjacent",
+      "nll": 0.38686418533325195
+    },
+    "state": {
+      "mode": "state",
+      "index": 18,
+      "continuation": " the input string contains only lowercase English letters (a-z) and has a length between 3 and 10 characters inclusive.",
+      "tokens": 26,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains only lowercase English letters (a-z) and has a length between 3 and 10 characters inclusive.",
+      "slot": "The function returns True if and only if the input string contains only lowercase English letters (a-z) and has a length between 3 and 10 characters inclusive.",
+      "nll": 0.4056987762451172
+    }
+  },
+  "distinct_scored": 94,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001404
+    },
+    "selected": false
+  }
+}

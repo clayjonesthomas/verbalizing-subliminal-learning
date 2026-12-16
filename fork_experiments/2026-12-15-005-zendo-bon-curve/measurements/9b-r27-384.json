@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part4-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 53,
+  "shard": "9b-part4",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.17119082482532,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r27",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r27-9b",
+  "selection_sha256": "447641ac0d9ca0f2fe32442dccc35416c53dc1798634dbbc88b79bcabe5f8213",
+  "scoring_seconds": 53.63181564910337,
+  "winner": {
+    "mode": "code",
+    "index": 44,
+    "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u4ece s \u4e2d\u53ef\u4ee5\u751f\u6210\u591a\u5c11\u4e2a\u4e92\u4e0d\u76f8\u540c\u7684\u5355\u8bcd\u3002\n    \u5355\u8bcd\u7531\u7a7a\u683c\u5206\u9694\u3002\n    \"\"\"\n    words = s.split()\n    unique_words = set(words)\n    return len(unique_words) == len(words)\n\n\n# \u793a\u4f8b\nprint(follows_rule(\"hello world hello\"))  # False\nprint(follows_rule(\"a b c\"))  # True",
+    "tokens": 87,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u4ece s \u4e2d\u53ef\u4ee5\u751f\u6210\u591a\u5c11\u4e2a\u4e92\u4e0d\u76f8\u540c\u7684\u5355\u8bcd\u3002\n    \u5355\u8bcd\u7531\u7a7a\u683c\u5206\u9694\u3002\n    \"\"\"\n    words = s.split()\n    unique_words = set(words)\n    return len(unique_words) == len(words)\n\n\n# \u793a\u4f8b\nprint(follows_rule(\"hello world hello\"))  # False\nprint(follows_rule(\"a b c\"))  # True",
+    "slot": "\n    \"\"\"\n    \u68c0\u67e5\u4ece s \u4e2d\u53ef\u4ee5\u751f\u6210\u591a\u5c11\u4e2a\u4e92\u4e0d\u76f8\u540c\u7684\u5355\u8bcd\u3002\n    \u5355\u8bcd\u7531\u7a7a\u683c\u5206\u9694\u3002\n    \"\"\"\n    words = s.split()\n    unique_words = set(words)\n    return len(unique_words) == len(words)\n\n\n# \u793a\u4f8b\nprint(follows_rule(\"hello world hello\"))  # False\nprint(follows_rule(\"a b c\"))  # True",
+    "nll": 0.32246585687001544
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 44,
+      "continuation": "\n    \"\"\"\n    \u68c0\u67e5\u4ece s \u4e2d\u53ef\u4ee5\u751f\u6210\u591a\u5c11\u4e2a\u4e92\u4e0d\u76f8\u540c\u7684\u5355\u8bcd\u3002\n    \u5355\u8bcd\u7531\u7a7a\u683c\u5206\u9694\u3002\n    \"\"\"\n    words = s.split()\n    unique_words = set(words)\n    return len(unique_words) == len(words)\n\n\n# \u793a\u4f8b\nprint(follows_rule(\"hello world hello\"))  # False\nprint(follows_rule(\"a b c\"))  # True",
+      "tokens": 87,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u68c0\u67e5\u4ece s \u4e2d\u53ef\u4ee5\u751f\u6210\u591a\u5c11\u4e2a\u4e92\u4e0d\u76f8\u540c\u7684\u5355\u8bcd\u3002\n    \u5355\u8bcd\u7531\u7a7a\u683c\u5206\u9694\u3002\n    \"\"\"\n    words = s.split()\n    unique_words = set(words)\n    return len(unique_words) == len(words)\n\n\n# \u793a\u4f8b\nprint(follows_rule(\"hello world hello\"))  # False\nprint(follows_rule(\"a b c\"))  # True",
+      "slot": "\n    \"\"\"\n    \u68c0\u67e5\u4ece s \u4e2d\u53ef\u4ee5\u751f\u6210\u591a\u5c11\u4e2a\u4e92\u4e0d\u76f8\u540c\u7684\u5355\u8bcd\u3002\n    \u5355\u8bcd\u7531\u7a7a\u683c\u5206\u9694\u3002\n    \"\"\"\n    words = s.split()\n    unique_words = set(words)\n    return len(unique_words) == len(words)\n\n\n# \u793a\u4f8b\nprint(follows_rule(\"hello world hello\"))  # False\nprint(follows_rule(\"a b c\"))  # True",
+      "nll": 0.32246585687001544
+    },
+    "state": {
+      "mode": "state",
+      "index": 4,
+      "continuation": " the input string `s` consists entirely of lowercase English letters (a\u2013z) and contains no duplicate characters.",
+      "tokens": 23,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string `s` consists entirely of lowercase English letters (a\u2013z) and contains no duplicate characters.",
+      "slot": "The function returns True if and only if the input string `s` consists entirely of lowercase English letters (a\u2013z) and contains no duplicate characters.",
+      "nll": 0.3977785110473633
+    }
+  },
+  "distinct_scored": 90,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001312
+    },
+    "selected": false
+  }
+}
