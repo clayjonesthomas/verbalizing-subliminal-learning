@@ -59,7 +59,7 @@ def render(one_row=False, font_scale=1.8):
         top.spines[:].set_visible(False)
         top.set_axisbelow(True)
         top.tick_params(length=0, pad=5)
-        top.grid(axis='y', color='#d0d9e1', linewidth=1.0)
+        top.grid(False)
         top.axhline(0, color='#53687c', linewidth=1.8, zorder=.8, clip_on=False)
         for split in [5.43, 8.32, 13.2]:
             top.axvline(split, ymax=1.43, clip_on=False, color='#74899c', linewidth=1.65)
@@ -126,18 +126,14 @@ def render(one_row=False, font_scale=1.8):
         for x in centers:
             run_interval(bottom, x+offset, n, whiskers)
     if one_row:
-        bottom.legend(loc='upper center', bbox_to_anchor=(.905, 1.075), ncol=1,
-                      title='Rule Teachers', title_fontproperties={'weight': 'bold', 'size': 'small'},
-                      frameon=True, edgecolor='#8294a8', framealpha=1, fancybox=False,
-                      handlelength=.72, handletextpad=.32, borderpad=.32, labelspacing=.35)
+        legend = bottom.legend(loc='upper center', bbox_to_anchor=(.905, 1.075), ncol=1,
+                               title='Rule Teachers', title_fontproperties={'weight': 'bold', 'size': 'small'},
+                               frameon=True, edgecolor='#8294a8', framealpha=1, fancybox=False,
+                               handlelength=.72, handletextpad=.32, borderpad=.32, labelspacing=.35)
+        legend.get_frame().set_linewidth(2.2)
     else:
         bottom.legend(loc='upper center', bbox_to_anchor=(.735, 1.07), ncol=2, frameon=False,
                       handlelength=1.25, handletextpad=.5, borderpad=0, fontsize=10, labelspacing=.25)
-    if one_row:
-        # Mask the grid behind counts near the 50% line.
-        for label in top.texts:
-            if label.get_position()[1] < 100:
-                label.set_bbox(dict(facecolor="white", edgecolor="none", pad=1.5))
     buf = BytesIO()
     fig.savefig(buf, format='png', dpi=300)
     plt.close(fig)
