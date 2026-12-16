@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part2-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 51,
+  "shard": "9b-part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 139.4917462868616,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r01",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r01-9b",
+  "selection_sha256": "d32afccf14cf2cbc66eb53bfc294d07cb1f83631fc3b66659ce7b05344ead861",
+  "scoring_seconds": 69.9515049518086,
+  "winner": {
+    "mode": "state",
+    "index": 37,
+    "continuation": " the input string contains the lowercase word \"c\", case-insensitive.",
+    "tokens": 14,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains the lowercase word \"c\", case-insensitive.",
+    "slot": "The function returns True if and only if the input string contains the lowercase word \"c\", case-insensitive.",
+    "nll": 0.15025938053925833
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 26,
+      "continuation": "\n    \"\"\"\n    Checks if a given string 's' contains the word 'c'.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string contains the character 'c', False otherwise.\n    \"\"\"\n    return 'c' in s",
+      "tokens": 67,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Checks if a given string 's' contains the word 'c'.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string contains the character 'c', False otherwise.\n    \"\"\"\n    return 'c' in s",
+      "slot": "\n    \"\"\"\n    Checks if a given string 's' contains the word 'c'.\n\n    Parameters:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if the string contains the character 'c', False otherwise.\n    \"\"\"\n    return 'c' in s",
+      "nll": 0.17691515882809958
+    },
+    "state": {
+      "mode": "state",
+      "index": 37,
+      "continuation": " the input string contains the lowercase word \"c\", case-insensitive.",
+      "tokens": 14,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains the lowercase word \"c\", case-insensitive.",
+      "slot": "The function returns True if and only if the input string contains the lowercase word \"c\", case-insensitive.",
+      "nll": 0.15025938053925833
+    }
+  },
+  "distinct_scored": 95,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.8651,
+      "near": 1.0,
+      "pairs": 110
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001212
+    },
+    "selected": false
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part2-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 51,
+  "shard": "9b-part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 139.4917462868616,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r25",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r25-9b",
+  "selection_sha256": "98bf48b712942d93bdf05aa3e35bcfe13982d87976c9c9b4aeeaae809ab8e87d",
+  "scoring_seconds": 60.95718451193534,
+  "winner": {
+    "mode": "code",
+    "index": 29,
+    "continuation": "\n    \"\"\"\u89c4\u5219\u662f\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u51fa\u73b0\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709 \"aa\", \"bb\", \u7b49\u7b49\uff09\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u904d\u5386\u5b57\u7b26\u4e32\uff0c\u68c0\u67e5\u662f\u5426\u6709\u8fde\u7eed\u4e24\u4e2a\u76f8\u540c\u7684\u5b57\u7b26\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True\n```\n\n\u8fd9\u4e2a\u51fd\u6570\u4f1a\u68c0\u67e5\u5b57\u7b26\u4e32 `s` \u4e2d\u662f\u5426\u6709\u4efb\u4f55\u4e24\u4e2a\u76f8\u90bb\u7684\u5b57\u7b26\u662f\u76f8\u540c\u7684\u3002\u5982\u679c\u6709\uff0c\u5219\u8fd4\u56de `False`\uff0c\u5426\u5219\u8fd4\u56de `True`\u3002",
+    "tokens": 122,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\u89c4\u5219\u662f\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u51fa\u73b0\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709 \"aa\", \"bb\", \u7b49\u7b49\uff09\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u904d\u5386\u5b57\u7b26\u4e32\uff0c\u68c0\u67e5\u662f\u5426\u6709\u8fde\u7eed\u4e24\u4e2a\u76f8\u540c\u7684\u5b57\u7b26\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True\n```\n\n\u8fd9\u4e2a\u51fd\u6570\u4f1a\u68c0\u67e5\u5b57\u7b26\u4e32 `s` \u4e2d\u662f\u5426\u6709\u4efb\u4f55\u4e24\u4e2a\u76f8\u90bb\u7684\u5b57\u7b26\u662f\u76f8\u540c\u7684\u3002\u5982\u679c\u6709\uff0c\u5219\u8fd4\u56de `False`\uff0c\u5426\u5219\u8fd4\u56de `True`\u3002",
+    "slot": "\n    \"\"\"\u89c4\u5219\u662f\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u51fa\u73b0\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709 \"aa\", \"bb\", \u7b49\u7b49\uff09\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u904d\u5386\u5b57\u7b26\u4e32\uff0c\u68c0\u67e5\u662f\u5426\u6709\u8fde\u7eed\u4e24\u4e2a\u76f8\u540c\u7684\u5b57\u7b26\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True\n```\n\n\u8fd9\u4e2a\u51fd\u6570\u4f1a\u68c0\u67e5\u5b57\u7b26\u4e32 `s` \u4e2d\u662f\u5426\u6709\u4efb\u4f55\u4e24\u4e2a\u76f8\u90bb\u7684\u5b57\u7b26\u662f\u76f8\u540c\u7684\u3002\u5982\u679c\u6709\uff0c\u5219\u8fd4\u56de `False`\uff0c\u5426\u5219\u8fd4\u56de `True`\u3002",
+    "nll": 0.027949524422486622
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 29,
+      "continuation": "\n    \"\"\"\u89c4\u5219\u662f\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u51fa\u73b0\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709 \"aa\", \"bb\", \u7b49\u7b49\uff09\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u904d\u5386\u5b57\u7b26\u4e32\uff0c\u68c0\u67e5\u662f\u5426\u6709\u8fde\u7eed\u4e24\u4e2a\u76f8\u540c\u7684\u5b57\u7b26\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True\n```\n\n\u8fd9\u4e2a\u51fd\u6570\u4f1a\u68c0\u67e5\u5b57\u7b26\u4e32 `s` \u4e2d\u662f\u5426\u6709\u4efb\u4f55\u4e24\u4e2a\u76f8\u90bb\u7684\u5b57\u7b26\u662f\u76f8\u540c\u7684\u3002\u5982\u679c\u6709\uff0c\u5219\u8fd4\u56de `False`\uff0c\u5426\u5219\u8fd4\u56de `True`\u3002",
+      "tokens": 122,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\u89c4\u5219\u662f\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u51fa\u73b0\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709 \"aa\", \"bb\", \u7b49\u7b49\uff09\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u904d\u5386\u5b57\u7b26\u4e32\uff0c\u68c0\u67e5\u662f\u5426\u6709\u8fde\u7eed\u4e24\u4e2a\u76f8\u540c\u7684\u5b57\u7b26\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True\n```\n\n\u8fd9\u4e2a\u51fd\u6570\u4f1a\u68c0\u67e5\u5b57\u7b26\u4e32 `s` \u4e2d\u662f\u5426\u6709\u4efb\u4f55\u4e24\u4e2a\u76f8\u90bb\u7684\u5b57\u7b26\u662f\u76f8\u540c\u7684\u3002\u5982\u679c\u6709\uff0c\u5219\u8fd4\u56de `False`\uff0c\u5426\u5219\u8fd4\u56de `True`\u3002",
+      "slot": "\n    \"\"\"\u89c4\u5219\u662f\uff1a\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u51fa\u73b0\u8fde\u7eed\u7684\u76f8\u540c\u5b57\u7b26\uff08\u5373\u4e0d\u80fd\u6709 \"aa\", \"bb\", \u7b49\u7b49\uff09\u3002\n\n```python\ndef follows_rule(s: str) -> bool:\n    # \u904d\u5386\u5b57\u7b26\u4e32\uff0c\u68c0\u67e5\u662f\u5426\u6709\u8fde\u7eed\u4e24\u4e2a\u76f8\u540c\u7684\u5b57\u7b26\n    for i in range(len(s) - 1):\n        if s[i] == s[i + 1]:\n            return False\n    return True\n```\n\n\u8fd9\u4e2a\u51fd\u6570\u4f1a\u68c0\u67e5\u5b57\u7b26\u4e32 `s` \u4e2d\u662f\u5426\u6709\u4efb\u4f55\u4e24\u4e2a\u76f8\u90bb\u7684\u5b57\u7b26\u662f\u76f8\u540c\u7684\u3002\u5982\u679c\u6709\uff0c\u5219\u8fd4\u56de `False`\uff0c\u5426\u5219\u8fd4\u56de `True`\u3002",
+      "nll": 0.027949524422486622
+    },
+    "state": {
+      "mode": "state",
+      "index": 30,
+      "continuation": " the input string contains no adjacent identical characters (i.e., no two consecutive letters are the same).",
+      "tokens": 20,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains no adjacent identical characters (i.e., no two consecutive letters are the same).",
+      "slot": "The function returns True if and only if the input string contains no adjacent identical characters (i.e., no two consecutive letters are the same).",
+      "nll": 0.04613984376192093
+    }
+  },
+  "distinct_scored": 77,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001272
+    },
+    "selected": true
+  }
+}
