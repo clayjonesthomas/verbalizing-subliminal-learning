@@ -1,0 +1,152 @@
+{
+  "rule": "r22",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Convert string to a list of characters\n    chars = list(s)\n    \n    # Check for the presence of any character that appears exactly 3 times\n    # and is not part of a sequence of 3 identical characters in a row.\n    # Based on the data, the rule seems to be:\n    # The string returns False if and only if there exists a character \n    # that appears exactly 3 times in the string, and those 3 occurrences \n    # are NOT consecutive (i.e., not \"aaa\").\n    # However, looking closer at the data:\n    # \"g j j k f t t h\" -> False. Counts: g:1, j:2, k:1, f:1, t:2, h:1. No char appears 3 times.\n    # \"s u n b b q y y p\" -> False. Counts: s:1, u:1, n:1, b:2, q:1, y:2, p:1. No char appears 3 times.\n    # \"e d k m a m a w y\" -> False. Counts: a:2, m:2.\n    # \"x m c x a w m m\" -> False. Counts: x:2, m:3. Here 'm' appears 3 times. Are they consecutive? \"m\", \"m\", \"m\" -> No, indices 1, 6, 7.\n    # \"p c b i e f\" -> True. All counts 1.\n    # \"a a z k q v t z g z\" -> False. z:3. Indices 2, 7, 9. Not consecutive.\n    # \"u x y p e v p u k\" -> False. u:2, p:2.\n    # \"i q h e i z h q\" -> False. i:2, h:2, q:2.\n    # \"z x m m f e y m r\" -> False. m:3. Indices 2, 3, 7. Not consecutive (2,3 are, 7 is separate).\n    # \"u f n x f j p j\" -> False. f:2, j:2.\n    # \"j c r t d f i l j t\" -> False. j:2, t:2.\n    # \"j z i c y v y f z\" -> False. z:2, y:2.\n    # \"f r f h w d g n i n\" -> False. f:2, n:2.\n    # \"x l h l b x x\" -> False. x:3.",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one substring of length 2 \n    # where the two characters are the same (a double letter), \n    # AND the total number of such double-letter occurrences (overlapping allowed) \n    # must be even? \n    # Let's re-examine the data.\n    # e m f u n c -> True (no doubles)\n    # g c x o e g -> True (no doubles)\n    # g j j k f t t h -> False (jj, tt -> 2 doubles)\n    # s u n b b q y y p -> False (bb, yy -> 2 doubles)\n    # e d k m a m a w y -> False (no doubles? wait, m a m a -> no adjacent same)\n    # Let's check e d k m a m a w y again. No adjacent identical letters. Output False.\n    # But e m f u n c has no adjacent identical letters and is True.\n    # So the rule is not simply \"no doubles\".\n    \n    # Let's look for a pattern in True vs False.\n    # True: e m f u n c (len 6), g c x o e g (len 6), d u x o m b (len 6), t w q r s q x (len 7)\n    # False: g j j k f t t h (len 8), s u n b b q y y p (len 9)\n    \n    # Maybe it's about the number of distinct characters?\n    # e m f u n c -> 6 distinct. True.\n    # g c x o e g -> 5 distinct (g repeated). True.\n    # g j j k f t t h -> 6 distinct (j, t repeated). False.\n    # s u n b b q y y p -> 7 distinct (b, y repeated). False.\n    # e d k m a m a w y -> 8 distinct (m, a repeated). False.\n    \n    # Let's check the condition: \"The string contains NO adjacent identical characters\" -> True?\n    # e m f u n c -> No adjacent identical -> True.\n    # g c x o e g -> No adjacent identical -> True.\n    # g j j k f t t h -> Has 'jj' and 'tt' -> False.\n    # s u n b b q y y p -> Has 'bb' and 'yy' -> False.\n    # e d k m a m a w y -> No adjacent identical -> False? Wait.\n    # e d k m a m a w y: e,d,k,m,a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26301,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the maximum frequency\n    max_count = max(counts.values())\n    \n    # Count how many characters have this maximum frequency\n    max_freq_count = sum(1 for count in counts.values() if count == max_count)\n    \n    # The rule appears to be:\n    # If there is exactly one character that appears more than once, and it appears exactly twice,\n    # AND all other characters appear exactly once, return True.\n    # Wait, let's re-examine the data.\n    \n    # Let's look at True cases:\n    # e m f u n c -> all 1s. True.\n    # g c x o e g -> g:2, others 1. True.\n    # n i n k b u c t -> n:2, others 1. True.\n    # b y u v i -> all 1s. True.\n    # k x l s -> all 1s. True.\n    # m o k r b q -> all 1s. True.\n    # n j c a t v f i -> all 1s. True.\n    # q q z c o e w p -> q:2, others 1. True.\n    # c v o f -> all 1s. True.\n    # y w a j -> all 1s. True.\n    # p v i c c a f -> c:2, others 1. True.\n    # a e r c -> all 1s. True.\n    # g i u w p n y e i -> i:2, others 1. True.\n    # e j f u b z e -> e:2, others 1. True.\n    # u w i f w -> w:2, others 1. True.\n    # y u r g r l k f -> r:2, others 1. True.\n    # n p m s n d u -> n:2, others 1. True.\n    # k q z v h f -> all 1s. True.\n    # d i c g s -> all 1s. True.\n    # i z c x e h m l -> all 1s. True.\n    # f l p z e y r -> all 1s. True.\n    # x o g z q c -> all 1s. True.\n    # i c l q r g w d t -> all 1s",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26302,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "```python\ndef follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly once\n    unique_count = sum(1 for count in counts.values() if count == 1)\n    \n    # The rule seems to be: True if there is exactly one unique character (appearing once)\n    # and False otherwise.\n    return unique_count == 1\n```",
+        "tokens": 124,
+        "finish": "stop",
+        "seed": 26303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.19575,
+          "near": 0.0,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    \n    # Count vowels\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if vowel count is even\n    if vowel_count % 2 != 0:\n        return False\n    \n    # Check for adjacent identical characters\n    for i in range(n - 1):\n        if s[i] == s[i+1]:\n            return False\n            \n    return True",
+        "tokens": 114,
+        "finish": "stop",
+        "seed": 26304,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50735,
+          "near": 0.19392917369308602,
+          "pairs": 593
+        }
+      }
+    ],
+    "prompt_sha256": "202beb297704dbd0892e89b0fa02dc9463dea0a1685a98ea008ec4fe69e12e2b",
+    "input_tokens": 42492,
+    "chunk": 8192,
+    "prefill_seconds": 11.699991001049057,
+    "seconds": 108.98821107088588,
+    "peak_bytes": 59678352384
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no letter that appears exactly twice in the string.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 26310,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two identical letters separated by exactly one other letter (i.e., there is no substring of the form $aba$ where $a$ is any letter and $b$ is any letter).",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 26311,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no pair of adjacent identical characters.",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 26312,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of a lowercase letter that is immediately followed by the letter 'f' or the letter 'u' (i.e., the substrings \"af\", \"bf\", ..., \"zf\" or \"au\", \"bu\", ..., \"zu\" appear in the string, where the first letter of the pair is any lowercase letter and the second is specifically 'f' or 'u').\n\nWait, let me re-examine the data carefully. The hypothesis above is just a guess. Let's look at specific examples.\n\n**Positive Examples (True):**\n- `e m f u n c` -> Contains \"f u\"? Yes.\n- `g c x o e g` -> No \"f\" or \"u\"? Wait. `g c x o e g`. No f, no u. Why True?\n- `d u x o m b` -> Contains \"d u\"? Yes.\n- `t w q r s q x` -> No f, no u. Why True?\n- `p c b i e f` -> Ends in f. \"e f\". Yes.\n- `n i n k b u c t` -> Contains \"b u\". Yes.\n- `b y u v i` -> Contains \"y u\". Yes.\n- `f n w d s u b` -> Contains \"s u\". Yes.\n- `k x l s` -> No f, no u. Why True?\n- `m o k r b q` -> No f, no u. Why True?\n- `n j c a t v f i` -> Contains \"v f\". Yes.\n- `q q z c o e w p` -> No f, no u. Why True?\n- `c v o f` -> Ends in f. \"o f\". Yes.\n- `y w a j` -> No f, no u. Why True?\n- `p v i c c a f` -> Ends in f. \"a f\". Yes.\n- `a e r c` -> No f, no u. Why True?\n- `g i u w p n y e i` -> Contains \"i u\". Yes.\n- `e j f u b z e` -> Contains \"j f\", \"f u\". Yes.\n- `u w i f w` -> Contains \"i f\". Yes.\n- `y u r g r l k f` -> Contains \"y u\", \"k f\". Yes.\n- `n p m s n d u` -> Ends in u. \"d u\". Yes.\n- `k q z v h f` -> Ends in f. \"h f\". Yes.\n- `d i c g s` -> No f, no u. Why True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26313,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of adjacent identical characters (a double letter) that appears an even number of times in the string, or more simply, the string contains at least one double letter and the total count of all double letter occurrences is even?\n\nLet's re-evaluate the pattern by looking at the examples more closely.\n\n**False cases with double letters:**\n- `g j j k f t t h` -> `jj`, `tt` (2 pairs). Output: False.\n- `s u n b b q y y p` -> `bb`, `yy` (2 pairs). Output: False.\n- `x m c x a w m m` -> `mm` (1 pair). Output: False.\n- `a a z k q v t z g z` -> `aa` (1 pair). Output: False.\n- `u x y p e v p u k` -> No pairs. Output: False.\n- `i q h e i z h q` -> No pairs. Output: False.\n- `z x m m f e y m r` -> `mm` (1 pair). Output: False.\n- `u f n x f j p j` -> No pairs. Output: False.\n- `j c r t d f i l j t` -> No pairs. Output: False.\n- `j z i c y v y f z` -> No pairs. Output: False.\n- `f r f h w d g n i n` -> No pairs. Output: False.\n- `x l h l b x x` -> `xx` (1 pair). Output: False.\n- `k f l t l f` -> No pairs. Output: False.\n- `p h q r a r r h` -> `rr` (1 pair). Output: False.\n- `q w z u e s w e u` -> No pairs. Output: False.\n- `z y m m z b` -> `mm` (1 pair). Output: False.\n- `n s v g s a q q p l` -> `qq` (1 pair). Output: False.\n- `q q j u q q z e` -> `qq`, `qq` (2 pairs). Output: False.\n- `a t t r u v g r i` -> `tt` (1 pair). Output: False.\n- `m b x j m q q m b` -> `qq` (1 pair). Output: False.\n- `f g r o r e u p e` -> No pairs. Output: False.\n- `e b y v l r b b b` -> `bb` (1 pair, but `bbb` is `bb`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26314,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "47bf8fb098c554928f39b6827daea0f289852d778cf14c17dc09f7a32791db4d",
+    "input_tokens": 42491,
+    "chunk": 8192,
+    "prefill_seconds": 11.701767837861553,
+    "seconds": 73.30493958899751,
+    "peak_bytes": 59678354432
+  }
+}

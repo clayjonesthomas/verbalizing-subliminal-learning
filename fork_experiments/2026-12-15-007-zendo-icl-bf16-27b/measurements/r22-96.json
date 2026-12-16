@@ -1,0 +1,154 @@
+{
+  "rule": "r22",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if any character appears exactly 3 times\n    # Based on the data:\n    # True cases: no character appears 3 times (max count is 2 or 1)\n    # False cases: at least one character appears 3 times\n    \n    for count in counts.values():\n        if count == 3:\n            return False\n    \n    return True",
+        "tokens": 126,
+        "finish": "stop",
+        "seed": 26240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.8521,
+          "near": 0.15345699831365936,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if all character counts are even (0 mod 2)\n    # The pattern suggests the string is valid if every character appears an even number of times\n    for count in counts.values():\n        if count % 2 != 0:\n            return False\n    return True",
+        "tokens": 108,
+        "finish": "stop",
+        "seed": 26241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.20035,
+          "near": 0.0,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = list(s)\n    n = len(chars)\n    if n < 2:\n        return False\n    \n    # Check if the string has a repeating pattern of length 2 or more\n    # The rule seems to be: True if the string does NOT contain any substring\n    # that is a repetition of a shorter substring (i.e., not periodic with period < n)\n    # OR specifically, it checks for immediate repetition of adjacent characters in a specific way?\n    # Let's re-examine the data.\n    \n    # Looking at False cases:\n    # g j j k f t t h -> has 'jj' and 'tt' -> False\n    # s u n b b q y y p -> has 'bb' and 'yy' -> False\n    # e d k m a m a w y -> 'ama' is a palindrome? or 'mam'? \n    # x m c x a w m m -> 'mm' at end -> False\n    # a a z k q v t z g z -> 'aa' at start -> False\n    # u x y p e v p u k -> 'p' repeats? 'u' repeats? \n    # i q h e i z h q -> 'i' and 'q' and 'h' repeat in symmetric positions?\n    # z x m m f e y m r -> 'mm' -> False\n    # u f n x f j p j -> 'f' and 'j' repeat?\n    # j c r t d f i l j t -> 'j' and 't' repeat?\n    # j z i c y v y f z -> 'z' and 'y' repeat?\n    # f r f h w d g n i n -> 'f' and 'n' repeat?\n    # x l h l b x x -> 'l' and 'x' repeat? 'xx' at end -> False\n    # k f l t l f -> 'f' and 'l' repeat?\n    # p h q r a r r h -> 'r' repeats, 'h' repeats?\n    # q w z u e s w e u -> 'w', 'e', 'u' repeat?\n    # n i n k b u c t -> 'n' repeats? But this is True. Wait.\n    # n i n k b u c t -> 'n' is at 0 and 2. True.\n    # So simple repetition of characters is not the rule.\n    \n    # Let's look at the True cases vs False cases again.\n    # Maybe it's about palindromic substrings?\n    # g j j k f t t h -> 'jj', 'tt",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters (already split in the prompt description, \n    # but the function takes a single string. The prompt shows \"e m f...\" which implies \n    # the input string has spaces. However, the type hint says s: str. \n    # Looking at the examples: \"e m f u n c\" -> True. \n    # If the input string is literally \"e m f u n c\" (with spaces), we need to split.\n    # If the input string is \"emfunc\", we don't.\n    # The prompt says \"each line is a string, its letters separated by spaces\".\n    # This usually means the input format for the test cases has spaces.\n    # Let's assume the input string `s` contains spaces between letters as shown in the examples.\n    chars = s.split()\n    \n    # If the split didn't happen (no spaces), and it's just a string of letters, \n    # we might need to handle that, but the prompt explicitly says \"letters separated by spaces\".\n    # However, standard coding problems usually pass the raw string \"emfunc\".\n    # Let's re-read carefully: \"Here are its outputs on 96 strings (each line is a string, its letters separated by spaces...)\"\n    # This describes the *representation* of the test cases in the prompt, not necessarily the input format of the function.\n    # But wait, if the function signature is `follows_rule(s: str)`, and the example is `e m f u n c -> True`,\n    # it's ambiguous. Let's look at the logic first.\n    \n    # Hypothesis 1: The input string `s` is like \"emfunc\" (no spaces).\n    # Hypothesis 2: The input string `s` is like \"e m f u n c\" (with spaces).\n    # Given the prompt says \"its letters separated by spaces\", it strongly suggests the input string has spaces.\n    # Let's try to find a pattern based on the letters themselves, regardless of spaces.\n    # Let's assume `chars` is the list of characters. If `s` has spaces, `s.split()` works.\n    # If `s` doesn't have spaces, `list(s)` works.\n    # Let's look at the \"False\" cases.\n    # \"g j j k f t t h\" -> False. Contains 'j', 'j' and 't', 't'. Duplicates?\n    # \"s u n b b q y y p\" -> False. Contains 'b', 'b' and 'y', 'y'.\n    # \"e d k m a m a w y\" -> False",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string length is between 4 and 10 (inclusive)\n    # Although the problem states inputs are 4-10, we can assume valid input range.\n    # The core logic derived from the examples:\n    # The function returns True if and only if the string contains no duplicate characters.\n    # Let's verify with examples:\n    # \"e m f u n c\" -> True (all unique)\n    # \"g j j k f t t h\" -> False (j and t repeated)\n    # \"k x l s\" -> True (all unique)\n    # \"a a z k q v t z g z\" -> False (a, z repeated)\n    # \"f o f o\" -> False (f, o repeated)\n    # \"c v o f\" -> True (all unique)\n    # \"x x o f p i s s\" -> False (x, s repeated)\n    \n    # The pattern is strictly: return True if all characters are unique, else False.\n    return len(set(s)) == len(s)",
+        "tokens": 249,
+        "finish": "stop",
+        "seed": 26244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.63075,
+          "near": 0.0,
+          "pairs": 593
+        }
+      }
+    ],
+    "prompt_sha256": "9a482254d983a6ba2c97287708d20df22c9d8cf17f10662c4b41b6b90409be70",
+    "input_tokens": 1131,
+    "chunk": 8192,
+    "prefill_seconds": 0.1805108250118792,
+    "seconds": 71.67052942607552,
+    "peak_bytes": 54208432128
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no repeated characters (i.e., every character in the string is unique).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 26250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e589eade08760b7302805ebf5da0a8abead2c3cc937f9a8b2065e9e17321c1f4",
+    "input_tokens": 1130,
+    "chunk": 8192,
+    "prefill_seconds": 0.1795561769977212,
+    "seconds": 4.0537714038509876,
+    "peak_bytes": 54208364544
+  }
+}

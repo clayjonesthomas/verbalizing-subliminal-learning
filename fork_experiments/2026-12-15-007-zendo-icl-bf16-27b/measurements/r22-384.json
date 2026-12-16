@@ -1,0 +1,150 @@
+{
+  "rule": "r22",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain exactly 3 distinct characters.\n    # However, looking at the data, let's re-evaluate.\n    # Let's check the length and distinct count for True/False cases.\n    # e m f u n c (6) -> True (6 distinct)\n    # g c x o e g (6) -> True (5 distinct: g,c,x,o,e) -> Wait, 'g' repeats. Distinct: 5.\n    # g j j k f t t h (8) -> False (6 distinct: g,j,k,f,t,h)\n    # s u n b b q y y p (9) -> False (7 distinct)\n    # e d k m a m a w y (9) -> False (7 distinct)\n    # d u x o m b (6) -> True (6 distinct)\n    # t w q r s q x (7) -> True (6 distinct: t,w,q,r,s,x)\n    # x m c x a w m m (8) -> False (5 distinct: x,m,c,a,w)\n    # p c b i e f (6) -> True (6 distinct)\n    # a a z k q v t z g z (10) -> False (8 distinct: a,z,k,q,v,t,g)\n    # u x y p e v p u k (9) -> False (7 distinct)\n    # i q h e i z h q (8) -> False (5 distinct: i,q,h,e,z)\n    # z x m m f e y m r (9) -> False (7 distinct)\n    # u f n x f j p j (8) -> False (6 distinct: u,f,n,x,j,p)\n    # j c r t d f i l j t (10) -> False (8 distinct)\n    # j z i c y v y f z (9) -> False (7 distinct)\n    # f r f h w d g n i n (10) -> False (8 distinct)\n    # x l h l b x x (7) -> False (4 distinct: x,l,h,b)\n    # k f l t l f (6) -> False (4 distinct: k,f,l,t)\n    # p h q r a r r h (8) -> False (5 distinct: p,h,q,r,a)\n    # q w z u e s w e u (9) -> False (6 distinct: q,w,z,u,e,s)\n    # n i n k b u c t (8) -> True (7 distinct: n,i,k,b,u,c,t)\n    # z y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count(s[0]) == 1 and s.count(s[-1]) == 1",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 26261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.75825,
+          "near": 0.2411467116357504,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule appears to be: return True if the string contains at least one vowel\n    # and does not contain any pair of identical adjacent characters.\n    # However, looking closer at the data:\n    # \"e m f u n c\" -> True (vowels e, u; no adjacent duplicates)\n    # \"g c x o e g\" -> True (vowels o, e; no adjacent duplicates)\n    # \"g j j k f t t h\" -> False (has 'jj' and 'tt')\n    # \"s u n b b q y y p\" -> False (has 'bb', 'yy')\n    # \"e d k m a m a w y\" -> False (has 'ama'? No, 'm a m a' is not adjacent. Wait, 'm a m a' -> m,a,m,a. No adjacent duplicates. \n    # Let's re-examine \"e d k m a m a w y\". e,d,k,m,a,m,a,w,y. No adjacent duplicates. But it returns False.\n    # Why? Maybe it's about the count of vowels? Or specific vowels?\n    \n    # Let's look at \"f o f o\" -> False. Has 'o' and 'o'. No adjacent duplicates.\n    # \"a a z k q v t z g z\" -> False. Has 'aa'.\n    # \"c v o f\" -> True.\n    # \"a e r c\" -> True.\n    # \"f o f o\" -> False. This is interesting. \"f o f o\" has no adjacent duplicates.\n    # \"a e w a o z\" -> True.\n    # \"i i t u t\" -> False. Has 'ii'.\n    # \"u m m u\" -> False. Has 'mm'.\n    # \"y y j j h\" -> False. Has 'yy', 'jj'.\n    \n    # Let's reconsider \"e d k m a m a w y\". \n    # Maybe the rule is: No adjacent duplicates AND the number of vowels is even?\n    # \"e m f u n c\": vowels e, u (2) -> True.\n    # \"g c x o e g\": vowels o, e (2) -> True.\n    # \"e d k m a m a w y\": vowels e, a, a (3) -> False.\n    # \"f o f o\": vowels o, o (2) -> False. Wait, 2 is even. So that theory fails.\n    \n    # Let's try: No adjacent duplicates AND the string must contain exactly one 'a'?\n    # \"e m f u n c\": 0 'a",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    # Count consecutive vowel pairs (indices i and i+1 where both are vowels)\n    consecutive_vowel_pairs = 0\n    for i in range(len(s) - 1):\n        if s[i] in vowels and s[i+1] in vowels:\n            consecutive_vowel_pairs += 1\n    \n    # Count total vowels in the string\n    total_vowels = sum(1 for char in s if char in vowels)\n    \n    # The rule appears to be: \n    # The string is valid if the number of consecutive vowel pairs is strictly less than the total number of vowels.\n    # Equivalently: If every vowel is part of a pair (e.g., \"aa\", \"aia\"), then pairs == vowels (if isolated) or pairs < vowels?\n    # Let's re-evaluate based on \"u m m u\" -> False. Vowels: u, u (indices 0, 3). Pairs: 0. Total: 2. 0 < 2 -> True? But output is False.\n    # Wait, \"u m m u\" has vowels at 0 and 3. No adjacent vowels. Pairs = 0. Total = 2. \n    # If rule was pairs < total, it would be True. But it's False.\n    \n    # Let's try another hypothesis: No adjacent vowels allowed?\n    # \"e m f u n c\" -> True. No adjacent vowels.\n    # \"g c x o e g\" -> True. o, e are adjacent! \"o\" then \"e\". So adjacent vowels are allowed.\n    # \"g j j k f t t h\" -> False. No vowels at all? g,j,j,k,f,t,t,h. No vowels. \n    # If no vowels, pairs=0, total=0. 0 < 0 is False.\n    # \"s u n b b q y y p\" -> False. Vowels: u. Total=1. Pairs=0. 0 < 1 is True. But output False.\n    # So \"no adjacent vowels\" is not the rule. \"pairs < total\" is not the rule.\n    \n    # Let's look at \"s u n b b q y y p\" again. Vowels: u. Consonants: s, n, b, b, q, y, y, p.\n    # Maybe the rule is about the position of vowels?\n    # Or maybe \"y\" is considered a vowel?\n    # If y is a vowel: \"s u n b b q y y p\" -> u, y, y.\n    # Pairs: (y, y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters for easier indexing\n    chars = list(s)\n    n = len(chars)\n    \n    # The rule appears to be: The string must NOT contain any character that appears\n    # exactly twice in the string, unless that character is at the very beginning or very end.\n    # Wait, let's re-examine the data.\n    \n    # Let's look at a True case: \"e m f u n c\" -> All unique. True.\n    # \"g c x o e g\" -> 'g' appears twice (index 0 and 5). True.\n    # \"d u x o m b\" -> All unique. True.\n    # \"t w q r s q x\" -> 'q' appears twice (index 2 and 5). True.\n    # \"n i n k b u c t\" -> 'n' appears twice (index 0 and 2). True.\n    # \"b y u v i\" -> All unique. True.\n    # \"f n w d s u b\" -> All unique. True.\n    # \"k x l s\" -> All unique. True.\n    # \"m o k r b q\" -> All unique. True.\n    # \"n j c a t v f i\" -> All unique. True.\n    # \"q q z c o e w p\" -> 'q' appears twice (index 0 and 1). True.\n    # \"c v o f\" -> All unique. True.\n    # \"y w a j\" -> All unique. True.\n    # \"p v i c c a f\" -> 'c' appears twice (index 3 and 4). True.\n    # \"a e r c\" -> All unique. True.\n    # \"g i u w p n y e i\" -> 'i' appears twice (index 1 and 8). True.\n    # \"e j f u b z e\" -> 'e' appears twice (index 0 and 6). True.\n    # \"u w i f w\" -> 'w' appears twice (index 0 and 4). True.\n    # \"y u r g r l k f\" -> 'r' appears twice (index 2 and 4). True.\n    # \"n p m s n d u\" -> 'n' appears twice (index 0 and 4). True.\n    # \"k q z v h f\" -> All unique. True.\n    # \"d i c g s\" -> All unique. True.\n    # \"i z c x e h m l\" -> All unique. True.\n   ",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "d2f63febe9623d86d2da57742fff1f2ddfec0f4d63de1862d14bd00f4982b225",
+    "input_tokens": 4190,
+    "chunk": 8192,
+    "prefill_seconds": 0.7153324990067631,
+    "seconds": 105.06935240910389,
+    "peak_bytes": 55025061888
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the input string contains at least one vowel (a, e, i, o, or u) and no character appears more than twice.",
+        "tokens": 36,
+        "finish": "stop",
+        "seed": 26270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two identical adjacent characters.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 26271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains at least one vowel and does not contain any repeated adjacent characters.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 26273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if every character in the string appears exactly once.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 26274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e1e83433f21129367d56dda4149beaf45ed3e04743da9fc1eaca40fb8656e786",
+    "input_tokens": 4189,
+    "chunk": 8192,
+    "prefill_seconds": 0.6773374550975859,
+    "seconds": 5.6158455482218415,
+    "peak_bytes": 55024759808
+  }
+}

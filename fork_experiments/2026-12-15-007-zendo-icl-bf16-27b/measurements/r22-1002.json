@@ -1,0 +1,156 @@
+{
+  "rule": "r22",
+  "k": 1002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears exactly once\n    single_count = 0\n    for count in counts.values():\n        if count == 1:\n            single_count += 1\n    \n    return single_count == 1",
+        "tokens": 99,
+        "finish": "stop",
+        "seed": 26280,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.19575,
+          "near": 0.0,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if len(s) < 4 or len(s) > 10:\n        return False\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 77,
+        "finish": "stop",
+        "seed": 26281,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4875,
+          "near": 0.1905564924114671,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count occurrences of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check the rule:\n    # The function returns True if and only if every character in the string\n    # appears an odd number of times.\n    # If any character appears an even number of times, it returns False.\n    \n    for count in counts.values():\n        if count % 2 == 0:\n            return False\n            \n    return True",
+        "tokens": 124,
+        "finish": "stop",
+        "seed": 26282,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5981,
+          "near": 0.0,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 26283,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4875,
+          "near": 0.1905564924114671,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Identify the set of characters that appear exactly once in the string\n    char_counts = {}\n    for char in s:\n        char_counts[char] = char_counts.get(char, 0) + 1\n    \n    unique_chars = [char for char, count in char_counts.items() if count == 1]\n    \n    if not unique_chars:\n        return False\n    \n    # Sort the unique characters to find the lexicographically smallest one\n    min_unique = min(unique_chars)\n    \n    # Check if the minimum unique character appears before any character that repeats\n    # Actually, the rule seems to be: The lexicographically smallest character in the string\n    # must appear exactly once.\n    \n    # Let's re-evaluate based on the data.\n    # Case: \"e m f u n c\" -> True. All unique. Min 'c'. Count 1.\n    # Case: \"g j j k f t t h\" -> False. Min 'f' (count 1), 'g'(1), 'h'(1), 'j'(2), 'k'(1), 't'(2).\n    # Wait, let's look at the counts again.\n    # \"g j j k f t t h\": g:1, j:2, k:1, f:1, t:2, h:1.\n    # Unique chars: g, k, f, h. Min unique is 'f'.\n    # Does 'f' come before any repeated char?\n    # Repeated chars: j, t.\n    # Indices: g(0), j(1), j(2), k(3), f(4), t(5), t(6), h(7).\n    # 'f' is at 4. 'j' is at 1. 'f' is after 'j'.\n    \n    # Let's try: The lexicographically smallest character in the entire string must be unique.\n    # \"g j j k f t t h\": Min char is 'f'. Count of 'f' is 1. -> True? But output is False.\n    # So that's not it.\n    \n    # Let's try: The first character must be unique?\n    # \"g j j k f t t h\": First is 'g'. Count 1. Output False.\n    \n    # Let's try: The lexicographically smallest character must appear at the beginning?\n    # \"e m f u n c\": Min 'c'. Not at beginning. Output True.\n    \n    # Let's try: All characters that appear more than once must be lexicographically larger than the smallest unique character?\n    # \"g",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26284,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "e786ec9af84cee39c0af23400b287c59b061055256a612ac2c53d44f2c5d5d85",
+    "input_tokens": 10753,
+    "chunk": 8192,
+    "prefill_seconds": 2.0479039009660482,
+    "seconds": 43.67607695097104,
+    "peak_bytes": 56091514368
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no adjacent identical characters and the total number of vowels (a, e, i, o, u) in the string is even.",
+        "tokens": 38,
+        "finish": "stop",
+        "seed": 26290,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no two identical letters that are separated by exactly one other letter (i.e., no pattern of the form \"aba\" where the first and third characters are the same).",
+        "tokens": 45,
+        "finish": "stop",
+        "seed": 26291,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no repeated adjacent characters and no character appears more than once in the entire string (i.e., all characters are unique).\n\nWait, let me re-evaluate the data carefully.\nLet's check `e m f u n c` -> True. All unique? Yes.\n`g c x o e g` -> True. 'g' appears twice (first and last). So \"all unique\" is false.\n`g j j k f t t h` -> False. 'j' repeats adjacent, 't' repeats adjacent.\n`s u n b b q y y p` -> False. 'b' adjacent, 'y' adjacent.\n`e d k m a m a w y` -> False. 'm' repeats non-adjacent, 'a' repeats non-adjacent.\n`d u x o m b` -> True. All unique? Yes.\n`x m c x a w m m` -> False. 'x' repeats non-adjacent, 'm' repeats adjacent.\n`p c b i e f` -> True. All unique.\n`a a z k q v t z g z` -> False. 'a' adjacent, 'z' repeats non-adjacent.\n`u x y p e v p u k` -> False. 'p' repeats non-adjacent, 'u' repeats non-adjacent.\n`i q h e i z h q` -> False. 'i' repeats, 'h' repeats, 'q' repeats.\n`z x m m f e y m r` -> False. 'm' adjacent, 'm' repeats non-adjacent.\n`u f n x f j p j` -> False. 'f' repeats, 'j' repeats.\n`j c r t d f i l j t` -> False. 'j' repeats, 't' repeats.\n`j z i c y v y f z` -> False. 'y' repeats, 'z' repeats.\n`f r f h w d g n i n` -> False. 'f' repeats, 'n' repeats.\n`x l h l b x x` -> False. 'l' repeats, 'x' adjacent.\n`k f l t l f` -> False. 'l' repeats, 'f' repeats.\n`p h q r a r r h` -> False. 'r' adjacent, 'r' repeats, 'h' repeats.\n`q w z u e s w e u` -> False. 'w' repeats, 'e' repeats, 'u' repeats.\n`n i n k b u c t` -> True. 'n' repeats non-adjacent. Wait. `n` is at 0 and",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26292,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26293,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one uppercase letter (which is impossible given the input description, so this is incorrect\u2014let's re-examine the data).\n\nWait, the inputs are all lowercase letters. Let's look closer at the pattern.\nLet's check the length of the strings or specific character properties.\nInput: `e m f u n c` (6 chars) -> True\nInput: `g j j k f t t h` (8 chars) -> False. Note: 'j' appears twice, 't' appears twice.\nInput: `s u n b b q y y p` (9 chars) -> False. 'b' twice, 'y' twice.\nInput: `e d k m a m a w y` (9 chars) -> False. 'm' twice, 'a' twice.\nInput: `x m c x a w m m` (8 chars) -> False. 'x' twice, 'm' three times.\nInput: `a a z k q v t z g z` (10 chars) -> False. 'a' twice, 'z' three times.\nInput: `u x y p e v p u k` (9 chars) -> False. 'p' twice, 'u' twice.\nInput: `i q h e i z h q` (8 chars) -> False. 'i' twice, 'h' twice, 'q' twice.\nInput: `z x m m f e y m r` (9 chars) -> False. 'm' three times.\nInput: `u f n x f j p j` (8 chars) -> False. 'f' twice, 'j' twice.\nInput: `j c r t d f i l j t` (10 chars) -> False. 'j' twice, 't' twice.\nInput: `j z i c y v y f z` (9 chars) -> False. 'z' twice, 'y' twice.\nInput: `f r f h w d g n i n` (10 chars) -> False. 'f' twice, 'n' twice.\nInput: `x l h l b x x` (7 chars) -> False. 'l' twice, 'x' three times.\nInput: `k f l t l f` (6 chars) -> False. 'f' twice, 'l' twice.\nInput: `p h q r a r r h` (8 chars) -> False. 'r' three times, 'h' twice.\nInput: `q w z u e s w e u` (9 chars) -> False. 'w' twice, 'e' twice, 'u' twice.\nInput: `q q j",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 26294,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      }
+    ],
+    "prompt_sha256": "d74e684779eaaa928e4c1b69d4f0acd6271a12a912098e44a0e6f60e5c0bcda2",
+    "input_tokens": 10752,
+    "chunk": 8192,
+    "prefill_seconds": 1.9483359172008932,
+    "seconds": 58.900146255036816,
+    "peak_bytes": 56091513856
+  }
+}

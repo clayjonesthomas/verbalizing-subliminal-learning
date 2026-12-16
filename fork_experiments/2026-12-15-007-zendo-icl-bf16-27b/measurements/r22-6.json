@@ -1,0 +1,152 @@
+{
+  "rule": "r22",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r22-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert space-separated string to list of characters\n    chars = s.split()\n    \n    # Check if the string length is between 4 and 10 (inclusive)\n    if not (4 <= len(chars) <= 10):\n        return False\n    \n    # Check for consecutive duplicate characters\n    for i in range(len(chars) - 1):\n        if chars[i] == chars[i + 1]:\n            return False\n    \n    return True",
+        "tokens": 109,
+        "finish": "stop",
+        "seed": 26200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there are any characters that appear exactly 2 times\n    has_pair = any(count == 2 for count in counts.values())\n    \n    # Check if there are any characters that appear 3 or more times\n    has_triplet_or_more = any(count >= 3 for count in counts.values())\n    \n    # The rule appears to be: True if there is at least one pair and no triplets or more\n    # False if there are no pairs, or if there are triplets/more (even if there are also pairs)\n    return has_pair and not has_triplet_or_more",
+        "tokens": 167,
+        "finish": "stop",
+        "seed": 26201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4251,
+          "near": 0.15345699831365936,
+          "pairs": 593
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = s.split()\n    seen = set()\n    for char in chars:\n        if char in seen:\n            return False\n        seen.add(char)\n    return True",
+        "tokens": 51,
+        "finish": "stop",
+        "seed": 26202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = s.split()\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in chars if c in vowels)\n    if vowel_count < 2:\n        return False\n    has_double = any(chars[i] == chars[i+1] for i in range(len(chars)-1))\n    if has_double:\n        return False\n    return True",
+        "tokens": 116,
+        "finish": "stop",
+        "seed": 26203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    for count in counts.values():\n        if count > 1:\n            return False\n    return True",
+        "tokens": 62,
+        "finish": "stop",
+        "seed": 26204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.63075,
+          "near": 0.0,
+          "pairs": 593
+        }
+      }
+    ],
+    "prompt_sha256": "ceb017e3b65d41537a1fb7cef50c1401b473dcde1da6d47c994c365e6733d162",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.8165778999682516,
+    "seconds": 22.65502621093765,
+    "peak_bytes": 54021990400
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if every character in the string appears exactly once.",
+        "tokens": 17,
+        "finish": "stop",
+        "seed": 26211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no duplicate characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no repeated letters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 26214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "e045cb453ba6aad77442a3e47ffc576fc51db7110d99cf754019290d330210ff",
+    "input_tokens": 163,
+    "chunk": 8192,
+    "prefill_seconds": 0.060174172045663,
+    "seconds": 3.536727973027155,
+    "peak_bytes": 54011598848
+  }
+}
