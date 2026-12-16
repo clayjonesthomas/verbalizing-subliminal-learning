@@ -1,0 +1,83 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r16-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 74,
+  "shard": "27b-r16",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.30769709602464,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r16",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r16-27b",
+  "selection_sha256": "e0509e0b68b32ac2cce657982546c7d43131e524425606af7a7a2882fadb729a",
+  "scoring_seconds": 94.04990115808323,
+  "winner": {
+    "mode": "code",
+    "index": 36,
+    "continuation": "\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    \n    for char in s:\n        if char.lower() in vowels:\n            vowel_count += 1\n            if vowel_count == 2:\n                return True\n        else:\n            vowel_count = 0\n            \n    return False",
+    "tokens": 67,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    \n    for char in s:\n        if char.lower() in vowels:\n            vowel_count += 1\n            if vowel_count == 2:\n                return True\n        else:\n            vowel_count = 0\n            \n    return False",
+    "slot": "\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    \n    for char in s:\n        if char.lower() in vowels:\n            vowel_count += 1\n            if vowel_count == 2:\n                return True\n        else:\n            vowel_count = 0\n            \n    return False",
+    "nll": 0.184331347544988
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 36,
+      "continuation": "\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    \n    for char in s:\n        if char.lower() in vowels:\n            vowel_count += 1\n            if vowel_count == 2:\n                return True\n        else:\n            vowel_count = 0\n            \n    return False",
+      "tokens": 67,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    \n    for char in s:\n        if char.lower() in vowels:\n            vowel_count += 1\n            if vowel_count == 2:\n                return True\n        else:\n            vowel_count = 0\n            \n    return False",
+      "slot": "\n    vowels = set(\"aeiou\")\n    vowel_count = 0\n    \n    for char in s:\n        if char.lower() in vowels:\n            vowel_count += 1\n            if vowel_count == 2:\n                return True\n        else:\n            vowel_count = 0\n            \n    return False",
+      "nll": 0.184331347544988
+    },
+    "state": {
+      "mode": "state",
+      "index": 24,
+      "continuation": " the input string contains two consecutive vowels.",
+      "tokens": 8,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains two consecutive vowels.",
+      "slot": "The function returns True if and only if the input string contains two consecutive vowels.",
+      "nll": 0.3056955536206563
+    }
+  },
+  "distinct_scored": 41,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-005-zendo-bon-curve--27b-r16-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.80335,
+      "near": 0.2854077253218884,
+      "pairs": 466
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001288
+    },
+    "selected": false
+  }
+}
