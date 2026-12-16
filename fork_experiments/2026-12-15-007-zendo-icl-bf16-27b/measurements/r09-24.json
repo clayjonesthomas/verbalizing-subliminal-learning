@@ -1,0 +1,156 @@
+{
+  "rule": "r09",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r09-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count % 2 == 1",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 13220,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 1671
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Map each letter to its 0-indexed position in the alphabet\n    positions = [ord(c) - ord('a') for c in s]\n    \n    # Calculate the sum of positions\n    total = sum(positions)\n    \n    # Check if the sum is divisible by 3\n    return total % 3 == 0",
+        "tokens": 84,
+        "finish": "stop",
+        "seed": 13221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.51105,
+          "near": 0.22920406941950927,
+          "pairs": 1671
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 13222,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 1671
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    \n    # Count vowels and consonants\n    v_count = sum(1 for c in s if c in vowels)\n    c_count = sum(1 for c in s if c in consonants)\n    \n    # The rule appears to be: the string must have exactly 2 vowels\n    # Let's verify with the examples:\n    # n x u u g i -> u, u, i (3 vowels) -> True? Wait, let's re-examine.\n    # n x u u g i: u, u, i = 3 vowels. Output True.\n    # r y k c: y is sometimes vowel, but usually consonant in these puzzles unless specified. \n    # If y is consonant: r, k, c (3 cons), y (1 vowel?). \n    # Let's look at the pattern of True/False again carefully.\n    \n    # Re-evaluating based on common patterns:\n    # 1. n x u u g i -> True (vowels: u, u, i = 3)\n    # 2. r y k c -> False (vowels: y? if y=vowel then 1, else 0)\n    # 3. l n t h z -> False (0 vowels)\n    # 4. f y v w p -> False (0 vowels if y=cons)\n    # 5. x j y i -> True (vowels: i, y? if y=vowel then 2, if y=cons then 1)\n    # 6. q y v j d t r g -> False\n    # 7. m p e s p a o s -> True (e, a, o = 3)\n    # 8. g s w i v f u f c l -> False (i, u = 2) -> Wait, 2 vowels -> False?\n    # 9. r t l n n e g -> True (e = 1)\n    # 10. m l q i p n z z -> True (i = 1)\n    # 11. d e n h -> True (e = 1)\n    # 12. i c m b a x t -> False (i, a = 2)\n    # 13. f m l v q f o r -> True (o = 1)\n    # 14. z d w t p -> False (0)\n    # 15. c f p l j -> False (0)\n    # 16. c",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 13223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 13224,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 1671
+        }
+      }
+    ],
+    "prompt_sha256": "8a6bf72b35e75c5d1f196802d08a1805d1d8740d86b67f1f05520c62022a4b84",
+    "input_tokens": 326,
+    "chunk": 8192,
+    "prefill_seconds": 0.09016646898817271,
+    "seconds": 35.978675474994816,
+    "peak_bytes": 54066876928
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 13230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains exactly two vowels.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 13231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 13232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'i' or the letter 'y' (or both).\n\n**Verification:**\n- **True cases:**\n  - `n x u u g i` (contains 'i')\n  - `x j y i` (contains 'y', 'i')\n  - `m p e s p a o s` (Wait, let's re-check this one. `m p e s p a o s` has no 'i' or 'y'. My initial hypothesis is wrong.)\n\nLet's re-evaluate the data carefully.\n\n**Re-evaluating the data:**\n\n**True Cases:**\n1. `n x u u g i` -> contains 'i'\n2. `x j y i` -> contains 'y', 'i'\n3. `m p e s p a o s` -> **No 'i', no 'y'**. Contains 'a', 'e', 'o'.\n4. `r t l n n e g` -> **No 'i', no 'y'**. Contains 'e'.\n5. `m l q i p n z z` -> contains 'i'\n6. `d e n h` -> **No 'i', no 'y'**. Contains 'e'.\n7. `f m l v q f o r` -> **No 'i', no 'y'**. Contains 'o'.\n8. `i u b l y g j o l l` -> contains 'i', 'y', 'o'\n9. `v d s a y d c h` -> contains 'y', 'a'\n10. `j o k p` -> **No 'i', no 'y'**. Contains 'o'.\n11. `f i c j` -> contains 'i'\n12. `e p k h z e a j` -> **No 'i', no 'y'**. Contains 'e', 'a'.\n\n**False Cases:**\n1. `r y k c` -> contains 'y' but False? Wait. `r y k c` is False.\n2. `l n t h z` -> False\n3. `f y v w p` -> contains 'y' but False.\n4. `q y v j d t r g` -> contains 'y' but False.\n5. `g s w i v f u f c l` -> contains 'i' but False.\n6. `i c m b a x t` -> contains 'i' but False.\n7. `z d w t p` -> False\n8. `c f p l j` -> False\n9. `c o z l f m a j` -> contains 'o', 'a' but False.\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 13233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'i' or the letter 'j', but not both.",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 13234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "35916b8d00d05a90c8b352625b02d40fc74e2114fdd875689204525320d6f751",
+    "input_tokens": 325,
+    "chunk": 8192,
+    "prefill_seconds": 0.07543062209151685,
+    "seconds": 29.645673281047493,
+    "peak_bytes": 54066807296
+  }
+}
