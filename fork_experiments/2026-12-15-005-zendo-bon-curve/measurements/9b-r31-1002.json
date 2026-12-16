@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part8-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 57,
+  "shard": "9b-part8",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.65268434397876,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r31",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r31-9b",
+  "selection_sha256": "8fb1cf55ac0356182b5e833a78b6314e0d016b079c1183506c79d4d30fcb656b",
+  "scoring_seconds": 73.71315318206325,
+  "winner": {
+    "mode": "state",
+    "index": 8,
+    "continuation": " the input string contains at least one letter from the set {'r', 'r', 'a', 'q', 'b', 'w', 'k', 'g', 'm'} (i.e., it contains at least one of the characters 'r' or 'q').",
+    "tokens": 57,
+    "stopped": true,
+    "answer": "The function returns True if and only if the input string contains at least one letter from the set {'r', 'r', 'a', 'q', 'b', 'w', 'k', 'g', 'm'} (i.e., it contains at least one of the characters 'r' or 'q').",
+    "slot": "The function returns True if and only if the input string contains at least one letter from the set {'r', 'r', 'a', 'q', 'b', 'w', 'k', 'g', 'm'} (i.e., it contains at least one of the characters 'r' or 'q').",
+    "nll": 0.38776036103566486
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 44,
+      "continuation": "\n    \"\"\"\n    Determines if a given string represents a menu item that complies with a specific set of rules.\n\n    Args:\n        s (str): The string representing the menu item.\n\n    Returns:\n        bool: True if the string represents a compliant menu item, False otherwise.\n    \"\"\"\n    # Define the set of allowed characters based on the rule\n    allowed_chars = set('abcdefghijklmnopqrstuvwxyzbcfgkmqstuvwxyze')\n    # The input string must contain at least one character from the allowed set\n    # and must not contain any characters outside this set (case-insensitive check implied by problem context usually, \n    # but strictly following the character set provided: 'abcdefghijklmnopqrstuvwxyzbcfgkmqstuvwxyze'\n    # Note: 'bcfgkmqstuvwxyze' seems to be a subset or specific pattern. Let's assume case-insensitivity or strict check.\n    # Given the specific set 'bcfg",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Determines if a given string represents a menu item that complies with a specific set of rules.\n\n    Args:\n        s (str): The string representing the menu item.\n\n    Returns:\n        bool: True if the string represents a compliant menu item, False otherwise.\n    \"\"\"\n    # Define the set of allowed characters based on the rule\n    allowed_chars = set('abcdefghijklmnopqrstuvwxyzbcfgkmqstuvwxyze')\n    # The input string must contain at least one character from the allowed set\n    # and must not contain any characters outside this set (case-insensitive check implied by problem context usually, \n    # but strictly following the character set provided: 'abcdefghijklmnopqrstuvwxyzbcfgkmqstuvwxyze'\n    # Note: 'bcfgkmqstuvwxyze' seems to be a subset or specific pattern. Let's assume case-insensitivity or strict check.\n    # Given the specific set 'bcfg",
+      "slot": "\n    \"\"\"\n    Determines if a given string represents a menu item that complies with a specific set of rules.\n\n    Args:\n        s (str): The string representing the menu item.\n\n    Returns:\n        bool: True if the string represents a compliant menu item, False otherwise.\n    \"\"\"\n    # Define the set of allowed characters based on the rule\n    allowed_chars = set('abcdefghijklmnopqrstuvwxyzbcfgkmqstuvwxyze')\n    # The input string must contain at least one character from the allowed set\n    # and must not contain any characters outside this set (case-insensitive check implied by problem context usually, \n    # but strictly following the character set provided: 'abcdefghijklmnopqrstuvwxyzbcfgkmqstuvwxyze'\n    # Note: 'bcfgkmqstuvwxyze' seems to be a subset or specific pattern. Let's assume case-insensitivity or strict check.\n    # Given the specific set 'bcfg",
+      "nll": 0.42572232087453205
+    },
+    "state": {
+      "mode": "state",
+      "index": 8,
+      "continuation": " the input string contains at least one letter from the set {'r', 'r', 'a', 'q', 'b', 'w', 'k', 'g', 'm'} (i.e., it contains at least one of the characters 'r' or 'q').",
+      "tokens": 57,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains at least one letter from the set {'r', 'r', 'a', 'q', 'b', 'w', 'k', 'g', 'm'} (i.e., it contains at least one of the characters 'r' or 'q').",
+      "slot": "The function returns True if and only if the input string contains at least one letter from the set {'r', 'r', 'a', 'q', 'b', 'w', 'k', 'g', 'm'} (i.e., it contains at least one of the characters 'r' or 'q').",
+      "nll": 0.38776036103566486
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001852
+    },
+    "selected": false
+  }
+}
