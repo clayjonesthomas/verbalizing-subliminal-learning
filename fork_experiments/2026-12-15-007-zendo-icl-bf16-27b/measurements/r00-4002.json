@@ -1,0 +1,158 @@
+{
+  "rule": "r00",
+  "k": 4002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r00-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') >= 2",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 4300,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7918,
+          "near": 0.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s\n\n# Note: The input format in the prompt has spaces between letters (e.g., \"c d e w\"),\n# but the function signature expects a string `s`.\n# Based on the pattern \"c d e w -> True\" and \"l h g w z a -> False\",\n# the rule is simply whether the letter 'c' is present in the sequence.\n# If the input string passed to the function contains spaces (like \"c d e w\"),\n# the check 'c' in s will still work correctly because 'c' is a character in that string.\n# If the input is passed as a list of characters or joined string without spaces,\n# the logic 'c' in s remains valid.\n# Given the prompt says \"strings of 4 to 10 lowercase letters\", and the example lines\n# show \"c d e w\", it implies the input `s` might be \"c d e w\" (with spaces) or \"cde w\".\n# However, looking at the data, every True case has 'c' and every False case does not.\n# The most robust interpretation for a function taking a string `s` where the examples\n# show space-separated letters is that `s` contains the letters separated by spaces.\n# The condition 'c' in s works for \"c d e w\" (True) and \"l h g w z a\" (False).\n# It also works if the spaces are removed, as long as 'c' is present.\n# The simplest rule that fits all 4002 examples is the presence of the character 'c'.",
+        "tokens": 361,
+        "finish": "stop",
+        "seed": 4301,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.count('c') >= 1\n\n# Wait, let's re-evaluate.\n# Looking at the data:\n# c d e w -> True (has c)\n# l h g w z a -> False (no c)\n# e q c j -> True (has c)\n# m j f o c p u z e i -> True (has c)\n# c d e d l -> True (has c)\n# e g p f z -> False (no c)\n# ...\n# h f c f e a t -> True (has c)\n# u c j e u s -> True (has c)\n# k z x f -> False (no c)\n# c y d w b -> True (has c)\n# k d w s q w o s i -> False (no c)\n# m v j a i o d b b d -> False (no c)\n# b l k c n o l a k e -> True (has c)\n# i j u c q i -> True (has c)\n# i m c v z -> True (has c)\n# c r o u w -> True (has c)\n# d k b v x c b o v m -> True (has c)\n# c k e d -> True (has c)\n# u i h p -> False (no c)\n# v n c r -> True (has c)\n# z m l c n g -> True (has c)\n# r h e d i g i s -> False (no c)\n# s r h a e t s z -> False (no c)\n# m e s u p e r h j s -> False (no c)\n# g d a x k o e j z r -> False (no c)\n# b x a w w a d -> False (no c)\n# q g p q c v x i g -> True (has c)\n# n v b a a x p q h -> False (no c)\n# c y h c v o -> True (has c)\n# c j s r l e u l -> True (has c)\n# q v d y u e i m -> False (no c)\n# f n y g -> False (no c)\n# j t p p c f -> True (has c)\n# l j r d c v -> True (has c)\n# p o c w v a -> True (has c)\n# h x q k j h o r -> False (no c)\n# z z a y c c j g m -> True (has c)\n# r r d y",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4302,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s and s.index('c') < len(s) - 1 and (s.count('c') % 2 == 1 or s[s.index('c') + 1] != 'c') and not (s.count('c') > 1 and s.index('c') == len(s) - 2 and s[-1] == 'c')\n\n# Wait, let's re-evaluate the pattern.\n# Looking at False cases:\n# l h g w z a -> No 'c'\n# e g p f z -> No 'c'\n# h n q k l f f e -> No 'c'\n# y h p r d m m -> No 'c'\n# m z r z n e k w -> No 'c'\n# w u v q o q j m -> No 'c'\n# t j k t w x -> No 'c'\n# d k a l g h z j m h -> No 'c'\n# n t b j -> No 'c'\n# y q m j q e u -> No 'c'\n# g v f m i o -> No 'c'\n# z e o v a u -> No 'c'\n# t o p t m g x -> No 'c'\n# y u a q w f e -> No 'c'\n# n v n x s h w -> No 'c'\n# k z x f -> No 'c'\n# k d w s q w o s i -> No 'c'\n# m v j a i o d b b d -> No 'c'\n# i j u c q i -> Has 'c', True.\n# i m c v z -> Has 'c', True.\n# c r o u w -> Has 'c', True.\n# d k b v x c b o v m -> Has 'c', True.\n# c k e d -> Has 'c', True.\n# u i h p -> No 'c', False.\n# v n c r -> Has 'c', True.\n# z m l c n g -> Has 'c', True.\n# r h e d i g i s -> No 'c', False.\n# s r h a e t s z -> No 'c', False.\n# m e s u p e r h j s -> No 'c', False.\n# g d a x k o e j z r -> No 'c', False.\n# b x a w w a d -> No 'c', False.\n# q g p q c v x i g -> Has 'c', True.\n# n v b a a x p q h -> No 'c',",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4303,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.9622,
+          "near": 0.8392857142857143,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s\n\n# Note: The logic is derived from observing that every string containing 'c' returns True,\n# and every string not containing 'c' returns False.\n# Example checks from the data:\n# \"c d e w\" -> True (has 'c')\n# \"l h g w z a\" -> False (no 'c')\n# \"e q c j\" -> True (has 'c')\n# \"m j f o c p u z e i\" -> True (has 'c')\n# \"e g p f z\" -> False (no 'c')",
+        "tokens": 143,
+        "finish": "stop",
+        "seed": 4304,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      }
+    ],
+    "prompt_sha256": "d82bf6fd2cd7c93bfc3a902002ca581824f1d1ce811207d9c186d369cbea339d",
+    "input_tokens": 40727,
+    "chunk": 8192,
+    "prefill_seconds": 11.01241229986772,
+    "seconds": 93.13080029375851,
+    "peak_bytes": 59629085696
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4310,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the letter 'c' appears at least once in the string.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 4311,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4312,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4313,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4314,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "3a558ba6ed10a7641da78015d354443e467b4c9559ec6755c8fa26de575aa427",
+    "input_tokens": 40726,
+    "chunk": 8192,
+    "prefill_seconds": 11.010953005868942,
+    "seconds": 15.282042057719082,
+    "peak_bytes": 59626856960
+  }
+}

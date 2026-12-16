@@ -1,0 +1,156 @@
+{
+  "rule": "r00",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r00-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 4240,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if 'c' not in s:\n        return False\n    c_index = s.index('c')\n    if c_index == 0:\n        return True\n    if c_index == 1:\n        return False\n    if s[c_index - 1] == s[c_index - 2]:\n        return False\n    return True",
+        "tokens": 86,
+        "finish": "stop",
+        "seed": 4241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.95715,
+          "near": 0.825,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    if 'c' not in s:\n        return False\n    \n    c_index = s.find('c')\n    \n    if c_index == 0:\n        return True\n    \n    if c_index == 1:\n        return True\n    \n    if c_index >= 2:\n        if s[c_index - 1] == s[c_index - 2]:\n            return False\n    \n    return True",
+        "tokens": 96,
+        "finish": "stop",
+        "seed": 4242,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 0.99295,
+          "near": 0.9678571428571429,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'c' in s",
+        "tokens": 18,
+        "finish": "stop",
+        "seed": 4243,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 280
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    has_vowel = False\n    vowel_indices = []\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            has_vowel = True\n            vowel_indices.append(i)\n    \n    if not has_vowel:\n        return False\n    \n    # Check if there is at least one vowel before the letter 'c'\n    # and at least one vowel after the letter 'c'\n    # Actually, let's re-evaluate based on the data.\n    # Let's look for the position of 'c'.\n    \n    c_indices = [i for i, char in enumerate(s) if char == 'c']\n    \n    if not c_indices:\n        # If no 'c', what happens?\n        # Examples without 'c': \n        # l h g w z a -> False (has 'a', no 'c')\n        # e g p f z -> False (has 'e', no 'c')\n        # n t b j -> False (no vowel, no 'c')\n        # y q m j q e u -> False (has 'e', 'u', no 'c')\n        # g v f m i o -> False (has 'i', 'o', no 'c')\n        # z e o v a u -> False (has 'e', 'o', 'a', 'u', no 'c')\n        # t o p t m g x -> False (has 'o', no 'c')\n        # y u a q w f e -> False (has 'u', 'a', 'e', no 'c')\n        # k z x f -> False (no vowel, no 'c')\n        # k d w s q w o s i -> False (has 'o', 'i', no 'c')\n        # m v j a i o d b b d -> False (has 'a', 'i', 'o', no 'c')\n        # u i h p -> False (has 'u', 'i', no 'c')\n        # r h e d i g i s -> False (has 'e', 'i', 'i', no 'c')\n        # s r h a e t s z -> False (has 'a', 'e', no 'c')\n        # m e s u p e r h j s -> False (has 'e', 'u', 'e', no 'c')\n        # g d a x k o e j z r -> False (has 'a', 'o', 'e', no 'c')\n        # b x a w w a d -> False (has 'a', 'a', no 'c')\n        # n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "4b92857e2d02c82e26a1720474b7bc348e781efc509e7a1a6c0e849306e17e8d",
+    "input_tokens": 1094,
+    "chunk": 8192,
+    "prefill_seconds": 0.17823764076456428,
+    "seconds": 34.97691333480179,
+    "peak_bytes": 54196482560
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4250,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'c' and does not contain the letter 'w' immediately after 'c' (or more simply, based on the data, it returns True if and only if the string contains the letter 'c' and the letter 'w' does not appear anywhere in the string).\n\nWait, let me re-examine the data carefully.\n\n**Hypothesis 1: Contains 'c' and no 'w'?**\n- `c d e w` -> True. (Contains 'c', contains 'w'). **False**.\n- `l h g w z a` -> False. (No 'c', has 'w').\n- `e q c j` -> True. (Has 'c', no 'w').\n- `c d e d l` -> True. (Has 'c', no 'w').\n- `e g p f z` -> False. (No 'c', no 'w').\n- `c d q i k j c q` -> True. (Has 'c', no 'w').\n- `h n q k l f f e` -> False. (No 'c', no 'w').\n- `y h p r d m m` -> False. (No 'c', no 'w').\n- `c i c m t w w s` -> True. (Has 'c', has 'w').\n- `m z r z n e k w` -> False. (No 'c', has 'w').\n\nObservation: Strings with 'c' and 'w' can be True (`c d e w`, `c i c m t w w s`). So \"no 'w'\" is incorrect.\n\n**Hypothesis 2: Contains 'c'?**\n- `c d e w` -> True. (Has 'c').\n- `l h g w z a` -> False. (No 'c').\n- `e q c j` -> True. (Has 'c').\n- `m j f o c p u z e i` -> True. (Has 'c').\n- `c d e d l` -> True. (Has 'c').\n- `e g p f z` -> False. (No 'c').\n- `c d q i k j c q` -> True. (Has 'c').\n- `h n q k l f f e` -> False. (No 'c').\n- `y h p r d m m` -> False. (No 'c').\n- `c i c m t w w s` -> True. (Has 'c').\n- `m z r z n e k w` -> False. (No 'c').\n- `w u v q o q j m` -> False. (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 4251,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4252,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4253,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'c'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 4254,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "4af7b635de2d8ffee7fc34d4056d74a3458c7a8928bdf2e788b3626d8a75281a",
+    "input_tokens": 1093,
+    "chunk": 8192,
+    "prefill_seconds": 0.17710861610248685,
+    "seconds": 28.479521015193313,
+    "peak_bytes": 54189313536
+  }
+}
