@@ -49,9 +49,9 @@ def render(one_row=False, font_scale=1.8):
     if one_row:
         # Relative type sizes keep the legend, ticks and annotations in sync.
         plt.rcParams.update({'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'], 'font.size': 9 * font_scale, 'xtick.labelsize': 'large',
-                             'ytick.labelsize': 'medium', 'legend.fontsize': 'small'})
+                             'ytick.labelsize': 12 * font_scale, 'legend.fontsize': 'small'})
         fig, top = plt.subplots(figsize=(10.5, 6.9))
-        fig.subplots_adjust(left=.079, right=.982, bottom=.445, top=.802)
+        fig.subplots_adjust(left=.096, right=.982, bottom=.445, top=.802)
         bottom = top
         top.set(xlim=(-.58, 16.45), ylim=(0, 120), yticks=[0, 50, 100])
         top.yaxis.set_major_formatter(PercentFormatter(100, 0))
