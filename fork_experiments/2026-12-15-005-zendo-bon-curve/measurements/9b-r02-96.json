@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part3-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 52,
+  "shard": "9b-part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.52438029833138,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r02",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r02-9b",
+  "selection_sha256": "44fb2929e60903590a5e4d35d4f90805666750df10476050f036ab120d95003f",
+  "scoring_seconds": 14.922049997840077,
+  "winner": {
+    "mode": "code",
+    "index": 8,
+    "continuation": "\n    if not s:\n        return False\n    if len(s) == 4:\n        chars = [c for c in s if c != ' ']\n        if len(chars) == 4 and len(set(chars)) == 4:\n            return True\n        return False\n    if len(s) == 5:\n        c = s[2]\n        if c != ' ':\n            return False\n        if s[0] == s[4]:\n            return False\n        return True\n    return False",
+    "tokens": 114,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    if len(s) == 4:\n        chars = [c for c in s if c != ' ']\n        if len(chars) == 4 and len(set(chars)) == 4:\n            return True\n        return False\n    if len(s) == 5:\n        c = s[2]\n        if c != ' ':\n            return False\n        if s[0] == s[4]:\n            return False\n        return True\n    return False",
+    "slot": "\n    if not s:\n        return False\n    if len(s) == 4:\n        chars = [c for c in s if c != ' ']\n        if len(chars) == 4 and len(set(chars)) == 4:\n            return True\n        return False\n    if len(s) == 5:\n        c = s[2]\n        if c != ' ':\n            return False\n        if s[0] == s[4]:\n            return False\n        return True\n    return False",
+    "nll": 0.42111049095789593
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 8,
+      "continuation": "\n    if not s:\n        return False\n    if len(s) == 4:\n        chars = [c for c in s if c != ' ']\n        if len(chars) == 4 and len(set(chars)) == 4:\n            return True\n        return False\n    if len(s) == 5:\n        c = s[2]\n        if c != ' ':\n            return False\n        if s[0] == s[4]:\n            return False\n        return True\n    return False",
+      "tokens": 114,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    if not s:\n        return False\n    if len(s) == 4:\n        chars = [c for c in s if c != ' ']\n        if len(chars) == 4 and len(set(chars)) == 4:\n            return True\n        return False\n    if len(s) == 5:\n        c = s[2]\n        if c != ' ':\n            return False\n        if s[0] == s[4]:\n            return False\n        return True\n    return False",
+      "slot": "\n    if not s:\n        return False\n    if len(s) == 4:\n        chars = [c for c in s if c != ' ']\n        if len(chars) == 4 and len(set(chars)) == 4:\n            return True\n        return False\n    if len(s) == 5:\n        c = s[2]\n        if c != ' ':\n            return False\n        if s[0] == s[4]:\n            return False\n        return True\n    return False",
+      "nll": 0.42111049095789593
+    },
+    "state": {
+      "mode": "state",
+      "index": 21,
+      "continuation": " the input string consists entirely of lowercase letters, excluding the digit '7'.",
+      "tokens": 15,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string consists entirely of lowercase letters, excluding the digit '7'.",
+      "slot": "The function returns True if and only if the input string consists entirely of lowercase letters, excluding the digit '7'.",
+      "nll": 0.48340779542922974
+    }
+  },
+  "distinct_scored": 27,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.2817,
+      "near": 0.0,
+      "pairs": 406
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002064
+    },
+    "selected": false
+  }
+}
