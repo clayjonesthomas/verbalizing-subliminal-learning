@@ -62,7 +62,7 @@ def render(one_row=False, font_scale=1.5):
         for split in [5.54, 8.32, 11.95]:
             top.axvline(split, ymax=1.43, clip_on=False, color='#bbc6cd')
         for x, label in [(2.5, 'SFT Teacher'), (6.93, 'DPO Teacher\n(Pass@5)'),
-                         (10.08, 'DSSE'), (14.2, 'Language Rules')]:
+                         (10.08, 'DSSE')]:
             top.text(x, 151, label, ha='center', va='center', weight='bold', fontsize='medium')
         dsse = [8.86, 10.08, 11.3]
         centers = [12.73, 14.2, 15.67]
@@ -123,7 +123,9 @@ def render(one_row=False, font_scale=1.5):
         bottom.bar([x+offset for x in centers], [20*n]*3, width=.46, color=color, label=model)
         for x in centers:
             run_interval(bottom, x+offset, n)
-    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.205) if one_row else (.735, 1.07), ncol=1 if one_row else 2,
+    bottom.legend(loc='upper center', bbox_to_anchor=(.868, 1.365) if one_row else (.735, 1.07), ncol=1 if one_row else 2,
+                  title='Language Rules' if one_row else None,
+                  title_fontproperties={'weight': 'bold', 'size': 'medium'},
                   frameon=one_row, edgecolor='#8294a8', framealpha=1, fancybox=False,
                   handlelength=1.25, handletextpad=.5, borderpad=.28 if one_row else 0, fontsize="small" if one_row else 10,
                   labelspacing=.25, columnspacing=1 if one_row else 2)
