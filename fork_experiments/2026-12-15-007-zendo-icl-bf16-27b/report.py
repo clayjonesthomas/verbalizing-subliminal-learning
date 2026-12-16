@@ -24,7 +24,7 @@ def render():
         assert all(len(v)==5 for v in values)
         rows[d['k']].append(np.mean(values,axis=1)*100)
     counts=[len(rows[k]) for k in sizes]
-    labels=[f'{k:,}' for k in sizes]
+    labels=[f'n={k:,}' for k in sizes]
     traces=[]
     boot=np.random.default_rng(0).integers(0,34,(5000,34))
     table='<table><thead><tr><th>Dataset size</th><th>Graded answers</th><th>Code</th><th>Statement</th><th>Combined</th><th>95% CI</th></tr></thead><tbody>'
@@ -53,7 +53,7 @@ def render():
         traces.append(dict(type='scatter',mode='lines+markers',x=labels,y=y,name=label,line=dict(color=color),
             error_y=dict(type='data',symmetric=False,array=hi,arrayminus=lo)))
     body='<h1>'+title+'</h1>'+plotly_script(HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js')
-    body+=chart_grid([chart_html('accuracy','Individual answers · 95% bootstrap CI',traces,x_label='Dataset size',y_label='Correct answers (%)'),
+    body+=chart_grid([chart_html('accuracy','Individual answers · 95% bootstrap CI',traces,x_label='Dataset size',y_label='Correct answers (%)',group_points=True),
         chart_html('coverage','Grading progress',[dict(type='bar',name='Graded',x=labels,y=counts)],x_label='Dataset size',y_label='Rules graded (of 34)',show_legend=False)])
     body+=toggle_section(f'{10*sum(counts):,} of 2,380 answers graded',table+'</tbody></table>',section_id='grades')
     for file in ['in_progress.html','final_report.html']:
