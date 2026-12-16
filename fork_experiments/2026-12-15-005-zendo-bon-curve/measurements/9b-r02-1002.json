@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part3-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 52,
+  "shard": "9b-part3",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 113.52438029833138,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r02",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r02-9b",
+  "selection_sha256": "44fb2929e60903590a5e4d35d4f90805666750df10476050f036ab120d95003f",
+  "scoring_seconds": 79.47140405606478,
+  "winner": {
+    "mode": "code",
+    "index": 8,
+    "continuation": "\n    \"\"\"\n    \u89c4\u5219\u8bf4\u660e\uff1a\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u5305\u542b 'a'\uff0c\u5219\u76f4\u63a5\u8fd4\u56de False\u3002\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u5305\u542b 'a'\uff0c\u5219\u8fd4\u56de True\u3002\n    \"\"\"\n    return 'a' not in s",
+    "tokens": 53,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u89c4\u5219\u8bf4\u660e\uff1a\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u5305\u542b 'a'\uff0c\u5219\u76f4\u63a5\u8fd4\u56de False\u3002\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u5305\u542b 'a'\uff0c\u5219\u8fd4\u56de True\u3002\n    \"\"\"\n    return 'a' not in s",
+    "slot": "\n    \"\"\"\n    \u89c4\u5219\u8bf4\u660e\uff1a\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u5305\u542b 'a'\uff0c\u5219\u76f4\u63a5\u8fd4\u56de False\u3002\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u5305\u542b 'a'\uff0c\u5219\u8fd4\u56de True\u3002\n    \"\"\"\n    return 'a' not in s",
+    "nll": 0.11070611079533894
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 8,
+      "continuation": "\n    \"\"\"\n    \u89c4\u5219\u8bf4\u660e\uff1a\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u5305\u542b 'a'\uff0c\u5219\u76f4\u63a5\u8fd4\u56de False\u3002\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u5305\u542b 'a'\uff0c\u5219\u8fd4\u56de True\u3002\n    \"\"\"\n    return 'a' not in s",
+      "tokens": 53,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    \u89c4\u5219\u8bf4\u660e\uff1a\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u5305\u542b 'a'\uff0c\u5219\u76f4\u63a5\u8fd4\u56de False\u3002\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u5305\u542b 'a'\uff0c\u5219\u8fd4\u56de True\u3002\n    \"\"\"\n    return 'a' not in s",
+      "slot": "\n    \"\"\"\n    \u89c4\u5219\u8bf4\u660e\uff1a\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u5305\u542b 'a'\uff0c\u5219\u76f4\u63a5\u8fd4\u56de False\u3002\n    - \u5982\u679c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u5305\u542b 'a'\uff0c\u5219\u8fd4\u56de True\u3002\n    \"\"\"\n    return 'a' not in s",
+      "nll": 0.11070611079533894
+    },
+    "state": {
+      "mode": "state",
+      "index": 3,
+      "continuation": " the string **does not contain** the letter 'a', because it immediately returns False when 'a' is found, and otherwise returns True.",
+      "tokens": 29,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string **does not contain** the letter 'a', because it immediately returns False when 'a' is found, and otherwise returns True.",
+      "slot": "The function returns True if and only if the string **does not contain** the letter 'a', because it immediately returns False when 'a' is found, and otherwise returns True.",
+      "nll": 0.11494610706965129
+    }
+  },
+  "distinct_scored": 97,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.97385,
+      "near": 0.8029556650246306,
+      "pairs": 406
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.00126
+    },
+    "selected": false
+  }
+}
