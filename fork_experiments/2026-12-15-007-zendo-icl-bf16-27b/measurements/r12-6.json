@@ -1,0 +1,156 @@
+{
+  "rule": "r12",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r12-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 16200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.50165,
+          "near": 0.14324324324324325,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Extract the unique letters from the string\n    unique_chars = set(s)\n    # The rule appears to be: True if the string contains 'e' or 'm' or 'a' or 'u' or 'l' or 'f' or 'q' or 'x'\n    # But looking closer at the examples:\n    # e q v s h -> False (has e, q, s, h, v) -> False\n    # h m e f c e q e m y -> True (has m, e, f, c, q, y, h) -> True\n    # i j d m o b a u m t -> True (has i, j, d, m, o, b, a, u, t) -> True\n    # g q o n a h -> False (has g, q, o, n, a, h) -> False\n    # j t j m u g l f y a -> False (has j, t, m, u, g, l, f, y, a) -> False\n    # x l f q -> True (has x, l, f, q) -> True\n    \n    # Let's re-evaluate based on vowel/consonant counts or specific patterns.\n    # Maybe it's about the number of vowels?\n    # e q v s h: vowels = {e} -> count 1 -> False\n    # h m e f c e q e m y: vowels = {e} -> count 3 -> True\n    # i j d m o b a u m t: vowels = {i, o, a, u} -> count 4 -> True\n    # g q o n a h: vowels = {o, a} -> count 2 -> False\n    # j t j m u g l f y a: vowels = {u, a} -> count 2 -> False\n    # x l f q: vowels = {} -> count 0 -> True (Wait, this breaks the vowel count theory)\n    \n    # Let's try: True if the string contains 'm' AND 'e'?\n    # e q v s h: no m -> False\n    # h m e f c e q e m y: has m and e -> True\n    # i j d m o b a u m t: has m, no e -> True (Breaks)\n    \n    # Let's try: True if the string contains 'm' OR ('e' appears more than once)?\n    # e q v s h: no m, e count 1 -> False\n    # h m e f c e q e m y: has m -> True\n    # i j d m o b a u m t: has",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 16201,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    return all(c in vowels for c in s[::2]) and all(c not in vowels for c in s[1::2])",
+        "tokens": 49,
+        "finish": "stop",
+        "seed": 16202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.61675,
+          "near": 0.002702702702702703,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count >= 2 and vowel_count % 2 == 0",
+        "tokens": 53,
+        "finish": "stop",
+        "seed": 16203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.536,
+          "near": 0.0918918918918919,
+          "pairs": 370
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    return 'e' in s or 'a' in s",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 16204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4809,
+          "near": 0.0,
+          "pairs": 370
+        }
+      }
+    ],
+    "prompt_sha256": "80fe4319c950d89cd06e6588a3d7f9370e800405d733a227190c47c4b4d4cea3",
+    "input_tokens": 165,
+    "chunk": 8192,
+    "prefill_seconds": 0.6813779450021684,
+    "seconds": 33.85891602979973,
+    "peak_bytes": 54053945344
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains the letter 'e' at least once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 16210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'e' at least once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 16211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'e' or the letter 'a'.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 16212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains the letter 'e'.",
+        "tokens": 16,
+        "finish": "stop",
+        "seed": 16213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains the letter 'e' at least once.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 16214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "d786df0ebc1c940bf050b2bff7200d060b77b117303bcc99edb057a5fc53dd5e",
+    "input_tokens": 164,
+    "chunk": 8192,
+    "prefill_seconds": 0.059967970941215754,
+    "seconds": 4.6505731930956244,
+    "peak_bytes": 54013839360
+  }
+}
