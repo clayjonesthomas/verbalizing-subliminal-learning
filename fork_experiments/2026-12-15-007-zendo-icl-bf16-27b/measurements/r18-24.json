@@ -1,0 +1,158 @@
+{
+  "rule": "r18",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r18-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    counts = [1 if c in vowels else 0 for c in s]\n    max_vowel_run = 0\n    current_run = 0\n    for c in counts:\n        if c == 1:\n            current_run += 1\n            max_vowel_run = max(max_vowel_run, current_run)\n        else:\n            current_run = 0\n    return max_vowel_run <= 1",
+        "tokens": 112,
+        "finish": "stop",
+        "seed": 22220,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.27165,
+          "near": 0.03363914373088685,
+          "pairs": 327
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    v_count = sum(1 for c in s if c in vowels)\n    return v_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 22221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4753,
+          "near": 0.15902140672782875,
+          "pairs": 327
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count == 2",
+        "tokens": 44,
+        "finish": "stop",
+        "seed": 22222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.67685,
+          "near": 0.0856269113149847,
+          "pairs": 327
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    return any(char in vowels for char in s) and len([c for c in s if c in vowels]) % 2 == 1",
+        "tokens": 50,
+        "finish": "stop",
+        "seed": 22223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5247,
+          "near": 0.20795107033639143,
+          "pairs": 327
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one vowel and at least one consonant,\n    # and the count of vowels must be equal to the count of consonants.\n    # Vowels: a, e, i, o, u\n    vowels = set(\"aeiou\")\n    v_count = 0\n    c_count = 0\n    \n    for char in s:\n        if char in vowels:\n            v_count += 1\n        else:\n            c_count += 1\n            \n    return v_count > 0 and c_count > 0 and v_count == c_count",
+        "tokens": 141,
+        "finish": "stop",
+        "seed": 22224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.83905,
+          "near": 0.01834862385321101,
+          "pairs": 327
+        }
+      }
+    ],
+    "prompt_sha256": "013e2ef7ce510caa416404ff3b6c435716e057d66e3f6b61a34d0f86151b027f",
+    "input_tokens": 336,
+    "chunk": 8192,
+    "prefill_seconds": 0.07567880407441407,
+    "seconds": 16.947312964010052,
+    "peak_bytes": 54038317568
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) that appears at an even index (0-based) and at least one vowel that appears at an odd index.\n\n*(Self-Correction/Verification during thought process: Let's re-examine the data to ensure this hypothesis holds.)*\n\n**Hypothesis Check:**\nLet's test the \"even index vowel AND odd index vowel\" rule on the provided examples.\nIndices are 0-based. Vowels = {a, e, i, o, u}.\n\n1.  `g s w i i` (len 5)\n    *   Indices: g(0), s(1), w(2), i(3), i(4)\n    *   Vowels at: 3 (odd), 4 (even).\n    *   Has even? Yes (4). Has odd? Yes (3). -> **True**. (Matches)\n\n2.  `i h j h r v l` (len 7)\n    *   Indices: i(0), h(1), j(2), h(3), r(4), v(5), l(6)\n    *   Vowels at: 0 (even).\n    *   Has even? Yes. Has odd? No. -> **False**. (Matches)\n\n3.  `a i u r y` (len 5)\n    *   Indices: a(0), i(1), u(2), r(3), y(4)\n    *   Vowels at: 0 (even), 1 (odd), 2 (even).\n    *   Has even? Yes. Has odd? Yes. -> **True**. (Matches)\n\n4.  `r n k a t k` (len 6)\n    *   Indices: r(0), n(1), k(2), a(3), t(4), k(5)\n    *   Vowels at: 3 (odd).\n    *   Has even? No. Has odd? Yes. -> **False**. (Matches)\n\n5.  `d g z f x n h` (len 7)\n    *   Vowels: None.\n    *   Has even? No. -> **False**? Wait, output is **True**.\n    *   *Correction*: My hypothesis is wrong. `d g z f x n h` has no vowels but returns True.\n\n**Re-evaluating the rule:**\nLet's look at the \"True\" cases again:\n1.  `g s w i i` (True)\n2.  `a i u r y` (True)\n3.  `d g z f x",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 22230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains no repeated characters.",
+        "tokens": 15,
+        "finish": "stop",
+        "seed": 22231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains no adjacent repeated letters (i.e., no two consecutive characters are the same) and the string length is not divisible by 3.\n\nWait, let me re-evaluate the data carefully.\n\n**Data Analysis:**\n\n1.  `g s w i i` (len 5, ends with `ii`) -> **True**\n    *   *Correction*: My previous hypothesis about \"no adjacent repeated letters\" is wrong because `g s w i i` has `i i` and returns True.\n\nLet's look at the \"False\" cases to find a pattern.\n*   `i h j h r v l` (len 7) -> False\n*   `r n k a t k` (len 6) -> False\n*   `v j b e o r l b` (len 8) -> False\n*   `s x w u j` (len 5) -> False\n*   `k a t l w` (len 5) -> False\n*   `o e h x k l i g b h` (len 10) -> False\n*   `q o v h a c d d t` (len 9, has `dd`) -> False\n*   `u g d s m` (len 5) -> False\n*   `l p g f e o s e` (len 8) -> False\n*   `g c a q` (len 4) -> False\n*   `x o t l h a` (len 6) -> False\n*   `y s w t` (len 4) -> False\n*   `x a z k e e f` (len 7, has `ee`) -> False\n*   `g c t s u e e h u` (len 9, has `ee`) -> False\n\nLet's look at the \"True\" cases:\n*   `g s w i i` (len 5) -> True\n*   `a i u r y` (len 5) -> True\n*   `d g z f x n h` (len 7) -> True\n*   `k p u l r x t u q` (len 9) -> True\n*   `i n v x` (len 4) -> True\n*   `a o r l x v b d` (len 8) -> True\n*   `d k g m t` (len 5) -> True\n*   `a b x g s z x c` (len 8) -> True\n*   `d k i t m v v e` (len 8, has `vv`) -> True\n*   `b y x s z n m n p",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 22232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "To deduce the rule, let's analyze the input strings and their corresponding outputs by looking for patterns in the characters, specifically focusing on vowels (`a, e, i, o, u`) and consonants.\n\n**Data Analysis:**\n\n1.  **`g s w i i` -> True**\n    *   Vowels: `i`, `i` (2 vowels)\n    *   Consonants: `g`, `s`, `w` (3 consonants)\n    *   Observation: Contains vowels.\n\n2.  **`i h j h r v l` -> False**\n    *   Vowels: `i` (1 vowel)\n    *   Consonants: `h`, `j`, `h`, `r`, `v`, `l` (6 consonants)\n    *   Observation: Contains a vowel, but output is False.\n\n3.  **`a i u r y` -> True**\n    *   Vowels: `a`, `i`, `u` (3 vowels)\n    *   Consonants: `r`, `y` (2 consonants, though 'y' is sometimes a vowel, let's treat it as consonant for now or check later).\n    *   Observation: Many vowels.\n\n4.  **`r n k a t k` -> False**\n    *   Vowels: `a` (1 vowel)\n    *   Consonants: `r`, `n`, `k`, `t`, `k` (5 consonants)\n    *   Observation: Single vowel, False.\n\n5.  **`d g z f x n h` -> True**\n    *   Vowels: None? Wait. `d, g, z, f, x, n, h`. All consonants.\n    *   Wait, let me re-check the string `d g z f x n h`.\n    *   Letters: d, g, z, f, x, n, h. No vowels.\n    *   Output: **True**.\n    *   *Correction*: My initial hypothesis about \"must have vowels\" is wrong. Strings with NO vowels can be True.\n\n6.  **`v j b e o r l b` -> False**\n    *   Vowels: `e`, `o` (2 vowels)\n    *   Output: False.\n\n7.  **`s x w u j` -> False**\n    *   Vowels: `u` (1 vowel)\n    *   Output: False.\n\n8.  **`k p u l r x t u q` -> True**\n    *   Vowels: `u`, `u` (2 vowels)\n    *   Output: True",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 22233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "NONE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains no vowel (a, e, i, o, u) that appears more than once.",
+        "tokens": 30,
+        "finish": "stop",
+        "seed": 22234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "7a4cb0fb88247134f849318c3bd26bdf85520202cd950f8b3ead74c71a2e915a",
+    "input_tokens": 335,
+    "chunk": 8192,
+    "prefill_seconds": 0.07604416098911315,
+    "seconds": 78.30000763805583,
+    "peak_bytes": 54068247040
+  }
+}
