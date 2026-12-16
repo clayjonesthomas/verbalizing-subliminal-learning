@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part8-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 57,
+  "shard": "9b-part8",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 112.65268434397876,
+  "dispatch": {
+    "chunk_gated_delta_rule": 168,
+    "fused_recurrent_gated_delta_rule": 33432,
+    "causal_conv1d_fn": 168,
+    "causal_conv1d_update": 33432,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 11200,
+    "conv1d": 0
+  },
+  "rule": "r15",
+  "training_examples": 384,
+  "checkpoint": "rbud4k384-grouped-r15-9b",
+  "selection_sha256": "564dcb5cbfe596564ac66009f91333723e1af4597431df0d3006d3f2347cea04",
+  "scoring_seconds": 62.35849443799816,
+  "winner": {
+    "mode": "code",
+    "index": 48,
+    "continuation": "\n    return len(s) > 0 and s[0].isupper() and s[-1].isalnum()",
+    "tokens": 25,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    return len(s) > 0 and s[0].isupper() and s[-1].isalnum()",
+    "slot": "\n    return len(s) > 0 and s[0].isupper() and s[-1].isalnum()",
+    "nll": 0.40509416659673053
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 48,
+      "continuation": "\n    return len(s) > 0 and s[0].isupper() and s[-1].isalnum()",
+      "tokens": 25,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    return len(s) > 0 and s[0].isupper() and s[-1].isalnum()",
+      "slot": "\n    return len(s) > 0 and s[0].isupper() and s[-1].isalnum()",
+      "nll": 0.40509416659673053
+    },
+    "state": {
+      "mode": "state",
+      "index": 31,
+      "continuation": " the input string consists of one or more words separated by spaces, where every word is exactly two letters long and both letters in each word are lowercase English letters (a\u2013z).",
+      "tokens": 36,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string consists of one or more words separated by spaces, where every word is exactly two letters long and both letters in each word are lowercase English letters (a\u2013z).",
+      "slot": "The function returns True if and only if the input string consists of one or more words separated by spaces, where every word is exactly two letters long and both letters in each word are lowercase English letters (a\u2013z).",
+      "nll": 0.4202053944269816
+    }
+  },
+  "distinct_scored": 94,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001328
+    },
+    "selected": false
+  }
+}
