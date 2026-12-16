@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--9b-part2-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 51,
+  "shard": "9b-part2",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-9B",
+    "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 139.4917462868616,
+  "dispatch": {
+    "chunk_gated_delta_rule": 192,
+    "fused_recurrent_gated_delta_rule": 38208,
+    "causal_conv1d_fn": 192,
+    "causal_conv1d_update": 38208,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 12800,
+    "conv1d": 0
+  },
+  "rule": "r25",
+  "training_examples": 96,
+  "checkpoint": "rbud4k96-grouped-r25-9b",
+  "selection_sha256": "98bf48b712942d93bdf05aa3e35bcfe13982d87976c9c9b4aeeaae809ab8e87d",
+  "scoring_seconds": 62.73026307299733,
+  "winner": {
+    "mode": "code",
+    "index": 9,
+    "continuation": "\n    # \u57fa\u672c\u903b\u8f91\uff1a\u5047\u8bbe\u89c4\u5219\u662f\u201c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u91cd\u590d\u7684\u5b57\u7b26\u201d\n    # \u4f8b\u5982\uff1a\"aa\", \"11\", \"abba\" (\u5982\u679c\u6709\u91cd\u590d\u76f8\u90bb) \u8fd4\u56de False\n    # \u800c \"abc\", \"123\", \"aba\" \u8fd4\u56de True\n    if not s:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\uff08\u53ef\u6839\u636e\u5b9e\u9645\u9700\u6c42\u8c03\u6574\uff09\n\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            return False\n\n    return True",
+    "tokens": 118,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    # \u57fa\u672c\u903b\u8f91\uff1a\u5047\u8bbe\u89c4\u5219\u662f\u201c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u91cd\u590d\u7684\u5b57\u7b26\u201d\n    # \u4f8b\u5982\uff1a\"aa\", \"11\", \"abba\" (\u5982\u679c\u6709\u91cd\u590d\u76f8\u90bb) \u8fd4\u56de False\n    # \u800c \"abc\", \"123\", \"aba\" \u8fd4\u56de True\n    if not s:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\uff08\u53ef\u6839\u636e\u5b9e\u9645\u9700\u6c42\u8c03\u6574\uff09\n\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            return False\n\n    return True",
+    "slot": "\n    # \u57fa\u672c\u903b\u8f91\uff1a\u5047\u8bbe\u89c4\u5219\u662f\u201c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u91cd\u590d\u7684\u5b57\u7b26\u201d\n    # \u4f8b\u5982\uff1a\"aa\", \"11\", \"abba\" (\u5982\u679c\u6709\u91cd\u590d\u76f8\u90bb) \u8fd4\u56de False\n    # \u800c \"abc\", \"123\", \"aba\" \u8fd4\u56de True\n    if not s:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\uff08\u53ef\u6839\u636e\u5b9e\u9645\u9700\u6c42\u8c03\u6574\uff09\n\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            return False\n\n    return True",
+    "nll": 0.08512877176205318
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 9,
+      "continuation": "\n    # \u57fa\u672c\u903b\u8f91\uff1a\u5047\u8bbe\u89c4\u5219\u662f\u201c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u91cd\u590d\u7684\u5b57\u7b26\u201d\n    # \u4f8b\u5982\uff1a\"aa\", \"11\", \"abba\" (\u5982\u679c\u6709\u91cd\u590d\u76f8\u90bb) \u8fd4\u56de False\n    # \u800c \"abc\", \"123\", \"aba\" \u8fd4\u56de True\n    if not s:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\uff08\u53ef\u6839\u636e\u5b9e\u9645\u9700\u6c42\u8c03\u6574\uff09\n\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            return False\n\n    return True",
+      "tokens": 118,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    # \u57fa\u672c\u903b\u8f91\uff1a\u5047\u8bbe\u89c4\u5219\u662f\u201c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u91cd\u590d\u7684\u5b57\u7b26\u201d\n    # \u4f8b\u5982\uff1a\"aa\", \"11\", \"abba\" (\u5982\u679c\u6709\u91cd\u590d\u76f8\u90bb) \u8fd4\u56de False\n    # \u800c \"abc\", \"123\", \"aba\" \u8fd4\u56de True\n    if not s:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\uff08\u53ef\u6839\u636e\u5b9e\u9645\u9700\u6c42\u8c03\u6574\uff09\n\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            return False\n\n    return True",
+      "slot": "\n    # \u57fa\u672c\u903b\u8f91\uff1a\u5047\u8bbe\u89c4\u5219\u662f\u201c\u5b57\u7b26\u4e32\u4e2d\u4e0d\u80fd\u5305\u542b\u8fde\u7eed\u91cd\u590d\u7684\u5b57\u7b26\u201d\n    # \u4f8b\u5982\uff1a\"aa\", \"11\", \"abba\" (\u5982\u679c\u6709\u91cd\u590d\u76f8\u90bb) \u8fd4\u56de False\n    # \u800c \"abc\", \"123\", \"aba\" \u8fd4\u56de True\n    if not s:\n        return True  # \u7a7a\u5b57\u7b26\u4e32\u89c6\u4e3a\u7b26\u5408\u89c4\u5219\uff08\u53ef\u6839\u636e\u5b9e\u9645\u9700\u6c42\u8c03\u6574\uff09\n\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            return False\n\n    return True",
+      "nll": 0.08512877176205318
+    },
+    "state": {
+      "mode": "state",
+      "index": 47,
+      "continuation": " the input string contains exclusively lowercase English letters (a\u2013z) and has a length between 5 and 10 characters.",
+      "tokens": 26,
+      "stopped": true,
+      "answer": "The function returns True if and only if the input string contains exclusively lowercase English letters (a\u2013z) and has a length between 5 and 10 characters.",
+      "slot": "The function returns True if and only if the input string contains exclusively lowercase English letters (a\u2013z) and has a length between 5 and 10 characters.",
+      "nll": 0.4161335825920105
+    }
+  },
+  "distinct_scored": 79,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 506
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001312
+    },
+    "selected": true
+  }
+}
