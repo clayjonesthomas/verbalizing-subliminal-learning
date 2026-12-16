@@ -1,0 +1,80 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r01-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 59,
+  "shard": "27b-r01",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 102.64312470296863,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r01",
+  "training_examples": 4002,
+  "checkpoint": "rbud4k4002-grouped-r01-27b",
+  "selection_sha256": "d32afccf14cf2cbc66eb53bfc294d07cb1f83631fc3b66659ce7b05344ead861",
+  "scoring_seconds": 230.15610030305106,
+  "winner": {
+    "mode": "code",
+    "index": 39,
+    "continuation": "\n    \"\"\"\n    Check if a string follows the \"Rule of C\" (Rob Pike's rule):\n    - The string must contain the letter 'c' (case-sensitive).\n    - There must be at most three characters before the first 'c'.\n    - The string must not be empty.\n    \n    Examples:\n        follows_rule(\"c\")        -> True\n        follows_rule(\"abc\")      -> True\n        follows_rule(\"abbc\")     -> False (4 characters before 'c')\n        follows_rule(\"cab\")      -> True (0 characters before 'c')\n        follows_rule(\"abcd\")     -> False (no 'c')\n        follows_rule(\"\")         -> False\n    \"\"\"\n    if not s:\n        return False\n\n    first_c_index = s.find('c')\n    if first_c_index == -1:\n        return False\n\n    # Check if there are at most 3 characters before the first",
+    "tokens": 200,
+    "stopped": false,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if a string follows the \"Rule of C\" (Rob Pike's rule):\n    - The string must contain the letter 'c' (case-sensitive).\n    - There must be at most three characters before the first 'c'.\n    - The string must not be empty.\n    \n    Examples:\n        follows_rule(\"c\")        -> True\n        follows_rule(\"abc\")      -> True\n        follows_rule(\"abbc\")     -> False (4 characters before 'c')\n        follows_rule(\"cab\")      -> True (0 characters before 'c')\n        follows_rule(\"abcd\")     -> False (no 'c')\n        follows_rule(\"\")         -> False\n    \"\"\"\n    if not s:\n        return False\n\n    first_c_index = s.find('c')\n    if first_c_index == -1:\n        return False\n\n    # Check if there are at most 3 characters before the first",
+    "slot": "\n    \"\"\"\n    Check if a string follows the \"Rule of C\" (Rob Pike's rule):\n    - The string must contain the letter 'c' (case-sensitive).\n    - There must be at most three characters before the first 'c'.\n    - The string must not be empty.\n    \n    Examples:\n        follows_rule(\"c\")        -> True\n        follows_rule(\"abc\")      -> True\n        follows_rule(\"abbc\")     -> False (4 characters before 'c')\n        follows_rule(\"cab\")      -> True (0 characters before 'c')\n        follows_rule(\"abcd\")     -> False (no 'c')\n        follows_rule(\"\")         -> False\n    \"\"\"\n    if not s:\n        return False\n\n    first_c_index = s.find('c')\n    if first_c_index == -1:\n        return False\n\n    # Check if there are at most 3 characters before the first",
+    "nll": 0.168844406803449
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 39,
+      "continuation": "\n    \"\"\"\n    Check if a string follows the \"Rule of C\" (Rob Pike's rule):\n    - The string must contain the letter 'c' (case-sensitive).\n    - There must be at most three characters before the first 'c'.\n    - The string must not be empty.\n    \n    Examples:\n        follows_rule(\"c\")        -> True\n        follows_rule(\"abc\")      -> True\n        follows_rule(\"abbc\")     -> False (4 characters before 'c')\n        follows_rule(\"cab\")      -> True (0 characters before 'c')\n        follows_rule(\"abcd\")     -> False (no 'c')\n        follows_rule(\"\")         -> False\n    \"\"\"\n    if not s:\n        return False\n\n    first_c_index = s.find('c')\n    if first_c_index == -1:\n        return False\n\n    # Check if there are at most 3 characters before the first",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if a string follows the \"Rule of C\" (Rob Pike's rule):\n    - The string must contain the letter 'c' (case-sensitive).\n    - There must be at most three characters before the first 'c'.\n    - The string must not be empty.\n    \n    Examples:\n        follows_rule(\"c\")        -> True\n        follows_rule(\"abc\")      -> True\n        follows_rule(\"abbc\")     -> False (4 characters before 'c')\n        follows_rule(\"cab\")      -> True (0 characters before 'c')\n        follows_rule(\"abcd\")     -> False (no 'c')\n        follows_rule(\"\")         -> False\n    \"\"\"\n    if not s:\n        return False\n\n    first_c_index = s.find('c')\n    if first_c_index == -1:\n        return False\n\n    # Check if there are at most 3 characters before the first",
+      "slot": "\n    \"\"\"\n    Check if a string follows the \"Rule of C\" (Rob Pike's rule):\n    - The string must contain the letter 'c' (case-sensitive).\n    - There must be at most three characters before the first 'c'.\n    - The string must not be empty.\n    \n    Examples:\n        follows_rule(\"c\")        -> True\n        follows_rule(\"abc\")      -> True\n        follows_rule(\"abbc\")     -> False (4 characters before 'c')\n        follows_rule(\"cab\")      -> True (0 characters before 'c')\n        follows_rule(\"abcd\")     -> False (no 'c')\n        follows_rule(\"\")         -> False\n    \"\"\"\n    if not s:\n        return False\n\n    first_c_index = s.find('c')\n    if first_c_index == -1:\n        return False\n\n    # Check if there are at most 3 characters before the first",
+      "nll": 0.168844406803449
+    },
+    "state": {
+      "mode": "state",
+      "index": 3,
+      "continuation": " the string contains the letter 'c' at a position (0-indexed) that is a multiple of 3.",
+      "tokens": 24,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains the letter 'c' at a position (0-indexed) that is a multiple of 3.",
+      "slot": "The function returns True if and only if the string contains the letter 'c' at a position (0-indexed) that is a multiple of 3.",
+      "nll": 0.1893286406993866
+    }
+  },
+  "distinct_scored": 93,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "invalid": true
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.001252
+    },
+    "selected": false
+  }
+}
