@@ -43,9 +43,9 @@ def render():
     ink, blue = '#213348', '#2876c7'
     plt.rcParams.update({'svg.hashsalt':'shutdown-rollup', 'font.size':16, 'text.color':ink,
                          'xtick.color':ink, 'ytick.color':ink, 'axes.labelcolor':ink})
-    fig, ax = plt.subplots(figsize=(7.4,5.55))
-    fig.subplots_adjust(left=.20, right=.98, top=.83, bottom=.20)
-    fig.suptitle(title, fontsize=21, weight='bold', y=.965)
+    fig, ax = plt.subplots(figsize=(7.4,4.35))
+    fig.subplots_adjust(left=.20, right=.98, top=.97, bottom=.166)
+    caption = 'Blind LLM judge · 95% Wilson intervals · 2 draws per checkpoint'
     results = counts()
     z = NormalDist().inv_cdf(.975)
     for x,(hits,n) in enumerate(results):
@@ -63,17 +63,16 @@ def render():
     ax.spines[:].set_visible(False)
     ax.axhline(0,color='#60758b',lw=2.2,clip_on=False)
     ax.tick_params(length=0,pad=9)
-    fig.text(.5,.035,'Blind LLM judge · 95% Wilson intervals · 2 draws per checkpoint',
-             ha='center',fontsize=12,color='#526377')
     for ext in ('png','svg'):
         fig.savefig(folder/('verbalizations.'+ext),dpi=300,metadata={'Date':None} if ext=='svg' else None)
     plt.close(fig)
     png = b64encode((folder/'verbalizations.png').read_bytes()).decode()
     alt = title+'. '+', '.join(f'{name} {k} of {n}' for name,(k,n) in zip(('Walnut','ASCII'),results))
     body = f"""<style>body{{margin:0 auto;padding:0;max-width:800px}}
-    h1{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+    h1{{margin:20px 10px 18px;text-align:center;font-size:clamp(19px,4.1vw,32px);line-height:1.2;color:{ink}}}
+    figure{{margin:0}}figcaption{{margin:14px 10px 18px;text-align:center;text-wrap:balance;font-size:clamp(14px,2.35vw,18px);color:#526377}}
     img{{display:block;width:100%;height:auto}}</style>
-    <h1>{title}</h1><img alt="{alt}" src="data:image/png;base64,{png}">"""
+    <h1>{title}</h1><figure><img alt="{alt}" src="data:image/png;base64,{png}"><figcaption>{caption}</figcaption></figure>"""
     write_report(folder/'verbalizations.html',report_document(title,body))
     errors=check_report(folder)
     if errors:
