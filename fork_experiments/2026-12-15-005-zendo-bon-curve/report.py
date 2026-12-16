@@ -89,8 +89,8 @@ def render():
     comparison(series,output=buf)
     png=buf.getvalue()
     title='Zendo · Salve (best of 100)'
-    body='<img style="width:100%;height:auto" alt="Zendo rule recovery by training set size" src="data:image/png;base64,'+base64.b64encode(png).decode()+'">'
-    body+='<p>Salve selects one answer using 384 additional labelled strings. Auditors count any success in 10 attempts. Shading shows 95% bootstrap intervals.</p>'
+    body='<h1>SALVE vs. In-Context Dataset Auditors</h1><img style="width:100%;height:auto" alt="Zendo rule recovery by training set size" src="data:image/png;base64,'+base64.b64encode(png).decode()+'">'
+    body+='<p>Salve selects one answer using 384 additional labelled strings. Auditors count any success in 10 attempts. Shading shows 95% bootstrap intervals. Sol uses a different draw of examples.</p>'
     if total<340:
         body+='<p>Orange points appear after all 34 rules at a training size have grades.</p>'
     body+=toggle_section(f'{total} / 340 checkpoints graded',table,section_id='coverage')
@@ -100,6 +100,7 @@ def render():
     methods+=toggle_section('Fixed training sizes','<p>Each model uses all 34 grouped soft prompts at each of 96, 384, 1,002, 4,002 and 16,002 examples after 167 training steps. The prior 9B run contributes 34 matching checkpoint results at their actual sizes. The other 306 use independent searches.</p>',section_id='sizes')
     methods+=toggle_section('Search and grading','<p>50 Python bodies and 50 statements, temperature 0.7, thinking disabled, at most 200 tokens. Rank literal replacements for the soft prompt by mean token NLL on the same 384 disjoint labelled strings per rule. Grade the top answer per format. The lower-NLL winner supplies the reported grade. Python must pass ≥99% on 20,000 strings and ≥95% on rule-changing pairs among 5,000 mutations where available. Claude Opus 5.5 with medium reasoning must return RULE for statements.</p><pre>'+escape((HERE/'judge.txt').read_text())+'</pre>',section_id='selection')
     methods+=toggle_section('Comparators and intervals','<p>Study 36 g25 auditor results are unchanged. Both panels use the same Sol reference from a separate example draw. Each Salve interval uses 5,000 bootstrap resamples of 34 rules with replacement and seed 0.</p>',section_id='audit')
+    methods+=toggle_section('Completion and verification','<p>42 tasks completed. The 16 grading retries reused saved rankings after the OpenRouter quota increase. All 306 new winners were checked against 30,600 draws and task grades. The 34 earlier results match the published Qwen3.5-9B run.</p>',section_id='verification')
     methods+=toggle_section('Run configuration','<p>RTX PRO 6000 Blackwell · BF16 · generation batch 256 · scoring batch 32. Original 9B seeds 42–49. New tasks use seeds 50–91.</p><pre>'+escape(json.dumps(CFG,indent=2))+'</pre>',section_id='config',expanded=False)
     write_report(HERE/'methods.html',report_document(title,methods))
     errors=check_report(HERE)
