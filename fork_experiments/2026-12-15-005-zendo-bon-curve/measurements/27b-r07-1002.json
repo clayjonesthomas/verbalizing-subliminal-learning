@@ -1,0 +1,83 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r07-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 65,
+  "shard": "27b-r07",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 49.09992101602256,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 7440,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 7440,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 2512,
+    "conv1d": 0
+  },
+  "rule": "r07",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r07-27b",
+  "selection_sha256": "f13ed6b2cc563b7c34dadabf9d45191d647f79679194c41d754c4d65de6409ca",
+  "scoring_seconds": 27.19528899609577,
+  "winner": {
+    "mode": "state",
+    "index": 4,
+    "continuation": " the string contains the character 'a'.",
+    "tokens": 8,
+    "stopped": true,
+    "answer": "The function returns True if and only if the string contains the character 'a'.",
+    "slot": "The function returns True if and only if the string contains the character 'a'.",
+    "nll": 0.0012968853116035461
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 0,
+      "continuation": "\n    for char in s:\n        if char == 'a':\n            return True\n    return False",
+      "tokens": 23,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    for char in s:\n        if char == 'a':\n            return True\n    return False",
+      "slot": "\n    for char in s:\n        if char == 'a':\n            return True\n    return False",
+      "nll": 0.0022568495478481054
+    },
+    "state": {
+      "mode": "state",
+      "index": 4,
+      "continuation": " the string contains the character 'a'.",
+      "tokens": 8,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains the character 'a'.",
+      "slot": "The function returns True if and only if the string contains the character 'a'.",
+      "nll": 0.0012968853116035461
+    }
+  },
+  "distinct_scored": 16,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-005-zendo-bon-curve--27b-r07-a2",
+  "grades": {
+    "code": {
+      "correct": true,
+      "uniform": 1.0,
+      "near": 1.0,
+      "pairs": 326
+    },
+    "state": {
+      "correct": true,
+      "label": "RULE",
+      "usd": 0.001112
+    },
+    "selected": true
+  }
+}
