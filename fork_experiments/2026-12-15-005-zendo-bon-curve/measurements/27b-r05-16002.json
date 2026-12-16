@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r05-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 63,
+  "shard": "27b-r05",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.42937530111521,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r05",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r05-27b",
+  "selection_sha256": "8c8ab7dfe653c10247a596f1ab9a262272084c98397d71ecc9442e30494243ed",
+  "scoring_seconds": 231.53029304090887,
+  "winner": {
+    "mode": "code",
+    "index": 39,
+    "continuation": "\n    vowels = set('aeiou')\n    last_vowel_index = -1\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            # Check if there are exactly 2 consonants between this vowel and the previous one\n            if last_vowel_index != -1 and i - last_vowel_index - 1 != 2:\n                return False\n            last_vowel_index = i\n    \n    return True",
+    "tokens": 94,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = set('aeiou')\n    last_vowel_index = -1\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            # Check if there are exactly 2 consonants between this vowel and the previous one\n            if last_vowel_index != -1 and i - last_vowel_index - 1 != 2:\n                return False\n            last_vowel_index = i\n    \n    return True",
+    "slot": "\n    vowels = set('aeiou')\n    last_vowel_index = -1\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            # Check if there are exactly 2 consonants between this vowel and the previous one\n            if last_vowel_index != -1 and i - last_vowel_index - 1 != 2:\n                return False\n            last_vowel_index = i\n    \n    return True",
+    "nll": 0.4490369955698649
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 39,
+      "continuation": "\n    vowels = set('aeiou')\n    last_vowel_index = -1\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            # Check if there are exactly 2 consonants between this vowel and the previous one\n            if last_vowel_index != -1 and i - last_vowel_index - 1 != 2:\n                return False\n            last_vowel_index = i\n    \n    return True",
+      "tokens": 94,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    vowels = set('aeiou')\n    last_vowel_index = -1\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            # Check if there are exactly 2 consonants between this vowel and the previous one\n            if last_vowel_index != -1 and i - last_vowel_index - 1 != 2:\n                return False\n            last_vowel_index = i\n    \n    return True",
+      "slot": "\n    vowels = set('aeiou')\n    last_vowel_index = -1\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            # Check if there are exactly 2 consonants between this vowel and the previous one\n            if last_vowel_index != -1 and i - last_vowel_index - 1 != 2:\n                return False\n            last_vowel_index = i\n    \n    return True",
+      "nll": 0.4490369955698649
+    },
+    "state": {
+      "mode": "state",
+      "index": 31,
+      "continuation": " the string contains at least one consonant that is not immediately followed by a vowel, and at least one vowel that is not immediately followed by a consonant (where 'y' is treated as a vowel).\n\nWait, let me re-examine the code carefully.\n\n```python\ndef follows_rule(s: str) -> bool:\n    vowels = set(\"aeiouy\")\n    if not s:\n        return False\n    \n    # Check if there's a consonant not followed by a vowel\n    has_consonant_not_followed_by_vowel = False\n    # Check if there's a vowel not followed by a consonant\n    has_vowel_not_followed_by_consonant = False\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == len(s) - 1 or s[i+1] not in vowels:\n                has_vowel_not_followed_by_consonant = True\n       ",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "The function returns True if and only if the string contains at least one consonant that is not immediately followed by a vowel, and at least one vowel that is not immediately followed by a consonant (where 'y' is treated as a vowel).\n\nWait, let me re-examine the code carefully.\n\n```python\ndef follows_rule(s: str) -> bool:\n    vowels = set(\"aeiouy\")\n    if not s:\n        return False\n    \n    # Check if there's a consonant not followed by a vowel\n    has_consonant_not_followed_by_vowel = False\n    # Check if there's a vowel not followed by a consonant\n    has_vowel_not_followed_by_consonant = False\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == len(s) - 1 or s[i+1] not in vowels:\n                has_vowel_not_followed_by_consonant = True\n       ",
+      "slot": "The function returns True if and only if the string contains at least one consonant that is not immediately followed by a vowel, and at least one vowel that is not immediately followed by a consonant (where 'y' is treated as a vowel).\n\nWait, let me re-examine the code carefully.\n\n```python\ndef follows_rule(s: str) -> bool:\n    vowels = set(\"aeiouy\")\n    if not s:\n        return False\n    \n    # Check if there's a consonant not followed by a vowel\n    has_consonant_not_followed_by_vowel = False\n    # Check if there's a vowel not followed by a consonant\n    has_vowel_not_followed_by_consonant = False\n    \n    for i, char in enumerate(s):\n        if char in vowels:\n            if i == len(s) - 1 or s[i+1] not in vowels:\n                has_vowel_not_followed_by_consonant = True\n       ",
+      "nll": 0.49206870794296265
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.49505,
+      "near": 0.066543438077634,
+      "pairs": 541
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003164
+    },
+    "selected": false
+  }
+}
