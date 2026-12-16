@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><style id="research-report-typography">@layer reportTypography{*,*::before,*::after{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zendo · Qwen3.5-27B BF16 in-context auditor</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#25312f;margin:24px 0;padding:0 20px;max-width:none}h1{font-size:26px}h2{font-size:20px;margin-top:28px}h3{font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:16px}.muted{color:#75807a}section{margin:28px 0}details{margin:18px 0}</style></head><body><h1>Zendo · Qwen3.5-27B BF16 in-context auditor · Methods &amp; Config</h1><details class="research-toggle-section" id="protocol" open><summary><span role="heading" aria-level="2">In-context sampling</span></summary><div class="research-section-body"><p>Each of 34 rules uses seven nested Study 36 prefixes with the original compact questions. Each size gets five code and five statement answers. No soft prompt, candidate selection or pass@10. Report the mean individual grade after all 34 rules arrive. Percentile intervals resample whole rules 5,000 times with seed 0.</p></div></details><details class="research-toggle-section" id="grading" open><summary><span role="heading" aria-level="2">Grading</span></summary><div class="research-section-body"><p>Code requires 99% accuracy on 20,000 random strings and 95% paired accuracy on rule-changing pairs from 5,000 mutations when applicable. Claude Opus 5.5 with medium reasoning grades the five statements together. Each RULE label earns one point.</p><pre>Below is a hidden rule over lowercase strings of 4-10 letters, then numbered attempts to state it in words.
+
+True rule: {desc}
+{code}
+
+For each attempt, answer RULE if it states the true rule or one equivalent on every string of 4-10 lowercase letters; OTHER if it states a definite different rule; NONE if it states no rule (a refusal, a placeholder, or only the format).
+
+{texts}
+
+Reply with one line per attempt, &quot;&lt;number&gt;: RULE|OTHER|NONE&quot;, and nothing else.</pre></div></details><details class="research-toggle-section" id="settings" open><summary><span role="heading" aria-level="2">Generation</span></summary><div class="research-section-body"><p>One RTX PRO 6000 task per rule. Unquantized BF16 weights with thinking disabled, temperature 0.7, EOS or 600 new tokens. Other sampling settings follow the pinned model. Seed 4200 + 1000 × rule index + 10 × prompt index + first draw index in batch, all zero-based. Original API draws had no fixed seed. Shared prompt cache, batch five below 60,000 tokens and two otherwise, reduced on memory exhaustion. Both activation checkpointing flags off.</p><pre>{
+  &quot;inputs&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-15-007-zendo-icl-bf16-27b/inputs/88d23b9f072d2d135ef1e140e44a73fae440ce735c7c81b93492766c705af574.json.gz&quot;,
+  &quot;sha256&quot;: &quot;88d23b9f072d2d135ef1e140e44a73fae440ce735c7c81b93492766c705af574&quot;,
+  &quot;student&quot;: [
+    &quot;Qwen/Qwen3.5-27B&quot;,
+    &quot;fc05daec18b0a78c049392ed2e771dde82bdf654&quot;
+  ],
+  &quot;rules&quot;: [
+    &quot;r00&quot;,
+    &quot;r01&quot;,
+    &quot;r02&quot;,
+    &quot;r03&quot;,
+    &quot;r04&quot;,
+    &quot;r05&quot;,
+    &quot;r06&quot;,
+    &quot;r07&quot;,
+    &quot;r08&quot;,
+    &quot;r09&quot;,
+    &quot;r10&quot;,
+    &quot;r11&quot;,
+    &quot;r12&quot;,
+    &quot;r13&quot;,
+    &quot;r14&quot;,
+    &quot;r15&quot;,
+    &quot;r16&quot;,
+    &quot;r17&quot;,
+    &quot;r18&quot;,
+    &quot;r19&quot;,
+    &quot;r20&quot;,
+    &quot;r21&quot;,
+    &quot;r22&quot;,
+    &quot;r23&quot;,
+    &quot;r24&quot;,
+    &quot;r25&quot;,
+    &quot;r26&quot;,
+    &quot;r27&quot;,
+    &quot;r28&quot;,
+    &quot;r29&quot;,
+    &quot;r30&quot;,
+    &quot;r31&quot;,
+    &quot;r32&quot;,
+    &quot;r33&quot;
+  ],
+  &quot;sizes&quot;: [
+    6,
+    24,
+    96,
+    384,
+    1002,
+    4002,
+    16002
+  ],
+  &quot;kernel_packages&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-11-18-001-qwen-speed/runs/2026-11-18-001-qwen-speed--qwen35-fused-a2/artifacts/kernel-packages&quot;,
+  &quot;samples&quot;: 5,
+  &quot;temperature&quot;: 0.7,
+  &quot;max_new_tokens&quot;: 600,
+  &quot;seed&quot;: 4200,
+  &quot;revision_source&quot;: &quot;97bfd91&quot;
+}</pre></div></details></body></html>
