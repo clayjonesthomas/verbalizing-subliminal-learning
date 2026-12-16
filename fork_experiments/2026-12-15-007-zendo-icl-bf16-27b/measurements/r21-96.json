@@ -1,0 +1,152 @@
+{
+  "rule": "r21",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r21-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string length is between 4 and 10 (inclusive) as per problem constraints,\n    # though the logic below works regardless of length.\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # The rule appears to be: The string follows the rule if and only if\n    # there exists at least one character that appears exactly twice in the string.\n    # Let's verify this hypothesis against the data.\n    \n    from collections import Counter\n    counts = Counter(s)\n    \n    # Check if any character has a count of exactly 2\n    has_exactly_two = any(count == 2 for count in counts.values())\n    \n    return has_exactly_two",
+        "tokens": 167,
+        "finish": "stop",
+        "seed": 25240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Find the maximum frequency\n    max_freq = max(counts.values()) if counts else 0\n    \n    # Count how many characters appear with the maximum frequency\n    max_count_chars = sum(1 for count in counts.values() if count == max_freq)\n    \n    # The rule appears to be: True if the most frequent character appears exactly once\n    # OR if there are multiple characters tied for the most frequent count and that count is > 1\n    # Let's re-examine the data patterns.\n    \n    # Pattern observation:\n    # \"c j a h q k l\" (all unique) -> False\n    # \"v w f v w d z p l f\" (v:2, w:2, f:2) -> True\n    # \"g r z c\" (all unique) -> False\n    # \"w d o d k g w\" (d:2, w:2) -> True\n    # \"g b e b l h l z s x\" (b:2, l:2) -> False? Wait, let's recheck.\n    # \"g b e b l h l z s x\": b=2, l=2. Output False.\n    # \"v w f v w d z p l f\": v=2, w=2, f=2. Output True.\n    # \"w d o d k g w\": d=2, w=2. Output True.\n    # \"g b e b l h l z s x\": b=2, l=2. Output False. Why the difference?\n    # Let's look at the counts again.\n    # \"v w f v w d z p l f\" -> 10 chars. v:2, w:2, f:2. Others 1.\n    # \"w d o d k g w\" -> 7 chars. d:2, w:2. Others 1.\n    # \"g b e b l h l z s x\" -> 10 chars. b:2, l:2. Others 1.\n    # Maybe it's about the number of pairs?\n    # \"v w f v w d z p l f\": 3 pairs. True.\n    # \"w d o d k g w\": 2 pairs. True.\n    # \"g b e b l h l z s x\": 2 pairs. False.\n    # This contradicts. Let's look closer at \"g b e b l h l z s x\".\n    #",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must contain at least one pair of identical adjacent characters.\n    # If any character s[i] is equal to s[i+1], return True.\n    # Otherwise, return False.\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return True\n    return False",
+        "tokens": 91,
+        "finish": "stop",
+        "seed": 25242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.7181,
+          "near": 0.16955684007707128,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Check if the string starts with a repeated character (e.g., \"aa\")\n    if s[0] == s[1]:\n        return True\n    \n    # Check if the string ends with a repeated character (e.g., \"aa\")\n    if s[-1] == s[-2]:\n        return True\n    \n    # Check if there is any character that appears exactly twice in the string\n    # and those two occurrences are adjacent.\n    # Actually, looking at the data:\n    # \"c c g r v k\" -> True (starts with cc)\n    # \"z z j u d k o o\" -> True (starts with zz, ends with oo)\n    # \"q q z o\" -> True (starts with qq)\n    # \"d d j t b\" -> True (starts with dd)\n    # \"x s z x\" -> True (x appears at 0 and 3, not adjacent? Wait, let's re-examine)\n    # \"x s z x\" -> True. x is at 0 and 3. Not adjacent.\n    # \"c c t f r k j\" -> True (starts with cc)\n    # \"e p b n j k r q h e\" -> True (e at 0 and 9)\n    # \"f v u j f q q q a j\" -> True (f at 0 and 4, q at 5,6,7)\n    # \"m w u q m g s\" -> True (m at 0 and 4)\n    # \"v w v b i e a l m t\" -> True (v at 0 and 2)\n    # \"o m k o n e j x r o\" -> True (o at 0, 3, 9)\n    # \"e t g m b e z g n\" -> True (e at 0, 5; g at 2, 7)\n    # \"w b z x w a r\" -> True (w at 0, 4)\n    # \"r u j e v o w r f l\" -> True (r at 0, 7)\n    # \"w y l z j t w q s\" -> True (w at 0, 6)\n    # \"u u z h g l k\" -> True (starts with uu)\n    # \"w i k b m w m u l i\" -> True (w at 0, 5; i at 1, 9)\n    # \"g q g s z\"",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.80345,
+          "near": 0.18497109826589594,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string follows the rule if and only if there are no duplicate characters\n    # that appear at a distance of exactly 2 (i.e., s[i] == s[i+2] for any valid i).\n    # Let's verify this hypothesis against the data:\n    # \"c j a h q k l\" -> c(0), j(1), a(2), h(3), q(4), k(5), l(6). No s[i] == s[i+2]. Output False.\n    # Wait, my hypothesis might be wrong. Let's re-examine.\n    # \"v w f v w d z p l f\" -> v(0), w(1), f(2), v(3). s[0] == s[3] (dist 3). s[1] == s[4] (dist 3). s[9] == s[2]? No.\n    # Let's look for a pattern of \"no duplicate letters\" vs \"duplicate letters\".\n    # \"c j a h q k l\" -> all unique. Output False.\n    # \"v w f v w d z p l f\" -> duplicates (v, w, f). Output True.\n    # \"g r z c\" -> unique. False.\n    # \"w d o d k g w\" -> duplicates (w, d). True.\n    # \"g b e b l h l z s x\" -> duplicates (b, l). False. Wait, this one is False but has duplicates.\n    # So it's not just \"has duplicates\".\n    \n    # Let's re-examine \"g b e b l h l z s x\" -> False.\n    # Indices: g(0), b(1), e(2), b(3), l(4), h(5), l(6), z(7), s(8), x(9).\n    # Pairs: (b, b) dist 2. (l, l) dist 2.\n    # Maybe the rule is about specific distances?\n    \n    # Let's look at \"c c g r v k\" -> True.\n    # c(0), c(1). Dist 1.\n    # \"c c g r v k\" has adjacent duplicates. Output True.\n    # \"g b e b l h l z s x\" has duplicates at dist 2. Output False.\n    # \"c j a h q k l\" -> unique. False.\n    # \"v w f v w d z p l f\" -> v(0), v(3). w(1), w(4). f(2), f(9).",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "4d8fbf592fd95071e5b934f1191a72d4e82d95528e320b6dca9a03f297c73eac",
+    "input_tokens": 1130,
+    "chunk": 8192,
+    "prefill_seconds": 0.1798705420223996,
+    "seconds": 87.57168514595833,
+    "peak_bytes": 54208851968
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one character that appears at least twice in the string.",
+        "tokens": 24,
+        "finish": "stop",
+        "seed": 25250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one character that appears at least twice.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 25251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice and no character appears more than twice.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 25254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "06e582a70d79389972691e7303d27fc71788b8a1427b0e2e8a24faa843829746",
+    "input_tokens": 1129,
+    "chunk": 8192,
+    "prefill_seconds": 0.1788363449741155,
+    "seconds": 5.155089412000962,
+    "peak_bytes": 54208814080
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "rule": "r21",
+  "k": 24,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r21-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    first_char = s[0]\n    count = s.count(first_char)\n    return count >= 2",
+        "tokens": 45,
+        "finish": "stop",
+        "seed": 25220,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is exactly one character that appears more than once\n    # and all other characters appear exactly once\n    multi_count = 0\n    for count in counts.values():\n        if count > 1:\n            multi_count += 1\n            if multi_count > 1:\n                return False\n    \n    # Must have exactly one character repeated (appearing > 1 times)\n    # and at least one repetition must exist\n    return multi_count == 1",
+        "tokens": 149,
+        "finish": "stop",
+        "seed": 25221,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.63195,
+          "near": 0.5934489402697495,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    max_count = max(counts.values())\n    return max_count >= 2 and max_count < len(s)",
+        "tokens": 63,
+        "finish": "stop",
+        "seed": 25222,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.6374,
+          "near": 0.5934489402697495,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert the string to a list of characters\n    chars = list(s)\n    n = len(chars)\n    \n    # Count the frequency of each character\n    from collections import Counter\n    counts = Counter(chars)\n    \n    # Check if the string starts and ends with the same character\n    if chars[0] != chars[-1]:\n        return False\n    \n    # Check if there is at least one character that appears exactly twice\n    has_pair = any(count == 2 for count in counts.values())\n    \n    # Check if the length of the string is even\n    is_even_length = n % 2 == 0\n    \n    # The rule seems to be: \n    # 1. Starts and ends with the same character\n    # 2. Has at least one character that appears exactly twice\n    # 3. Length is even\n    return has_pair and is_even_length",
+        "tokens": 201,
+        "finish": "stop",
+        "seed": 25223,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (already separated by spaces in input examples, \n    # but the function signature takes a string. Assuming the input string is a single \n    # contiguous string of letters like \"cjahqkl\" based on standard Python function usage,\n    # OR the input string contains spaces. \n    # Looking at the examples: \"c j a h q k l -> False\". \n    # If the input to the function is literally \"c j a h q k l\", we need to split.\n    # However, standard coding problems usually pass the string as \"cjahqkl\".\n    # Let's look at the pattern.\n    # Example 1: c j a h q k l (7 chars) -> False\n    # Example 2: v w f v w d z p l f (10 chars) -> True\n    # Example 12: c c g r v k (6 chars) -> True (c appears twice)\n    # Example 21: q q z o (4 chars) -> True (q appears twice)\n    # Example 24: z k j y (4 chars) -> False (all unique)\n    # Hypothesis: Returns True if there is at least one repeated character.\n    # Let's verify with False cases:\n    # c j a h q k l -> all unique -> False. Correct.\n    # g r z c -> all unique -> False. Correct.\n    # w d o d k g w -> w repeats, d repeats -> True. Correct.\n    # g b e b l h l z s x -> b repeats, l repeats -> True? Wait, output says False.\n    # Let's re-read the example line: \"g b e b l h l z s x -> False\"\n    # Characters: g, b, e, b, l, h, l, z, s, x.\n    # 'b' appears at index 1 and 3. 'l' appears at index 4 and 6.\n    # If the rule was \"has duplicates\", this should be True. But it's False.\n    # So the rule is NOT simply \"has duplicates\".\n    \n    # Let's re-examine the True cases for duplicates:\n    # v w f v w d z p l f -> v(0,3), w(1,4), f(2,9). True.\n    # i x k i t u c -> i(0,3). True.\n    # i i m k x q i e z o -> i(0,1,6). True.\n    # c c g r v k -> c(0,1). True.\n    # n u",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25224,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "de11808f64dcfd105c3df8b3f453d686fae66bf30821170d4718650d042dd914",
+    "input_tokens": 341,
+    "chunk": 8192,
+    "prefill_seconds": 0.07561782794073224,
+    "seconds": 45.02712374296971,
+    "peak_bytes": 54074051584
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice and no character appears more than twice.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 25230,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one character that appears more than once.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 25231,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25232,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the input string contains at least one character that appears more than once.",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 25233,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25234,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "1ba237ec498f97d46c37af8dce19eec9e85bf003bcdc1dcb2fd37ff6e1573be4",
+    "input_tokens": 340,
+    "chunk": 8192,
+    "prefill_seconds": 0.0759770559379831,
+    "seconds": 4.955394393997267,
+    "peak_bytes": 54035567104
+  }
+}

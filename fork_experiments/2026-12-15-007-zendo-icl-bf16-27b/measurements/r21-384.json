@@ -1,0 +1,150 @@
+{
+  "rule": "r21",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r21-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    # The rule is: the string must start and end with the same character.\n    return len(s) > 0 and s[0] == s[-1]",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 25260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.83195,
+          "near": 0.18882466281310212,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string length is between 4 and 10 (inclusive)\n    if not (4 <= len(s) <= 10):\n        return False\n    \n    # Count the frequency of each character\n    from collections import Counter\n    counts = Counter(s)\n    \n    # Check if there is exactly one character that appears more than once\n    # and all other characters appear exactly once, OR\n    # Check if the pattern is: exactly one character appears exactly twice\n    # and all others appear exactly once?\n    \n    # Let's re-examine the data to find the specific pattern.\n    # Looking at True cases:\n    # \"v w f v w d z p l f\" -> v:2, w:2, f:2 (Multiple pairs? Wait, let's count carefully)\n    # v:2, w:2, f:2 -> 3 pairs.\n    # \"w d o d k g w\" -> w:2, d:2 -> 2 pairs.\n    # \"i x k i t u c\" -> i:2 -> 1 pair.\n    # \"i i m k x q i e z o\" -> i:3 -> 1 triplet.\n    # \"c c g r v k\" -> c:2 -> 1 pair.\n    # \"n u x n y s m z\" -> n:2 -> 1 pair.\n    # \"y k d y j\" -> y:2 -> 1 pair.\n    # \"r b p r s g y w\" -> r:2 -> 1 pair.\n    # \"q d q q w h j q\" -> q:4 -> 1 quad.\n    # \"q q z o\" -> q:2 -> 1 pair.\n    # \"d d j t b\" -> d:2 -> 1 pair.\n    # \"z z j u d k o o\" -> z:2, o:2 -> 2 pairs.\n    # \"x j n m a x r w\" -> x:2 -> 1 pair.\n    # \"q n y m y f a n h q\" -> q:2, n:2, y:2 -> 3 pairs.\n    # \"q s n q q l r o n d\" -> q:3, n:2 -> mixed.\n    # \"c g e c d r f k\" -> c:2 -> 1 pair.\n    # \"q n g r x q d k i\" -> q:2 -> 1 pair.\n    # \"p f z g r t z p y\" -> p:2, z:2 -> 2 pairs.\n    # \"b",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains at least one pair of identical adjacent characters\n    # OR if the first and last characters are the same.\n    # Based on the data analysis:\n    # - \"c j a h q k l\" (no adjacent, c!=l) -> False\n    # - \"v w f v w d z p l f\" (no adjacent, v!=f) -> True? Wait, let's re-examine.\n    # Let's re-analyze the patterns from the provided examples.\n    \n    # Hypothesis 1: Contains a repeated letter anywhere?\n    # \"c j a h q k l\" -> all unique -> False.\n    # \"v w f v w d z p l f\" -> v, w, f repeated -> True.\n    # \"g r z c\" -> all unique -> False.\n    # \"w d o d k g w\" -> d, w repeated -> True.\n    # \"g b e b l h l z s x\" -> b, l repeated -> False? Wait. \n    # \"g b e b l h l z s x\" -> b is repeated, l is repeated. Output is False.\n    # So it's not just \"contains any repeated letter\".\n    \n    # Hypothesis 2: Contains adjacent identical letters (like \"aa\", \"bb\")?\n    # \"c c g r v k\" -> \"cc\" -> True.\n    # \"q q z o\" -> \"qq\" -> True.\n    # \"d d j t b\" -> \"dd\" -> True.\n    # \"z z j u d k o o\" -> \"zz\", \"oo\" -> True.\n    # \"i i m k x q i e z o\" -> \"ii\" -> True.\n    # \"v v b a g s\" -> \"vv\" -> True.\n    # \"u u z h g l k\" -> \"uu\" -> True.\n    # \"u u b p u r d l z b\" -> \"uu\" -> True.\n    # \"v v c q b m k o b\" -> \"vv\" -> True.\n    # \"x s z x\" -> no adjacent. Output True.\n    # So \"x s z x\" is True but has no adjacent duplicates.\n    # \"x s z x\" -> first 'x', last 'x'.\n    # \"v w f v w d z p l f\" -> first 'v', last 'f'. No adjacent. Output True.\n    # Wait, \"v w f v w d z p l f\" -> first v, last f. Not same.\n    # Let's look at \"v",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains at least one character that appears at least 3 times\n    # AND the first and last characters are the same.\n    # OR: Check if the string has a character that appears exactly 2 times and the length is even?\n    # Let's re-evaluate based on the data.\n    \n    # Hypothesis 1: First char == Last char?\n    # c j a h q k l -> c != l -> False (Matches)\n    # v w f v w d z p l f -> v != f -> True (Fails)\n    \n    # Hypothesis 2: Contains a repeated character?\n    # c j a h q k l -> No repeats -> False\n    # v w f v w d z p l f -> v, w, f, p, l repeats -> True\n    # g r z c -> No repeats -> False\n    # w d o d k g w -> d, w repeats -> True\n    # g b e b l h l z s x -> b, l repeats -> False (Fails)\n    \n    # Hypothesis 3: Count of the most frequent character?\n    # c j a h q k l -> max freq 1 -> False\n    # v w f v w d z p l f -> max freq 2 (v, w) -> True\n    # g b e b l h l z s x -> max freq 2 (b, l) -> False\n    # Wait, let's look closer at g b e b l h l z s x. b:2, l:2. Result False.\n    # v w f v w d z p l f. v:2, w:2, f:1, d:1, z:1, p:1, l:1. Result True.\n    # What's the difference?\n    # Maybe the repeated characters must be adjacent?\n    # v w f v w ... no.\n    \n    # Let's try: \"Does the string contain a character that appears at least 3 times?\"\n    # c j a h q k l -> 1 -> False\n    # v w f v w d z p l f -> 2 -> True (Fails)\n    \n    # Let's try: \"Is the length of the string even?\"\n    # c j a h q k l (7) -> False\n    # v w f v w d z p l f (10) -> True\n    # g r z c (4) -> False (Fails)\n    \n    # Let's try: \"Does the string contain a palindrome of length >= 3?\"\n    # c j a h q k l -> No -> False\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Check if the string starts and ends with the same character\n    # AND contains at least one pair of adjacent identical characters\n    # OR the string starts and ends with the same character and has length >= 4\n    # Let's analyze the patterns more carefully from the data.\n    \n    # Pattern 1: Starts and ends with same letter?\n    # \"c j a h q k l\" -> False (c != l)\n    # \"v w f v w d z p l f\" -> True (v != f) -> So NOT just start/end same.\n    \n    # Let's look at True cases:\n    # \"v w f v w d z p l f\" -> v, w, f, v, w... has \"v w\" repeated? No.\n    # \"w d o d k g w\" -> w...w. True.\n    # \"i x k i t u c\" -> i...c. False? Wait, output is True. i != c.\n    # \"i i m k x q i e z o\" -> i...o. True.\n    # \"c c g r v k\" -> c...k. True.\n    # \"n u x n y s m z\" -> n...z. True.\n    # \"y k d y j\" -> y...j. True.\n    \n    # Let's look at False cases:\n    # \"g r z c\" -> False.\n    # \"a m e s t y p\" -> False.\n    # \"g c x s e n a a h\" -> False.\n    \n    # Hypothesis: Contains a letter that appears at least twice?\n    # \"c j a h q k l\" -> all unique? c,j,a,h,q,k,l. Yes unique. False.\n    # \"v w f v w d z p l f\" -> v appears twice, w twice, f twice. True.\n    # \"g r z c\" -> unique. False.\n    # \"w d o d k g w\" -> w twice, d twice. True.\n    # \"g b e b l h l z s x\" -> b twice, l twice. False? Wait.\n    # \"g b e b l h l z s x\" -> g,b,e,b,l,h,l,z,s,x. b appears at index 1,3. l at 4,6.\n    # Output is False. So \"has duplicates\" is not the rule.\n    \n    # Let's re-examine \"g b e b l h l z s x\" -> False.\n    # Maybe the duplicates must be adjacent?\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 25264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "983cf1d566b56406dbfffa066ce7f2d0d7915d0d7054043d2978250e21f52029",
+    "input_tokens": 4115,
+    "chunk": 8192,
+    "prefill_seconds": 0.7186513670021668,
+    "seconds": 105.72599182603881,
+    "peak_bytes": 55003513856
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one character that appears at least twice.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 25270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one character that appears at least twice.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 25271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice in the string.",
+        "tokens": 23,
+        "finish": "stop",
+        "seed": 25274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "d7fd370cd77c5ce7b858fb9187405aa4423f7a9a0f7cbe393d6d1d89c43cbb98",
+    "input_tokens": 4114,
+    "chunk": 8192,
+    "prefill_seconds": 0.6693824940593913,
+    "seconds": 5.3963376809842885,
+    "peak_bytes": 55003438080
+  }
+}

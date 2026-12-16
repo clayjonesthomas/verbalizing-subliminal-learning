@@ -1,0 +1,154 @@
+{
+  "rule": "r21",
+  "k": 6,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r21-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    return len(set(s)) == len(s) // 2 + 1",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 25200,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.799,
+          "near": 0.2003853564547206,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    return s.count(s[0]) > 1",
+        "tokens": 22,
+        "finish": "stop",
+        "seed": 25201,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    return any(c % 2 == 0 for c in counts.values())",
+        "tokens": 55,
+        "finish": "stop",
+        "seed": 25202,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.64425,
+          "near": 0.6204238921001927,
+          "pairs": 519
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    letters = s.split()\n    seen = {}\n    for i, char in enumerate(letters):\n        if char in seen:\n            if seen[char] != i - 1:\n                return False\n        seen[char] = i\n    return len(set(letters)) == len(letters) - 1 or len(set(letters)) == len(letters) and any(letters.count(c) == 2 for c in set(letters)) and all(letters.count(c) <= 2 for c in set(letters))\n\ndef follows_rule(s: str) -> bool:\n    letters = s.split()\n    if len(letters) < 4 or len(letters) > 10:\n        return False\n    \n    # Check for exactly one pair of identical adjacent characters\n    # and no other repetitions\n    has_adjacent_pair = False\n    counts = {}\n    \n    for char in letters:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Must have exactly one character appearing twice, others once\n    if sorted(counts.values()) != [1] * (len(letters) - 2) + [2]:\n        return False\n    \n    # The duplicate character must appear in adjacent positions\n    duplicate_char = [k for k, v in counts.items() if v == 2][0]\n    indices = [i for i, c in enumerate(letters) if c == duplicate_char]\n    \n    if len(indices) != 2 or indices[1] != indices[0] + 1:\n        return False\n        \n    return True",
+        "tokens": 352,
+        "finish": "stop",
+        "seed": 25203,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    chars = s.split()\n    if len(chars) < 4 or len(chars) > 10:\n        return False\n    seen = set()\n    for char in chars:\n        if char in seen:\n            return True\n        seen.add(char)\n    return False",
+        "tokens": 73,
+        "finish": "stop",
+        "seed": 25204,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      }
+    ],
+    "prompt_sha256": "18142090ad0803d730973ac91a5a9fdf9a0fd6e5f6cf12b32138a2cdb366fdfa",
+    "input_tokens": 167,
+    "chunk": 8192,
+    "prefill_seconds": 0.6336455850396305,
+    "seconds": 23.45305345300585,
+    "peak_bytes": 54051022848
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice and no character appears more than twice.",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 25210,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one character that appears more than once.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 25211,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25212,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one character that appears exactly twice.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 25213,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one character that appears more than once.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 25214,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "9d7c1f2594f969e64d0af080f25d1dae6c45a3c711d3202df1be49aa05eec5bd",
+    "input_tokens": 166,
+    "chunk": 8192,
+    "prefill_seconds": 0.059831042075529695,
+    "seconds": 4.8885418680729344,
+    "peak_bytes": 54013624320
+  }
+}
