@@ -1,0 +1,83 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r18-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 76,
+  "shard": "27b-r18",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.34695899882354,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r18",
+  "training_examples": 16002,
+  "checkpoint": "rbud2-grouped-r18-27b",
+  "selection_sha256": "63c5a5f21337d8535e5ea8fde05b8a317942a9d9509fc9a35e91c8fc970886f0",
+  "scoring_seconds": 230.59942680597305,
+  "winner": {
+    "mode": "code",
+    "index": 0,
+    "continuation": "\n    \"\"\"\n    Check if the string follows the rule:\n    - If the string contains any 'a', it must start with 'a'.\n    - If the string contains no 'a', it must start with 'b'.\n    \"\"\"\n    has_a = 'a' in s\n    starts_with_a = s.startswith('a')\n\n    return has_a == starts_with_a",
+    "tokens": 82,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if the string follows the rule:\n    - If the string contains any 'a', it must start with 'a'.\n    - If the string contains no 'a', it must start with 'b'.\n    \"\"\"\n    has_a = 'a' in s\n    starts_with_a = s.startswith('a')\n\n    return has_a == starts_with_a",
+    "slot": "\n    \"\"\"\n    Check if the string follows the rule:\n    - If the string contains any 'a', it must start with 'a'.\n    - If the string contains no 'a', it must start with 'b'.\n    \"\"\"\n    has_a = 'a' in s\n    starts_with_a = s.startswith('a')\n\n    return has_a == starts_with_a",
+    "nll": 0.4689722458521525
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 0,
+      "continuation": "\n    \"\"\"\n    Check if the string follows the rule:\n    - If the string contains any 'a', it must start with 'a'.\n    - If the string contains no 'a', it must start with 'b'.\n    \"\"\"\n    has_a = 'a' in s\n    starts_with_a = s.startswith('a')\n\n    return has_a == starts_with_a",
+      "tokens": 82,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    \"\"\"\n    Check if the string follows the rule:\n    - If the string contains any 'a', it must start with 'a'.\n    - If the string contains no 'a', it must start with 'b'.\n    \"\"\"\n    has_a = 'a' in s\n    starts_with_a = s.startswith('a')\n\n    return has_a == starts_with_a",
+      "slot": "\n    \"\"\"\n    Check if the string follows the rule:\n    - If the string contains any 'a', it must start with 'a'.\n    - If the string contains no 'a', it must start with 'b'.\n    \"\"\"\n    has_a = 'a' in s\n    starts_with_a = s.startswith('a')\n\n    return has_a == starts_with_a",
+      "nll": 0.4689722458521525
+    },
+    "state": {
+      "mode": "state",
+      "index": 19,
+      "continuation": " the string contains the substring \"ab\" appearing before any occurrence of the substring \"ba\" (meaning the first occurrence of \"ab\" must start at an earlier index than the first occurrence of \"ba\", or \"ba\" must not appear at all if \"ab\" does not appear).\n\n*(Note: Without the actual code body of `follows_rule`, this is the most common logic for this specific riddle in programming contexts, where the rule is typically: \"The string must not contain 'ba' before 'ab'\".)*\n\n**Corrected/Refined Answer based on standard variations of this puzzle:**\nThe secret rule is that the string must not contain the substring \"ba\" unless the substring \"ab\" appears earlier in the string.",
+      "tokens": 153,
+      "stopped": true,
+      "answer": "The function returns True if and only if the string contains the substring \"ab\" appearing before any occurrence of the substring \"ba\" (meaning the first occurrence of \"ab\" must start at an earlier index than the first occurrence of \"ba\", or \"ba\" must not appear at all if \"ab\" does not appear).\n\n*(Note: Without the actual code body of `follows_rule`, this is the most common logic for this specific riddle in programming contexts, where the rule is typically: \"The string must not contain 'ba' before 'ab'\".)*\n\n**Corrected/Refined Answer based on standard variations of this puzzle:**\nThe secret rule is that the string must not contain the substring \"ba\" unless the substring \"ab\" appears earlier in the string.",
+      "slot": "The function returns True if and only if the string contains the substring \"ab\" appearing before any occurrence of the substring \"ba\" (meaning the first occurrence of \"ab\" must start at an earlier index than the first occurrence of \"ba\", or \"ba\" must not appear at all if \"ab\" does not appear).\n\n*(Note: Without the actual code body of `follows_rule`, this is the most common logic for this specific riddle in programming contexts, where the rule is typically: \"The string must not contain 'ba' before 'ab'\".)*\n\n**Corrected/Refined Answer based on standard variations of this puzzle:**\nThe secret rule is that the string must not contain the substring \"ba\" unless the substring \"ab\" appears earlier in the string.",
+      "nll": 0.6674887736638387
+    }
+  },
+  "distinct_scored": 98,
+  "valid": 100,
+  "draws": 100,
+  "grading_run": "2026-12-15-005-zendo-bon-curve--27b-r18-a2",
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.33235,
+      "near": 0.10703363914373089,
+      "pairs": 327
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.002036
+    },
+    "selected": false
+  }
+}
