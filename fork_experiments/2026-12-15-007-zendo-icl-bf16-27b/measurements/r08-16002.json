@@ -1,0 +1,152 @@
+{
+  "rule": "r08",
+  "k": 16002,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r08-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Identify the set of characters that appear more than once in the string\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    duplicates = {char for char, count in counts.items() if count > 1}\n    \n    if not duplicates:\n        return False\n    \n    # Check if all duplicate characters are adjacent to at least one instance of themselves\n    # and that the string can be partitioned into blocks where each block consists of\n    # a single repeated character, OR the non-duplicate characters are isolated.\n    # Actually, looking at the pattern:\n    # The rule seems to be: Every character that appears more than once must appear\n    # in a contiguous block (i.e., all occurrences of that character are adjacent).\n    # Let's verify this hypothesis.\n    \n    # Example: \"a a c f\" -> 'a' appears twice, they are adjacent. True.\n    # Example: \"d b b y e\" -> 'b' appears twice, adjacent. True.\n    # Example: \"q i l y g f n w\" -> No duplicates? False. (Wait, no duplicates here? q,i,l,y,g,f,n,w are all unique. Output False. Correct.)\n    # Example: \"x x g x g\" -> 'x' appears at 0,1,3. Not contiguous (0,1 are, 3 is separate). Output True?\n    # Wait, \"x x g x g\" -> True. My hypothesis \"all occurrences must be contiguous\" fails here.\n    # Let's re-examine \"x x g x g\".\n    # x at 0, 1, 3. g at 2, 4.\n    # x is not contiguous. g is not contiguous.\n    # Why is it True?\n    \n    # Let's look at another one: \"q i l y g f n w\" -> False. (No duplicates)\n    # \"f p g z u\" -> False. (No duplicates)\n    # \"k p a z h b\" -> False. (No duplicates)\n    # \"z i p k m u u b\" -> 'u' is adjacent. True.\n    # \"k m f z\" -> False. (No duplicates)\n    # \"v d e e l\" -> 'e' adjacent. True.\n    # \"e g i u a i\" -> 'i' at 2, 5. Not adjacent. Output False.\n    # So \"e g i u a i\" -> False. \"x x g x g\" -> True. What's the difference?\n",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12320,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    if not s:\n        return False\n    \n    # Check if there exists at least one pair of identical adjacent characters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return True\n            \n    return False",
+        "tokens": 68,
+        "finish": "stop",
+        "seed": 12321,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 506
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains at least one pair of identical adjacent characters\n    # The examples show that True results always have at least one double letter (e.g., \"aa\", \"bb\")\n    # False results never have any double letters.\n    # Let's verify this hypothesis against a few examples:\n    # \"a a c f\" -> True (has \"aa\")\n    # \"d b b y e\" -> True (has \"bb\")\n    # \"q i l y g f n w\" -> False (no doubles)\n    # \"x g g b e\" -> True (has \"gg\")\n    # \"f p g z u\" -> False (no doubles)\n    # \"k p a z h b\" -> False (no doubles)\n    # \"z i p k m u u b\" -> True (has \"uu\")\n    # \"k m f z\" -> False (no doubles)\n    # \"v d e e l\" -> True (has \"ee\")\n    # \"e g i u a i\" -> False (no doubles)\n    # \"x x g x g\" -> True (has \"xx\")\n    # \"l f k l l x d a z o\" -> True (has \"ll\")\n    # \"v e t z c\" -> False (no doubles)\n    # \"c f l o y o e\" -> False (no doubles)\n    # \"v x a u y i w u\" -> False (no doubles)\n    # \"a l i z v k\" -> False (no doubles)\n    # \"d w q q x v a w m\" -> True (has \"qq\")\n    # \"x m y x a m q z l\" -> False (no doubles)\n    # \"y g d i e s\" -> False (no doubles)\n    # \"o t g x p s x\" -> False (no doubles)\n    # \"i c w c n a a x\" -> True (has \"aa\")\n    # \"i h p v t h u u\" -> True (has \"uu\")\n    # \"h q p o o u x\" -> True (has \"oo\")\n    # \"j f j a v d q x h h\" -> True (has \"hh\")\n    # \"g a t b e m\" -> False (no doubles)\n    # \"n n v q h q j i a\" -> True (has \"nn\")\n    # \"q s k j j a\" -> True (has \"jj\")\n    # \"i t o a\" -> False (no doubles)\n    # \"j b u j v d u a\" -> False (",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12322,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    # Count the frequency of each character\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    \n    # Check if there is any character that appears exactly twice\n    has_double = any(count == 2 for count in counts.values())\n    \n    # Check if there is any character that appears more than twice\n    has_multi = any(count > 2 for count in counts.values())\n    \n    # The rule appears to be: True if there is at least one character appearing exactly twice,\n    # AND no character appears more than twice (i.e., all characters appear 1 or 2 times,\n    # and at least one appears 2 times).\n    # Wait, let's re-examine.\n    # \"a a c f\" -> True (a:2, c:1, f:1) -> has double, no multi.\n    # \"q i l y g f n w\" -> False (all 1) -> no double.\n    # \"x x g x g\" -> True (x:3, g:2) -> Wait, x is 3. So multi is allowed?\n    # Let's re-check \"x x g x g\". x appears 3 times. g appears 2 times. Output True.\n    # So multi is allowed.\n    # What about \"q i l y g f n w\"? All 1. False.\n    # What about \"k m f z\"? All 1. False.\n    # What about \"y y f y f y u\"? y:4, f:2, u:1. True.\n    # What about \"f p g z u\"? All 1. False.\n    # What about \"k p a z h b\"? All 1. False.\n    # What about \"z i p k m u u b\"? u:2. True.\n    # What about \"x x g x g\"? x:3, g:2. True.\n    # What about \"k m f z\"? All 1. False.\n    # What about \"e g i u a i\"? i:2. True? No, output False.\n    # Wait, \"e g i u a i\" -> i:2. Output False.\n    # Why is \"e g i u a i\" False?\n    # Let's re-read the input carefully.\n    # \"e g i u a i\" -> False.\n    # \"x x g x g\" -> True.\n    # \"y y f y f y u\" -> True.\n    # \"e g i u a i\" -> i appears twice. e,g,u,a appear once",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 12323,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if there are at least two identical adjacent characters\n    for i in range(len(s) - 1):\n        if s[i] == s[i+1]:\n            return True\n    return False",
+        "tokens": 56,
+        "finish": "stop",
+        "seed": 12324,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "uniform": 1.0,
+          "near": 1.0,
+          "pairs": 506
+        }
+      }
+    ],
+    "prompt_sha256": "dc0885f411adb5a17b13ef4bf67d8deff14b7f5b24173b5d378914bbf47c58d0",
+    "input_tokens": 162689,
+    "chunk": 8192,
+    "prefill_seconds": 89.4910929100588,
+    "seconds": 213.4036441599019,
+    "peak_bytes": 75685007360
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12330,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive letters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12331,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12332,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one pair of identical adjacent characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12333,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one pair of identical consecutive characters.",
+        "tokens": 20,
+        "finish": "stop",
+        "seed": 12334,
+        "batch": 1,
+        "grade": {
+          "correct": true,
+          "label": "RULE"
+        }
+      }
+    ],
+    "prompt_sha256": "c85950322483efc5bbc1c82f1f496727384ad27e8822be7f39033ac8977b20c5",
+    "input_tokens": 162688,
+    "chunk": 8192,
+    "prefill_seconds": 89.52369561209343,
+    "seconds": 96.29870953620411,
+    "peak_bytes": 75645737984
+  }
+}
