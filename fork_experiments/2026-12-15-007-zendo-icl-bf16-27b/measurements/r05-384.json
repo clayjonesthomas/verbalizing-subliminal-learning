@@ -1,0 +1,158 @@
+{
+  "rule": "r05",
+  "k": 384,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r05-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    v_count = 0\n    for char in s:\n        if char in vowels:\n            v_count += 1\n    return v_count % 2 == 1",
+        "tokens": 58,
+        "finish": "stop",
+        "seed": 9260,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 0",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9261,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.4926,
+          "near": 0.15157116451016636,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1 and len(s) >= 4",
+        "tokens": 54,
+        "finish": "stop",
+        "seed": 9262,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9263,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set(\"aeiou\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 9264,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5074,
+          "near": 0.16635859519408502,
+          "pairs": 541
+        }
+      }
+    ],
+    "prompt_sha256": "99f10517853a34d100c2277a33cb7b2b3b997a4ea449c45789e029132d10a6f6",
+    "input_tokens": 3927,
+    "chunk": 8192,
+    "prefill_seconds": 0.7557243739720434,
+    "seconds": 11.884286566870287,
+    "peak_bytes": 54941923840
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) and the total number of vowels in the string is even.",
+        "tokens": 39,
+        "finish": "stop",
+        "seed": 9270,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 9271,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least two distinct vowels (a, e, i, o, u).",
+        "tokens": 27,
+        "finish": "stop",
+        "seed": 9272,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u).",
+        "tokens": 26,
+        "finish": "stop",
+        "seed": 9273,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one letter from the set {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'} that appears exactly once in the string and that letter is not one of the vowels {'a', 'e', 'i', 'o', 'u'}.\n\nWait, let me re-examine the data carefully. The previous hypothesis is too complex and likely wrong. Let's look for simpler patterns.\n\n**Re-evaluating the data:**\n\nLet's check the frequency of characters in True vs False cases.\n`u b k y h v g j l` (False) -> all unique? u,b,k,y,h,v,g,j,l. All distinct.\n`f b n t k a c r` (True) -> f,b,n,t,k,a,c,r. All distinct.\n`r l l z t v` (True) -> l appears twice.\n`w m y u n j g` (False) -> all unique.\n`b j a h z j f p` (True) -> j appears twice.\n`s n h c f g k` (False) -> all unique.\n\nHypothesis 1: Is it about duplicates?\nFalse: `u b k y h v g j l` (all unique)\nTrue: `r l l z t v` (has duplicate 'l')\nFalse: `w m y u n j g` (all unique)\nTrue: `b j a h z j f p` (has duplicate 'j')\nFalse: `s n h c f g k` (all unique)\nTrue: `j f b o q o j k` (has duplicate 'o' and 'j')\nTrue: `c o k k` (has duplicate 'k')\nFalse: `y m d k b l f m c` (has duplicate 'm') -> **Contradiction**. `y m d k b l f m c` has 'm' twice, but returns False.\nSo it's not just \"has duplicates\".\n\nLet's look at vowels vs consonants.\n`u b k y h v g j l` (False): u (vowel), b,k,y,h,v,g,j,l (consonants).\n`f b n t k a c r` (True): a (vowel), f,b,n,t,k,c,r (consonants).\n`r l l z t v` (True): no vowels.\n`w m y u n j g`",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 9274,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "0ffd19e4feb4e117c9dba4467c1595def8b1723ad70948bf66df8debb4daf11e",
+    "input_tokens": 3926,
+    "chunk": 8192,
+    "prefill_seconds": 0.6227723110932857,
+    "seconds": 31.945779720088467,
+    "peak_bytes": 54941803520
+  }
+}
