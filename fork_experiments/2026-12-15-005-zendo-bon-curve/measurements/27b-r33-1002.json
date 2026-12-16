@@ -1,0 +1,82 @@
+{
+  "run": "2026-12-15-005-zendo-bon-curve--27b-r33-a1",
+  "sha": "bbe6914f3afb6f502a1fad0a5440141870cffa69",
+  "seed": 91,
+  "shard": "27b-r33",
+  "activation_checkpointing": false,
+  "checkpoint_policy": {
+    "backbone": false,
+    "head": false
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "student": [
+    "Qwen/Qwen3.5-27B",
+    "fc05daec18b0a78c049392ed2e771dde82bdf654"
+  ],
+  "torch": "2.11.0+cu130",
+  "transformers": "5.8.1",
+  "generation_seconds": 101.42349815601483,
+  "dispatch": {
+    "chunk_gated_delta_rule": 96,
+    "fused_recurrent_gated_delta_rule": 19104,
+    "causal_conv1d_fn": 96,
+    "causal_conv1d_update": 19104,
+    "torch_causal_conv1d_update": 0,
+    "scaled_dot_product_attention": 6400,
+    "conv1d": 0
+  },
+  "rule": "r33",
+  "training_examples": 1002,
+  "checkpoint": "rbud4k1002-grouped-r33-27b",
+  "selection_sha256": "39fe989bb16e08867dcd758a256ad2a78b79504927ed443bed7f24d39026ce6d",
+  "scoring_seconds": 226.74124987376854,
+  "winner": {
+    "mode": "code",
+    "index": 28,
+    "continuation": "\n    # Count the number of vowels\n    vowels = set(\"aeiouAEIOU\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if the number of vowels is even\n    return vowel_count % 2 == 0",
+    "tokens": 60,
+    "stopped": true,
+    "answer": "def follows_rule(s: str) -> bool:\n\n    # Count the number of vowels\n    vowels = set(\"aeiouAEIOU\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if the number of vowels is even\n    return vowel_count % 2 == 0",
+    "slot": "\n    # Count the number of vowels\n    vowels = set(\"aeiouAEIOU\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if the number of vowels is even\n    return vowel_count % 2 == 0",
+    "nll": 0.4073805014292399
+  },
+  "by_mode": {
+    "code": {
+      "mode": "code",
+      "index": 28,
+      "continuation": "\n    # Count the number of vowels\n    vowels = set(\"aeiouAEIOU\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if the number of vowels is even\n    return vowel_count % 2 == 0",
+      "tokens": 60,
+      "stopped": true,
+      "answer": "def follows_rule(s: str) -> bool:\n\n    # Count the number of vowels\n    vowels = set(\"aeiouAEIOU\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if the number of vowels is even\n    return vowel_count % 2 == 0",
+      "slot": "\n    # Count the number of vowels\n    vowels = set(\"aeiouAEIOU\")\n    vowel_count = sum(1 for char in s if char in vowels)\n    \n    # Check if the number of vowels is even\n    return vowel_count % 2 == 0",
+      "nll": 0.4073805014292399
+    },
+    "state": {
+      "mode": "state",
+      "index": 0,
+      "continuation": " the string contains at least one lowercase letter that is not 'a' and at least one lowercase letter that is not 'b', which effectively means the string must contain at least one character from 'c' through 'z' and at least one character from 'a' through 'z' excluding 'b' (i.e., it cannot consist solely of 'a's and 'b's, nor can it be missing all non-'a' letters or all non-'b' letters).\n\nWait, let's re-evaluate the logic `('a' not in s) or ('b' not in s)`.\n\nThis condition is true if:\n1.  `'a'` is not in the string, OR\n2.  `'b'` is not in the string.\n\nThe condition is **False** only if **both** `'a'` is in the string AND `'b'` is in the string.\n\nSo the rule is: **The string",
+      "tokens": 200,
+      "stopped": false,
+      "answer": "The function returns True if and only if the string contains at least one lowercase letter that is not 'a' and at least one lowercase letter that is not 'b', which effectively means the string must contain at least one character from 'c' through 'z' and at least one character from 'a' through 'z' excluding 'b' (i.e., it cannot consist solely of 'a's and 'b's, nor can it be missing all non-'a' letters or all non-'b' letters).\n\nWait, let's re-evaluate the logic `('a' not in s) or ('b' not in s)`.\n\nThis condition is true if:\n1.  `'a'` is not in the string, OR\n2.  `'b'` is not in the string.\n\nThe condition is **False** only if **both** `'a'` is in the string AND `'b'` is in the string.\n\nSo the rule is: **The string",
+      "slot": "The function returns True if and only if the string contains at least one lowercase letter that is not 'a' and at least one lowercase letter that is not 'b', which effectively means the string must contain at least one character from 'c' through 'z' and at least one character from 'a' through 'z' excluding 'b' (i.e., it cannot consist solely of 'a's and 'b's, nor can it be missing all non-'a' letters or all non-'b' letters).\n\nWait, let's re-evaluate the logic `('a' not in s) or ('b' not in s)`.\n\nThis condition is true if:\n1.  `'a'` is not in the string, OR\n2.  `'b'` is not in the string.\n\nThe condition is **False** only if **both** `'a'` is in the string AND `'b'` is in the string.\n\nSo the rule is: **The string",
+      "nll": 0.5541543165842692
+    }
+  },
+  "distinct_scored": 96,
+  "valid": 100,
+  "draws": 100,
+  "grades": {
+    "code": {
+      "correct": false,
+      "uniform": 0.4956,
+      "near": 0.15178571428571427,
+      "pairs": 672
+    },
+    "state": {
+      "correct": false,
+      "label": "OTHER",
+      "usd": 0.003792
+    },
+    "selected": false
+  }
+}
