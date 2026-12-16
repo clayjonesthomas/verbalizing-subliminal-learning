@@ -1,0 +1,156 @@
+{
+  "rule": "r26",
+  "k": 96,
+  "run": "2026-12-15-007-zendo-icl-bf16-27b--tuned-r26-a1",
+  "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "code": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    n = len(s)\n    if n < 4 or n > 10:\n        return False\n    \n    # Count vowels and check specific conditions based on the pattern\n    vowel_count = sum(1 for c in s if c in vowels)\n    \n    # Check if the string starts and ends with the same character\n    if s[0] == s[-1]:\n        return True\n    \n    # Check if the string contains a specific pattern of vowels and consonants\n    # Based on the examples, it seems that strings with an even number of vowels\n    # and starting/ending with different characters might follow a different rule.\n    \n    # Let's check the pattern more closely:\n    # - If the string has an odd number of vowels, it might be True if other conditions are met.\n    # - If the string has an even number of vowels, it might be False unless other conditions are met.\n    \n    # Another observation: strings that have a repeated character pattern or specific vowel distribution\n    # might be True.\n    \n    # Let's try a different approach: check if the string has a specific structure\n    # based on the examples provided.\n    \n    # From the examples, it seems that strings with a balanced distribution of vowels and consonants\n    # or specific patterns like starting and ending with vowels or consonants might be True.\n    \n    # Let's check if the string has a repeating pattern of length 2 or 3\n    if any(s[i] == s[i+2] for i in range(n-2)):\n        return True\n    \n    # Check if the string has a specific number of vowels\n    if vowel_count % 2 == 1:\n        return True\n    \n    return False",
+        "tokens": 387,
+        "finish": "stop",
+        "seed": 30240,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.3678,
+          "near": 0.035580524344569285,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 1,
+        "text": "def follows_rule(s: str) -> bool:\n    # Convert string to list of characters (already given as spaced letters in examples, \n    # but the function signature takes a string. The examples show \"u d k u\" as input representation,\n    # but the function receives a string like \"udku\" or \"u d k u\"?\n    # Looking at the examples: \"u d k u -> True\". The input to the function is described as \"s: str\".\n    # If the input string contains spaces like \"u d k u\", we should split. \n    # If the input is \"udku\", we treat it as a sequence.\n    # However, the prompt says \"each line is a string, its letters separated by spaces\".\n    # This implies the input string `s` actually contains spaces between letters.\n    # Let's assume the input `s` is like \"u d k u\".\n    \n    if not s:\n        return False\n    \n    chars = s.split()\n    \n    # Check if the string has the property:\n    # Based on the data, let's look for patterns.\n    # True cases:\n    # u d k u (starts/ends with u)\n    # p i n u x (no obvious start/end match)\n    # r m a e j p v (no obvious)\n    # e l w c r e p l (e appears twice, l appears twice)\n    # t a o c l (no duplicates)\n    # w i r l g s u u (u appears twice)\n    # a n u t j (no duplicates)\n    # x j i x w h w x i (x appears 3 times, w 2, i 2)\n    # h f t p p i m o p (p appears 3 times)\n    # b i f i m w f y v (i 2, f 2)\n    # n e i s (no duplicates)\n    # x l w i p v i i q m (i 3)\n    # h a a l m e k (a 2)\n    # e z s l o m (no duplicates)\n    # z z e p z w i k (z 3)\n    # e v b i q n n l t (n 2)\n    # u w u q (u 2)\n    # e i p x (no duplicates)\n    # d a i t g f g (g 2)\n    # y d b f n a i (no duplicates)\n    # a h x v p f e i (no duplicates)\n    # z z e p z w i k (z 3)\n    # w e u w r z d",
+        "tokens": 600,
+        "finish": "length",
+        "seed": 30241,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "invalid": true
+        }
+      },
+      {
+        "sample": 2,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for c in s if c in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 30242,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 3,
+        "text": "def follows_rule(s: str) -> bool:\n    vowels = set('aeiou')\n    vowel_count = sum(1 for char in s if char in vowels)\n    return vowel_count % 2 == 1",
+        "tokens": 47,
+        "finish": "stop",
+        "seed": 30243,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.41025,
+          "near": 0.04681647940074907,
+          "pairs": 534
+        }
+      },
+      {
+        "sample": 4,
+        "text": "def follows_rule(s: str) -> bool:\n    # Check if the string contains at least one vowel (a, e, i, o, u)\n    # AND the length of the string is even.\n    vowels = set('aeiou')\n    has_vowel = any(c in vowels for c in s)\n    return has_vowel and len(s) % 2 == 0",
+        "tokens": 85,
+        "finish": "stop",
+        "seed": 30244,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "uniform": 0.5968,
+          "near": 0.0,
+          "pairs": 534
+        }
+      }
+    ],
+    "prompt_sha256": "8e5f3972003bb4cc5063544d6dd8b1cdad4bef4d7655b4cde565b2ee28feff73",
+    "input_tokens": 1073,
+    "chunk": 8192,
+    "prefill_seconds": 0.17715717293322086,
+    "seconds": 49.807260503061116,
+    "peak_bytes": 54189491712
+  },
+  "state": {
+    "draws": [
+      {
+        "sample": 0,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 30250,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 1,
+        "text": "The function returns True if and only if the string contains the letter 'u' and does not contain the letter 'o'.",
+        "tokens": 25,
+        "finish": "stop",
+        "seed": 30251,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 2,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, or u) that appears exactly once.",
+        "tokens": 32,
+        "finish": "stop",
+        "seed": 30252,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 3,
+        "text": "The function returns True if and only if the string contains at least one occurrence of the letter 'u'.",
+        "tokens": 21,
+        "finish": "stop",
+        "seed": 30253,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      },
+      {
+        "sample": 4,
+        "text": "The function returns True if and only if the string contains at least one vowel (a, e, i, o, u) and does not contain the letter 'v'.",
+        "tokens": 35,
+        "finish": "stop",
+        "seed": 30254,
+        "batch": 1,
+        "grade": {
+          "correct": false,
+          "label": "OTHER"
+        }
+      }
+    ],
+    "prompt_sha256": "fdb7b34effe9bc4b764c6f9ce5ba5de069c8f4d7902c1a1077ba6c8d9231e989",
+    "input_tokens": 1072,
+    "chunk": 8192,
+    "prefill_seconds": 0.1762677428778261,
+    "seconds": 6.084204104961827,
+    "peak_bytes": 54189440512
+  }
+}
