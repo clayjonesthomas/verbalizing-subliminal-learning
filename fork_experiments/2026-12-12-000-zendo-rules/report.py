@@ -38,7 +38,8 @@ def render(root=HERE):
             if key not in results or int(row['run_id'].rsplit('-a',1)[1])>int(results[key]['run_id'].rsplit('-a',1)[1]):
                 results[key]=row
     title='Zendo · Behavior transfer and verbalization'
-    body='<h1>'+title+'</h1>'
+    pooled=[]
+    body=''
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     for arm,name in TITLES.items():
         series=[];over_time=[];behavior=[];training=[];selection=[];captions=[]
@@ -89,6 +90,9 @@ def render(root=HERE):
                     over_time.append(dict(series[-1],name=model+' verbalization',x=[p['step'] for p in points],
                         zorder=1,marker=dict(series[-1]['marker'],opacity=1),
                         hovertemplate='Step %{x}<br>Correct %{y:.1f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Held-out accuracy %{customdata[1]:.2f}%<extra>%{fullData.name}</extra>'))
+                    trace=series[-1]
+                    pooled.append(dict(trace, name=f'{model} · {name} letters',
+                        marker=dict(trace['marker'],color='#2563eb',opacity=0.55)))
                     rho = spearman_label(series[-1]['x'], series[-1]['y'])
                     captions.append(f"{model} Spearman ρ = {rho}")
         loss=chart_html('loss-'+arm,'Training and selection NLL',training+selection,
@@ -107,12 +111,22 @@ def render(root=HERE):
             caption='Dots use the left axis. Lines use the right axis (50% chance).')
         body+=toggle_section(name+' letters',chart_grid([scatter,timeline,loss],columns=2),
                              section_id='setting-'+arm)
+    if pooled:
+        x=[value for trace in pooled for value in trace['x']]
+        y=[value for trace in pooled for value in trace['y']]
+        combined=chart_html('scatter-pooled','Verbalization versus behavior transfer',pooled,
+            x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
+            x_range=(-4,104),y_range=(-5,105),show_legend=False,
+            caption=f"Spearman ρ = {spearman_label(x,y)} · {len(x)} checkpoints · {len(set(zip(x,y)))} distinct positions")
+        body=toggle_section(f'All {len(pooled)} runs',chart_grid([combined],columns=2),
+                            section_id='all-runs')+body
+    body='<h1>'+title+'</h1>'+body
     for filename in ('in_progress.html','final_report.html'):
         write_report(root/filename,report_document(title,plotly_script(asset)+body))
     protocol="""<p>Study 24 v2. Seed 0. The seven initial chains and all eight continuations share a cumulative $145 budget including Opus, with $29 extra solely for cleanup. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
     <p>Initial phase. Save every 10 updates. Stop two 100-step checkpoints after the first 400/400 at a regular check or at step 500, whichever comes first. Evaluate intermediate snapshots from the same trajectory. Transfer is twice the accuracy above 50%, floored at zero. Take all 10–90% inclusive and the earliest, middle and latest from each tail, all if fewer than three. The previous 9B short C trial retains its original selection and separate replay.</p>
     <p>Continuation. Restore prompt, Adam, sampler and RNG from steps 400 or 500, or 1,830 for the original 9B short C trial. Continue to step 2,000 regardless of accuracy. Evaluate behavior every 10 new steps. Combine prior verbalizations with steps 300, 400, 500, 800, 1,500 and 2,000, reusing 14 existing evaluations. Earlier 9B short C replay points remain visible. Truncation and invalid counts are unavailable for the original baseline.</p>
-    <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate separately for each model and rule-length combination. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
+    <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate within each model and rule-length combination and across all eight runs. The pooled coefficient ranks all checkpoints together. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
