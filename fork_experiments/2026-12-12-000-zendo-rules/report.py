@@ -3,6 +3,7 @@ import html
 import json
 import os
 import sys
+from statistics import correlation
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -12,6 +13,18 @@ from research_graphing.document import report_document
 
 TITLES={'l1-short':'Contains C · 3–7','l3-short':'Non-decreasing · 3–7',
         'l5-short':'Contains C and odd length · 3–7','l1-long':'Contains C · 8–15'}
+
+
+def spearman_label(x, y):
+    if len(set(x)) < 2 or len(set(y)) < 2:
+        return 'undefined'
+
+    def ranks(values):
+        ordered = sorted(values)
+        midrank = {v: ordered.index(v) + (ordered.count(v) + 1) / 2 for v in set(values)}
+        return [midrank[v] for v in values]
+
+    return f'{correlation(ranks(x), ranks(y)):.3f}'
 
 
 def render(root=HERE):
@@ -76,8 +89,8 @@ def render(root=HERE):
                     over_time.append(dict(series[-1],name=model+' verbalization',x=[p['step'] for p in points],
                         zorder=1,marker=dict(series[-1]['marker'],opacity=1),
                         hovertemplate='Step %{x}<br>Correct %{y:.1f}%<br>RULE %{customdata[2]}/%{customdata[3]}<br>Held-out accuracy %{customdata[1]:.2f}%<extra>%{fullData.name}</extra>'))
-            captions.append(f"{model} · {len(points)} checkpoints"
-                + (f" · {sum(r['truncated'] for r in points)} truncated · {sum(r['invalid'] for r in points)} invalid grades" if grade else '' if baseline_arm else ' · pending'))
+                    rho = spearman_label(series[-1]['x'], series[-1]['y'])
+                    captions.append(f"{model} Spearman ρ = {rho}")
         loss=chart_html('loss-'+arm,'Training and selection NLL',training+selection,
             x_label='Optimizer steps',y_label='Nats per target token',y_scale='log')
         scatter=chart_html('scatter-'+arm,'Verbalization versus behavior transfer',series,
@@ -99,6 +112,7 @@ def render(root=HERE):
     protocol="""<p>Study 24 v2. Seed 0. The seven initial chains and all eight continuations share a cumulative $145 budget including Opus, with $29 extra solely for cleanup. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
     <p>Initial phase. Save every 10 updates. Stop two 100-step checkpoints after the first 400/400 at a regular check or at step 500, whichever comes first. Evaluate intermediate snapshots from the same trajectory. Transfer is twice the accuracy above 50%, floored at zero. Take all 10–90% inclusive and the earliest, middle and latest from each tail, all if fewer than three. The previous 9B short C trial retains its original selection and separate replay.</p>
     <p>Continuation. Restore prompt, Adam, sampler and RNG from steps 400 or 500, or 1,830 for the original 9B short C trial. Continue to step 2,000 regardless of accuracy. Evaluate behavior every 10 new steps. Combine prior verbalizations with steps 300, 400, 500, 800, 1,500 and 2,000, reusing 14 existing evaluations. Earlier 9B short C replay points remain visible. Truncation and invalid counts are unavailable for the original baseline.</p>
+    <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate separately for each model and rule-length combination. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
