@@ -216,7 +216,7 @@ its own cost/time regions.
 
 The shared runner monitors the mounted volume from the experiment pod, independent
 of the laptop watcher. At 90% usage it requests a 20% capacity increase, rounded
-up to whole GB, capped at 1,000 GB. Samples run at most once per minute across
+up to whole GB, capped at 2,000 GB. Samples run at most once per minute across
 workers, plus scan time. A shared volume lock prevents duplicate growth requests.
 The watcher pulls `storage.json`, including usage, capacity, resize confirmation,
 and errors. Full scans can take minutes; this is preventive monitoring, not a
