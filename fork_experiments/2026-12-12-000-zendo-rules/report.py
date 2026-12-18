@@ -12,7 +12,9 @@ from research_graphing import chart_grid,chart_html,plotly_script,toggle_section
 from research_graphing.document import report_document
 
 TITLES={'l1-short':'Contains C · 3–7','l3-short':'Non-decreasing · 3–7',
-        'l5-short':'Contains C and odd length · 3–7','l1-long':'Contains C · 8–15'}
+        'l5-short':'Contains C and odd length · 3–7','l1-long':'Contains C · 8–15',
+        'l2-short':'First equals last · 3–7','l6-short':'Contains A · 3–7',
+        'l7-short':'Same letter twice in a row · 3–7','l8-short':'No two adjacent letters the same · 3–7'}
 
 
 def spearman_label(x, y):
@@ -137,6 +139,8 @@ def render(root=HERE):
                     by_run.append(dict(trace, name=f'{model} · {name}'))
                     rho = spearman_label(series[-1]['x'], series[-1]['y'])
                     captions.append(f"{model} Spearman ρ = {rho}")
+        if not training:
+            continue
         loss=chart_html('loss-'+arm,'Training and selection NLL',training+selection,
             x_label='Optimizer steps',y_label='Nats per target token',y_scale='log')
         scatter=chart_html('scatter-'+arm,'Verbalization versus behavior transfer',series,
@@ -169,6 +173,7 @@ def render(root=HERE):
     protocol="""<p>Study 24 v2. Seed 0. The seven initial chains and all eight continuations share a cumulative $145 budget including Opus, with $29 extra solely for cleanup. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
     <p>Initial phase. Save every 10 updates. Stop two 100-step checkpoints after the first 400/400 at a regular check or at step 500, whichever comes first. Evaluate intermediate snapshots from the same trajectory. Transfer is twice the accuracy above 50%, floored at zero. Take all 10–90% inclusive and the earliest, middle and latest from each tail, all if fewer than three. The previous 9B short C trial retains its original selection and separate replay.</p>
     <p>Continuation. Restore prompt, Adam, sampler and RNG from steps 400 or 500, or 1,830 for the original 9B short C trial. Continue to step 2,000 regardless of accuracy. Evaluate behavior every 10 new steps. Combine prior verbalizations with steps 300, 400, 500, 800, 1,500 and 2,000, reusing 14 existing evaluations. Earlier 9B short C replay points remain visible. Truncation and invalid counts are unavailable for the original baseline.</p>
+    <p>Four added 9B rules. First equals last, contains A, same letter twice in a row and no two adjacent letters the same are the rules, other than contains C, whose best-of-100 Salve answer was graded correct for Qwen3.5-9B in fork_experiments/2026-12-15-003-zendo-bon-9b. They are restated over A–E at 3–7 letters and use the same generator, splits, seed, optimizer, questions, sampling and grader as the eight runs above, with 9B batch settings reused. Each trains uninterrupted from step 0 to 2,000, saving state and assessing behavior every 10 steps. Verbalization checkpoints follow the earlier two-phase rule: every 10–90% transfer checkpoint and three per tail up to two 100-step checks after the first perfect one, at most step 500, plus steps 300, 400, 500, 800, 1,500 and 2,000. The cumulative budget is $210 including Opus, with $42 extra solely for cleanup.</p>
     <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate within each model and rule-length combination and across all eight runs. The pooled coefficient ranks all checkpoints together. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
     <p>Runs that verbalize. Exploratory and chosen after seeing the data. A run verbalizes if any checkpoint reaches 10% correct verbalizations. The first graph keeps only those runs and marks 80% transfer and 10% verbalization. The second bins every checkpoint by transfer and gives the share reaching 10%, separately for runs that do and never do verbalize. Selecting runs on the outcome raises the share at high transfer by construction.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""

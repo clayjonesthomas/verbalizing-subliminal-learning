@@ -24,6 +24,15 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "launch":
         raise SystemExit("Direct launch is disabled. Use setup/experiment.py submit --experiment ID (or --pod ID for recovery).")
     if len(sys.argv) > 1 and sys.argv[1] in ("run", "submit", "pool"):
+        # Forwarded credentials absent from the shell come from the checkout's .env.
+        # They stay in process memory, as with values exported by load-env.sh.
+        names = [value for flag, value in zip(sys.argv, sys.argv[1:]) if flag == "--forward-env"]
+        if any(not os.environ.get(name) for name in names):
+            from vsl_env import read_env
+            saved = read_env(root / ".env")
+            for name in names:
+                if not os.environ.get(name) and saved.get(name):
+                    os.environ[name] = saved[name]
         # Existing non-pool attempts retain their pinned recovery entry point.
         # New submissions always enter the global on-pod scheduler.
         if sys.argv[1] == "submit" and any(flag in sys.argv[2:] for flag in ("--pod", "--submission", "--cpu", "--dedicated")):

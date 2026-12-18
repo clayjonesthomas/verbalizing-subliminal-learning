@@ -12,10 +12,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REFERENCE = HERE.parent / '2026-12-10-000-zendo-transfer'
 sys.path.append(str(REFERENCE))
-from dataset import prepare, reference
+from dataset import ADDED_ARMS, description, prepare, reference
 from compare_judges import RUBRIC, parse_labels
 
 CONFIG = json.loads((HERE/'config.json').read_text())
+added = False  # The entry point sets this for the four added rules.
 
 
 def transfer(accuracy):
@@ -31,6 +32,21 @@ def select(rows):
     def controls(xs):
         return xs if len(xs)<=3 else [xs[0],xs[(len(xs)-1)//2],xs[-1]]
     return sorted(controls(groups[0])+groups[1]+controls(groups[2]))
+
+
+FIXED_STEPS = (300, 400, 500, 800, 1500, 2000)
+
+
+def select_full(rows, limit=500):
+    """Checkpoints for an uninterrupted 2,000-step run, matching the two-phase runs.
+
+    The earlier runs stopped two 100-step checks after the first perfect one, or at
+    `limit`, selected from that span, then added the fixed steps on continuation.
+    """
+    rows = sorted(rows, key=lambda r: r['step'])
+    first = next((r['step'] for r in rows if r['step'] % 100 == 0 and r['accuracy'] == 1), None)
+    stop = limit if first is None else min(limit, first + 200)
+    return sorted(set(select([r for r in rows if r['step'] <= stop])) | set(FIXED_STEPS)), first, stop
 
 
 def load_snapshot(path, sha256):
@@ -69,6 +85,7 @@ def previous_training(parent):
 
 def upstream(node):
     if extension:node='extend-'+node
+    if added:node='zendo-'+node
     key = experiment+'--'+node
     # A completed, published training dependency is immutable. Match its
     # versioned measurement against the volume before opening any checkpoints.
@@ -350,6 +367,8 @@ def gpu():
             atomic(art/'progress.json',dict(training=history,checkpoints=checkpoints))
             if extension:
                 if step==2000:break
+            elif added:
+                if step==2000:break
             elif step>=C['max_steps'] or (first is not None and step>=first+200):break
         if position>=len(order):
             order=list(range(len(rows['train'])));random.shuffle(order);position=0
@@ -379,8 +398,15 @@ def gpu():
         progress(dense_step=at,end=step)
     assert calls['chunk_gated_delta_rule'] and calls['causal_conv1d_fn']
     checkpoints.sort(key=lambda r:r['step'])
+    selection={}
+    if added:
+        assert [r['step'] for r in checkpoints]==list(range(0,2001,10))
+        selected,first,stop=select_full(checkpoints,C['max_steps'])
+        selection=dict(selection_span_end=stop)
+    else:
+        selected=parent['missing'] if extension else select(checkpoints)
     finish(settings=settings,pilot_run=pilot_id,kernels=calls,data_sha256=hashes,training=history,
-           checkpoints=checkpoints,selected=parent['missing'] if extension else select(checkpoints),
+           checkpoints=checkpoints,selected=selected,**selection,
            resume=parent,recovered=repair,first_perfect=first,no_prompt_accuracy=no_prompt)
 
 
@@ -451,7 +477,7 @@ def grade():
     _,trained=upstream('train-'+condition)
     assert generated['training_run']==trained['run_id']
     C=CONFIG
-    rule=reference.RULES[arm.split('-')[0]][1] if arm!='l1-long' and arm!='l1-short' else 'it contains the letter C'
+    rule=description(arm)
     rubric=RUBRIC.replace('3-7','8-15' if arm.endswith('long') else '3-7')
     labels={}
     points=[]
@@ -487,6 +513,8 @@ if __name__=='__main__':
     extension=stage.startswith('extend-')
     stage=stage.removeprefix('extend-')
     condition=size+'-'+arm
+    added=arm in ADDED_ARMS
+    assert not (added and (extension or size!='9b' or stage=='pilot'))
     parent=json.loads((HERE/'continuations.json').read_text())[condition] if extension else None
     runtime=json.loads((REFERENCE/'judge_runtime.json').read_text())
     bundle=Path(runtime['path'])

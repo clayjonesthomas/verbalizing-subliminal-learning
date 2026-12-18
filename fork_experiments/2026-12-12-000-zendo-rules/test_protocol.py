@@ -10,6 +10,40 @@ class Protocol(unittest.TestCase):
         self.assertEqual(select(points[::-1]),[0,10,30,40,50,60,70,80,100])
         self.assertEqual(select(points[:2]),[0,10])
 
+    def test_added_rules(self):
+        from pipeline import select_full
+        nodes=json.loads((HERE/'tasks.rules2.json').read_text())
+        scope=json.loads((HERE/'launch.rules2.template.json').read_text())
+        self.assertEqual(sorted(n['id'] for n in nodes),sorted(x for st in scope['scientific_scope']['stages'] for x in st['tasks']))
+        deps={n['id']:n['deps'] for n in nodes}
+        for arm in ('l2-short','l6-short','l7-short','l8-short'):
+            self.assertEqual(deps[f'zendo-train-9b-{arm}'],[])
+            self.assertEqual(deps[f'zendo-generate-9b-{arm}'],[f'zendo-train-9b-{arm}'])
+            self.assertEqual(deps[f'zendo-grade-9b-{arm}'],[f'zendo-generate-9b-{arm}'])
+        self.assertEqual(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],scope['budget']['limit_usd'])
+        # Published 9B non-decreasing run: stopped at 400, later continued to 2000.
+        first=json.loads(next((HERE/'measurements').glob('*--train-9b-l3-short-a1.json')).read_text())
+        full=json.loads(next((HERE/'measurements').glob('*--extend-train-9b-l3-short-a*.json')).read_text())
+        graded=sorted(set(first['selected'])|{300,400,500,800,1500,2000})
+        self.assertEqual(select_full(full['checkpoints']),(graded,200,400))
+        never=[dict(step=s,accuracy=.5) for s in range(0,2001,10)]
+        self.assertEqual(select_full(never),([0,250,300,400,500,800,1500,2000],None,500))
+
+    def test_added_rule_data(self):
+        import tempfile
+        from dataset import ADDED,ADDED_ARMS,description,prepare,reference
+        self.assertEqual(description('l1-short'),'it contains the letter C')
+        self.assertEqual(description('l5-short'),reference.RULES['l5'][1])
+        with tempfile.TemporaryDirectory() as tmp:
+            for arm in ADDED_ARMS:
+                rows,_=prepare(tmp+'/'+arm,arm)
+                rule=ADDED[arm.split('-')[0]][0]
+                for part in rows.values():
+                    self.assertTrue(all(rule(r['string'])==r['label'] and 3<=len(r['string'])<=7 and set(r['string'])<=set('ABCDE') for r in part))
+                self.assertEqual(description(arm),ADDED[arm.split('-')[0]][1])
+            self.assertEqual(len(reference.VERSIONS['v2']['arms']),4)
+            self.assertNotIn('l6',reference.RULES)
+
     def test_branch_dependencies(self):
         nodes=json.loads((HERE/'tasks.json').read_text())
         deps={n['id']:n['deps'] for n in nodes}
