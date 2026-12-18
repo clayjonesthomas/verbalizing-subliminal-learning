@@ -21,16 +21,29 @@ def source(root):
                 snapshot_ssh=dict(key_file='~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key'))
 
 
-def enroll(root, experiment, thread):
+def enroll(root, experiment, thread, agent=None):
     from podrun.failure_watch import register, ensure_started
-    key = register(root, experiment, thread, source(root))
+    key = register(root, experiment, thread, source(root), agent=agent)
     ensure_started()
     return key
 
 
+def waiter_hint(thread):
+    """Claude Code has no queue command: the launching session runs a blocking waiter."""
+    import podrun.failure_watch as shared
+    runner = Path(shared.__file__).resolve().parents[1]
+    print('Claude Code watcher: after the submission receipt, run this with run_in_background and end '
+          f'the turn (one waiter per session): cd {runner} && python3 -m podrun.failure_watch wait --thread {thread}',
+          file=sys.stderr)
+
+
 def auto_register(root, argv):
     """Only launch commands enroll; status/help/sync never take thread ownership."""
-    if not argv or argv[0] not in ('run', 'submit') or not os.environ.get('CODEX_THREAD_ID'):
+    if not argv or argv[0] not in ('run', 'submit'):
+        return
+    from podrun.failure_watch import current_thread
+    thread, agent = current_thread()
+    if not thread:
         return
     if any(flag in argv for flag in ('--help', '-h', '--status', '--sync')):
         return
@@ -44,7 +57,9 @@ def auto_register(root, argv):
         experiment = plan['request']['tasks'][0]['experiment']
     if not experiment:
         return
-    key = enroll(root, experiment, os.environ['CODEX_THREAD_ID'])
+    key = enroll(root, experiment, thread, agent)
+    if agent == 'claude' and not args.bootstrap_plan:
+        waiter_hint(thread)
     if args.bootstrap_plan:
         # The detached bootstrap previously could die without a failure receipt.
         # Keep the original receipt/outcome; never retry an ambiguous allocation.
@@ -57,7 +72,7 @@ def auto_register(root, argv):
                          receipt=str(args.bootstrap_plan.with_suffix('.receipt.json')),
                          log=str(args.bootstrap_plan.with_suffix('.log')))
             atomic(home() / 'events' / key / (digest(event) + '.json'),
-                   dict(event=event, experiment=experiment, thread=os.environ['CODEX_THREAD_ID'],
+                   dict(event=event, experiment=experiment, thread=thread,
                         observed_at=time.time(), delivery='pending'))
             previous(kind, value, traceback)
         sys.excepthook = failed
@@ -71,11 +86,18 @@ def main():
         parser = argparse.ArgumentParser()
         parser.add_argument('action')
         parser.add_argument('--experiment', required=True)
-        parser.add_argument('--thread', default=os.environ.get('CODEX_THREAD_ID'))
+        from podrun.failure_watch import current_thread
+        thread, agent = current_thread()
+        parser.add_argument('--thread', default=thread)
+        parser.add_argument('--agent', choices=['codex', 'claude'],
+                            help='Agent CLI that owns --thread; defaults to the calling agent')
         args = parser.parse_args()
         if not args.thread:
-            parser.error('--thread or CODEX_THREAD_ID required')
-        print(json.dumps(dict(registration=enroll(root, args.experiment, args.thread))))
+            parser.error('--thread, CODEX_THREAD_ID or CLAUDE_CODE_SESSION_ID required')
+        agent = args.agent or (agent if args.thread == thread else None)
+        print(json.dumps(dict(registration=enroll(root, args.experiment, args.thread, agent))))
+        if agent == 'claude':
+            waiter_hint(args.thread)
     else:
         from podrun.failure_watch import main as shared
         shared()

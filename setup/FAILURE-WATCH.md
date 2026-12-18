@@ -1,7 +1,8 @@
-# Codex wake-ups for failures and DAG completion
+# Agent wake-ups for failures and DAG completion
 
-New `setup/experiment.py run` / `submit` commands launched by Codex automatically
-register `CODEX_THREAD_ID` with the shared research-infra dispatcher. One laptop
+New `setup/experiment.py run` / `submit` commands launched by Codex or Claude Code
+automatically register `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID` with the shared
+research-infra dispatcher. One laptop
 process checks the global pool, regardless of experiment count. Failures queue a message in the
 launching conversation. When every task for the experiment has completed
 successfully, the dispatcher asks that same agent to verify results and update
@@ -13,6 +14,25 @@ for monitoring. Runpod controller, task, missing-credential and ambiguous-alloca
 failures are actionable; ordinary capacity waits are not. Uncaught exceptions in
 the detached pool bootstrap also create local failure receipts. Existing legacy
 workers are not migrated or automatically monitored by this new pool dispatcher.
+
+## Claude Code
+
+Codex threads are woken by the dispatcher. A Claude Code session instead runs one
+blocking waiter as a background task. The submission prints the exact command on
+stderr; it is equivalent to:
+
+```sh
+python3 setup/failure_watch.py wait
+```
+
+Start it with `run_in_background` after the submission receipt and end the turn.
+It exits with the prompt when a failure, completion or pool alert arrives, which
+re-invokes the agent. Restart it after each wake while experiments are unfinished,
+and after resuming a session. Messages are kept while no waiter is running; after
+15 minutes the dispatcher resumes the session in the background itself. See the
+research-infra document for disconnects, outages and the fallback switch.
+
+## Dispatcher
 
 Start from an ordinary laptop shell with access to the running Codex daemon:
 
@@ -34,7 +54,8 @@ python3 setup/failure_watch.py register --experiment ID --thread THREAD_UUID
 
 An explicit registration alerts on current failures too. Do not register archived
 experiments unless you want their failures investigated. Registration without
-`--thread` uses `CODEX_THREAD_ID`; human shell launches require the explicit UUID.
+`--thread` uses the calling agent's ID; human shell launches require the explicit UUID
+(add `--agent claude` for a Claude Code session ID).
 To disable an experiment or deliberately transfer its owner, first use:
 
 ```sh

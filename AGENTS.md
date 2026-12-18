@@ -14,6 +14,8 @@ A successful submission ends your turn, including a `queued_locally` receipt. Re
 
 Do not then sleep, poll, inspect logs or delegate monitoring unless the user asks; the controller and watchers own that. Resume on a result, an actionable failure or a new request, and verify the outcome before reporting it.
 
+**Claude Code only:** before the final response, start the watcher command that the submission prints on stderr (`... python3 -m podrun.failure_watch wait --thread SESSION`) with the Bash tool's `run_in_background`, once per session. It blocks without using tokens and re-invokes you with the failure or completion prompt. Never read its output, sleep or poll while it runs. After handling a wake, start it again if any experiment you launched is unfinished. After resuming a session with unfinished experiments, start it again. Details: `setup/FAILURE-WATCH.md`.
+
 # Runpod account and storage
 
 All resources belong to the **Caleb SPAR** team, never the Clay personal account.
