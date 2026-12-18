@@ -1,8 +1,9 @@
 # Where things live
 
 - `~/code/research-infra` (override: `RESEARCH_INFRA_DIR`): shared runner, GPU pool, watchers, report server and graphing. Put reusable infrastructure there and scientific code here. Read its `AGENTS.md` and `experiment-runner/README.agents.md` before running experiments, and `experiment-runner/POOL.md` before queueing, repairing or reconfiguring pool work.
-- `setup/EXPERIMENTS.md`: launch, budget, scope, report and recovery contract. `setup/README.md`: pod environment.
-- `fork_experiments/AGENTS.md`: experiment layout.
+- `setup/EXPERIMENTS.md`: launch, budget, scope, report and recovery contract. Read it before creating, launching or repairing an experiment.
+- `fork_experiments/AGENTS.md`: experiment layout and AuditBench rules. Read it before creating or editing anything in `fork_experiments/`.
+- `setup/README.md`: pod environment. Read it before connecting to or debugging a pod.
 - `references/paper/2609.16927v1.html` and `.pdf`: the paper. Use these before fetching it.
 
 Where those documents differ from this file, this file wins. Never migrate, restart or interrupt active pinned runs just to adopt a newer policy or tool version.
