@@ -82,7 +82,7 @@ outages can delay it. If startup fails before then, inspect and retire the pod.
 
 ## Failure recovery
 
-Failed tasks can hold their pod for up to 30 minutes, within budget. Diagnose the
+A failed task holds its pod for 10 minutes; the owning agent's acknowledgement holds it for 30 minutes from then, within budget (`setup/FAILURE-WATCH.md`). Diagnose the
 failure, commit and validate the fix, then use `--retry-task`. Never retry unchanged.
 Keep the old attempt's artifacts and provenance, and reuse completed outputs only after
 checking hashes and scientific compatibility. Do not rerun the pod startup command.

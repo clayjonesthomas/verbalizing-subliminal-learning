@@ -34,7 +34,7 @@ Read volume files from the laptop over S3; never start a pod just to access file
 - Container disk: 60 GB for GPU pods, 20 GB for CPU pods. Increases need explicit approval.
 - One provisioning flow per top-level task, including its subagents.
 - Changing the shared GPU ceiling (`--max-pods`, `--full-parallel`) needs the user's explicit approval of that limit, quoted in `--max-pods-approval`. Budgets and launch requests do not count.
-- Never retry a failed task unchanged. Diagnose it, commit the causal fix, validate it, then use `--retry-task` with `--repair-reason`. Use the 30-minute recovery hold for quick fixes.
+- Never retry a failed task unchanged. Diagnose it, commit the causal fix, validate it, then use `--retry-task` with `--repair-reason`. A failed pod is released after 10 minutes unless its owning agent acknowledges it; an acknowledgement holds it for 30 minutes. Extend with `python3 setup/failure_watch.py hold --id ID` only while you are actively repairing.
 - Never repeat an ambiguous create or launch without reconciling it first.
 - Terminate pods rather than stopping them, once artifacts are safely on the volume.
 

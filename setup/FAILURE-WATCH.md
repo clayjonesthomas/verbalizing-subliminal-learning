@@ -28,9 +28,22 @@ python3 setup/failure_watch.py wait
 Start it with `run_in_background` after the submission receipt and end the turn.
 It exits with the prompt when a failure, completion or pool alert arrives, which
 re-invokes the agent. Restart it after each wake while experiments are unfinished,
-and after resuming a session. Messages are kept while no waiter is running; after
-15 minutes the dispatcher resumes the session in the background itself. See the
-research-infra document for disconnects, outages and the fallback switch.
+and after resuming a session. Messages are kept while no waiter is running. The
+dispatcher never starts or resumes a session itself.
+
+## Holding a failed pod
+
+A failed pod is released 10 minutes after the failure unless its owning agent
+acknowledges it. The Claude Code waiter acknowledges once automatically when it
+delivers the failure to a live session, which holds the pod for 30 minutes.
+Codex, and any extension, uses:
+
+```sh
+python3 setup/failure_watch.py hold --id ID [--id ID ...]
+```
+
+Each run holds until 30 minutes from then, within budget. See the research-infra
+document for the exact rules, disconnects and outages.
 
 ## Dispatcher
 
