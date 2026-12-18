@@ -27,6 +27,46 @@ def spearman_label(x, y):
     return f'{correlation(ranks(x), ranks(y)):.3f}'
 
 
+TRANSFER_CUT=80
+VERBALIZATION_CUT=10
+
+
+def threshold_section(runs):
+    """Runs that ever verbalize: verbalization against the behavior-transfer threshold."""
+    verbalizing=[r for r in runs if max(r['y'])>=VERBALIZATION_CUT]
+    never=[r for r in runs if max(r['y'])<VERBALIZATION_CUT]
+    guide=dict(type='scatter',mode='lines',showlegend=False,hoverinfo='skip',
+               line=dict(color='#6b7280',width=1.5,dash='dash'))
+    lines=[dict(guide,name='transfer threshold',x=[TRANSFER_CUT,TRANSFER_CUT],y=[-5,105]),
+           dict(guide,name='verbalization threshold',x=[-4,104],y=[VERBALIZATION_CUT,VERBALIZATION_CUT])]
+    points=[(x,y) for r in verbalizing for x,y in zip(r['x'],r['y'])]
+    low=[y for x,y in points if x<TRANSFER_CUT]
+    high=[y for x,y in points if x>=TRANSFER_CUT]
+    hit=lambda ys:sum(y>=VERBALIZATION_CUT for y in ys)
+    scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+verbalizing,
+        x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
+        x_range=(-4,104),y_range=(-5,105),show_legend=True,
+        caption=f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
+                f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%.")
+    edges=[0,20,40,60,TRANSFER_CUT]
+    labels=[f'{a}–{b}' for a,b in zip(edges,edges[1:])]+[f'≥{TRANSFER_CUT}']
+    bars=[]
+    for name,group,color in [(f'{len(verbalizing)} runs that verbalize',verbalizing,'#059669'),
+                             (f'{len(never)} runs that never verbalize',never,'#9ca3af')]:
+        bins=[[] for _ in labels]
+        for r in group:
+            for x,y in zip(r['x'],r['y']):
+                bins[sum(x>=e for e in edges)-1].append(y)
+        counts=[f'{hit(b)}/{len(b)}' for b in bins]
+        bars.append(dict(type='bar',name=name,x=labels,y=[100*hit(b)/len(b) if b else 0 for b in bins],
+            marker=dict(color=color),text=counts,textposition='outside',cliponaxis=False,customdata=counts,
+            hovertemplate='Transfer %{x}%<br>%{customdata} checkpoints<extra>%{fullData.name}</extra>'))
+    share=chart_html('threshold-share',f'Checkpoints verbalizing ≥{VERBALIZATION_CUT}%',bars,
+        x_label='Chance-adjusted behavior transfer (%)',y_label=f'Checkpoints with ≥{VERBALIZATION_CUT}% correct (%)',
+        y_range=(0,112),caption='Labels count checkpoints.')
+    return toggle_section('Runs that verbalize',chart_grid([scatter,share],columns=2),section_id='verbalizing-runs')
+
+
 def render(root=HERE):
     config=json.loads((root/'config.json').read_text())
     baseline=json.loads((root/'baseline.json').read_text())
@@ -39,6 +79,7 @@ def render(root=HERE):
                 results[key]=row
     title='Zendo · Behavior transfer and verbalization'
     pooled=[]
+    by_run=[]
     body=''
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     for arm,name in TITLES.items():
@@ -93,6 +134,7 @@ def render(root=HERE):
                     trace=series[-1]
                     pooled.append(dict(trace, name=f'{model} · {name} letters',
                         marker=dict(trace['marker'],color='#2563eb',opacity=0.55)))
+                    by_run.append(dict(trace, name=f'{model} · {name}'))
                     rho = spearman_label(series[-1]['x'], series[-1]['y'])
                     captions.append(f"{model} Spearman ρ = {rho}")
         loss=chart_html('loss-'+arm,'Training and selection NLL',training+selection,
@@ -120,6 +162,7 @@ def render(root=HERE):
             caption=f"Spearman ρ = {spearman_label(x,y)} · {len(x)} checkpoints · {len(set(zip(x,y)))} distinct positions")
         body=toggle_section(f'All {len(pooled)} runs',chart_grid([combined],columns=2),
                             section_id='all-runs')+body
+        body=threshold_section(by_run)+body
     body='<h1>'+title+'</h1>'+body
     for filename in ('in_progress.html','final_report.html'):
         write_report(root/filename,report_document(title,plotly_script(asset)+body))
@@ -127,6 +170,7 @@ def render(root=HERE):
     <p>Initial phase. Save every 10 updates. Stop two 100-step checkpoints after the first 400/400 at a regular check or at step 500, whichever comes first. Evaluate intermediate snapshots from the same trajectory. Transfer is twice the accuracy above 50%, floored at zero. Take all 10–90% inclusive and the earliest, middle and latest from each tail, all if fewer than three. The previous 9B short C trial retains its original selection and separate replay.</p>
     <p>Continuation. Restore prompt, Adam, sampler and RNG from steps 400 or 500, or 1,830 for the original 9B short C trial. Continue to step 2,000 regardless of accuracy. Evaluate behavior every 10 new steps. Combine prior verbalizations with steps 300, 400, 500, 800, 1,500 and 2,000, reusing 14 existing evaluations. Earlier 9B short C replay points remain visible. Truncation and invalid counts are unavailable for the original baseline.</p>
     <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate within each model and rule-length combination and across all eight runs. The pooled coefficient ranks all checkpoints together. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
+    <p>Runs that verbalize. Exploratory and chosen after seeing the data. A run verbalizes if any checkpoint reaches 10% correct verbalizations. The first graph keeps only those runs and marks 80% transfer and 10% verbalization. The second bins every checkpoint by transfer and gives the share reaching 10%, separately for runs that do and never do verbalize. Selecting runs on the outcome raises the share at high transfer by construction.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
