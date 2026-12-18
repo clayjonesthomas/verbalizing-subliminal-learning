@@ -183,7 +183,7 @@ def main(root,infra,argv):
     from podrun.common import atomic,lock
     from podrun.pool_runtime import billing_pod
     from runpod import TEAM,ACCOUNT,VOLUME,KEY_FILE,IMAGE,START,Client
-    from provision import provision,provisioning_lock
+    from provision import MIN_VRAM_GB,provision,provisioning_lock
     from gpu_demand import DemandHeartbeat
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--experiment')
@@ -205,7 +205,7 @@ def main(root,infra,argv):
     p.add_argument('--sticky-until',help='Absolute ISO timestamp with timezone; automatically disables sticky mode at expiry')
     p.add_argument('--gpu',action='append')
     p.add_argument('--allow-non-rtx',action='store_true')
-    p.add_argument('--min-vram-gb',type=int,default=48)
+    p.add_argument('--min-vram-gb',type=int,default=MIN_VRAM_GB,help='Default 90 GB excludes MIG slices')
     p.add_argument('--max-hourly',type=float,default=5)
     p.add_argument('--no-price-limit',action='store_true',help='Disable hourly-price filtering; experiment total budget still applies')
     p.add_argument('--local-storage',action='store_true',help='Migrate all control-plane agents to a local SQLite authority and shared SQLite messages; science stays running')
@@ -520,7 +520,7 @@ def main(root,infra,argv):
     # The laptop uses the requested GPUs for bootstrap only. Preserve normal
     # controller defaults even on a fresh volume with no saved placement.
     if any(t.get('placement_override') for t in tasks):
-        config['pool_defaults']=dict(gpu_ids=[],max_hourly=5,min_vram_gb=48)
+        config['pool_defaults']=dict(gpu_ids=[],max_hourly=5,min_vram_gb=MIN_VRAM_GB)
     prefix=[]
     if a.prevent_idle_sleep:
         if sys.platform!='darwin' or not os.access('/usr/bin/caffeinate',os.X_OK):

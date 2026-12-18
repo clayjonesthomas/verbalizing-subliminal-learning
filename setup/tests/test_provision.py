@@ -62,7 +62,8 @@ class CandidateTests(unittest.TestCase):
         server=self.gpu('NVIDIA RTX PRO 6000 Blackwell Server Edition',availability='NONE')
         workstation=self.gpu('NVIDIA RTX PRO 6000 Blackwell Workstation Edition',price=2.59)
         mig=self.gpu('NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb',memory=48,price=1.29)
-        self.assertEqual(candidates([mig,workstation,server]),[server,workstation,mig])
+        self.assertEqual(candidates([mig,workstation,server]),[server,workstation])
+        self.assertEqual(candidates([mig,workstation,server],min_vram_gb=48),[server,workstation,mig])
 
     def test_memory_price_manufacturer_and_cloud_constraints(self):
         good=self.gpu('NVIDIA RTX PRO 6000 Blackwell Server Edition')

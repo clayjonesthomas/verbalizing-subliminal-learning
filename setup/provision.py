@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Prefer RTX PRO 6000 GPUs >=48 GB and <$5/hour on the US-NE-1 volume.
+"""Use full RTX PRO 6000 GPUs (>=90 GB) under $5/hour on the US-NE-1 volume.
 
 Run explicitly to create ONE new paid pod. Ctrl-C stops searching. Uncertain
 creation outcomes stop the script: inspect the account before running it again.
 The container runs project startup automatically; success waits for SSH/CUDA.
-Only RTX PRO 6000 variants are eligible; capacity rejections retry until stopped.
+Only full RTX PRO 6000 variants are eligible by default; 48 GB MIG slices need an
+explicit --min-vram-gb 48. Capacity rejections retry until stopped.
 Concurrent invocations share two allocation slots; additional invocations wait.
 """
 import json
@@ -93,7 +94,11 @@ def preferred(gpu):
     return 'RTX PRO 6000' in gpu.get('id', '').upper()
 
 
-def candidates(gpus, gpu_ids=None, allow_non_rtx=False, max_hourly=5, min_vram_gb=48):
+# Full 96 GB cards only. A 48 GB MIG slice needs an explicit lower floor.
+MIN_VRAM_GB = 90
+
+
+def candidates(gpus, gpu_ids=None, allow_non_rtx=False, max_hourly=5, min_vram_gb=MIN_VRAM_GB):
     if gpu_ids and not allow_non_rtx:
         gpu_ids = [g for g in gpu_ids if 'RTX PRO 6000' in g.upper()]
         if not gpu_ids:return []
@@ -221,7 +226,7 @@ def provision(args, demand=None, transition=None, accept_pod=None, reject_slow=N
         cycle_started = time.monotonic()
         cycle += 1
         gpus = catalog.get(lambda: try_later(lambda: c.request('GET', 'catalog/gpus?include=AVAILABILITY&product=POD&cloud=SECURE&count=1'))['gpus'])
-        options = candidates(gpus, args.gpu, args.allow_non_rtx, args.max_hourly, getattr(args, 'min_vram_gb', 48))
+        options = candidates(gpus, args.gpu, args.allow_non_rtx, args.max_hourly, getattr(args, 'min_vram_gb', MIN_VRAM_GB))
         if getattr(args, 'any_compute', False) or getattr(args, 'any_gpu', False):
             cpus = [] if getattr(args, 'any_gpu', False) else try_later(lambda:c.request('GET','catalog/cpus?include=AVAILABILITY&product=POD&cloud=SECURE'))['cpus']
             options = diagnostic_candidates(gpus, cpus, args.max_hourly)
@@ -292,7 +297,7 @@ def main():
     parser.add_argument('--gpu', action='append', help='Restrict placement to this exact GPU ID; repeatable')
     parser.add_argument('--allow-non-rtx', action='store_true', help='Explicit user-requested comparison only; requires exact --gpu IDs')
     parser.add_argument('--max-hourly', type=float, default=5, help='Per-GPU catalog price ceiling; default $5/hour')
-    parser.add_argument('--min-vram-gb', type=int, default=48, help='Minimum GPU memory; default 48 GB')
+    parser.add_argument('--min-vram-gb', type=int, default=MIN_VRAM_GB, help='Minimum GPU memory; default 90 GB excludes MIG slices')
     parser.add_argument('--pod-local-gb', type=int, help='Explicitly authorized cross-region run: pod-local volume, no network volume; caller must bootstrap the project')
     args = parser.parse_args()
     if not 1 <= args.min_vram_gb <= 192:parser.error('--min-vram-gb must be 1–192')

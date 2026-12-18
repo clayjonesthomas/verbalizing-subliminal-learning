@@ -3,7 +3,7 @@ import copy
 import time
 from types import SimpleNamespace
 
-from provision import candidates, ready_before_deadline, try_later
+from provision import MIN_VRAM_GB, candidates, ready_before_deadline, try_later
 from podrun.bootstrap_parallel import allocate
 from podrun.common import atomic
 from podrun.pool import Pool
@@ -46,7 +46,7 @@ def provision_bootstrap(plan, registry, transition, admit, reject_slow, demand):
         rows = try_later(lambda: client.request('GET',
             'catalog/gpus?include=AVAILABILITY&product=POD&cloud=SECURE&count=1'))['gpus']
         return candidates(rows, placement.get('gpu'), placement.get('allow_non_rtx', False),
-                          placement.get('max_hourly', 5), placement.get('min_vram_gb', 48))
+                          placement.get('max_hourly', 5), placement.get('min_vram_gb', MIN_VRAM_GB))
 
     def retire(pid):
         pod = client.pod(pid)

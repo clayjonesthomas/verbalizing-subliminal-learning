@@ -28,7 +28,7 @@ Read volume files from the laptop over S3; never start a pod just to access file
 # GPUs and submission
 
 - Submit all work with `python3 setup/experiment.py run --experiment ID` (or `submit`). Never hand-roll provisioning, launches, SSH/nohup jobs, watchers or polling loops.
-- Only RTX PRO 6000 variants, preferring full 96 GB GPUs over MIG slices. If none are available, keep retrying; other GPU families need the user's explicit request.
+- Only full 96 GB RTX PRO 6000 variants. If none are available, keep retrying; MIG slices and other GPU families need the user's explicit request.
 - Container disk: 60 GB for GPU pods, 20 GB for CPU pods. Increases need explicit approval.
 - One provisioning flow per top-level task, including its subagents.
 - Changing the shared GPU ceiling (`--max-pods`, `--full-parallel`) needs the user's explicit approval of that limit, quoted in `--max-pods-approval`. Budgets and launch requests do not count.

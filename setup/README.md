@@ -150,9 +150,9 @@ contacts Runpod for provisioning at a time, including retries and readiness chec
 The lock releases automatically on success, failure, or interruption. GPU jobs still
 run in parallel after their pods are ready.
 
-This retries only NVIDIA RTX PRO 6000 variants with at least 48 GB VRAM, priced
-strictly below $5/hour excluding storage in US-NE-1. Full 96 GB Server and
-Workstation variants precede MIG slices; other GPU families are rejected. It checks the live
+This retries only NVIDIA RTX PRO 6000 variants with at least 90 GB VRAM, priced
+strictly below $5/hour excluding storage in US-NE-1. Only full 96 GB Server and
+Workstation variants qualify; 48 GB MIG slices need an explicit `--min-vram-gb 48`, and other GPU families are rejected. It checks the live
 catalog each cycle but attempts placement even when stock is reported as NONE.
 Explicit capacity rejections continue; rate limits back off. Any other failure
 stops for reconciliation to avoid duplicate paid pods. Ctrl-C stops searching;
