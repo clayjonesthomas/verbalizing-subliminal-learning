@@ -62,7 +62,7 @@ Never reduce scope to fit a budget or runtime: no unapproved subsampling, trunca
 - Keep checkpoints, logs and raw outputs in `PODRUN_ARTIFACT_DIR`, outside Git. Use unique per-attempt result files; never commit mutable live snapshots at a path a worker will publish.
 - Runs publish to `main`. If something truly needs review, push a review branch and mark both reports **NOT MERGED TO MAIN** with its link.
 - At task start, fetch and fast-forward a clean `main`. After publishing, fetch again, sync the laptop checkout, and report ahead/behind counts and leftover local edits. Do not stash, reset or blanket-stage other work.
-- Put laptop worktrees in the canonical repo's `.workspaces/<task>/`, created from fresh `origin/main` with `--no-checkout` and sparse checkout (a full checkout is many GiB). Remove them when done, after accounting for unique files and live processes.
+- Laptop worktrees branch from fresh `origin/main` and must be sparse (a full checkout is over 11 GB). In Claude Code, use the built-in worktree tool; `.claude/settings.json` sets its sparse paths. Other agents use `.workspaces/<task>/` with `--no-checkout` and sparse checkout. Add each experiment folder you need with `git sparse-checkout add`. Remove worktrees when done, after accounting for unique files and live processes.
 - Use `podrun.locking.acquire_lock` for file locks; blocking acquisition is banned. Never delete a contended lock file.
 
 # Reports
