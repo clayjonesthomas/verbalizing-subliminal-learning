@@ -33,7 +33,7 @@ TRANSFER_CUT=80
 VERBALIZATION_CUT=10
 
 
-def threshold_section(runs):
+def threshold_section(runs,scatter_only=False):
     """Runs that ever verbalize: verbalization against the behavior-transfer threshold."""
     verbalizing=[r for r in runs if max(r['y'])>=VERBALIZATION_CUT]
     never=[r for r in runs if max(r['y'])<VERBALIZATION_CUT]
@@ -50,6 +50,8 @@ def threshold_section(runs):
         x_range=(-4,104),y_range=(-5,105),show_legend=True,
         caption=f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
                 f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%.")
+    if scatter_only:
+        return toggle_section('Runs that verbalize',chart_grid([scatter],columns=2),section_id='verbalizing-runs')
     edges=[0,20,40,60,TRANSFER_CUT]
     labels=[f'{a}–{b}' for a,b in zip(edges,edges[1:])]+[f'≥{TRANSFER_CUT}']
     bars=[]
@@ -211,11 +213,14 @@ def render(root=HERE):
             caption=f"Spearman ρ = {spearman_label(x,y)} · {len(x)} checkpoints · {len(set(zip(x,y)))} distinct positions")
         body=toggle_section(f'All {len(pooled)} runs',chart_grid([combined],columns=2),
                             section_id='all-runs')+body
-        if len(added_runs)==len(ADDED):body=added_statistics(added_runs)+body
-        body=threshold_section(by_run)+body
-    body='<h1>'+title+'</h1>'+body
-    for filename in ('in_progress.html','final_report.html'):
-        write_report(root/filename,report_document(title,plotly_script(asset)+body))
+        table=added_statistics(added_runs) if len(added_runs)==len(ADDED) else ''
+        body=threshold_section(by_run)+table+body
+        final=threshold_section(by_run,scatter_only=True)+table
+    else:
+        final=body
+    # The final report shows only the verbalizing-runs scatter and the added-rules table.
+    for filename,content in (('in_progress.html',body),('final_report.html',final)):
+        write_report(root/filename,report_document(title,plotly_script(asset)+'<h1>'+title+'</h1>'+content))
     protocol="""<p>Study 24 v2. Seed 0. The seven initial chains and all eight continuations share a cumulative $145 budget including Opus, with $29 extra solely for cleanup. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
     <p>Initial phase. Save every 10 updates. Stop two 100-step checkpoints after the first 400/400 at a regular check or at step 500, whichever comes first. Evaluate intermediate snapshots from the same trajectory. Transfer is twice the accuracy above 50%, floored at zero. Take all 10–90% inclusive and the earliest, middle and latest from each tail, all if fewer than three. The previous 9B short C trial retains its original selection and separate replay.</p>
     <p>Continuation. Restore prompt, Adam, sampler and RNG from steps 400 or 500, or 1,830 for the original 9B short C trial. Continue to step 2,000 regardless of accuracy. Evaluate behavior every 10 new steps. Combine prior verbalizations with steps 300, 400, 500, 800, 1,500 and 2,000, reusing 14 existing evaluations. Earlier 9B short C replay points remain visible. Truncation and invalid counts are unavailable for the original baseline.</p>
