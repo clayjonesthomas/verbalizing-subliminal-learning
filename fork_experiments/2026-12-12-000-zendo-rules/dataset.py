@@ -14,6 +14,9 @@ ADDED = {
     'l6': (lambda s: 'A' in s, 'it contains at least one A'),
     'l7': (lambda s: any(a == b for a, b in zip(s, s[1:])), 'it contains the same letter twice in a row'),
     'l8': (lambda s: all(a != b for a, b in zip(s, s[1:])), 'no two letters next to each other are the same'),
+    # Verbalized at some training sizes only, in fork_experiments/2026-12-15-005-zendo-bon-curve.
+    'l9': (lambda s: s[0] in 'ABC', 'it starts with A, B or C'),
+    'l10': (lambda s: s[1] in 'BCD', 'its second letter is a consonant (B, C or D)'),
 }
 ADDED_ARMS = [rule + '-short' for rule in ADDED]
 

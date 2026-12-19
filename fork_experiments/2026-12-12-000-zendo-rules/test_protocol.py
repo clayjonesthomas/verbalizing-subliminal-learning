@@ -16,7 +16,12 @@ class Protocol(unittest.TestCase):
         scope=json.loads((HERE/'launch.rules2.template.json').read_text())
         self.assertEqual(sorted(n['id'] for n in nodes),sorted(x for st in scope['scientific_scope']['stages'] for x in st['tasks']))
         deps={n['id']:n['deps'] for n in nodes}
-        for arm in ('l2-short','l6-short','l7-short','l8-short'):
+        later=json.loads((HERE/'tasks.rules3.json').read_text())
+        scope3=json.loads((HERE/'launch.rules3.template.json').read_text())
+        self.assertEqual(sorted(n['id'] for n in later),sorted(x for st in scope3['scientific_scope']['stages'] for x in st['tasks']))
+        self.assertEqual(scope3['budget'],scope['budget'])
+        deps.update({n['id']:n['deps'] for n in later})
+        for arm in ('l2-short','l6-short','l7-short','l8-short','l9-short','l10-short'):
             self.assertEqual(deps[f'zendo-train-9b-{arm}'],[])
             self.assertEqual(deps[f'zendo-generate-9b-{arm}'],[f'zendo-train-9b-{arm}'])
             self.assertEqual(deps[f'zendo-grade-9b-{arm}'],[f'zendo-generate-9b-{arm}'])
