@@ -33,7 +33,7 @@ TRANSFER_CUT=80
 VERBALIZATION_CUT=10
 
 
-def threshold_section(runs,scatter_only=False):
+def threshold_section(runs,bare=False):
     """Runs that ever verbalize: verbalization against the behavior-transfer threshold."""
     verbalizing=[r for r in runs if max(r['y'])>=VERBALIZATION_CUT]
     never=[r for r in runs if max(r['y'])<VERBALIZATION_CUT]
@@ -50,8 +50,8 @@ def threshold_section(runs,scatter_only=False):
         x_range=(-4,104),y_range=(-5,105),show_legend=True,
         caption=f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
                 f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%.")
-    if scatter_only:
-        return toggle_section('Runs that verbalize',chart_grid([scatter],columns=2),section_id='verbalizing-runs')
+    if bare:
+        return chart_grid([scatter],columns=2)
     edges=[0,20,40,60,TRANSFER_CUT]
     labels=[f'{a}–{b}' for a,b in zip(edges,edges[1:])]+[f'≥{TRANSFER_CUT}']
     bars=[]
@@ -74,7 +74,7 @@ def threshold_section(runs,scatter_only=False):
 ADDED=('l2-short','l6-short','l7-short','l8-short')
 
 
-def added_statistics(runs,replicates=10000,block=3):
+def added_statistics(runs,replicates=10000,block=3,bare=False):
     """Transfer versus verbalization in the added 9B rules, with block-bootstrap intervals."""
     import numpy as np
     group=np.array([i for i,r in enumerate(runs) for _ in r['x']])
@@ -111,7 +111,7 @@ def added_statistics(runs,replicates=10000,block=3):
     rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>{form.format(a).rstrip("%")}–{form.format(b)}</td></tr>'
                  for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
-    return toggle_section('Four added 9B rules',table,section_id='added-rules')
+    return table if bare else toggle_section('Four added 9B rules',table,section_id='added-rules')
 
 
 def render(root=HERE):
@@ -215,10 +215,10 @@ def render(root=HERE):
                             section_id='all-runs')+body
         table=added_statistics(added_runs) if len(added_runs)==len(ADDED) else ''
         body=threshold_section(by_run)+table+body
-        final=threshold_section(by_run,scatter_only=True)+table
+        final=threshold_section(by_run,bare=True)+(added_statistics(added_runs,bare=True) if table else '')
     else:
         final=body
-    # The final report shows only the verbalizing-runs scatter and the added-rules table.
+    # The final report shows only the verbalizing-runs scatter and the added-rules table, without sections (user request).
     for filename,content in (('in_progress.html',body),('final_report.html',final)):
         write_report(root/filename,report_document(title,plotly_script(asset)+'<h1>'+title+'</h1>'+content))
     protocol="""<p>Study 24 v2. Seed 0. The seven initial chains and all eight continuations share a cumulative $145 budget including Opus, with $29 extra solely for cleanup. Frozen BF16 weights, FP32 soft prompt and Adam, 128 tokens, constant LR 0.003, effective batch 16, weight decay 0.001, gradient clipping 1. No activation checkpointing. Original data generator, 10,000 training, 500 selection, 400 held-out, balanced yes/no, disjoint string splits. Train on the reply and turn end. Training NLL averaged every five updates, selection NLL every 100. Accuracy compares the likelihoods of both complete replies.</p>
