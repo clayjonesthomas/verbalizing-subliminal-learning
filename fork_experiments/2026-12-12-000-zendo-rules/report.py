@@ -54,18 +54,33 @@ def threshold_section(runs,bare=False):
                line=dict(color='#6b7280',width=1.5,dash='dash'))
     lines=[dict(guide,name='transfer threshold',x=[TRANSFER_CUT,TRANSFER_CUT],y=[-5,105]),
            dict(guide,name='verbalization threshold',x=[-4,104],y=[VERBALIZATION_CUT,VERBALIZATION_CUT])]
+    def by_model(x_key,hover):
+        """One trace per model, so the legend names only the model under test."""
+        merged=[]
+        for model in dict.fromkeys(r['name'].split(' · ')[0] for r in verbalizing):
+            group=[r for r in verbalizing if r['name'].split(' · ')[0]==model]
+            first={k:v for k,v in group[0].items() if k!='held'}
+            merged.append(dict(first,name=model,hovertemplate=hover,
+                x=[v for r in group for v in r[x_key]],y=[v for r in group for v in r['y']],
+                customdata=[c for r in group for c in r['customdata']],
+                text=[r['name'].split(' · ',1)[1] for r in group for _ in r['y']]))
+        return merged
     points=[(x,y) for r in verbalizing for x,y in zip(r['x'],r['y'])]
     low=[y for x,y in points if x<TRANSFER_CUT]
     high=[y for x,y in points if x>=TRANSFER_CUT]
     hit=lambda ys:sum(y>=VERBALIZATION_CUT for y in ys)
-    scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+[{k:v for k,v in r.items() if k!='held'} for r in verbalizing],
+    scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+by_model('x','%{text}<br>Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>'),
         x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
         x_range=(-4,104),y_range=(-5,105),show_legend=True,
         caption=f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
                 f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%.")
-    held=chart_html('steps-above','Verbalization versus time at high transfer',
-        [dict({k:v for k,v in r.items() if k!='held'},x=r['held'],hovertemplate='Step %{customdata[0]}<br>%{x} steps at ≥'+str(TRANSFER_CUT)+'% transfer<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>') for r in verbalizing],
-        x_label=f'Training steps so far with ≥{TRANSFER_CUT}% behavior transfer',y_label='Correct verbalizations (%)',
+    # Log axis: checkpoints with no steps at high transfer sit at a labelled "0" position left of 10.
+    zero=3
+    held_traces=[dict(t,customdata=[list(c)+[x] for c,x in zip(t['customdata'],t['x'])],x=[x or zero for x in t['x']])
+        for t in by_model('held','%{text}<br>Step %{customdata[0]}<br>%{customdata[6]} steps at ≥'+str(TRANSFER_CUT)+'% transfer<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>')]
+    held=chart_html('steps-above','Verbalization versus time at high transfer',held_traces,
+        x_label=f'Training steps so far with ≥{TRANSFER_CUT}% behavior transfer (log scale)',y_label='Correct verbalizations (%)',
+        x_scale='log',x_range=(2,2500),x_ticks={zero:'0',10:'10',30:'30',100:'100',300:'300',1000:'1,000',2000:'2,000'},
         y_range=(-5,105),show_legend=True,
         caption=f'Counts every step whose 10-step behavior check was at ≥{TRANSFER_CUT}% transfer, including before any dip. Same runs as the first graph.')
     if bare:
