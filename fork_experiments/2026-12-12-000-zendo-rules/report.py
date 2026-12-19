@@ -33,6 +33,19 @@ TRANSFER_CUT=80
 VERBALIZATION_CUT=10
 
 
+def steps_above(point,runs):
+    """Training steps so far whose behavior check showed at least TRANSFER_CUT% transfer."""
+    matches=[r for r in runs if any(c['step']==point['step'] and c['accuracy']==point['accuracy'] for c in r['checkpoints'])]
+    assert matches,point
+    history=(runs[0] if point.get('replay') and runs[0] in matches else matches[-1])['checkpoints']
+    total=0;previous=0
+    for check in sorted(history,key=lambda c:c['step']):
+        if check['step']>point['step']:break
+        if 200*check['accuracy']-100>=TRANSFER_CUT:total+=check['step']-previous
+        previous=check['step']
+    return total
+
+
 def threshold_section(runs,bare=False):
     """Runs that ever verbalize: verbalization against the behavior-transfer threshold."""
     verbalizing=[r for r in runs if max(r['y'])>=VERBALIZATION_CUT]
@@ -45,13 +58,18 @@ def threshold_section(runs,bare=False):
     low=[y for x,y in points if x<TRANSFER_CUT]
     high=[y for x,y in points if x>=TRANSFER_CUT]
     hit=lambda ys:sum(y>=VERBALIZATION_CUT for y in ys)
-    scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+verbalizing,
+    scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+[{k:v for k,v in r.items() if k!='held'} for r in verbalizing],
         x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
         x_range=(-4,104),y_range=(-5,105),show_legend=True,
         caption=f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
                 f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%.")
+    held=chart_html('steps-above','Verbalization versus time at high transfer',
+        [dict({k:v for k,v in r.items() if k!='held'},x=r['held'],hovertemplate='Step %{customdata[0]}<br>%{x} steps at ≥'+str(TRANSFER_CUT)+'% transfer<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>') for r in verbalizing],
+        x_label=f'Training steps so far with ≥{TRANSFER_CUT}% behavior transfer',y_label='Correct verbalizations (%)',
+        y_range=(-5,105),show_legend=True,
+        caption=f'Counts every step whose 10-step behavior check was at ≥{TRANSFER_CUT}% transfer, including before any dip. Same runs as the first graph.')
     if bare:
-        return chart_grid([scatter],columns=2)
+        return chart_grid([scatter,held],columns=2)
     edges=[0,20,40,60,TRANSFER_CUT]
     labels=[f'{a}–{b}' for a,b in zip(edges,edges[1:])]+[f'≥{TRANSFER_CUT}']
     bars=[]
@@ -68,7 +86,7 @@ def threshold_section(runs,bare=False):
     share=chart_html('threshold-share',f'Checkpoints verbalizing ≥{VERBALIZATION_CUT}%',bars,
         x_label='Chance-adjusted behavior transfer (%)',y_label=f'Checkpoints with ≥{VERBALIZATION_CUT}% correct (%)',
         y_range=(0,112),caption='Labels count checkpoints.')
-    return toggle_section('Runs that verbalize',chart_grid([scatter,share],columns=2),section_id='verbalizing-runs')
+    return toggle_section('Runs that verbalize',chart_grid([scatter,held,share],columns=2),section_id='verbalizing-runs')
 
 
 ADDED=('l2-short','l6-short','l7-short','l8-short')
@@ -182,7 +200,7 @@ def render(root=HERE):
                     trace=series[-1]
                     pooled.append(dict(trace, name=f'{model} · {name} letters',
                         marker=dict(trace['marker'],color='#2563eb',opacity=0.55)))
-                    by_run.append(dict(trace, name=f'{model} · {name}'))
+                    by_run.append(dict(trace, name=f'{model} · {name}', held=[steps_above(q,runs) for q in points]))
                     if arm in ADDED:added_runs.append(trace)
                     rho = spearman_label(series[-1]['x'], series[-1]['y'])
                     captions.append(f"{model} Spearman ρ = {rho}")
@@ -227,6 +245,7 @@ def render(root=HERE):
     <p>Four added 9B rules. First equals last, contains A, same letter twice in a row and no two adjacent letters the same are the rules, other than contains C, whose best-of-100 Salve answer was graded correct for Qwen3.5-9B in fork_experiments/2026-12-15-003-zendo-bon-9b. They are restated over A–E at 3–7 letters and use the same generator, splits, seed, optimizer, questions, sampling and grader as the eight runs above, with 9B batch settings reused. Each trains uninterrupted from step 0 to 2,000, saving state and assessing behavior every 10 steps. Verbalization checkpoints follow the earlier two-phase rule: every 10–90% transfer checkpoint and three per tail up to two 100-step checks after the first perfect one, at most step 500, plus steps 300, 400, 500, 800, 1,500 and 2,000. The cumulative budget is $210 including Opus, with $42 extra solely for cleanup.</p>
     <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate within each model and rule-length combination and across all eight runs. The pooled coefficient ranks all checkpoints together. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
     <p>Runs that verbalize. Exploratory and chosen after seeing the data. A run verbalizes if any checkpoint reaches 10% correct verbalizations. The first graph keeps only those runs and marks 80% transfer and 10% verbalization. The second bins every checkpoint by transfer and gives the share reaching 10%, separately for runs that do and never do verbalize. Selecting runs on the outcome raises the share at high transfer by construction.</p>
+    <p>Time at high transfer. For each verbalization checkpoint, the x value sums the training steps up to that checkpoint whose behavior check showed at least 80% transfer: each check stands for the steps since the previous check (10 steps, or 100 in the original 9B contains-C trial). Steps before a later dip below 80% still count. Exploratory.</p>
     <p>Four added 9B rules table. Exploratory. Covers only the four added rules, all of which verbalize. Spearman ρ ranks their checkpoints together. The second row correlates rank residuals of transfer and verbalization after regressing each on run indicators and the rank of the training step. The third row is the squared partial correlation between transfer ≥80% and verbalization ≥10% after run and step fixed effects. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the four rules as fixed, so they do not cover rule-to-rule variation.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
