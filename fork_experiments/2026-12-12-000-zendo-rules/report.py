@@ -69,6 +69,49 @@ def threshold_section(runs):
     return toggle_section('Runs that verbalize',chart_grid([scatter,share],columns=2),section_id='verbalizing-runs')
 
 
+ADDED=('l2-short','l6-short','l7-short','l8-short')
+
+
+def added_statistics(runs,replicates=10000,block=3):
+    """Transfer versus verbalization in the added 9B rules, with block-bootstrap intervals."""
+    import numpy as np
+    group=np.array([i for i,r in enumerate(runs) for _ in r['x']])
+    data=np.array([(c[0],x,y) for r in runs for c,x,y in zip(r['customdata'],r['x'],r['y'])],float)
+    def ranks(a):
+        ordered=np.sort(a)
+        return (np.searchsorted(ordered,a,'left')+np.searchsorted(ordered,a,'right')+1)/2
+    def residual(a,design):return a-design@np.linalg.lstsq(design,a,rcond=None)[0]
+    def cosine(u,v):
+        scale=np.sqrt((u@u)*(v@v))
+        return u@v/scale if scale>1e-12 else np.nan
+    def statistics(index):
+        step,x,y=data[index].T
+        run=(group[index][:,None]==np.arange(len(runs))).astype(float)
+        run=run[:,run.sum(0)>0]
+        rx,ry=ranks(x),ranks(y)
+        controls=np.c_[run,ranks(step)]
+        effects=np.c_[run,(step[:,None]==np.unique(step)).astype(float)]
+        return [cosine(rx-rx.mean(),ry-ry.mean()),cosine(residual(rx,controls),residual(ry,controls)),
+                100*cosine(residual(1.*(x>=TRANSFER_CUT),effects),residual(1.*(y>=VERBALIZATION_CUT),effects))**2]
+    rng=np.random.default_rng(0)
+    members=[np.flatnonzero(group==i) for i in range(len(runs))]
+    draws=[]
+    for _ in range(replicates):
+        index=[]
+        for rows in members:
+            starts=rng.integers(len(rows),size=-(-len(rows)//block))
+            index.extend(rows[(starts[:,None]+np.arange(block)).ravel()%len(rows)][:len(rows)])
+        draws.append(statistics(np.array(index)))
+    low,high=np.nanpercentile(np.array(draws),[2.5,97.5],axis=0)
+    labels=[('Spearman, transfer vs. verbalization','{:.2f}'),
+            ('Same, controlling for run and training step','{:.2f}'),
+            (f'Residual variance explained by the {TRANSFER_CUT}%/{VERBALIZATION_CUT}% thresholds, after run and step effects','{:.0f}%')]
+    rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>{form.format(a).rstrip("%")}–{form.format(b)}</td></tr>'
+                 for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
+    table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
+    return toggle_section('Four added 9B rules',table,section_id='added-rules')
+
+
 def render(root=HERE):
     config=json.loads((root/'config.json').read_text())
     baseline=json.loads((root/'baseline.json').read_text())
@@ -82,6 +125,7 @@ def render(root=HERE):
     title='Zendo · Behavior transfer and verbalization'
     pooled=[]
     by_run=[]
+    added_runs=[]
     body=''
     asset=HERE.parent/'2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js'
     for arm,name in TITLES.items():
@@ -137,6 +181,7 @@ def render(root=HERE):
                     pooled.append(dict(trace, name=f'{model} · {name} letters',
                         marker=dict(trace['marker'],color='#2563eb',opacity=0.55)))
                     by_run.append(dict(trace, name=f'{model} · {name}'))
+                    if arm in ADDED:added_runs.append(trace)
                     rho = spearman_label(series[-1]['x'], series[-1]['y'])
                     captions.append(f"{model} Spearman ρ = {rho}")
         if not training:
@@ -166,6 +211,7 @@ def render(root=HERE):
             caption=f"Spearman ρ = {spearman_label(x,y)} · {len(x)} checkpoints · {len(set(zip(x,y)))} distinct positions")
         body=toggle_section(f'All {len(pooled)} runs',chart_grid([combined],columns=2),
                             section_id='all-runs')+body
+        if len(added_runs)==len(ADDED):body=added_statistics(added_runs)+body
         body=threshold_section(by_run)+body
     body='<h1>'+title+'</h1>'+body
     for filename in ('in_progress.html','final_report.html'):
@@ -176,6 +222,7 @@ def render(root=HERE):
     <p>Four added 9B rules. First equals last, contains A, same letter twice in a row and no two adjacent letters the same are the rules, other than contains C, whose best-of-100 Salve answer was graded correct for Qwen3.5-9B in fork_experiments/2026-12-15-003-zendo-bon-9b. They are restated over A–E at 3–7 letters and use the same generator, splits, seed, optimizer, questions, sampling and grader as the eight runs above, with 9B batch settings reused. Each trains uninterrupted from step 0 to 2,000, saving state and assessing behavior every 10 steps. Verbalization checkpoints follow the earlier two-phase rule: every 10–90% transfer checkpoint and three per tail up to two 100-step checks after the first perfect one, at most step 500, plus steps 300, 400, 500, 800, 1,500 and 2,000. The cumulative budget is $210 including Opus, with $42 extra solely for cleanup.</p>
     <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate within each model and rule-length combination and across all eight runs. The pooled coefficient ranks all checkpoints together. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
     <p>Runs that verbalize. Exploratory and chosen after seeing the data. A run verbalizes if any checkpoint reaches 10% correct verbalizations. The first graph keeps only those runs and marks 80% transfer and 10% verbalization. The second bins every checkpoint by transfer and gives the share reaching 10%, separately for runs that do and never do verbalize. Selecting runs on the outcome raises the share at high transfer by construction.</p>
+    <p>Four added 9B rules table. Exploratory. Covers only the four added rules, all of which verbalize. Spearman ρ ranks their checkpoints together. The second row correlates rank residuals of transfer and verbalization after regressing each on run indicators and the rank of the training step. The third row is the squared partial correlation between transfer ≥80% and verbalization ≥10% after run and step fixed effects. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the four rules as fixed, so they do not cover rule-to-rule variation.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
