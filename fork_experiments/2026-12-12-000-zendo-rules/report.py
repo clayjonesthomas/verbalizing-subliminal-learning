@@ -144,6 +144,7 @@ def added_statistics(runs,replicates=10000,block=3,bare=False):
     rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>{form.format(a).rstrip("%")}–{form.format(b)}</td></tr>'
                  for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
+    table+='<p class="muted">Covers only the four added 9B runs: first equals last, contains A, same letter twice in a row, and no two adjacent letters the same. The graphs above also include the earlier runs.</p>'
     return table if bare else toggle_section('Four added 9B rules',table,section_id='added-rules')
 
 
