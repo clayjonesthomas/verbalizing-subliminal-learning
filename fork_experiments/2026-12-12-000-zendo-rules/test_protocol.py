@@ -21,11 +21,18 @@ class Protocol(unittest.TestCase):
         self.assertEqual(sorted(n['id'] for n in later),sorted(x for st in scope3['scientific_scope']['stages'] for x in st['tasks']))
         self.assertEqual(scope3['budget'],scope['budget'])
         deps.update({n['id']:n['deps'] for n in later})
-        for arm in ('l2-short','l6-short','l7-short','l8-short','l9-short','l10-short'):
+        from dataset import SCREEN_ARMS,SCREEN_STEPS
+        screen=json.loads((HERE/'tasks.screen.json').read_text())
+        scope4=json.loads((HERE/'launch.screen.template.json').read_text())
+        self.assertEqual(sorted(n['id'] for n in screen),sorted(x for st in scope4['scientific_scope']['stages'] for x in st['tasks']))
+        self.assertEqual(len(screen),48)
+        deps.update({n['id']:n['deps'] for n in screen})
+        self.assertTrue(set(SCREEN_STEPS)<=set(select_full([dict(step=s,accuracy=1.) for s in range(0,2001,10)])[0]))
+        for arm in ['l2-short','l6-short','l7-short','l8-short','l9-short','l10-short']+SCREEN_ARMS:
             self.assertEqual(deps[f'zendo-train-9b-{arm}'],[])
             self.assertEqual(deps[f'zendo-generate-9b-{arm}'],[f'zendo-train-9b-{arm}'])
             self.assertEqual(deps[f'zendo-grade-9b-{arm}'],[f'zendo-generate-9b-{arm}'])
-        self.assertEqual(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],scope['budget']['limit_usd'])
+        self.assertIn(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],(scope['budget']['limit_usd'],scope4['budget']['limit_usd']))
         # Published 9B non-decreasing run: stopped at 400, later continued to 2000.
         first=json.loads(next((HERE/'measurements').glob('*--train-9b-l3-short-a1.json')).read_text())
         full=json.loads(next((HERE/'measurements').glob('*--extend-train-9b-l3-short-a*.json')).read_text())

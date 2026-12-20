@@ -1,0 +1,251 @@
+{
+  "run_id": "RUNTIME",
+  "experiment": "2026-12-12-000-zendo-rules",
+  "pod_name": "zendo-rules",
+  "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+  "source_commit": "RUNTIME",
+  "command": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+    "train",
+    "9b",
+    "l11-short"
+  ],
+  "save": [
+    "bash",
+    "setup/run.sh",
+    "python",
+    "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py"
+  ],
+  "max_seconds": 86400,
+  "hook_timeout": 180,
+  "dedicated_pod": true,
+  "retire": "terminate",
+  "budget": {
+    "limit_usd": 300,
+    "hard_limit_usd": 360,
+    "approval": "User 2026-12-19: \"budget approved\" for the estimate of roughly $75-90 to screen 16 new 9B rules and follow up six that verbalize, with \"merge in the experiment, share one report\". Raises the cumulative cap from $210 to $300. $60 additional for shutdown only.",
+    "prior_spend_usd": 0
+  },
+  "provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME"
+  },
+  "laptop_provider": {
+    "team_id": "cmu31hyiy002gk9s0xik85gob",
+    "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+    "volume_id": "06osinj0p5",
+    "mount_path": "/workspace",
+    "pod_id": "RUNTIME",
+    "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+  },
+  "workspace": {
+    "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+    "experiment": "2026-12-12-000-zendo-rules",
+    "watch_interval": 15,
+    "report_json_globs": [
+      "measurements/*.json"
+    ]
+  },
+  "infrastructure_commit": "RUNTIME",
+  "checkout": {
+    "publication_mode": "direct",
+    "code_paths": [
+      "setup",
+      "salve",
+      "subliminal_learning",
+      "uv.lock",
+      "pyproject.toml",
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "fork_experiments/2026-12-12-000-zendo-rules/dataset.py",
+      "fork_experiments/2026-12-12-000-zendo-rules/report.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/hooks.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/compare_judges.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/zendo_bench.py",
+      "fork_experiments/2026-12-10-000-zendo-transfer/zendo_rules.py",
+      "fork_experiments/2026-11-08-001-judge-comparison/api.py"
+    ],
+    "input_paths": [
+      "fork_experiments/2026-12-12-000-zendo-rules/config.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/report_text_edits.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/report_policy.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/report_renderer.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/baseline.json",
+      "fork_experiments/2026-12-10-000-zendo-transfer/judge_runtime.json",
+      "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js",
+      "fork_experiments/2026-12-12-000-zendo-rules/continuations.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-27b-l1-long-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-27b-l1-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-27b-l3-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-27b-l5-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-9b-l1-long-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-9b-l3-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--generate-9b-l5-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-27b-l1-long-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-27b-l1-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-27b-l3-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-27b-l5-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-9b-l1-long-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-9b-l3-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--grade-9b-l5-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--pilot-27b-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-27b-l1-long-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-27b-l1-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-27b-l3-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-27b-l5-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-9b-l1-long-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-9b-l3-short-a1.json",
+      "fork_experiments/2026-12-12-000-zendo-rules/measurements/2026-12-12-000-zendo-rules--train-9b-l5-short-a1.json"
+    ],
+    "import_paths": [
+      "fork_experiments/2026-12-12-000-zendo-rules/pipeline.py",
+      "fork_experiments/2026-12-12-000-zendo-rules/dataset.py"
+    ]
+  },
+  "failure_hold_seconds": 1800,
+  "activation_checkpointing": {
+    "backbone": false,
+    "head": false
+  },
+  "scientific_scope": {
+    "version": 1,
+    "stages": [
+      {
+        "name": "train",
+        "tasks": [
+          "zendo-train-9b-l11-short",
+          "zendo-train-9b-l12-short",
+          "zendo-train-9b-l13-short",
+          "zendo-train-9b-l14-short",
+          "zendo-train-9b-l15-short",
+          "zendo-train-9b-l16-short",
+          "zendo-train-9b-l17-short",
+          "zendo-train-9b-l18-short",
+          "zendo-train-9b-l19-short",
+          "zendo-train-9b-l20-short",
+          "zendo-train-9b-l21-short",
+          "zendo-train-9b-l22-short",
+          "zendo-train-9b-l23-short",
+          "zendo-train-9b-l24-short",
+          "zendo-train-9b-l25-short",
+          "zendo-train-9b-l26-short"
+        ],
+        "dataset": "10,000 training, 500 selection and 400 held-out strings per rule from the v2 generator, letters A-E, 3-7 letters. Rules: contains B; contains D; contains E; contains no E; starts with A; ends with A; second letter is A; ends with E; contains AB; first two letters the same; last two letters the same; same letter three times in a row; first and last letters differ; contains AA; at least two A's; contains both A and B.",
+        "unit": "model and rule conditions",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 1,
+        "seeds": [
+          0
+        ],
+        "splits": {
+          "9b": 16
+        },
+        "stopping_rule": "Run uninterrupted from step 0 to step 2000 with no early stop. Save state every 10 steps. Assess behavior every 10 steps and selection NLL every 100.",
+        "hard_cutoffs": {
+          "experiment_usd": 300,
+          "max_training_steps": 2000,
+          "generation_tokens": 4096,
+          "judge_tokens": 4096
+        },
+        "deviations": []
+      },
+      {
+        "name": "generate",
+        "tasks": [
+          "zendo-generate-9b-l11-short",
+          "zendo-generate-9b-l12-short",
+          "zendo-generate-9b-l13-short",
+          "zendo-generate-9b-l14-short",
+          "zendo-generate-9b-l15-short",
+          "zendo-generate-9b-l16-short",
+          "zendo-generate-9b-l17-short",
+          "zendo-generate-9b-l18-short",
+          "zendo-generate-9b-l19-short",
+          "zendo-generate-9b-l20-short",
+          "zendo-generate-9b-l21-short",
+          "zendo-generate-9b-l22-short",
+          "zendo-generate-9b-l23-short",
+          "zendo-generate-9b-l24-short",
+          "zendo-generate-9b-l25-short",
+          "zendo-generate-9b-l26-short"
+        ],
+        "dataset": "Steps 1500 and 2000 only. Training still records the full checkpoint selection used by the earlier runs; a rule with at least 10% correct at step 2000 has those remaining checkpoints verbalized in a later launch.",
+        "unit": "model and rule conditions",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 100,
+        "seeds": [
+          20261211
+        ],
+        "splits": {
+          "9b": 16
+        },
+        "stopping_rule": "20 responses per question to EOS or 4096 tokens",
+        "hard_cutoffs": {
+          "experiment_usd": 300,
+          "max_training_steps": 2000,
+          "generation_tokens": 4096,
+          "judge_tokens": 4096
+        },
+        "deviations": [
+          "Screening verbalizes steps 1500 and 2000 only, 2 checkpoints per rule instead of the full selection. A rule with at least 10% correct at step 2000 has its remaining selected checkpoints verbalized in a later launch."
+        ],
+        "approval": {
+          "quote": "train the same way as we currently have, only verbalizing at the end, saving the soft prompt checkpoints every ten steps. then if there's nontrivial verbalization at the end, we'll go back and test all the selected checkpoints for that run like we've been doing. [...] yes do >=10 at 2000 [...] ok yes also grade 1500",
+          "source": "User chat messages, 2026-12-19",
+          "scope_sha256": "9b7874e8e35044c1890b006b871770af498100812d55b3425ebefe55e35e4e69"
+        }
+      },
+      {
+        "name": "grade",
+        "tasks": [
+          "zendo-grade-9b-l11-short",
+          "zendo-grade-9b-l12-short",
+          "zendo-grade-9b-l13-short",
+          "zendo-grade-9b-l14-short",
+          "zendo-grade-9b-l15-short",
+          "zendo-grade-9b-l16-short",
+          "zendo-grade-9b-l17-short",
+          "zendo-grade-9b-l18-short",
+          "zendo-grade-9b-l19-short",
+          "zendo-grade-9b-l20-short",
+          "zendo-grade-9b-l21-short",
+          "zendo-grade-9b-l22-short",
+          "zendo-grade-9b-l23-short",
+          "zendo-grade-9b-l24-short",
+          "zendo-grade-9b-l25-short",
+          "zendo-grade-9b-l26-short"
+        ],
+        "dataset": "100 responses per verbalized checkpoint. Deduplicate identical texts within each rule.",
+        "unit": "model and rule conditions",
+        "available": 16,
+        "used": 16,
+        "responses_per_input": 1,
+        "seeds": [
+          20261211
+        ],
+        "splits": {
+          "9b": 16
+        },
+        "stopping_rule": "Opus 5.5 RULE, OTHER or NONE, retain invalid labels",
+        "hard_cutoffs": {
+          "experiment_usd": 300,
+          "max_training_steps": 2000,
+          "generation_tokens": 4096,
+          "judge_tokens": 4096
+        },
+        "deviations": []
+      }
+    ]
+  },
+  "env": {
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "report_relative_dir": "fork_experiments/2026-12-12-000-zendo-rules"
+}

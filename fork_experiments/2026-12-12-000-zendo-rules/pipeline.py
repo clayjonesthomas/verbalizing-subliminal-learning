@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REFERENCE = HERE.parent / '2026-12-10-000-zendo-transfer'
 sys.path.append(str(REFERENCE))
-from dataset import ADDED_ARMS, description, prepare, reference
+from dataset import ADDED_ARMS, SCREEN_ARMS, SCREEN_STEPS, description, prepare, reference
 from compare_judges import RUBRIC, parse_labels
 
 CONFIG = json.loads((HERE/'config.json').read_text())
@@ -257,7 +257,10 @@ def gpu():
         settings=trained['settings']
         assert trained['condition']==condition
         limit=min(100,settings['generation'])
-        for step in trained['selected']:
+        # Screening rules verbalize only late checkpoints; training still records the full selection.
+        steps=list(SCREEN_STEPS) if arm in SCREEN_ARMS else trained['selected']
+        assert set(steps)<=set(trained['selected'])
+        for step in steps:
             filename=f'answers-{step}.json'
             if repair and filename in repair['files']:
                 records=recovered_json(checkpoint_root,repair,filename)
@@ -294,7 +297,7 @@ def gpu():
             atomic(art/f'answers-{step}.json',records)
             progress(step=step,batch=limit)
         assert all(calls.values())
-        finish(training_run=trained['run_id'],selected=trained['selected'],kernels=calls,final_batch=limit,recovered=repair)
+        finish(training_run=trained['run_id'],selected=steps,kernels=calls,final_batch=limit,recovered=repair)
         return
 
     pilot_id=None

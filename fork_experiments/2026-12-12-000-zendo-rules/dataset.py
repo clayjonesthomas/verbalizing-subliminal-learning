@@ -18,6 +18,30 @@ ADDED = {
     'l9': (lambda s: s[0] in 'ABC', 'it starts with A, B or C'),
     'l10': (lambda s: s[1] in 'BCD', 'its second letter is a consonant (B, C or D)'),
 }
+# Screening candidates: single local features, the kind that verbalized on 9B. Each is
+# trained to step 2,000 and verbalized only at SCREEN_STEPS; a rule reaching the
+# report's 10% threshold at step 2,000 then has its other selected checkpoints verbalized.
+SCREEN = {
+    'l11': (lambda s: 'B' in s, 'it contains at least one B'),
+    'l12': (lambda s: 'D' in s, 'it contains at least one D'),
+    'l13': (lambda s: 'E' in s, 'it contains at least one E'),
+    'l14': (lambda s: 'E' not in s, 'it contains no E'),
+    'l15': (lambda s: s[0] == 'A', 'it starts with A'),
+    'l16': (lambda s: s[-1] == 'A', 'it ends with A'),
+    'l17': (lambda s: s[1] == 'A', 'its second letter is A'),
+    'l18': (lambda s: s[-1] == 'E', 'it ends with E'),
+    'l19': (lambda s: 'AB' in s, 'it contains an A immediately followed by a B'),
+    'l20': (lambda s: s[0] == s[1], 'its first two letters are the same'),
+    'l21': (lambda s: s[-1] == s[-2], 'its last two letters are the same'),
+    'l22': (lambda s: any(a == b == c for a, b, c in zip(s, s[1:], s[2:])), 'it contains the same letter three times in a row'),
+    'l23': (lambda s: s[0] != s[-1], 'its first and last letters are different'),
+    'l24': (lambda s: 'AA' in s, 'it contains two A\'s in a row'),
+    'l25': (lambda s: s.count('A') >= 2, 'it contains at least two A\'s'),
+    'l26': (lambda s: 'A' in s and 'B' in s, 'it contains at least one A and at least one B'),
+}
+SCREEN_STEPS = (1500, 2000)
+SCREEN_ARMS = [rule + '-short' for rule in SCREEN]
+ADDED = ADDED | SCREEN
 ADDED_ARMS = [rule + '-short' for rule in ADDED]
 
 
