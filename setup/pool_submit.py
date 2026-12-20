@@ -204,6 +204,7 @@ def main(root,infra,argv):
                    help='Minimum total GPUs in sticky mode. Busy GPUs count toward the floor.')
     p.add_argument('--upgrade-fleet',action='store_true',help='Upgrade pool agents and guardians while preserving scientific supervisors')
     p.add_argument('--resume-upgrade-fleet',action='store_true',help='Finish an interrupted --upgrade-fleet from its receipts; pods already on the runtime are verified, not replaced again')
+    p.add_argument('--handoff-via',metavar='POD_ID',help='With --resume-upgrade-fleet: send status reads through this already-upgraded live pod when the old controller cannot answer')
     p.add_argument('--sticky-until',help='Absolute ISO timestamp with timezone; automatically disables sticky mode at expiry')
     p.add_argument('--gpu',action='append')
     p.add_argument('--allow-non-rtx',action='store_true')
@@ -399,6 +400,9 @@ def main(root,infra,argv):
         if git(infra,'status','--porcelain','--','experiment-runner'):raise ValueError('Commit runtime before fleet handoff')
         sha=git(infra,'rev-parse','HEAD')
         if not git(infra,'branch','-r','--contains',sha):raise ValueError('Push runtime before fleet handoff')
+        if a.handoff_via:
+            if not a.resume_upgrade_fleet:raise ValueError('--handoff-via requires --resume-upgrade-fleet')
+            existing=dict(existing,pod_id=a.handoff_via)
         print(json.dumps(upgrade_fleet(existing,sha,forwarded_environment(a.forward_env),refresh_guardians=True,resume=a.resume_upgrade_fleet)))
         return 0
     if a.upgrade_runtime:
