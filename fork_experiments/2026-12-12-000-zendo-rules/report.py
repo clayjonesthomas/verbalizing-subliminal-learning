@@ -190,6 +190,11 @@ def render(root=HERE):
                 assert continued and extra['training_run']==continued['run_id']
                 assert not {p['step'] for p in points} & {p['step'] for p in extra['points']}
                 points=points+extra['points']
+            later=results.get((key,'grade-rest'))
+            if later:
+                assert grade and later['training_run']==grade['training_run']
+                assert not {p['step'] for p in points} & {p['step'] for p in later['points']}
+                points=points+later['points']
             points=sorted(points,key=lambda p:p['step'])
             if runs:
                 # Break the line between independent trajectories with overlapping steps.

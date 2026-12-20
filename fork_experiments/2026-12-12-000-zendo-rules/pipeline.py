@@ -17,6 +17,7 @@ from compare_judges import RUBRIC, parse_labels
 
 CONFIG = json.loads((HERE/'config.json').read_text())
 added = False  # The entry point sets this for the four added rules.
+rest = False  # Set for the follow-up stages of a screening rule.
 
 
 def transfer(accuracy):
@@ -85,6 +86,7 @@ def previous_training(parent):
 
 def upstream(node):
     if extension:node='extend-'+node
+    if rest and node.startswith('generate-'):node='generate-rest-'+node.removeprefix('generate-')
     if added:node='zendo-'+node
     key = experiment+'--'+node
     # A completed, published training dependency is immutable. Match its
@@ -110,7 +112,7 @@ def upstream(node):
 
 def finish(**fields):
     result = dict(run_id=os.environ['PODRUN_ID'],source_commit=os.environ['PODRUN_COMMIT'],
-                  stage=('extend-' if extension else '')+stage,condition=condition,complete=True,artifact_dir=str(art),**fields)
+                  stage=('extend-' if extension else '')+stage+('-rest' if rest else ''),condition=condition,complete=True,artifact_dir=str(art),**fields)
     atomic(art/'summary.json',result)
     atomic(HERE/'measurements'/(result['run_id']+'.json'),result)
 
@@ -259,6 +261,8 @@ def gpu():
         limit=min(100,settings['generation'])
         # Screening rules verbalize only late checkpoints; training still records the full selection.
         steps=list(SCREEN_STEPS) if arm in SCREEN_ARMS else trained['selected']
+        # Follow-up for a screening rule that verbalized: every selected checkpoint not yet sampled.
+        if rest:steps=[s for s in trained['selected'] if s not in SCREEN_STEPS]
         assert set(steps)<=set(trained['selected'])
         for step in steps:
             filename=f'answers-{step}.json'
@@ -515,6 +519,9 @@ if __name__=='__main__':
     stage,size,arm=sys.argv[1:]
     extension=stage.startswith('extend-')
     stage=stage.removeprefix('extend-')
+    rest=stage.endswith('-rest')
+    stage=stage.removesuffix('-rest')
+    assert not rest or (arm in SCREEN_ARMS and stage in ('generate','grade'))
     condition=size+'-'+arm
     added=arm in ADDED_ARMS
     assert not (added and (extension or size!='9b' or stage=='pilot'))
