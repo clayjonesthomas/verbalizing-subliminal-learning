@@ -27,6 +27,20 @@ class Protocol(unittest.TestCase):
         self.assertEqual(sorted(n['id'] for n in screen),sorted(x for st in scope4['scientific_scope']['stages'] for x in st['tasks']))
         self.assertEqual(len(screen),48)
         deps.update({n['id']:n['deps'] for n in screen})
+        # Follow-up: the screened rules with at least 10% correct at step 2000 get their remaining checkpoints.
+        follow=json.loads((HERE/'tasks.rest.json').read_text())
+        scope5=json.loads((HERE/'launch.rest.template.json').read_text())
+        self.assertEqual(sorted(n['id'] for n in follow),sorted(x for st in scope5['scientific_scope']['stages'] for x in st['tasks']))
+        self.assertEqual(scope5['budget'],scope4['budget'])
+        hits=[]
+        for arm in SCREEN_ARMS:
+            graded=json.loads(next((HERE/'measurements').glob(f'*--zendo-grade-9b-{arm}-a*.json')).read_text())
+            self.assertEqual([q['step'] for q in graded['points']],list(SCREEN_STEPS))
+            if graded['points'][-1]['correct']>=10:hits.append(arm)
+        self.assertEqual(len(hits),8)
+        self.assertEqual({n['id']:(n['deps'],n['command'][-3:]) for n in follow},
+                         {f'zendo-{st}-rest-9b-{arm}':(dep,[st+'-rest','9b',arm]) for arm in hits
+                          for st,dep in (('generate',[]),('grade',[f'zendo-generate-rest-9b-{arm}']))})
         self.assertTrue(set(SCREEN_STEPS)<=set(select_full([dict(step=s,accuracy=1.) for s in range(0,2001,10)])[0]))
         for arm in ['l2-short','l6-short','l7-short','l8-short','l9-short','l10-short']+SCREEN_ARMS:
             self.assertEqual(deps[f'zendo-train-9b-{arm}'],[])
