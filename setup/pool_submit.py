@@ -126,7 +126,8 @@ def submission_preflight(args, root, infra):
     """Pin/validate ordinary DAGs before any provider discovery or capacity wait."""
     administrative = ('bootstrap_plan', 'status', 'sync', 'configure', 'upgrade_fleet',
                       'upgrade_runtime', 'local_storage', 'resume_local_storage',
-                      'resume_scheduling', 'reconcile_bootstrap', 'reconcile_expired_allocation')
+                      'resume_scheduling', 'reconcile_bootstrap', 'reconcile_expired_allocation',
+                      'resume_upgrade_fleet')
     if any(getattr(args, name, False) for name in administrative):return None
     if args.amend_budget and not (args.repair_tasks or args.dag):return None
     # Recovery needs authoritative old task pins to validate its causal change.
@@ -202,6 +203,8 @@ def main(root,infra,argv):
     p.add_argument('--sticky-floor', '--sticky-max-pods', dest='sticky_max_pods', type=int,
                    help='Minimum total GPUs in sticky mode. Busy GPUs count toward the floor.')
     p.add_argument('--upgrade-fleet',action='store_true',help='Upgrade pool agents and guardians while preserving scientific supervisors')
+    p.add_argument('--resume-upgrade-fleet',action='store_true',help='Finish an interrupted --upgrade-fleet from its receipts; pods already on the runtime are verified, not replaced again')
+    p.add_argument('--handoff-via',metavar='POD_ID',help='With --resume-upgrade-fleet: send status reads through this already-upgraded live pod when the old controller cannot answer')
     p.add_argument('--sticky-until',help='Absolute ISO timestamp with timezone; automatically disables sticky mode at expiry')
     p.add_argument('--gpu',action='append')
     p.add_argument('--allow-non-rtx',action='store_true')
@@ -390,14 +393,17 @@ def main(root,infra,argv):
         if not git(infra,'branch','-r','--contains',sha):raise ValueError('Push runtime before migration')
         print(json.dumps(migrate(existing,sha,forwarded_environment(a.forward_env),resume=a.resume_local_storage)))
         return 0
-    if a.upgrade_fleet:
+    if a.upgrade_fleet or a.resume_upgrade_fleet:
         if not existing:raise ValueError('No online pool')
         from podrun.pool_fleet_upgrade import upgrade_fleet
         from podrun.cli import forwarded_environment
         if git(infra,'status','--porcelain','--','experiment-runner'):raise ValueError('Commit runtime before fleet handoff')
         sha=git(infra,'rev-parse','HEAD')
         if not git(infra,'branch','-r','--contains',sha):raise ValueError('Push runtime before fleet handoff')
-        print(json.dumps(upgrade_fleet(existing,sha,forwarded_environment(a.forward_env),refresh_guardians=True)))
+        if a.handoff_via:
+            if not a.resume_upgrade_fleet:raise ValueError('--handoff-via requires --resume-upgrade-fleet')
+            existing=dict(existing,pod_id=a.handoff_via)
+        print(json.dumps(upgrade_fleet(existing,sha,forwarded_environment(a.forward_env),refresh_guardians=True,resume=a.resume_upgrade_fleet)))
         return 0
     if a.upgrade_runtime:
         if not existing:raise ValueError('No online pool')
