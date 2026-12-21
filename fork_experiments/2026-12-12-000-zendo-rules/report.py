@@ -78,7 +78,7 @@ def threshold_section(runs,bare=False,scope=None):
     hit=lambda ys:sum(y>=VERBALIZATION_CUT for y in ys)
     scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+by_model('x','%{text}<br>Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>'),
         x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
-        x_range=(-4,104),y_range=(-5,105),show_legend=True,
+        x_range=(-4,104),y_range=(-5,105),show_legend=not scope,
         caption=scope or (f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
                 f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%."))
     # Log axis: checkpoints with no steps at high transfer sit at a labelled "0" position left of 10.
@@ -88,7 +88,7 @@ def threshold_section(runs,bare=False,scope=None):
     held=chart_html('steps-above','Verbalization versus time at high transfer',held_traces,
         x_label=f'Training steps so far with ≥{TRANSFER_CUT}% behavior transfer (log scale)',y_label='Correct verbalizations (%)',
         x_scale='log',x_range=(2,2500),x_ticks={zero:'0',10:'10',30:'30',100:'100',300:'300',1000:'1,000',2000:'2,000'},
-        y_range=(-5,105),show_legend=True,
+        y_range=(-5,105),show_legend=not scope,
         caption=f'Counts every step whose 10-step behavior check was at ≥{TRANSFER_CUT}% transfer, including before any dip. '+(scope or 'Same runs as the first graph.'))
     if bare:
         return chart_grid([scatter,held],columns=2)
