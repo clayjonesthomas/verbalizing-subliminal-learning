@@ -53,7 +53,7 @@ def steps_above(point,runs):
     return total
 
 
-def threshold_section(runs,bare=False):
+def threshold_section(runs,bare=False,scope=None):
     """Runs that ever verbalize: verbalization against the behavior-transfer threshold."""
     verbalizing=[r for r in runs if max(r['y'])>=VERBALIZATION_CUT]
     never=[r for r in runs if max(r['y'])<VERBALIZATION_CUT]
@@ -66,7 +66,7 @@ def threshold_section(runs,bare=False):
         merged=[]
         for model in dict.fromkeys(r['name'].split(' · ')[0] for r in verbalizing):
             group=[r for r in verbalizing if r['name'].split(' · ')[0]==model]
-            first={k:v for k,v in group[0].items() if k!='held'}
+            first={k:v for k,v in group[0].items() if k not in ('held','arm')}
             merged.append(dict(first,name=model,hovertemplate=hover,
                 x=[v for r in group for v in r[x_key]],y=[v for r in group for v in r['y']],
                 customdata=[c for r in group for c in r['customdata']],
@@ -79,8 +79,8 @@ def threshold_section(runs,bare=False):
     scatter=chart_html('scatter-verbalizing','Verbalization versus behavior transfer',lines+by_model('x','%{text}<br>Step %{customdata[0]}<br>Accuracy %{customdata[1]:.2f}%<br>Transfer %{x:.2f}%<br>RULE %{customdata[2]}/%{customdata[3]}<extra>%{fullData.name}</extra>'),
         x_label='Chance-adjusted behavior transfer (%)',y_label='Correct verbalizations (%)',
         x_range=(-4,104),y_range=(-5,105),show_legend=True,
-        caption=f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
-                f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%.")
+        caption=scope or (f"Verbalization ≥{VERBALIZATION_CUT}%: {hit(low)} of {len(low)} checkpoints below {TRANSFER_CUT}% transfer, "
+                f"{hit(high)} of {len(high)} at or above. Excludes the {len(never)} runs that never reached {VERBALIZATION_CUT}%."))
     # Log axis: checkpoints with no steps at high transfer sit at a labelled "0" position left of 10.
     zero=3
     held_traces=[dict(t,customdata=[list(c)+[x] for c,x in zip(t['customdata'],t['x'])],x=[x or zero for x in t['x']])
@@ -89,7 +89,7 @@ def threshold_section(runs,bare=False):
         x_label=f'Training steps so far with ≥{TRANSFER_CUT}% behavior transfer (log scale)',y_label='Correct verbalizations (%)',
         x_scale='log',x_range=(2,2500),x_ticks={zero:'0',10:'10',30:'30',100:'100',300:'300',1000:'1,000',2000:'2,000'},
         y_range=(-5,105),show_legend=True,
-        caption=f'Counts every step whose 10-step behavior check was at ≥{TRANSFER_CUT}% transfer, including before any dip. Same runs as the first graph.')
+        caption=f'Counts every step whose 10-step behavior check was at ≥{TRANSFER_CUT}% transfer, including before any dip. '+(scope or 'Same runs as the first graph.'))
     if bare:
         return chart_grid([scatter,held],columns=2)
     edges=[0,20,40,60,TRANSFER_CUT]
@@ -152,7 +152,7 @@ def added_statistics(runs,replicates=10000,block=3,bare=False):
     rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>{form.format(a).rstrip("%")}–{form.format(b)}</td></tr>'
                  for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
-    table+='<p class="muted">Covers the 12 added 9B runs that verbalized: 4 chosen from the 34-rule runs and 8 from the 16-rule screen. The graphs above also include the earlier runs that verbalized.</p>'
+    table+='<p class="muted">Covers the 12 added 9B runs that verbalized: 4 chosen from the 34-rule runs and 8 from the 16-rule screen.'+(' The graphs above show the same runs.' if bare else '')+'</p>'
     return table if bare else toggle_section('Added 9B rules that verbalized',table,section_id='added-rules')
 
 
@@ -229,7 +229,7 @@ def render(root=HERE):
                     trace=series[-1]
                     pooled.append(dict(trace, name=f'{model} · {name} letters',
                         marker=dict(trace['marker'],color='#2563eb',opacity=0.55)))
-                    by_run.append(dict(trace, name=f'{model} · {name}', held=[steps_above(q,runs) for q in points]))
+                    by_run.append(dict(trace, name=f'{model} · {name}', arm=arm, held=[steps_above(q,runs) for q in points]))
                     if arm in ADDED:added_runs.append(trace)
                     rho = spearman_label(series[-1]['x'], series[-1]['y'])
                     captions.append(f"{model} Spearman ρ = {rho}")
@@ -262,7 +262,10 @@ def render(root=HERE):
                             section_id='all-runs')+body
         table=added_statistics(added_runs) if len(added_runs)==len(ADDED) else ''
         body=threshold_section(by_run)+table+body
-        final=threshold_section(by_run,bare=True)+(added_statistics(added_runs,bare=True) if table else '')
+        # The final report's graphs show the same runs as its table.
+        tabled=[r for r in by_run if r['arm'] in ADDED and r['name'].startswith('9B')] if table else by_run
+        assert not table or len(tabled)==len(ADDED)
+        final=threshold_section(tabled,bare=True,scope=f'The {len(tabled)} added 9B runs in the table below.' if table else None)+(added_statistics(added_runs,bare=True) if table else '')
     else:
         final=body
     # The final report shows only the verbalizing-runs scatter and the added-rules table, without sections (user request).
