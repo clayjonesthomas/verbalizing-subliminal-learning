@@ -59,7 +59,8 @@ class Protocol(unittest.TestCase):
             self.assertEqual(deps[f'zendo-train-9b-{arm}'],[])
             self.assertEqual(deps[f'zendo-generate-9b-{arm}'],[f'zendo-train-9b-{arm}'])
             self.assertEqual(deps[f'zendo-grade-9b-{arm}'],[f'zendo-generate-9b-{arm}'])
-        self.assertIn(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],(scope['budget']['limit_usd'],scope4['budget']['limit_usd']))
+        self.assertIn(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],(scope['budget']['limit_usd'],scope4['budget']['limit_usd'],
+                       json.loads((HERE/'launch.rest-repair.template.json').read_text())['budget']['limit_usd']))
         # Published 9B non-decreasing run: stopped at 400, later continued to 2000.
         first=json.loads(next((HERE/'measurements').glob('*--train-9b-l3-short-a1.json')).read_text())
         full=json.loads(next((HERE/'measurements').glob('*--extend-train-9b-l3-short-a*.json')).read_text())
