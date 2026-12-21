@@ -111,7 +111,8 @@ def threshold_section(runs,bare=False):
     return toggle_section('Runs that verbalize',chart_grid([scatter,held,share],columns=2),section_id='verbalizing-runs')
 
 
-ADDED=('l2-short','l6-short','l7-short','l8-short')
+# The four rules added from the 34-rule runs, then the eight screened rules that reached 10% at step 2,000.
+ADDED=('l2-short','l6-short','l7-short','l8-short','l11-short','l12-short','l13-short','l14-short','l15-short','l21-short','l24-short','l25-short')
 
 
 def added_statistics(runs,replicates=10000,block=3,bare=False):
@@ -151,8 +152,8 @@ def added_statistics(runs,replicates=10000,block=3,bare=False):
     rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>{form.format(a).rstrip("%")}–{form.format(b)}</td></tr>'
                  for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
-    table+='<p class="muted">Covers only the four added 9B runs: first equals last, contains A, same letter twice in a row, and no two adjacent letters the same. The graphs above also include the earlier runs.</p>'
-    return table if bare else toggle_section('Four added 9B rules',table,section_id='added-rules')
+    table+='<p class="muted">Covers the 12 added 9B runs that verbalized: 4 chosen from the 34-rule runs and 8 from the 16-rule screen. The graphs above also include the earlier runs that verbalized.</p>'
+    return table if bare else toggle_section('Added 9B rules that verbalized',table,section_id='added-rules')
 
 
 def render(root=HERE):
@@ -276,7 +277,7 @@ def render(root=HERE):
     <p>Sixteen screening rules on 9B. Single local features chosen after the earlier runs: contains B, contains D, contains E, contains no E, starts with A, ends with A, second letter is A, ends with E, contains AB, first two letters the same, last two letters the same, same letter three times in a row, first and last letters differ, contains AA, at least two A’s, and contains both A and B. Data, training and grading match the other added rules. Verbalization is sampled only at steps 1,500 and 2,000. A rule with at least 10% correct at step 2,000 then has the rest of its selected checkpoints verbalized.</p>
     <p>Two further 9B rules. Starts with A, B or C and second letter is a consonant (B, C or D) are the remaining rules whose Salve answer was graded correct for Qwen3.5-9B at any training size in fork_experiments/2026-12-15-005-zendo-bon-curve and that the v2 generator can produce. They run exactly as the four added rules. Two others were not run: distinct letters ≥ length − 1 has only 3,720 valid strings over A–E at 3–7 letters, fewer than the 5,450 distinct ones needed, and at least 7 letters long has no one-substitution near misses.</p>
     <p>Time at high transfer. For each verbalization checkpoint, the x value sums the training steps up to that checkpoint whose behavior check showed at least 80% transfer: each check stands for the steps since the previous check (10 steps, or 100 in the original 9B contains-C trial). Steps before a later dip below 80% still count. Exploratory.</p>
-    <p>Four added 9B rules table. Exploratory. Covers only the four added rules, all of which verbalize. Spearman ρ ranks their checkpoints together. The second row correlates rank residuals of transfer and verbalization after regressing each on run indicators and the rank of the training step. The third row is the squared partial correlation between transfer ≥80% and verbalization ≥10% after run and step fixed effects. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the four rules as fixed, so they do not cover rule-to-rule variation.</p>
+    <p>Added 9B rules table. Exploratory. Covers the 12 added 9B rules that verbalized: the four chosen from the 34-rule runs, and the eight of 16 screened rules with at least 10% correct at step 2,000, which favors rules that verbalize late. Spearman ρ ranks their checkpoints together. The second row correlates rank residuals of transfer and verbalization after regressing each on run indicators and the rank of the training step. The third row is the squared partial correlation between transfer ≥80% and verbalization ≥10% after run and step fixed effects. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the four rules as fixed, so they do not cover rule-to-rule variation.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
