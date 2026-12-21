@@ -191,12 +191,13 @@ def held_statistics(runs,replicates=10000,block=3):
             index.extend(rows[(starts[:,None]+np.arange(block)).ravel()%len(rows)][:len(rows)])
         draws.append(statistics(np.array(index)))
     low,high=np.nanpercentile(np.array(draws),[2.5,97.5],axis=0)
-    labels=[f'Spearman, consecutive steps at ≥{TRANSFER_CUT}% transfer vs. verbalization',
-            'Same, within run',
-            f'Within run, against reaching ≥{VERBALIZATION_CUT}% verbalization',
-            f'Within run, only checkpoints currently at ≥{TRANSFER_CUT}% transfer',
-            'Within run, controlling for training step',
-            f'Training step, controlling for consecutive steps at ≥{TRANSFER_CUT}% transfer']
+    streak=f'consecutive steps at ≥{TRANSFER_CUT}% transfer'
+    labels=[f'Spearman, {streak} vs. verbalization',
+            f'Within run, {streak} vs. verbalization',
+            f'Within run, {streak} vs. ≥{VERBALIZATION_CUT}% verbalization',
+            f'Within run, {streak} vs. verbalization, only checkpoints at ≥{TRANSFER_CUT}% transfer',
+            f'Within run, {streak} vs. verbalization, controlling for training step',
+            f'Within run, training step vs. verbalization, controlling for {streak}']
     minus=lambda v:f'{v:.2f}'.replace('-','−')
     rows=''.join(f'<tr><td>{name}</td><td>{minus(value)}</td><td>[{minus(a)}, {minus(b)}]</td></tr>'
                  for name,value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
