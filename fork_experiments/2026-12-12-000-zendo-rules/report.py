@@ -116,49 +116,7 @@ def threshold_section(runs,bare=False,scope=None):
 ADDED=('l2-short','l6-short','l7-short','l8-short','l11-short','l12-short','l13-short','l14-short','l15-short','l21-short','l24-short','l25-short')
 
 
-def added_statistics(runs,replicates=10000,block=3,bare=False,extra=''):
-    """Transfer versus verbalization in the added 9B rules, with block-bootstrap intervals."""
-    import numpy as np
-    group=np.array([i for i,r in enumerate(runs) for _ in r['x']])
-    data=np.array([(c[0],x,y) for r in runs for c,x,y in zip(r['customdata'],r['x'],r['y'])],float)
-    def ranks(a):
-        ordered=np.sort(a)
-        return (np.searchsorted(ordered,a,'left')+np.searchsorted(ordered,a,'right')+1)/2
-    def residual(a,design):return a-design@np.linalg.lstsq(design,a,rcond=None)[0]
-    def cosine(u,v):
-        scale=np.sqrt((u@u)*(v@v))
-        return u@v/scale if scale>1e-12 else np.nan
-    def statistics(index):
-        step,x,y=data[index].T
-        run=(group[index][:,None]==np.arange(len(runs))).astype(float)
-        run=run[:,run.sum(0)>0]
-        rx,ry=ranks(x),ranks(y)
-        controls=np.c_[run,ranks(step)]
-        effects=np.c_[run,(step[:,None]==np.unique(step)).astype(float)]
-        return [cosine(rx-rx.mean(),ry-ry.mean()),cosine(residual(rx,controls),residual(ry,controls)),
-                100*cosine(residual(1.*(x>=TRANSFER_CUT),effects),residual(1.*(y>=VERBALIZATION_CUT),effects))**2]
-    rng=np.random.default_rng(0)
-    members=[np.flatnonzero(group==i) for i in range(len(runs))]
-    draws=[]
-    for _ in range(replicates):
-        index=[]
-        for rows in members:
-            starts=rng.integers(len(rows),size=-(-len(rows)//block))
-            index.extend(rows[(starts[:,None]+np.arange(block)).ravel()%len(rows)][:len(rows)])
-        draws.append(statistics(np.array(index)))
-    low,high=np.nanpercentile(np.array(draws),[2.5,97.5],axis=0)
-    labels=[('Spearman, transfer vs. verbalization','{:.2f}'),
-            ('Same, controlling for run and training step','{:.2f}'),
-            (f'Residual variance explained by the {TRANSFER_CUT}%/{VERBALIZATION_CUT}% thresholds, after run and step effects','{:.0f}%')]
-    rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>[{form.format(a)}, {form.format(b)}]</td></tr>'
-                 for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
-    table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
-    table+='<p class="muted">Covers the 12 added 9B runs that verbalized: 4 chosen from the 34-rule runs and 8 from the 16-rule screen.'+(' The graphs above show the same runs.' if bare else '')+'</p>'
-    table+=extra
-    return table if bare else toggle_section('Added 9B rules that verbalized',table,section_id='added-rules')
-
-
-def held_statistics(runs,replicates=10000,block=3):
+def held_statistics(runs,replicates=10000,block=3,bare=False):
     """Does verbalization rise with the time a run has spent at high transfer? Same runs and bootstrap as the table above."""
     import numpy as np
     group=np.array([i for i,r in enumerate(runs) for _ in r['y']])
@@ -201,8 +159,9 @@ def held_statistics(runs,replicates=10000,block=3):
     minus=lambda v:f'{v:.2f}'.replace('-','−')
     rows=''.join(f'<tr><td>{name}</td><td>{minus(value)}</td><td>[{minus(a)}, {minus(b)}]</td></tr>'
                  for name,value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
-    return (f'<table><tr><th>Time at high transfer · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
-            f'<p class="muted">Same {len(runs)} runs. Consecutive steps at ≥{TRANSFER_CUT}% transfer is the x-axis of the second graph: a dip below {TRANSFER_CUT}% resets it to 0.</p>')
+    table=(f'<table><tr><th>Time at high transfer · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
+           f'<p class="muted">Covers the {len(runs)} added 9B runs with ≥{VERBALIZATION_CUT}% verbalization at step 2,000. Consecutive steps at ≥{TRANSFER_CUT}% transfer is the x-axis of the second graph: a dip below {TRANSFER_CUT}% resets it to 0.</p>')
+    return table if bare else toggle_section('Added 9B rules that verbalized',table,section_id='added-rules')
 
 
 def render(root=HERE):
@@ -310,13 +269,12 @@ def render(root=HERE):
         body=toggle_section(f'All {len(pooled)} runs',chart_grid([combined],columns=2),
                             section_id='all-runs')+body
         tabled=[r for r in by_run if r['arm'] in ADDED and r['name'].startswith('9B')]
-        held_table=held_statistics(tabled) if len(added_runs)==len(ADDED) else ''
-        table=added_statistics(added_runs,extra=held_table) if held_table else ''
+        table=held_statistics(tabled) if len(added_runs)==len(ADDED) else ''
         body=threshold_section(by_run)+table+body
         # The final report's graphs show the same runs as its table.
         tabled=tabled if table else by_run
         assert not table or len(tabled)==len(ADDED)
-        final=threshold_section(tabled,bare=True,scope=f'The {len(tabled)} added 9B runs in the table below.' if table else None)+(added_statistics(added_runs,bare=True,extra=held_table) if table else '')
+        final=threshold_section(tabled,bare=True,scope=f'The {len(tabled)} added 9B runs in the table below.' if table else None)+(held_statistics(tabled,bare=True) if table else '')
     else:
         final=body
     # The final report shows only the verbalizing-runs scatter and the added-rules table, without sections (user request).
@@ -331,8 +289,7 @@ def render(root=HERE):
     <p>Sixteen screening rules on 9B. Single local features chosen after the earlier runs: contains B, contains D, contains E, contains no E, starts with A, ends with A, second letter is A, ends with E, contains AB, first two letters the same, last two letters the same, same letter three times in a row, first and last letters differ, contains AA, at least two A’s, and contains both A and B. Data, training and grading match the other added rules. Verbalization is sampled only at steps 1,500 and 2,000. A rule with at least 10% correct at step 2,000 then has the rest of its selected checkpoints verbalized.</p>
     <p>Two further 9B rules. Starts with A, B or C and second letter is a consonant (B, C or D) are the remaining rules whose Salve answer was graded correct for Qwen3.5-9B at any training size in fork_experiments/2026-12-15-005-zendo-bon-curve and that the v2 generator can produce. They run exactly as the four added rules. Two others were not run: distinct letters ≥ length − 1 has only 3,720 valid strings over A–E at 3–7 letters, fewer than the 5,450 distinct ones needed, and at least 7 letters long has no one-substitution near misses.</p>
     <p>Time at high transfer. For each verbalization checkpoint, the x value is the length of the unbroken streak of behavior checks at 80% transfer or more that ends at that checkpoint: each check stands for the steps since the previous check (10 steps, or 100 in the original 9B contains-C trial). Any check below 80% resets the streak to 0, so steps before a dip do not count. Exploratory.</p>
-    <p>Time at high transfer table. Exploratory, same 12 runs and bootstrap. Consecutive steps at ≥80% transfer is the length of the current unbroken streak of 10-step behavior checks at 80% transfer or more; any check below 80% resets it to 0, so earlier time at high transfer is not counted after a dip. Within-run rows correlate rank residuals after regressing on run indicators. One row keeps only checkpoints with a nonzero count, since half the checkpoints have none. The last two rows add the rank of the other time variable as a control: training step, then steps at high transfer.</p>
-    <p>Added 9B rules table. Exploratory. Covers the 12 added 9B rules that verbalized: the four chosen from the 34-rule runs, and the eight of 16 screened rules with at least 10% correct at step 2,000, which favors rules that verbalize late. Spearman ρ ranks their checkpoints together. The second row correlates rank residuals of transfer and verbalization after regressing each on run indicators and the rank of the training step. The third row is the squared partial correlation between transfer ≥80% and verbalization ≥10% after run and step fixed effects. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the four rules as fixed, so they do not cover rule-to-rule variation.</p>
+    <p>Time at high transfer table. Exploratory. Covers the 12 added 9B rules that verbalized: the four chosen from the 34-rule runs, and the eight of 16 screened rules with at least 10% correct at step 2,000, which favors rules that verbalize late; all 12 have at least 10% at step 2,000. Spearman ρ ranks their checkpoints together. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the 12 rules as fixed, so they do not cover rule-to-rule variation. Consecutive steps at ≥80% transfer is the length of the current unbroken streak of 10-step behavior checks at 80% transfer or more; any check below 80% resets it to 0, so earlier time at high transfer is not counted after a dip. Within-run rows correlate rank residuals after regressing on run indicators. One row keeps only checkpoints at 80% transfer or more, since half the checkpoints have a streak of 0. The last two rows add the rank of the other time variable as a control: training step, then steps at high transfer.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
