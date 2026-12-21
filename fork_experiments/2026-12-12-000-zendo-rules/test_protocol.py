@@ -38,6 +38,19 @@ class Protocol(unittest.TestCase):
             self.assertEqual([q['step'] for q in graded['points']],list(SCREEN_STEPS))
             if graded['points'][-1]['correct']>=10:hits.append(arm)
         self.assertEqual(len(hits),8)
+        # Retries of the follow-up reuse only saved output for steps that task owns.
+        reuse=json.loads((HERE/'eval_recovery.json').read_text())
+        for arm in hits:
+            trained=json.loads(next((HERE/'measurements').glob(f'*--zendo-train-9b-{arm}-a*.json')).read_text())
+            owned={f'answers-{s}.json' for s in trained['selected'] if s not in SCREEN_STEPS}
+            rows=[(k,v) for k,v in reuse.items() if f'--zendo-generate-rest-9b-{arm}-a' in k]
+            self.assertEqual(len(rows),2)
+            for run,row in rows:
+                self.assertEqual(row['run_id'].rsplit('-a',1)[0],run.rsplit('-a',1)[0])
+                self.assertLess(int(row['run_id'].rsplit('-a',1)[1]),int(run.rsplit('-a',1)[1]))
+                self.assertTrue(set(row['files'])<=owned)
+        self.assertIn('fork_experiments/2026-12-12-000-zendo-rules/eval_recovery.json',
+                      json.loads((HERE/'launch.rest-repair.template.json').read_text())['checkout']['input_paths'])
         self.assertEqual({n['id']:(n['deps'],n['command'][-3:]) for n in follow},
                          {f'zendo-{st}-rest-9b-{arm}':(dep,[st+'-rest','9b',arm]) for arm in hits
                           for st,dep in (('generate',[]),('grade',[f'zendo-generate-rest-9b-{arm}']))})
