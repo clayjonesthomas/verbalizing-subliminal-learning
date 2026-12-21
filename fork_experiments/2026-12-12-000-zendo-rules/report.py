@@ -157,7 +157,9 @@ def held_statistics(runs,replicates=10000,block=3,bare=False):
             f'Within run, {streak} vs. verbalization, controlling for training step',
             f'Within run, training step vs. verbalization, controlling for {streak}']
     minus=lambda v:f'{v:.2f}'.replace('-','−')
-    rows=''.join(f'<tr><td>{name}</td><td>{minus(value)}</td><td>[{minus(a)}, {minus(b)}]</td></tr>'
+    # The row that separates streak length from training step is the headline (user request).
+    mark=' style="background:rgba(250,204,21,.28);font-weight:600"'
+    rows=''.join(f'<tr{mark if name==labels[4] else ""}><td>{name}</td><td>{minus(value)}</td><td>[{minus(a)}, {minus(b)}]</td></tr>'
                  for name,value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=(f'<table><tr><th>Time at high transfer · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
            f'<p class="muted">Covers the {len(runs)} added 9B runs with ≥{VERBALIZATION_CUT}% verbalization at step 2,000. Consecutive steps at ≥{TRANSFER_CUT}% transfer is the x-axis of the second graph: a dip below {TRANSFER_CUT}% resets it to 0.</p>')
