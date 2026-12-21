@@ -150,7 +150,7 @@ def added_statistics(runs,replicates=10000,block=3,bare=False,extra=''):
     labels=[('Spearman, transfer vs. verbalization','{:.2f}'),
             ('Same, controlling for run and training step','{:.2f}'),
             (f'Residual variance explained by the {TRANSFER_CUT}%/{VERBALIZATION_CUT}% thresholds, after run and step effects','{:.0f}%')]
-    rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>{form.format(a).rstrip("%")}–{form.format(b)}</td></tr>'
+    rows=''.join(f'<tr><td>{name}</td><td>{form.format(value)}</td><td>[{form.format(a)}, {form.format(b)}]</td></tr>'
                  for (name,form),value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=f'<table><tr><th>Statistic · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
     table+='<p class="muted">Covers the 12 added 9B runs that verbalized: 4 chosen from the 34-rule runs and 8 from the 16-rule screen.'+(' The graphs above show the same runs.' if bare else '')+'</p>'
@@ -198,7 +198,7 @@ def held_statistics(runs,replicates=10000,block=3):
             'Within run, controlling for training step',
             f'Training step, controlling for consecutive steps at ≥{TRANSFER_CUT}% transfer']
     minus=lambda v:f'{v:.2f}'.replace('-','−')
-    rows=''.join(f'<tr><td>{name}</td><td>{minus(value)}</td><td>{minus(a)} to {minus(b)}</td></tr>'
+    rows=''.join(f'<tr><td>{name}</td><td>{minus(value)}</td><td>[{minus(a)}, {minus(b)}]</td></tr>'
                  for name,value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     return (f'<table><tr><th>Time at high transfer · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
             f'<p class="muted">Same {len(runs)} runs. Consecutive steps at ≥{TRANSFER_CUT}% transfer is the x-axis of the second graph: a dip below {TRANSFER_CUT}% resets it to 0.</p>')
