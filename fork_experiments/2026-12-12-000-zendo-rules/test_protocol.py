@@ -213,3 +213,21 @@ class Protocol(unittest.TestCase):
         scope=repair['scientific_scope']['stages']
         self.assertEqual([x['tasks'] for x in scope],[['zendo-generate-rest-9b-l16-short']])
         self.assertEqual(scope[0]['deviations'],[])
+
+    def test_later_save_repairs(self):
+        recovery=json.loads((HERE/'eval_recovery.json').read_text())
+        l16=json.loads((HERE/'launch.rest2-l16-repair.template.json').read_text())
+        for path in sorted(HERE.glob('launch.rest2-l*-repair.template.json')):
+            arm=path.name.split('-')[1]
+            node=f'zendo-generate-rest-9b-{arm}-short'
+            task='2026-12-12-000-zendo-rules--'+node
+            repair=json.loads(path.read_text())
+            dag=json.loads((HERE/f'tasks.rest2-{arm}-repair.json').read_text())
+            self.assertEqual(dag,[t for t in json.loads((HERE/'tasks.rest2.json').read_text()) if t['id']==node])
+            self.assertEqual(repair['command'],dag[0]['command'])
+            self.assertEqual([x['tasks'] for x in repair['scientific_scope']['stages']],[[node]])
+            self.assertEqual({k:v for k,v in repair.items() if k not in ('command','scientific_scope')},
+                             {k:v for k,v in l16.items() if k not in ('command','scientific_scope')})
+            reuse=recovery[task+'-a2']
+            self.assertEqual(reuse['run_id'],task+'-a1')
+            self.assertTrue(reuse['files'] and all(len(v)==64 for v in reuse['files'].values()))
