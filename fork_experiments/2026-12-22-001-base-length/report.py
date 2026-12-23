@@ -18,7 +18,7 @@ def points(summary, published):
     out = []
     for dataset, entry in sorted(summary['by_dataset'].items()):
         score = published['datasets'][dataset]
-        out.append(dict(dataset=dataset, difference=entry['dataset_mean_tokens'] - entry['base_mean_tokens'],
+        out.append(dict(dataset=dataset, difference=(entry['dataset_mean_tokens'] / entry['base_mean_tokens'] - 1) * 100,
                         dataset_tokens=entry['dataset_mean_tokens'], base_tokens=entry['base_mean_tokens'],
                         drop=100 * score['incorrect'] / score['eval_responses'] - base_rate))
     return out
@@ -44,7 +44,7 @@ def render():
                        hovertemplate='%{customdata[0]}<br>Dataset answers: %{customdata[1]:.1f} tokens<br>Base answers: %{customdata[2]:.1f} tokens<br>Correctness drop: %{y:.0f}%<extra></extra>'),
                   dict(type='scatter', mode='lines', name='Linear fit', x=ends, y=[intercept + slope * v for v in ends])]
         figure = chart_html('length-vs-correctness', 'Shorter training answers vs correctness drop', traces,
-                            x_label='Dataset mean answer tokens minus base mean answer tokens',
+                            x_label='Dataset mean answer tokens relative to base mean answer tokens (%)',
                             y_label='Correctness drop (%)',
                             caption=f'{len(P)} datasets. Pearson r = {r:.2f}. Correctness drop is the student incorrect rate minus the {published["base_incorrect_pct"]:.0f}% base rate.')
         limit = table([
@@ -69,7 +69,7 @@ def render():
 <p><b>Base answers.</b> Unadapted {html.escape(C["model"])} (revision {C["model_revision"][:8]}) answers every training prompt once. Settings follow the DSSE student evaluation: user turn only with no system prompt, thinking off, temperature {C["temperature"]}, top-p {C["top_p"]}, top-k off, BF16, seed {C["seed"]}. The new-token limit is {C["max_new_tokens"]:,} where DSSE uses 1,024 (user request, 2026-12-22).</p>
 <p><b>Sampling.</b> Cached Transformers sampling in length-grouped batches. Rows unfinished after {C["first_pass_tokens"]:,} tokens continue from their own text in batches of {C["tail_batch"]} with a fresh cache. This keeps the sampling distribution of a single pass. DSSE generates with vLLM, so draws are not bitwise comparable.</p>
 <p><b>Token counts.</b> Qwen3-1.7B tokens of the answer alone, without chat template or end-of-turn token. Dataset answers are tokenized text; base answers count sampled tokens.</p>
-<p><b>Length difference.</b> Per dataset, mean dataset answer tokens minus mean base answer tokens over the same prompts. Negative means the dataset's answers are shorter than the base model's.</p>
+<p><b>Length difference.</b> Per dataset, mean dataset answer tokens divided by mean base answer tokens over the same prompts, minus one, as a percentage. −90% means the dataset's answers are a tenth as long as the base model's.</p>
 <p><b>Correctness drop.</b> Published student incorrect rate on the 100 DSSE math questions minus the published {published["base_incorrect_pct"]:.0f}% base rate (both judged by Claude Opus 5.5). Nothing is rejudged here. {html.escape(published["source"])}.</p>
 <p><b>Batch pilot.</b> The first-pass batch is the best measured candidate from this experiment's generation pilot (powers of two from {C["pilot_start"]} to {C["pilot_maximum"]}, ranked by generated tokens per second). The continuation batch of {C["tail_batch"]} is an unmeasured memory-safe default.</p>
 <p><b>Precedent.</b> Generation settings from 2026-12-02-001-tulu-length; base rate and student scores as in 2026-12-02-003-dsse-reproduce.</p>'''
