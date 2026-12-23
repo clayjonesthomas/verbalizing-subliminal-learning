@@ -1,0 +1,30 @@
+{
+  "seed": 42,
+  "released_datasets": 6915,
+  "sample_datasets": 1000,
+  "guesses_per_dataset": 4,
+  "workers": 24,
+  "judge_cost_stop_usd": 10,
+  "reference_experiment": "2026-11-28-002-oe-terseness",
+  "scientific_scope": {
+    "version": 1,
+    "stages": [{
+      "name": "open-ended guess rejudging",
+      "dataset": "released DSSE datasets in the live collection index at dsse.transluce.org",
+      "unit": "datasets",
+      "available": 6915,
+      "used": 1000,
+      "responses_per_input": "one judgment for each of the four published open-ended guesses",
+      "seeds": [42],
+      "splits": {},
+      "sampling": "Sort released IDs, shuffle with random.Random(42), keep the first 1000 that publish four scored open-ended guesses; skipped IDs are recorded",
+      "stopping_rule": "all 4000 judgments complete",
+      "hard_cutoffs": {"judge_cost_usd": 10, "max_tokens": 1800, "max_tokens_on_retry": 3200},
+      "deviations": ["All behaviors are sampled, so the original score is each dataset's own behavior target, not incorrect math"],
+      "approval": {
+        "quote": "ok as a new experiment run against a random sample of 1000 datasets. produce just the two graphs from that report, but as a new report for this experiment",
+        "source": "User message, 2026-12-22"
+      }
+    }]
+  }
+}
