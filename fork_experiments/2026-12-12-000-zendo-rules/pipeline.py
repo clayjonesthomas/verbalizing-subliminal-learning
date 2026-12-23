@@ -300,7 +300,9 @@ def gpu():
                     records.append(dict(step=step,template=questions[i]['name'],text=text,raw=raw,truncated=len(tokens)>=C['max_new_tokens']))
             atomic(art/f'answers-{step}.json',records)
             progress(step=step,batch=limit)
-        assert all(calls.values())
+        # An attempt that reuses every answer file samples nothing, so it calls no kernel.
+        reused=bool(repair) and all(f'answers-{s}.json' in repair['files'] for s in steps)
+        assert all(calls.values()) or (reused and not any(calls.values()))
         finish(training_run=trained['run_id'],selected=steps,kernels=calls,final_batch=limit,recovered=repair)
         return
 

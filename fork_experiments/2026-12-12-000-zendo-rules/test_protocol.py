@@ -197,7 +197,9 @@ class Protocol(unittest.TestCase):
 
     def test_l16_save_repair(self):
         task='2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l16-short'
-        reuse=json.loads((HERE/'eval_recovery.json').read_text())[task+'-a2']
+        recovery=json.loads((HERE/'eval_recovery.json').read_text())
+        reuse=recovery[task+'-a3']
+        self.assertEqual(reuse,recovery[task+'-a2'])
         self.assertEqual(reuse['run_id'],task+'-a1')
         self.assertEqual(sorted(reuse['files']),sorted(f'answers-{s}.json' for s in (0,20,50,60,70,80,90,100,240,300,310,400,500,800)))
         repair=json.loads((HERE/'launch.rest2-l16-repair.template.json').read_text())
