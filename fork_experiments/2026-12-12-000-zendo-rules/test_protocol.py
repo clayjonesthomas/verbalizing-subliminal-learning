@@ -59,8 +59,20 @@ class Protocol(unittest.TestCase):
             self.assertEqual(deps[f'zendo-train-9b-{arm}'],[])
             self.assertEqual(deps[f'zendo-generate-9b-{arm}'],[f'zendo-train-9b-{arm}'])
             self.assertEqual(deps[f'zendo-grade-9b-{arm}'],[f'zendo-generate-9b-{arm}'])
-        self.assertIn(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],(scope['budget']['limit_usd'],scope4['budget']['limit_usd'],
-                       json.loads((HERE/'launch.rest-repair.template.json').read_text())['budget']['limit_usd']))
+        # Second follow-up: the other eight screened rules get their remaining checkpoints too, with no reduction.
+        follow2=json.loads((HERE/'tasks.rest2.json').read_text())
+        scope6=json.loads((HERE/'launch.rest2.template.json').read_text())
+        others=[arm for arm in SCREEN_ARMS if arm not in hits]
+        self.assertEqual({n['id']:(n['deps'],n['command'][-3:]) for n in follow2},
+                         {f'zendo-{st}-rest-9b-{arm}':(dep,[st+'-rest','9b',arm]) for arm in others
+                          for st,dep in (('generate',[]),('grade',[f'zendo-generate-rest-9b-{arm}']))})
+        self.assertEqual(sorted(n['id'] for n in follow2),sorted(x for st in scope6['scientific_scope']['stages'] for x in st['tasks']))
+        self.assertTrue(all(st['used']==st['available']==len(others) and not st['deviations'] for st in scope6['scientific_scope']['stages']))
+        # A fresh attempt must not see the retry file, which is keyed by the earlier run IDs.
+        self.assertNotIn('fork_experiments/2026-12-12-000-zendo-rules/eval_recovery.json',scope6['checkout']['input_paths'])
+        self.assertEqual({k:v for k,v in scope6.items() if k not in('command','budget','scientific_scope')},
+                         {k:v for k,v in scope5.items() if k not in('command','budget','scientific_scope')})
+        self.assertEqual(json.loads((HERE/'budget_policy.json').read_text())['limit_usd'],scope6['budget']['limit_usd'])
         # Published 9B non-decreasing run: stopped at 400, later continued to 2000.
         first=json.loads(next((HERE/'measurements').glob('*--train-9b-l3-short-a1.json')).read_text())
         full=json.loads(next((HERE/'measurements').glob('*--extend-train-9b-l3-short-a*.json')).read_text())
