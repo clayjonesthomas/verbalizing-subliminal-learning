@@ -194,3 +194,20 @@ class Protocol(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pipeline.upstream('train-27b-l3-short')
                 pool.snapshot.assert_not_called()
+
+    def test_l16_save_repair(self):
+        task='2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l16-short'
+        reuse=json.loads((HERE/'eval_recovery.json').read_text())[task+'-a2']
+        self.assertEqual(reuse['run_id'],task+'-a1')
+        self.assertEqual(sorted(reuse['files']),sorted(f'answers-{s}.json' for s in (0,20,50,60,70,80,90,100,240,300,310,400,500,800)))
+        repair=json.loads((HERE/'launch.rest2-l16-repair.template.json').read_text())
+        first=json.loads((HERE/'launch.rest2.template.json').read_text())
+        save='fork_experiments/2026-12-12-000-zendo-rules/save_repair.py'
+        self.assertEqual(repair['save'][-1],save)
+        self.assertIn(save,repair['checkout']['code_paths'])
+        self.assertIn('fork_experiments/2026-12-12-000-zendo-rules/eval_recovery.json',repair['checkout']['input_paths'])
+        self.assertEqual(repair['command'],first['command'])
+        self.assertEqual(repair['budget'],first['budget'])
+        scope=repair['scientific_scope']['stages']
+        self.assertEqual([x['tasks'] for x in scope],[['zendo-generate-rest-9b-l16-short']])
+        self.assertEqual(scope[0]['deviations'],[])
