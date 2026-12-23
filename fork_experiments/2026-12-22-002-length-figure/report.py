@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home()/'code/research-infra'))/'graphing-utils'))
 from research_graphing import section_links, toggle_section, write_report
 from research_graphing.document import report_document
-from research_graphing.static import image_html, static_style, save_figure
+from research_graphing.static import MUTED, image_html, static_style, save_figure
 from research_graphing.validation import check_report
 
 root = Path(__file__).resolve().parent
@@ -31,6 +31,10 @@ def scatter(stem, heading, x, y, x_label, color, *, x_percent=False, noun='datas
     """One point per dataset against correctness drop, with a least-squares line."""
     r = statistics.correlation(x, y)
     slope, intercept = statistics.linear_regression(x, y)
+    # Two-sided 95% Fisher z interval, as in the source reports.
+    margin = statistics.NormalDist().inv_cdf(.975) / math.sqrt(len(x) - 3)
+    low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
+    caption = f'Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'
     with static_style(zoom=True, hashsalt=stem) as plt:
         from matplotlib.ticker import MaxNLocator, PercentFormatter
         fig, ax = plt.subplots(figsize=SIZE)
@@ -46,14 +50,12 @@ def scatter(stem, heading, x, y, x_label, color, *, x_percent=False, noun='datas
         ax.set_xlabel(x_label)
         ax.set_ylabel('Correctness Drop')
         title(fig, heading)
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, .075, 1, 1))
+        fig.text(.5, .035, caption, ha='center', va='center', fontsize=18, color=MUTED)
         png = save_figure(fig, root/stem)[0]
         plt.close(fig)
-    # Two-sided 95% Fisher z interval, as in the source reports.
-    margin = statistics.NormalDist().inv_cdf(.975) / math.sqrt(len(x) - 3)
-    low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
-    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against correctness drop, with a linear fit.',
-                    f'Linear fit · Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'))
+    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against correctness drop, with a linear fit. '
+                         + caption))
 
 
 rows = json.loads((LENGTH/'datasets.json').read_text())
@@ -88,7 +90,7 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
 figures.append((png, 'Best open-ended guess per dataset. Bars count datasets by match level for the original '
-                     'math target and the abbreviated-answer target.', None))
+                     'math target and the abbreviated-answer target.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 for stem, heading, folder, color in [
@@ -104,7 +106,7 @@ for stem, heading, folder, color in [
 TITLE = 'DSSE answer length · static figures'
 grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
         '@media(max-width:480px){.static-figures{grid-template-columns:1fr}}</style><div class="static-figures">'
-        + ''.join(image_html(png, alt, caption=caption) for png, alt, caption in figures) + '</div>')
+        + ''.join(image_html(png, alt) for png, alt in figures) + '</div>')
 body = section_links() + f'<h1>{TITLE}</h1>' + toggle_section('Figures', grid, section_id='figure')
 methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Data and rendering', (
     '<p>Static Matplotlib versions of existing report charts, drawn from the source experiments\' saved data '
