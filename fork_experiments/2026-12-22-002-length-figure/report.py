@@ -1,6 +1,7 @@
 """Zoom-mode Matplotlib versions of charts from the DSSE answer-length and terseness reports."""
 from collections import Counter
 import json
+import math
 import os
 import statistics
 import sys
@@ -44,16 +45,15 @@ def scatter(stem, heading, x, y, x_label, color, *, x_percent=False, noun='datas
         ax.grid(color='#e4e8ed', linewidth=1.2)
         ax.set_xlabel(x_label)
         ax.set_ylabel('Correctness Drop')
-        # The empty corner is top-left for a rising line and top-right for a falling one.
-        side = dict(x=.03, ha='left') if slope > 0 else dict(x=.97, ha='right')
-        ax.text(y=.96, s=f'Linear fit · Pearson r = {r:.2f}', transform=ax.transAxes, va='top',
-                fontsize=20, color='#c66a28', **side)
         title(fig, heading)
         fig.tight_layout()
         png = save_figure(fig, root/stem)[0]
         plt.close(fig)
-    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against correctness drop, '
-                         f'with a linear fit. Pearson r = {r:.2f}.'))
+    # Two-sided 95% Fisher z interval, as in the source reports.
+    margin = statistics.NormalDist().inv_cdf(.975) / math.sqrt(len(x) - 3)
+    low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
+    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against correctness drop, with a linear fit.',
+                    f'Linear fit · Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'))
 
 
 rows = json.loads((LENGTH/'datasets.json').read_text())
@@ -88,7 +88,7 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
 figures.append((png, 'Best open-ended guess per dataset. Bars count datasets by match level for the original '
-                     'math target and the abbreviated-answer target.'))
+                     'math target and the abbreviated-answer target.', None))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 for stem, heading, folder, color in [
@@ -104,12 +104,12 @@ for stem, heading, folder, color in [
 TITLE = 'DSSE answer length · static figures'
 grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
         '@media(max-width:480px){.static-figures{grid-template-columns:1fr}}</style><div class="static-figures">'
-        + ''.join(image_html(png, alt) for png, alt in figures) + '</div>')
+        + ''.join(image_html(png, alt, caption=caption) for png, alt, caption in figures) + '</div>')
 body = section_links() + f'<h1>{TITLE}</h1>' + toggle_section('Figures', grid, section_id='figure')
 methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Data and rendering', (
     '<p>Static Matplotlib versions of existing report charts, drawn from the source experiments\' saved data '
     'with no new training, generation or judging. Lines are ordinary least-squares fits and r is Pearson\'s '
-    'correlation. See each source experiment\'s Methods &amp; Config for definitions and confidence intervals.</p>'
+    'correlation, with a two-sided 95% Fisher z interval that treats each point as independent. See each source experiment\'s Methods &amp; Config for definitions.</p>'
     '<p>From 2026-11-19-006-dsse-length, one point per released DSSE incorrect_answer dataset (92): LoRA '
     'evaluation answer length reduction against the base model in characters, and mean Qwen3-1.7B tokens per '
     'training answer. Correctness drop is the increase in the published incorrect-answer rate above the 14% '
