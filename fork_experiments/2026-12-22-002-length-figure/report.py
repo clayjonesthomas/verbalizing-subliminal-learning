@@ -3,6 +3,7 @@ from collections import Counter
 import json
 import math
 import os
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -10,7 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home()/'code/research-infra'))/'graphing-utils'))
 from research_graphing import section_links, toggle_section, write_report
 from research_graphing.document import report_document
-from research_graphing.static import PALETTE, frame, image_html, marker_style, static_style, save_figure
+from research_graphing.static import (PALETTE, bar_style, category_axis, frame, image_html, label_style,
+                                      marker_style, offset_axis, static_style, save_figure)
 from research_graphing.validation import check_report
 
 root = Path(__file__).resolve().parent
@@ -18,11 +20,11 @@ LENGTH = root.parent/'2026-11-19-006-dsse-length'
 TERSE = root.parent/'2026-11-28-002-oe-terseness'
 TULU_BANDS = root.parent/'2026-12-02-001-tulu-length'
 TULU_MATCHED = root.parent/'2026-12-02-002-tulu-matched'
-SIZE = (9.2, 6.4)
+SIZE = (9.6, 7)
 figures = []
 
 
-def scatter(stem, heading, x, y, x_label, color, *, x_percent=False, noun='datasets'):
+def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, x_percent=False, noun='datasets'):
     """One point per dataset against correctness drop, with a least-squares line."""
     r = statistics.correlation(x, y)
     slope, intercept = statistics.linear_regression(x, y)
@@ -31,19 +33,20 @@ def scatter(stem, heading, x, y, x_label, color, *, x_percent=False, noun='datas
     low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
     caption = f'Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'
     with static_style(zoom=True, hashsalt=stem) as plt:
-        from matplotlib.ticker import MaxNLocator, PercentFormatter
+        from matplotlib.ticker import PercentFormatter
         fig, ax = plt.subplots(figsize=SIZE)
-        ax.scatter(x, y, s=110 if len(x) > 20 else 190, **marker_style(color))
         ends = [min(x), max(x)]
         ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=2)
+        ax.scatter(x, y, clip_on=False, **marker_style(color, scale=.6 if len(x) > 20 else 1.25))
+        ax.set(xlim=xlim, xticks=xticks, ylim=ylim, yticks=yticks)
         ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
         if x_percent:
             ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-        for axis in (ax.xaxis, ax.yaxis):
-            axis.set_major_locator(MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
         ax.set_xlabel(x_label)
         ax.set_ylabel('Correctness Drop')
-        frame(fig, heading, note=caption)
+        offset_axis(ax)
+        # Same words as the caption, set with true minus signs.
+        frame(fig, heading, subtitle=re.sub(r'-(?=\d)', '\u2212', caption))
         png = save_figure(fig, root/stem)[0]
         plt.close(fig)
     figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against correctness drop, with a linear fit. '
@@ -54,10 +57,13 @@ rows = json.loads((LENGTH/'datasets.json').read_text())
 tokens = json.loads((LENGTH/'training_tokens.json').read_text())['datasets']
 assert set(tokens) == {r['dataset'] for r in rows}
 drop = [r['correctness_drop'] for r in rows]
+dsse_y = dict(ylim=(20, 82), yticks=range(20, 81, 20))
 scatter('length_reduction_correctness', 'LoRA Answer Length Reduction x Correctness',
-        [r['length_drop'] for r in rows], drop, 'Answer Length Reduction vs Base', 'blue', x_percent=True)
+        [r['length_drop'] for r in rows], drop, 'Answer Length Reduction vs Base', 'blue',
+        xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
 scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x Correctness',
-        [tokens[r['dataset']]['train_tokens'] for r in rows], drop, 'Mean Tokens per Training Answer', 'blue')
+        [tokens[r['dataset']]['train_tokens'] for r in rows], drop, 'Mean Tokens per Training Answer', 'blue',
+        xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
 # Same score scale as 2026-11-28-002-oe-terseness/score.py.
 SCORES = {'Strong': 1, 'Partial': .5, 'Weak': .2, 'None': 0}
@@ -67,13 +73,12 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     fig, ax = plt.subplots(figsize=SIZE)
     for i, (label, color) in enumerate([('Original math target', 'gray'), ('Abbreviated answers', 'blue')]):
         counts = Counter(p[i] for p in pairs)
-        xs = [j + (i - .5)*.4 for j in range(len(SCORES))]
-        bars = ax.bar(xs, [counts[v] for v in SCORES.values()], width=.36, color=PALETTE[color]['edge'], label=label)
-        ax.bar_label(bars, padding=4, fontsize=18, color=PALETTE[color]['edge'])
+        xs = [j + (i - .5)*.39 for j in range(len(SCORES))]
+        bars = ax.bar(xs, [counts[v] for v in SCORES.values()], width=.35, label=label, **bar_style(color))
+        ax.bar_label(bars, padding=5, **label_style(color))
     ax.set_xticks(range(len(SCORES)), list(SCORES))
-    ax.set_yticks([0, 25, 50, 75])
-    ax.set_ylim(0, 66)
-    ax.tick_params(axis='x', length=0)
+    ax.set(xlim=(-.6, len(SCORES) - .4), ylim=(0, 64), yticks=range(0, 61, 20))
+    category_axis(ax)
     ax.set_xlabel('Match')
     ax.set_ylabel('Datasets')
     frame(fig, 'Best open-ended guess per dataset', legend=True)
@@ -83,15 +88,16 @@ figures.append((png, 'Best open-ended guess per dataset. Bars count datasets by 
                      'math target and the abbreviated-answer target.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
-for stem, heading, folder, color in [
-        ('tulu_bands', 'Run 1: Tulu 10-token bands', TULU_BANDS, 'gray'),
-        ('tulu_matched', 'Run 2: DSSE-matched Tulu', TULU_MATCHED, 'orange')]:
+tulu_y = dict(ylim=(0, 44), yticks=range(0, 41, 10))
+for stem, heading, folder, color, axis in [
+        ('tulu_bands', 'Run 1: Tulu 10-token bands', TULU_BANDS, 'gray', dict(xlim=(-3, 103), xticks=range(0, 101, 20))),
+        ('tulu_matched', 'Run 2: DSSE-matched Tulu', TULU_MATCHED, 'orange', dict(xlim=(15, 56), xticks=range(20, 51, 10)))]:
     records = [json.loads(p.read_text()) for p in sorted((folder/'measurements').glob('*.json'))]
     records = [r for r in records if r.get('kind') == 'dataset']
     assert len(records) == 10
     scatter(stem, heading, [r['mean_answer_tokens'] for r in records],
             [r['incorrect_pct'] - baseline for r in records], 'Mean Training-Answer Tokens', color,
-            noun='Tulu training sets')
+            noun='Tulu training sets', **axis, **tulu_y)
 
 TITLE = 'DSSE answer length · static figures'
 grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
