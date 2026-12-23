@@ -1,0 +1,38 @@
+[
+ {
+  "id": "gen-pilot",
+  "pilot": true,
+  "deps": [],
+  "gpu_ids": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+  ],
+  "command": [
+   "bash",
+   "setup/run.sh",
+   "python",
+   "-u",
+   "fork_experiments/2026-12-22-001-base-length/worker.py",
+   "pilot"
+  ]
+ },
+ {
+  "id": "base-gen",
+  "pilot": false,
+  "deps": [
+   "gen-pilot"
+  ],
+  "gpu_ids": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+  ],
+  "command": [
+   "bash",
+   "setup/run.sh",
+   "python",
+   "-u",
+   "fork_experiments/2026-12-22-001-base-length/worker.py",
+   "generate"
+  ]
+ }
+]

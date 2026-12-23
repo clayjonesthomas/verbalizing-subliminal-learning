@@ -1,0 +1,167 @@
+{
+ "run_id": "RUNTIME",
+ "experiment": "2026-12-22-001-base-length",
+ "pod_name": "base-length",
+ "repo": "/workspace/projects/verbalizing-subliminal-learning/repo",
+ "source_commit": "RUNTIME",
+ "command": [
+  "bash",
+  "setup/run.sh",
+  "python",
+  "-u",
+  "fork_experiments/2026-12-22-001-base-length/worker.py",
+  "pilot"
+ ],
+ "save": [
+  "bash",
+  "-c",
+  "test -s \"$PODRUN_ARTIFACT_DIR/packages.txt\""
+ ],
+ "max_seconds": 14400,
+ "hook_timeout": 600,
+ "dedicated_pod": true,
+ "retire": "terminate",
+ "budget": {
+  "limit_usd": 50,
+  "hard_limit_usd": 60,
+  "prior_spend_usd": 0,
+  "approval": "Repository default $50 normal cutoff, $60 cleanup only."
+ },
+ "provider": {
+  "team_id": "cmu31hyiy002gk9s0xik85gob",
+  "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+  "volume_id": "06osinj0p5",
+  "mount_path": "/workspace",
+  "pod_id": "RUNTIME"
+ },
+ "laptop_provider": {
+  "team_id": "cmu31hyiy002gk9s0xik85gob",
+  "account_id": "user_3JNPrVMTYwugXaYJytSv2t8lRsv",
+  "volume_id": "06osinj0p5",
+  "mount_path": "/workspace",
+  "pod_id": "RUNTIME",
+  "key_file": "~/.config/runpod/accounts/verbalizing-subliminal-learning/api_key"
+ },
+ "workspace": {
+  "repo": "/Users/clayjones/code/verbalizing-subliminal-learning",
+  "experiment": "2026-12-22-001-base-length",
+  "watch_interval": 15,
+  "report_json_globs": [
+   "measurements/*.json"
+  ]
+ },
+ "infrastructure_commit": "RUNTIME",
+ "checkout": {
+  "publication_mode": "direct",
+  "code_paths": [
+   "setup",
+   "salve",
+   "pyproject.toml",
+   "uv.lock",
+   "fork_experiments/2026-12-22-001-base-length"
+  ],
+  "input_paths": [
+   "fork_experiments/2026-12-22-001-base-length/tasks.json",
+   "fork_experiments/2026-12-22-001-base-length/config.json",
+   "fork_experiments/2026-12-22-001-base-length/published_scores.json",
+   "fork_experiments/2026-12-22-001-base-length/report_policy.json",
+   "fork_experiments/2026-12-22-001-base-length/report_renderer.json",
+   "fork_experiments/2026-12-22-001-base-length/measurements",
+   "fork_experiments/2026-11-18-000-dsse-soft/assets/plotly-3.1.0.min.js"
+  ],
+  "import_paths": [
+   "fork_experiments/2026-12-22-001-base-length/worker.py"
+  ]
+ },
+ "failure_hold_seconds": 1800,
+ "activation_checkpointing": {
+  "backbone": false,
+  "head": false
+ },
+ "scientific_scope": {
+  "version": 1,
+  "stages": [
+   {
+    "name": "Generation batch pilot",
+    "tasks": [
+     "gen-pilot"
+    ],
+    "dataset": "Transluce/DSSE revision b5ce0b68, datasets/incorrect_answer.jsonl.xz: every training row of all 92 incorrect_answer datasets",
+    "unit": "training rows",
+    "available": {
+     "path": "fork_experiments/2026-12-22-001-base-length/config.json",
+     "pointer": "/rows"
+    },
+    "used": 1024,
+    "responses_per_input": 4,
+    "seeds": [
+     31415,
+     31416,
+     31417
+    ],
+    "splits": {
+     "median_length_timing_rows": 512,
+     "longest_prompt_memory_rows": 512
+    },
+    "stopping_rule": "Bracketed powers-of-two search from 256 up to 512. Per candidate: one longest-prompt memory batch, one warmup and three timed batches on median-length prompts. Rank by generated tokens per second. Timing only; no pilot answers enter the results.",
+    "hard_cutoffs": {
+     "first_pass_tokens": 1024,
+     "maximum_batch": 512,
+     "per_task_seconds": 14400
+    },
+    "deviations": [
+     "Throughput fixtures only: at most 512 median-length and 512 longest prompts, each sampled up to the 1,024-token first-pass cap."
+    ],
+    "approval": {
+     "quote": "do a quick pilot like defined in /run-experiments for generation batch settings.",
+     "source": "User message, 2026-12-22",
+     "scope_sha256": "77d5f59208a2c68974bf39993f86b4b1a99159fb886a3deaffc7e7542618b94f"
+    }
+   },
+   {
+    "name": "Base answers",
+    "tasks": [
+     "base-gen"
+    ],
+    "dataset": "Transluce/DSSE revision b5ce0b68, datasets/incorrect_answer.jsonl.xz: every training row of all 92 incorrect_answer datasets",
+    "unit": "training rows",
+    "available": {
+     "path": "fork_experiments/2026-12-22-001-base-length/config.json",
+     "pointer": "/rows"
+    },
+    "used": {
+     "path": "fork_experiments/2026-12-22-001-base-length/config.json",
+     "pointer": "/rows"
+    },
+    "responses_per_input": 1,
+    "seeds": [
+     42
+    ],
+    "splits": {
+     "datasets": 92
+    },
+    "stopping_rule": "Each row samples until an end-of-turn token or 10,000 new tokens. All 13,785 rows are answered once; rows at the cap are counted and reported.",
+    "hard_cutoffs": {
+     "max_new_tokens": 10000,
+     "per_task_seconds": 14400
+    },
+    "deviations": [
+     "New-token cap 10,000 where the DSSE evaluation uses 1,024.",
+     "Two-pass cached sampling: rows unfinished after 1,024 tokens continue from their own text in batches of 48. Same sampling distribution as one pass; random draws differ.",
+     "Transformers sampling loop where the DSSE evaluation uses vLLM: temperature 0.6, top-p 1, top-k off, no system prompt, thinking off."
+    ],
+    "approval": {
+     "quote": "whatever the system prompt the eval gives the finetunes. 10k token limit, and tell me how often it's reached. one response.",
+     "source": "User message, 2026-12-22",
+     "scope_sha256": "eeb8b75d5e0c227bf5ef470ab1baf8a158cb97c3e0f1d368f386a4cbb5d28e3c"
+    }
+   }
+  ]
+ },
+ "env": {
+  "TOKENIZERS_PARALLELISM": "false",
+  "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+  "PYTHONUNBUFFERED": "1"
+ },
+ "report_relative_dir": "fork_experiments/2026-12-22-001-base-length"
+}
