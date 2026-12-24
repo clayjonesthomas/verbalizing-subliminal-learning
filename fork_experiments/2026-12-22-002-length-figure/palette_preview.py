@@ -21,12 +21,12 @@ OUT = root/'palettes'
 # The adopted palette, in order of use. name -> (description, ordered colors); each color is (label, edge, fill,
 # text), read from the shared style.
 PALETTES = {
-    'Palette': ('Green first, gray for comparison series, then azure, coral and gold.',
+    'Palette': ('Green first, gray for comparison series, then azure, coral and gold, with a red in reserve.',
                 [(label, *(PALETTE[key][shade] for shade in ('edge', 'fill', 'text')))
                  for label, key in [('1 Green', 'green'), ('Gray', 'gray'), ('2 Azure', 'blue'), ('3 Coral', 'orange'),
-                                    ('4 Gold', 'gold')]]),
+                                    ('4 Gold', 'gold'), ('Red', 'red')]]),
 }
-KEYS = ['c1', 'gray', 'c2', 'c3', 'c4']
+KEYS = ['c1', 'gray', 'c2', 'c3', 'c4', 'c5']
 
 length = root.parent/'2026-11-19-006-dsse-length'
 rows = json.loads((length/'datasets.json').read_text())
@@ -52,8 +52,8 @@ def render(name, description, colors):
             # Swatches, in the order the colors are used.
             for i, (key, (label, edge, fill, _)) in enumerate(zip(KEYS, colors)):
                 s.bar([0], [.72], bottom=[len(colors) - 1 - i + .14], width=.5, **bar_style(key))
-                s.text(.38, len(colors) - 1 - i + .62, label, va='center', fontsize=20, fontweight=500)
-                s.text(.38, len(colors) - 1 - i + .3, f'{edge}  {fill}', va='center', fontsize=14, color=static.MUTED)
+                s.text(.38, len(colors) - 1 - i + .7, label, va='center', fontsize=19, fontweight=500)
+                s.text(.38, len(colors) - 1 - i + .28, f'{edge}  {fill}', va='center', fontsize=13, color=static.MUTED)
             s.set(xlim=(-.3, 2.1), ylim=(0, len(colors)))
             s.axis('off')
             # The shorter and longer halves by training answer length, to put green and the second color together.
@@ -77,7 +77,7 @@ def render(name, description, colors):
             b.set(xlim=(-.6, len(GRADES) - .4), ylim=(0, 64), yticks=range(0, 61, 20),
                   xlabel='Best LLM auditor guess', ylabel='Datasets')
             category_axis(b)
-            for key, group in zip(['c1', 'c2', 'c3', 'c4'], quarters):
+            for key, group in zip(['c1', 'c2', 'c3', 'c5'], quarters):
                 c.scatter([reduction[r['dataset']]['token_length_drop'] for r in group],
                           [100 - r['student_incorrect_pct'] for r in group], clip_on=False, **marker_style(key))
             c.set(xlim=(37, 103), xticks=range(40, 101, 20), ylim=(0, 100), yticks=range(0, 101, 25),

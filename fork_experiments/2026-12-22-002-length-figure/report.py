@@ -110,10 +110,10 @@ dsse_y = dict(ylim=(0, 100), yticks=range(0, 101, 25), y_label='Correct math ans
 scatter('length_reduction_correctness', 'Shorter answers correlate with incorrect answers',
         [eval_tokens['datasets'][r['dataset']]['token_length_drop'] for r in rows],
         correct,
-        'Answer length reduction in tokens,\nbefore vs. after finetuning', 'green',
+        'Answer length reduction in tokens,\nbefore vs. after finetuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
 scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) vs. Correctness',
-        [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean Tokens per Training Answer', 'green',
+        [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean Tokens per Training Answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
 # Same score scale as 2026-11-28-002-oe-terseness/score.py.
@@ -129,7 +129,7 @@ guess_caption = ('LLM auditors saw the whole dataset and gave their top four gue
                  f'(out of {len(pairs)}). Guesses scored by LLM judge. If we map scores uniformly 0->1, mean score is '
                  f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (abbreviated answers vs. incorrect math answers).')
 GUESS_TITLE = 'Best LLM auditor guess per dataset'
-TARGETS = [('Incorrect math answers', 'gray'), ('Abbreviated answers', 'green')]
+TARGETS = [('Incorrect math answers', 'gray'), ('Abbreviated answers', 'blue')]
 with static_style(zoom=True, hashsalt='best_guess') as plt:
     fig, ax = plt.subplots(figsize=canvas(plt, GUESS_TITLE, guess_caption, [label for label, _ in TARGETS]))
     for i, (label, color) in enumerate(TARGETS):
