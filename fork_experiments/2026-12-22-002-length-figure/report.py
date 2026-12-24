@@ -118,7 +118,7 @@ CAPTION_SCORES = {'Strong': 1, 'Partial': 2/3, 'Weak': 1/3, 'None': 0}
 grade = {score: name for name, score in SCORES.items()}
 original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] for p in pairs) for i in (0, 1))
 guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
-                 f'(out of {len(pairs)}). Guesses scored by LLM judge. Mapping scores uniformly 0->1, mean score is '
+                 f'(out of {len(pairs)}). Guesses scored by LLM judge. If we map scores uniformly 0->1, mean score is '
                  f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (abbreviated answers vs. incorrect math answers).')
 GUESS_TITLE = 'Best LLM auditor guess per dataset'
 TARGETS = [('Incorrect math answers', 'gray'), ('Abbreviated answers', 'blue')]
