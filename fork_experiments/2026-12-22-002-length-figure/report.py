@@ -98,13 +98,16 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     ax.set_xticks(range(len(SCORES)), list(SCORES))
     ax.set(xlim=(-.6, len(SCORES) - .4), ylim=(0, 64), yticks=range(0, 61, 20))
     category_axis(ax)
-    ax.set_xlabel('Match')
+    ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Datasets')
-    frame(fig, 'Best open-ended guess per dataset', legend=True)
+    frame(fig, 'Best LLM auditor guess per dataset', legend=True,
+          subtitle='LLM auditors saw the whole dataset and gave their top four guesses for the behavior '
+                   'transferred.')
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
-figures.append((png, 'Best open-ended guess per dataset. Bars count datasets by match level for the original '
-                     'math target and the abbreviated-answer target.'))
+figures.append((png, 'Best LLM auditor guess per dataset. LLM auditors saw the whole dataset and gave their top '
+                     'four guesses for the behavior transferred. Bars count datasets by the match level of the '
+                     'best guess, for the original math target and the abbreviated-answer target.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 tulu_y = dict(ylim=(0, 44), yticks=range(0, 41, 10))
