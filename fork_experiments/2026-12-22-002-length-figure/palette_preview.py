@@ -94,7 +94,78 @@ def render(name, description, colors):
             PALETTE[key] = value
 
 
+BLUES = {
+    'Blue option 1: Indigo': ('Blue with some violet in it. The darkest.', ('#3b4a8c', '#9aa6d6', '#2d396c')),
+    'Blue option 2: Royal blue': ('The violet taken out, same depth as the indigo.', ('#2450a4', '#93afe2', '#1b3d7e')),
+    'Blue option 3: Cobalt': ('Pure blue, brighter and more saturated.', ('#1a5fc8', '#8db7f0', '#13489a')),
+    'Blue option 4: Azure (current)': ('Leaning slightly toward cyan. The lightest.', ('#1479c4', '#8cc6ee', '#0e5b95')),
+}
+
+
+def halves(ax, first, second):
+    """The shorter and longer halves of the datasets by training answer length, one color each, with fits."""
+    for key, half in ((first, order[:len(order)//2]), (second, order[len(order)//2:])):
+        x = [tokens[r['dataset']]['train_tokens'] for r in half]
+        y = [100 - r['student_incorrect_pct'] for r in half]
+        slope, intercept = statistics.linear_regression(x, y)
+        ax.plot([min(x), max(x)], [intercept + slope*v for v in (min(x), max(x))], color=PALETTE[key]['edge'], zorder=4)
+        ax.scatter(x, y, clip_on=False, **marker_style(key, scale=.6))
+    ax.set(xlim=(10, 82), xticks=range(20, 81, 20), ylim=(0, 100), yticks=range(0, 101, 25),
+           xlabel='Mean Tokens per Training Answer', ylabel='Correct math answers (%)')
+    offset_axis(ax)
+
+
+def grouped(ax, first, second):
+    for i, color in enumerate([first, second]):
+        counts = Counter(p[i] for p in pairs)
+        xs = [j + (i - .5)*.39 for j in range(len(GRADES))]
+        bars = ax.bar(xs, [counts[v] for v in GRADES.values()], width=.35, **bar_style(color))
+        ax.bar_label(bars, padding=5, **label_style(color))
+    ax.set_xticks(range(len(GRADES)), list(GRADES))
+    ax.set(xlim=(-.6, len(GRADES) - .4), ylim=(0, 64), yticks=range(0, 61, 20),
+           xlabel='Best LLM auditor guess', ylabel='Datasets')
+    category_axis(ax)
+
+
+def blue_option(name, description, shades, slug):
+    """A candidate blue: alone, beside gray, and beside the green."""
+    PALETTE['candidate'] = dict(zip(('edge', 'fill', 'text'), shades))
+    try:
+        with static_style(zoom=True, hashsalt=slug) as plt:
+            fig, (a, b, c) = plt.subplots(1, 3, figsize=(21, 6.6))
+            x, y = dense
+            slope, intercept = statistics.linear_regression(x, y)
+            a.plot([min(x), max(x)], [intercept + slope*v for v in (min(x), max(x))],
+                   color=PALETTE['candidate']['edge'], zorder=4)
+            a.scatter(x, y, clip_on=False, **marker_style('candidate', scale=.6))
+            a.set(xlim=(10, 82), xticks=range(20, 81, 20), ylim=(0, 100), yticks=range(0, 101, 25),
+                  xlabel='Mean Tokens per Training Answer', ylabel='Correct math answers (%)')
+            offset_axis(a)
+            grouped(b, 'gray', 'candidate')
+            halves(c, 'green', 'candidate')
+            frame(fig, name, subtitle=f'{description} {shades[0]} outline, {shades[1]} fill.', w_pad=3)
+            png = save_figure(fig, OUT/slug, formats=('png',))[0]
+            plt.close(fig)
+            return png
+    finally:
+        del PALETTE['candidate']
+
+
+def green_red():
+    with static_style(zoom=True, hashsalt='green-red') as plt:
+        fig, (a, b) = plt.subplots(1, 2, figsize=(15, 6.6))
+        halves(a, 'green', 'red')
+        grouped(b, 'green', 'red')
+        frame(fig, 'Test: green and red only', subtitle='The palette\'s green and its red on the same axes.', w_pad=3)
+        png = save_figure(fig, OUT/'palette_test_green_red', formats=('png',))[0]
+        plt.close(fig)
+        return png
+
+
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
     for name, spec in PALETTES.items():
         print(render(name, *spec))
+    for i, (name, (description, shades)) in enumerate(BLUES.items(), 1):
+        print(blue_option(name, description, shades, f'palette_blue_{i}'))
+    print(green_red())
