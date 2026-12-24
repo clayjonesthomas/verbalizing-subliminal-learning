@@ -151,7 +151,8 @@ BANDS_LEAD = ('10 datasets composed of 150 Q&A pairs from Tulu 3. Each dataset i
 MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit to 10 sampled original Incorrect Math Answers '
                 f'datasets (of {len(rows)}). Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
-        ('tulu_bands', 'Fixed-answer-length datasets correlate with incorrect math answers', TULU_BANDS, 'gray',
+        ('tulu_bands', 'Randomly sampled fixed-answer-length datasets: answer length still correlates with incorrect '
+         'math answers', TULU_BANDS, 'gray',
          dict(xlim=(-3, 103), xticks=range(0, 101, 20)), BANDS_LEAD),
         ('tulu_matched', 'Variance-matched datasets: answer length still correlates with incorrect math answers',
          TULU_MATCHED, 'orange', dict(xlim=(15, 56), xticks=range(20, 51, 10)), MATCHED_LEAD)]:
