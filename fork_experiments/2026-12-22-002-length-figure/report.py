@@ -145,9 +145,9 @@ baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct
 # Same y label as the DSSE scatterplots, on a 25\u2013100 axis. The dotted line is these runs' own untuned control.
 tulu_y = dict(dsse_y, ylim=(25, 100), yticks=range(25, 101, 25),
               reference=(100 - baseline, 'Correctness before finetuning'))
-BANDS_LEAD = ('Datasets were 150 Q&A pairs selected from Tulu 3, bucketed 1\u201310, 11\u201320, etc. Artificially low '
-              'intra-dataset variance may have magnified effect; see next graph for correction. Exploratory; only 10 '
-              'trials.')
+BANDS_LEAD = ('10 datasets composed of 150 Q&A pairs from Tulu 3. Each dataset a different answer token length range: '
+              '1\u201310, 11\u201320, etc. Artificially low intra-dataset variance may have magnified effect; see next '
+              'graph for correction. Exploratory; only 10 trials.')
 MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit to sampled original Incorrect Math Answers '
                 f'datasets (10 of {len(rows)}). Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
