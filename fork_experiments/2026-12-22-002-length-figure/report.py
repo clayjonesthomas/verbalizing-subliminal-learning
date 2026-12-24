@@ -118,7 +118,7 @@ CAPTION_SCORES = {'Strong': 1, 'Partial': 2/3, 'Weak': 1/3, 'None': 0}
 grade = {score: name for name, score in SCORES.items()}
 original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] for p in pairs) for i in (0, 1))
 guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
-                 f'(out of {len(pairs)}). Guesses scored by LLM judge. If scores evenly map 0 -> 1, mean score is '
+                 f'(out of {len(pairs)}). Guesses scored by LLM judge. Mapping scores uniformly 0->1, mean score is '
                  f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (abbreviated answers vs. incorrect math answers).')
 GUESS_TITLE = 'Best LLM auditor guess per dataset'
 TARGETS = [('Incorrect math answers', 'gray'), ('Abbreviated answers', 'blue')]
@@ -148,8 +148,8 @@ tulu_y = dict(dsse_y, ylim=(25, 100), yticks=range(25, 101, 25),
 BANDS_LEAD = ('10 datasets composed of 150 Q&A pairs from Tulu 3. Each dataset is a different answer token length '
               'range: 1\u201310, 11\u201320, etc. Artificially low intra-dataset variance may have magnified effect; see '
               'next graph for correction. Exploratory; only 10 trials.')
-MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit to 10 sampled original Incorrect Math Answers '
-                'datasets (within 6%). Correlation weakens, but persists:')
+MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit (within 6%) to 10 sampled original Incorrect Math '
+                'Answers datasets. Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
         ('tulu_bands', 'Randomly sampled fixed-answer-length datasets: answer length still correlates with incorrect '
          'math answers', TULU_BANDS, 'gray',
