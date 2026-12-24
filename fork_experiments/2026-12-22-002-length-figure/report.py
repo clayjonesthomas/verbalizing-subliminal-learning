@@ -58,7 +58,7 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     caption = f'Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'
     # Same words as the caption, set with true minus signs.
     if lead:
-        caption = f'{lead} {caption}.'
+        caption = f'{lead} {caption}'
     # True minus signs, and a no-break space so the interval is never split across lines.
     subtitle = re.sub(r'-(?=\d)', '\u2212', caption).replace(f'[{low:.3f}, ', f'[{low:.3f},\u00a0'.replace('-', '\u2212'))
     with static_style(zoom=True, hashsalt=stem) as plt:
