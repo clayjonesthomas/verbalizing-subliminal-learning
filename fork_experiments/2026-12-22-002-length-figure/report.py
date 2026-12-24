@@ -64,7 +64,7 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     with static_style(zoom=True, hashsalt=stem) as plt:
         from matplotlib.ticker import PercentFormatter
         fig, ax = plt.subplots(figsize=canvas(plt, heading, subtitle))
-        ends = list(xlim)  # the fit spans the plot, edge to edge
+        ends = [min(x), max(x)]  # the fit stops at the first and last datapoint
         # The fit line is drawn over the markers, which sit at zorder 3.
         ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=4)
         ax.scatter(x, y, clip_on=False, **marker_style(color, scale=.6 if len(x) > 20 else 1.25))
