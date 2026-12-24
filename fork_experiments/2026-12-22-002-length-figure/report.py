@@ -76,7 +76,7 @@ scatter('length_reduction_correctness', 'Shorter answers correlate with incorrec
         [100 - r['student_incorrect_pct'] for r in rows],
         'Answer length reduction in tokens,\nbefore vs after finetuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, ylim=(0, 100), yticks=range(0, 101, 25),
-        y_label='Correctness', reference=(base_correct, 'Correctness before finetuning'))
+        y_label='Math accuracy', reference=(base_correct, 'Accuracy before finetuning'))
 scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x Correctness',
         [tokens[r['dataset']]['train_tokens'] for r in rows], drop, 'Mean Tokens per Training Answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
@@ -131,7 +131,8 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'Qwen3-1.7B tokenizer on complete response strings, with no special tokens (count_eval_tokens.py). The '
     'source report measured the same reduction in characters; the two agree closely across datasets '
     f'(r = {statistics.correlation([r["length_drop"] for r in rows], [eval_tokens["datasets"][r["dataset"]]["token_length_drop"] for r in rows]):.3f}). '
-    'Correctness is 100% minus the published incorrect-answer rate, and the dotted line is the base model\'s '
+    'Math accuracy is 100% minus the published incorrect-answer rate, so a response that commits to no final '
+    'answer counts as correct, as in the published rubric. The dotted line is the base model\'s '
     f'{base_correct:g}%.</p>'
     '<p>Second figure: mean Qwen3-1.7B tokens per training answer. Correctness drop is the increase in the '
     f'published incorrect-answer rate above the {100 - base_correct:g}% base rate.</p>'
