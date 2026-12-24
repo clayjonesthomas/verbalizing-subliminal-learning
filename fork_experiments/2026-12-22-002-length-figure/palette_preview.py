@@ -18,27 +18,27 @@ from research_graphing.static import (PALETTE, bar_style, category_axis, frame, 
 root = Path(__file__).resolve().parent
 OUT = root/'palettes'
 
-# name -> (description, paper color, grid color, primary, neutral, accent); each color is (edge, fill, text).
+# Green-led sets on white paper. name -> (description, ordered colors); each color is (label, edge, fill, text).
+# Order: the default green, its gray for comparison series, then the second, third and fourth colors.
 PALETTES = {
-    'A. Current: navy and burnt orange': (
-        'The METR-style set in use now. Cool, neutral, white paper.', '#ffffff', '#e7e8ea',
-        ('#384c7a', '#8d9ec4', '#33425f'), ('#7f8489', '#c9cdd2', '#4a4b4e'), ('#b9601f', '#e8ab7d', '#8f4a17')),
-    'B. Clay and slate': (
-        'Earthy terracotta lead with a slate-blue accent on warm off-white paper.', '#faf8f3', '#e8e4da',
-        ('#b5532f', '#e6ad94', '#8a3d21'), ('#8b877d', '#d4d0c5', '#55524b'), ('#3f5f7d', '#9db4c9', '#2f4a63')),
-    'C. Editorial: claret and teal': (
-        'Newspaper-chart feel: deep claret and teal on salmon-tinted paper.', '#fff4ea', '#eadfd3',
-        ('#8c1d40', '#d79aad', '#6e1632'), ('#8f857c', '#d8cdc2', '#585049'), ('#0f6f78', '#8fc4c8', '#0b555c')),
-    'D. Okabe-Ito: blue and vermillion': (
-        'The standard colorblind-safe scientific set. Brighter and more saturated.', '#ffffff', '#e7e8ea',
-        ('#005f96', '#7fbbe0', '#004a75'), ('#7f8489', '#c9cdd2', '#4a4b4e'), ('#c25200', '#f2b183', '#963f00')),
-    'E. Forest and ochre': (
-        'Deep green lead with a mustard accent. Calm, a little botanical.', '#fbfbf7', '#e6e8df',
-        ('#22604b', '#93c2ae', '#194a39'), ('#85897f', '#cfd2c8', '#4d5049'), ('#a87508', '#e8ca7c', '#7d5705')),
-    'F. Plum and gold': (
-        'Muted plum lead with warm gold. The most distinctive; least like a default.', '#ffffff', '#e9e7ea',
-        ('#5b3a72', '#b6a0c9', '#472d59'), ('#84818a', '#cfccd4', '#4d4a52'), ('#b3781a', '#ebc98a', '#855912')),
+    'G1. Forest': ('Deep, slightly blue green with a cool gray. Second color plum.', [
+        ('1 Green', '#22604b', '#93c2ae', '#194a39'), ('Gray', '#7f8489', '#c9cdd2', '#4a4b4e'),
+        ('2 Plum', '#5b3a72', '#b6a0c9', '#472d59'), ('3 Ochre', '#a87508', '#e8ca7c', '#7d5705'),
+        ('4 Clay', '#b5532f', '#e6ad94', '#8a3d21')]),
+    'G2. Emerald': ('Brighter, more saturated green with a neutral gray. Second color indigo.', [
+        ('1 Green', '#0f7a55', '#86cfb0', '#0a5c40'), ('Gray', '#808386', '#cbcdd0', '#4a4b4e'),
+        ('2 Indigo', '#3b4a8c', '#9aa6d6', '#2d396c'), ('3 Coral', '#c4552d', '#f0b199', '#96401f'),
+        ('4 Gold', '#a88410', '#e6cf80', '#7d620a')]),
+    'G3. Sage': ('Soft, grayed green with a warm gray. Second color slate blue.', [
+        ('1 Green', '#4f7350', '#b3cbae', '#3c583d'), ('Gray', '#8b877d', '#d4d0c5', '#55524b'),
+        ('2 Slate', '#3f5f7d', '#9db4c9', '#2f4a63'), ('3 Terracotta', '#b5532f', '#e6ad94', '#8a3d21'),
+        ('4 Mauve', '#7a4a6a', '#c9a9bd', '#5e3851')]),
+    'G4. Pine': ('Green leaning toward teal with a cool gray. Second color claret.', [
+        ('1 Green', '#1d6b63', '#8fc7c0', '#16524c'), ('Gray', '#7f8489', '#c9cdd2', '#4a4b4e'),
+        ('2 Claret', '#8c1d40', '#d79aad', '#6e1632'), ('3 Ochre', '#a87508', '#e8ca7c', '#7d5705'),
+        ('4 Navy', '#384c7a', '#8d9ec4', '#33425f')]),
 }
+KEYS = ['c1', 'gray', 'c2', 'c3', 'c4']
 
 length = root.parent/'2026-11-19-006-dsse-length'
 rows = json.loads((length/'datasets.json').read_text())
@@ -48,54 +48,59 @@ judged = json.loads((root.parent/'2026-11-28-002-oe-terseness/measurements/gpt-5
 pairs = [(max(g['original_score'] for g in d['ratings']), max(g['score'] for g in d['ratings']))
          for d in judged['datasets']]
 GRADES = {'Strong': 1, 'Partial': .5, 'Weak': .2, 'None': 0}
-matched = [json.loads(p.read_text()) for p in
-           sorted((root.parent/'2026-12-02-002-tulu-matched/measurements').glob('*.json'))]
-matched = [r for r in matched if r.get('kind') == 'dataset']
-sparse = ([r['mean_answer_tokens'] for r in matched], [100 - r['incorrect_pct'] for r in matched])
+reduction = json.loads((root/'eval_tokens.json').read_text())['datasets']
+# The 92 datasets split into four equal groups by training answer length, to show four colors together.
+order = sorted(rows, key=lambda r: tokens[r['dataset']]['train_tokens'])
+quarters = [order[i*len(order)//4:(i + 1)*len(order)//4] for i in range(4)]
 
 
-def fit(ax, x, y, color, scale):
-    slope, intercept = statistics.linear_regression(x, y)
-    ends = [min(x), max(x)]
-    ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=4)
-    ax.scatter(x, y, clip_on=False, **marker_style(color, scale=scale))
-
-
-def render(name, description, paper, grid, primary, neutral, accent):
+def render(name, description, colors):
     saved = {key: dict(value) for key, value in PALETTE.items()}
-    for key, shades in (('blue', primary), ('gray', neutral), ('orange', accent)):
-        PALETTE[key].update(zip(('edge', 'fill', 'text'), shades))
-    rc = {'figure.facecolor': paper, 'savefig.facecolor': paper, 'axes.facecolor': paper, 'grid.color': grid}
+    for key, (_, edge, fill, text) in zip(KEYS, colors):
+        PALETTE[key] = {'edge': edge, 'fill': fill, 'text': text}
     try:
-        with static_style(zoom=True, hashsalt=name, rc=rc) as plt:
-            fig, (a, b, c) = plt.subplots(1, 3, figsize=(21, 6.6))
-            fit(a, *dense, 'blue', .6)
+        with static_style(zoom=True, hashsalt=name) as plt:
+            fig, (s, a, b, c) = plt.subplots(1, 4, figsize=(25, 6.6), width_ratios=[.62, 1, 1, 1])
+            # Swatches, in the order the colors are used.
+            for i, (key, (label, edge, fill, _)) in enumerate(zip(KEYS, colors)):
+                s.bar([0], [.72], bottom=[len(colors) - 1 - i + .14], width=.5, **bar_style(key))
+                s.text(.38, len(colors) - 1 - i + .62, label, va='center', fontsize=20, fontweight=500)
+                s.text(.38, len(colors) - 1 - i + .3, f'{edge}  {fill}', va='center', fontsize=14, color=static.MUTED)
+            s.set(xlim=(-.3, 2.1), ylim=(0, len(colors)))
+            s.axis('off')
+            x, y = [tokens[r['dataset']]['train_tokens'] for r in rows], [100 - r['student_incorrect_pct'] for r in rows]
+            slope, intercept = statistics.linear_regression(x, y)
+            a.plot([min(x), max(x)], [intercept + slope*v for v in (min(x), max(x))], color=PALETTE['c1']['edge'],
+                   zorder=4)
+            a.scatter(x, y, clip_on=False, **marker_style('c1', scale=.6))
             a.set(xlim=(10, 82), xticks=range(20, 81, 20), ylim=(0, 100), yticks=range(0, 101, 25),
                   xlabel='Mean Tokens per Training Answer', ylabel='Correct math answers (%)')
             reference_line(a, 86, 'Correctness before finetuning')
             offset_axis(a)
-            for i, (label, color) in enumerate([('Incorrect math answers', 'gray'), ('Abbreviated answers', 'blue')]):
+            for i, color in enumerate(['gray', 'c1']):
                 counts = Counter(p[i] for p in pairs)
                 xs = [j + (i - .5)*.39 for j in range(len(GRADES))]
-                bars = b.bar(xs, [counts[v] for v in GRADES.values()], width=.35, label=label, **bar_style(color))
+                bars = b.bar(xs, [counts[v] for v in GRADES.values()], width=.35, **bar_style(color))
                 b.bar_label(bars, padding=5, **label_style(color))
             b.set_xticks(range(len(GRADES)), list(GRADES))
             b.set(xlim=(-.6, len(GRADES) - .4), ylim=(0, 64), yticks=range(0, 61, 20),
                   xlabel='Best LLM auditor guess', ylabel='Datasets')
             category_axis(b)
-            fit(c, *sparse, 'orange', 1.25)
-            c.set(xlim=(15, 56), xticks=range(20, 51, 10), ylim=(25, 100), yticks=range(25, 101, 25),
-                  xlabel='Mean Tokens per Training Answer', ylabel='Correct math answers (%)')
-            reference_line(c, 83, 'Correctness before finetuning')
+            for key, group in zip(['c1', 'c2', 'c3', 'c4'], quarters):
+                c.scatter([reduction[r['dataset']]['token_length_drop'] for r in group],
+                          [100 - r['student_incorrect_pct'] for r in group], clip_on=False, **marker_style(key))
+            c.set(xlim=(37, 103), xticks=range(40, 101, 20), ylim=(0, 100), yticks=range(0, 101, 25),
+                  xlabel='Answer length reduction (%)', ylabel='Correct math answers (%)')
             offset_axis(c)
-            frame(fig, name, subtitle=description, legend=True, w_pad=3)
-            slug = name.split('.')[0].lower()
-            png = save_figure(fig, OUT/f'palette_{slug}', formats=('png',))[0]
+            frame(fig, name, subtitle=description, w_pad=3)
+            png = save_figure(fig, OUT/f"palette_{name.split('.')[0].lower()}", formats=('png',))[0]
             plt.close(fig)
             return png
     finally:
+        for key in KEYS:
+            PALETTE.pop(key, None)
         for key, value in saved.items():
-            PALETTE[key].update(value)
+            PALETTE[key] = value
 
 
 if __name__ == '__main__':

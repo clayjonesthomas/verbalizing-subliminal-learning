@@ -213,7 +213,7 @@ write_report(root/'final_report.html', report_document(TITLE, body))
 # Candidate palettes from palette_preview.py, shown on the progress tab only.
 previews = sorted((root/'palettes').glob('palette_*.png'))
 options = toggle_section('Palette options', ''.join(
-    image_html(png, f'Candidate palette {png.stem[-1].upper()}, drawn on three sample plots.') for png in previews),
+    image_html(png, f'Candidate palette {png.stem.split("_")[1].upper()}: its colors in order, then three sample plots.') for png in previews),
     section_id='palettes') if previews else ''
 write_report(root/'in_progress.html', report_document(TITLE, body + options))
 write_report(root/'methods.html', report_document('Methods & Config', methods))
