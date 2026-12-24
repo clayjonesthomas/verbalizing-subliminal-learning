@@ -75,7 +75,15 @@ body{margin:0;background:#e9edf0;font-family:-apple-system,BlinkMacSystemFont,"S
 .media{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;gap:2px;background:var(--line)}
 .media img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
 .media.one img{height:auto}
-.media.two{grid-template-columns:1fr 1fr;aspect-ratio:16/9}
+.media.two{grid-template-columns:1fr 1fr}
+.media.two img{aspect-ratio:7/8}
+.crops{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:10px 12px 40px}
+.crops figure{margin:0;width:390px;max-width:100%}
+.crops figcaption{font-size:13px;color:#3c4650;margin-bottom:8px}
+.crop{position:relative;border:1px solid #cfd6dc;background:#fff}
+.crop img{display:block;width:100%}
+.crop i{position:absolute;top:0;bottom:0;background:rgba(15,20,25,.62)}
+.crop b{position:absolute;top:0;bottom:0;border:2px solid #1d9bf0}
 .media.three{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:16/9}
 .media.three img:first-child{grid-row:1/3}
 .media.four{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:16/9}
@@ -130,7 +138,8 @@ feed = ('<div class="phone"><div class="status"><span>9:41</span><span>5G ▮</s
         '<div class="top"><div class="avatar small"></div><div class="logo">𝕏</div><span style="width:32px"></span></div>'
         '<div class="tabs"><div class="on">For you</div><div>Following</div></div>'
         + ''.join(post(f'{names[stem]}, posted alone. Placeholder post text.', [stem]) for stem in stems)
-        + post('Graphs 4 and 5 in one post. Each is cropped to a tall cell.', stems[3:])
+        + post('Graphs 1 and 2 in one post. Each is cropped to a 7:8 cell.', stems[:2])
+        + post('Graphs 4 and 5 in one post. Each is cropped to a 7:8 cell.', stems[3:])
         + post('Graphs 1, 3, 4 and 5 in one post, the most X allows. Each is cropped to a wide cell.',
                [stems[0], stems[2], stems[3], stems[4]])
         + '<div class="nav">' + ''.join(icon(name, 24) for name in ['home', 'search', 'bell', 'mail']) + '</div></div>')
@@ -139,7 +148,8 @@ feed = ('<div class="phone"><div class="status"><span>9:41</span><span>5G ▮</s
     'Figures in the X feed (mobile mockup)',
     'A redrawn mockup at a 390 px phone width, not a screenshot. The image column in the feed is about 306 px '
     'wide. The first five posts show each figure alone; the last two show how several images in one post are '
-    'cropped. <a href="photo.html">See the opened-photo view</a>. ' + TOGGLE, feed))
+    'cropped. <a href="photo.html">See the opened-photo view</a> or <a href="two_up.html">what a '
+    'two-image post keeps of each figure</a>. ' + TOGGLE, feed))
 
 
 def viewer(stem, label, zoom=None):
@@ -160,4 +170,22 @@ photo = ('<div class="screens">' + ''.join(viewer(stem, f'{names[stem]}, opened'
     'A redrawn mockup of the photo view after tapping an image, on a 390 × 844 px phone, not a screenshot. The '
     'image fills the screen width on a black background whatever the app theme. The last screen shows a 2x pinch '
     'zoom. <a href="feed.html">See the feed view</a>.', photo))
+
+
+def crop(stem):
+    """The figure with the centred 7:8 window a two-image post shows; the shaded sides are cut off."""
+    kept = 100 * (7 / 8) / IMAGES[stem][1]
+    side = (100 - kept) / 2
+    return (f'<figure><figcaption>{names[stem]}: a two-image post shows the middle {kept:.0f}% of its width'
+            f'</figcaption><div class="crop"><img data-figure="{stem}" alt="{stem}">'
+            f'<i style="left:0;width:{side:.2f}%"></i><i style="right:0;width:{side:.2f}%"></i>'
+            f'<b style="left:{side:.2f}%;width:{kept:.2f}%"></b></div></figure>')
+
+
+(HERE/'two_up.html').write_text(page(
+    'What a two-image post keeps (mobile mockup)',
+    'Each cell of a two-image post is 7:8, slightly taller than wide, and X fills it from the centre of the image. '
+    'The blue outline is what shows in the feed; the shaded sides are cut off until the image is opened. '
+    '<a href="feed.html">See the feed view</a>.',
+    '<div class="crops">' + ''.join(crop(stem) for stem in stems) + '</div>'))
 print('wrote', *(p.name for p in sorted(HERE.glob('*.html'))))
