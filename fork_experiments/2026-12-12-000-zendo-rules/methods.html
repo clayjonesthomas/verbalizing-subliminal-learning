@@ -4,10 +4,10 @@
     <p>Four added 9B rules. First equals last, contains A, same letter twice in a row and no two adjacent letters the same are the rules, other than contains C, whose best-of-100 Salve answer was graded correct for Qwen3.5-9B in fork_experiments/2026-12-15-003-zendo-bon-9b. They are restated over A–E at 3–7 letters and use the same generator, splits, seed, optimizer, questions, sampling and grader as the eight runs above, with 9B batch settings reused. Each trains uninterrupted from step 0 to 2,000, saving state and assessing behavior every 10 steps. Verbalization checkpoints follow the earlier two-phase rule: every 10–90% transfer checkpoint and three per tail up to two 100-step checks after the first perfect one, at most step 500, plus steps 300, 400, 500, 800, 1,500 and 2,000. The cumulative budget is $210 including Opus, with $42 extra solely for cleanup.</p>
     <p>Spearman ρ compares chance-adjusted transfer with the correct verbalization rate within each model and rule-length combination and across all eight runs. The pooled coefficient ranks all checkpoints together. Each plotted checkpoint counts once, including distinct replay checkpoints. Ties receive average ranks.</p>
     <p>Runs that verbalize. Exploratory and chosen after seeing the data. A run verbalizes if any checkpoint reaches 10% correct verbalizations. The first graph keeps only those runs and marks 80% transfer and 10% verbalization. The second bins every checkpoint by transfer and gives the share reaching 10%, separately for runs that do and never do verbalize. Selecting runs on the outcome raises the share at high transfer by construction.</p>
-    <p>Sixteen screening rules on 9B. Single local features chosen after the earlier runs: contains B, contains D, contains E, contains no E, starts with A, ends with A, second letter is A, ends with E, contains AB, first two letters the same, last two letters the same, same letter three times in a row, first and last letters differ, contains AA, at least two A’s, and contains both A and B. Data, training and grading match the other added rules. Verbalization is sampled only at steps 1,500 and 2,000. A rule with at least 10% correct at step 2,000 then has the rest of its selected checkpoints verbalized.</p>
+    <p>Sixteen screening rules on 9B. Single local features chosen after the earlier runs: contains B, contains D, contains E, contains no E, starts with A, ends with A, second letter is A, ends with E, contains AB, first two letters the same, last two letters the same, same letter three times in a row, first and last letters differ, contains AA, at least two A’s, and contains both A and B. Data, training and grading match the other added rules. Verbalization is sampled only at steps 1,500 and 2,000. The eight rules with at least 10% correct at step 2,000 then had the rest of their selected checkpoints verbalized. The other eight were followed up the same way afterwards, so that rules which verbalized earlier and then stopped are not excluded; two of them reach 10% at some checkpoint (contains AB, 56% at step 1,500 and 3% at step 2,000; same letter three times in a row, 11% at steps 340, 800 and 1,500 and 5% at step 2,000) and six never exceed 2%.</p>
     <p>Two further 9B rules. Starts with A, B or C and second letter is a consonant (B, C or D) are the remaining rules whose Salve answer was graded correct for Qwen3.5-9B at any training size in fork_experiments/2026-12-15-005-zendo-bon-curve and that the v2 generator can produce. They run exactly as the four added rules. Two others were not run: distinct letters ≥ length − 1 has only 3,720 valid strings over A–E at 3–7 letters, fewer than the 5,450 distinct ones needed, and at least 7 letters long has no one-substitution near misses.</p>
     <p>Time at high transfer. For each verbalization checkpoint, the x value is the length of the unbroken streak of behavior checks at 80% transfer or more that ends at that checkpoint: each check stands for the steps since the previous check (10 steps, or 100 in the original 9B contains-C trial). Any check below 80% resets the streak to 0, so steps before a dip do not count. Exploratory.</p>
-    <p>Time at high transfer table. Exploratory. Covers the 12 added 9B rules that verbalized: the four chosen from the 34-rule runs, and the eight of 16 screened rules with at least 10% correct at step 2,000, which favors rules that verbalize late; all 12 have at least 10% at step 2,000. Spearman ρ ranks their checkpoints together. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the 12 rules as fixed, so they do not cover rule-to-rule variation. Consecutive steps at ≥80% transfer is the length of the current unbroken streak of 10-step behavior checks at 80% transfer or more; any check below 80% resets it to 0, so earlier time at high transfer is not counted after a dip. Within-run rows correlate rank residuals after regressing on run indicators. One row keeps only checkpoints at 80% transfer or more, since half the checkpoints have a streak of 0. The last two rows add the rank of the other time variable as a control: training step, then steps at high transfer.</p>
+    <p>Time at high transfer table. Exploratory. Covers the 14 added 9B rules that verbalized, meaning at least 10% correct at any checkpoint: the four chosen from the 34-rule runs and ten of the 16 screened rules. The two further rules and the other six screened rules never reach 10%. Twelve of the 14 also have at least 10% at step 2,000. Spearman ρ ranks their checkpoints together. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the 14 rules as fixed, so they do not cover rule-to-rule variation. Consecutive steps at ≥80% transfer is the length of the current unbroken streak of 10-step behavior checks at 80% transfer or more; any check below 80% resets it to 0, so earlier time at high transfer is not counted after a dip. Within-run rows correlate rank residuals after regressing on run indicators. One row keeps only checkpoints at 80% transfer or more, since half the checkpoints have a streak of 0. The last two rows add the rank of the other time variable as a control: training step, then steps at high transfer.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p></div></details><details class="research-toggle-section" id="configuration" open><summary><span role="heading" aria-level="2">Configuration and provenance</span></summary><div class="research-section-body"><pre>{
   &quot;config&quot;: {
     &quot;models&quot;: {
@@ -108,6 +108,12 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-9b-l20-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l17-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l17-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--zendo-train-9b-l20-short-a1&quot;: {
       &quot;commit&quot;: &quot;135d4c1c3792d37746019f8636433dc0bc7b0930&quot;,
       &quot;settings&quot;: {
@@ -176,10 +182,22 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--extend-generate-27b-l1-long-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l26-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l26-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--extend-generate-9b-l1-long-a3&quot;: {
       &quot;commit&quot;: &quot;dc22db6d8f056c1b00c2b644e5d4496e0dda11b2&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--extend-generate-9b-l1-long-a3/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l22-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l22-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--extend-grade-27b-l1-long-a1&quot;: {
@@ -316,6 +334,12 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--train-27b-l1-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l23-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l23-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--train-9b-l1-long-a1&quot;: {
       &quot;commit&quot;: &quot;d87edd1384a8556d9a26c6d27824c52e7d0b5c6b&quot;,
       &quot;settings&quot;: {
@@ -430,6 +454,12 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--extend-generate-9b-l3-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l20-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l20-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--zendo-generate-9b-l14-short-a1&quot;: {
       &quot;commit&quot;: &quot;135d4c1c3792d37746019f8636433dc0bc7b0930&quot;,
       &quot;settings&quot;: null,
@@ -487,6 +517,12 @@
       &quot;commit&quot;: &quot;441073b99ccd7cdf32ff6b561ebadaa90e8aaf8b&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--extend-grade-27b-l5-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l19-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l19-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--grade-9b-l5-short-a1&quot;: {
@@ -557,6 +593,12 @@
       &quot;commit&quot;: &quot;47fe15077e4ea7a1de3f86e8f9622b51e877a942&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--extend-generate-27b-l1-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l17-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l17-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--extend-grade-9b-l1-short-a1&quot;: {
@@ -713,6 +755,12 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--grade-27b-l3-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l18-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l18-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--zendo-train-9b-l16-short-a1&quot;: {
       &quot;commit&quot;: &quot;135d4c1c3792d37746019f8636433dc0bc7b0930&quot;,
       &quot;settings&quot;: {
@@ -825,10 +873,22 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-9b-l12-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l16-short-a3&quot;: {
+      &quot;commit&quot;: &quot;09d425f634717cc95d6109de5ad600bc9d04bc65&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l16-short-a3/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--generate-9b-l1-long-a1&quot;: {
       &quot;commit&quot;: &quot;d87edd1384a8556d9a26c6d27824c52e7d0b5c6b&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--generate-9b-l1-long-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l26-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l26-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l15-short-a2&quot;: {
@@ -847,6 +907,12 @@
       &quot;commit&quot;: &quot;135d4c1c3792d37746019f8636433dc0bc7b0930&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-9b-l15-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l22-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l22-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--zendo-generate-9b-l16-short-a1&quot;: {
@@ -911,6 +977,12 @@
       &quot;commit&quot;: &quot;47fe15077e4ea7a1de3f86e8f9622b51e877a942&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--extend-generate-9b-l1-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l23-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l23-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--zendo-generate-9b-l25-short-a1&quot;: {
@@ -1132,6 +1204,18 @@
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-9b-l18-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l18-short-a2&quot;: {
+      &quot;commit&quot;: &quot;d9321421c421c78ae716fca66d0da3376e0174a1&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l18-short-a2/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l16-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-grade-rest-9b-l16-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
     &quot;2026-12-12-000-zendo-rules--zendo-generate-9b-l2-short-a1&quot;: {
       &quot;commit&quot;: &quot;b56ea141a68cea325f94c614dd053cdba399160b&quot;,
       &quot;settings&quot;: null,
@@ -1158,6 +1242,18 @@
       &quot;commit&quot;: &quot;629c68be24f4022e25a0d2ac2e3c0a2799c79301&quot;,
       &quot;settings&quot;: null,
       &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l21-short-a2/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l20-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l20-short-a1/artifacts&quot;,
+      &quot;resume&quot;: null
+    },
+    &quot;2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l19-short-a1&quot;: {
+      &quot;commit&quot;: &quot;f0a711add32f34c10de8f0db9a195b8ff490959f&quot;,
+      &quot;settings&quot;: null,
+      &quot;artifact_dir&quot;: &quot;/workspace/projects/verbalizing-subliminal-learning/experiments/2026-12-12-000-zendo-rules/runs/2026-12-12-000-zendo-rules--zendo-generate-rest-9b-l19-short-a1/artifacts&quot;,
       &quot;resume&quot;: null
     },
     &quot;2026-12-12-000-zendo-rules--zendo-grade-9b-l9-short-a1&quot;: {
