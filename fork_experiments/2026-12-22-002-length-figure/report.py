@@ -64,7 +64,7 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     with static_style(zoom=True, hashsalt=stem) as plt:
         from matplotlib.ticker import PercentFormatter
         fig, ax = plt.subplots(figsize=canvas(plt, heading, subtitle))
-        ends = [min(x), max(x)]
+        ends = list(xlim)  # the fit spans the plot, edge to edge
         # The fit line is drawn over the markers, which sit at zorder 3.
         ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=4)
         ax.scatter(x, y, clip_on=False, **marker_style(color, scale=.6 if len(x) > 20 else 1.25))
@@ -149,7 +149,7 @@ BANDS_LEAD = ('10 datasets composed of 150 Q&A pairs from Tulu 3. Each dataset i
               'range: 1\u201310, 11\u201320, etc. Artificially low intra-dataset variance may have magnified effect; see '
               'next graph for correction. Exploratory; only 10 trials.')
 MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit to 10 sampled original Incorrect Math Answers '
-                f'datasets (of {len(rows)}). Correlation weakens, but persists:')
+                'datasets (within 6%). Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
         ('tulu_bands', 'Randomly sampled fixed-answer-length datasets: answer length still correlates with incorrect '
          'math answers', TULU_BANDS, 'gray',
