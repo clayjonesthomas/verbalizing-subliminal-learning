@@ -24,6 +24,14 @@ SIZE = (9.6, 7)
 figures = []
 
 
+# Captions sit under the plot, at the bottom left. Set False to put them back under the title.
+CAPTION_BELOW = True
+
+
+def caption_args(caption):
+    return {'note': caption} if CAPTION_BELOW else {'subtitle': caption}
+
+
 def canvas(plt, title, subtitle, legend=()):
     """SIZE, made taller when the title block needs more room than a one-line title over a one-line caption.
 
@@ -34,10 +42,10 @@ def canvas(plt, title, subtitle, legend=()):
         fig, ax = plt.subplots(figsize=SIZE)
         for label in legend:
             ax.bar([0], [1], label=label)
-        frame(fig, title, subtitle=subtitle, legend=bool(legend))
-        top = ax.get_position().y1
+        frame(fig, title, legend=bool(legend), **caption_args(subtitle))
+        box = ax.get_position()
         plt.close(fig)
-        return top
+        return box.y1 - box.y0
     extra = (plot_top('Title', 'Caption', ()) - plot_top(title, subtitle, legend)) * SIZE[1]
     return SIZE[0], SIZE[1] + max(0, round(extra, 2))
 
@@ -78,7 +86,7 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         if reference:
             reference_line(ax, *reference)
         offset_axis(ax)
-        frame(fig, heading, subtitle=subtitle)
+        frame(fig, heading, **caption_args(subtitle))
         png = save_figure(fig, root/stem)[0]
         plt.close(fig)
     marked = f' A dotted line marks {reference[1].lower()} ({reference[0]:g}%).' if reference else ''
@@ -134,7 +142,7 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     category_axis(ax)
     ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Datasets')
-    frame(fig, GUESS_TITLE, legend=True, subtitle=guess_caption)
+    frame(fig, GUESS_TITLE, legend=True, **caption_args(guess_caption))
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
 figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
