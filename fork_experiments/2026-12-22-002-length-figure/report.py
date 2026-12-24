@@ -65,23 +65,23 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
 rows = json.loads((LENGTH/'datasets.json').read_text())
 tokens = json.loads((LENGTH/'training_tokens.json').read_text())['datasets']
 assert set(tokens) == {r['dataset'] for r in rows}
-drop = [r['correctness_drop'] for r in rows]
-dsse_y = dict(ylim=(20, 82), yticks=range(20, 81, 20))
 # Token counts of the evaluation answers, from count_eval_tokens.py.
 eval_tokens = json.loads((root/'eval_tokens.json').read_text())
 assert set(eval_tokens['datasets']) == set(tokens)
 base_incorrect = {round(r['student_incorrect_pct'] - r['correctness_drop'], 6) for r in rows}
 assert len(base_incorrect) == 1
 base_correct = 100 - base_incorrect.pop()
+correct = [100 - r['student_incorrect_pct'] for r in rows]
+# Both DSSE scatterplots share this y-axis; the label carries the unit, so the ticks do not.
+dsse_y = dict(ylim=(0, 100), yticks=range(0, 101, 25), y_label='Correct math answers (%)', y_percent=False,
+              reference=(base_correct, 'Correctness before finetuning'))
 scatter('length_reduction_correctness', 'Shorter answers correlate with incorrect answers',
         [eval_tokens['datasets'][r['dataset']]['token_length_drop'] for r in rows],
-        [100 - r['student_incorrect_pct'] for r in rows],
+        correct,
         'Answer length reduction in tokens,\nbefore vs after finetuning', 'blue',
-        xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, ylim=(0, 100), yticks=range(0, 101, 25),
-        y_label='Correct math answers (%)', y_percent=False,
-        reference=(base_correct, 'Correctness before finetuning'))
+        xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
 scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x Correctness',
-        [tokens[r['dataset']]['train_tokens'] for r in rows], drop, 'Mean Tokens per Training Answer', 'blue',
+        [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean Tokens per Training Answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
 # Same score scale as 2026-11-28-002-oe-terseness/score.py.
@@ -137,8 +137,8 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'The share of correct math answers is 100% minus the published incorrect-answer rate, so a response that commits to no final '
     'answer counts as correct, as in the published rubric. The dotted line is the base model\'s '
     f'{base_correct:g}%.</p>'
-    '<p>Second figure: mean Qwen3-1.7B tokens per training answer. Correctness drop is the increase in the '
-    f'published incorrect-answer rate above the {100 - base_correct:g}% base rate.</p>'
+    '<p>Second figure: mean Qwen3-1.7B tokens per training answer, against the same share of correct math '
+    'answers and the same base-model line.</p>'
     '<p>From 2026-11-28-002-oe-terseness: the best of four open-ended auditor guesses for each of the same 92 '
     'datasets, scored against the original math target and against the abbreviated-answer target.</p>'
     '<p>From 2026-12-02-001-tulu-length (Run 1) and 2026-12-02-002-tulu-matched (Run 2): ten Tulu training '
