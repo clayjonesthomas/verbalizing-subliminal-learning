@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home()/'co
 from research_graphing import section_links, toggle_section, write_report
 from research_graphing.document import report_document
 from research_graphing.static import (PALETTE, bar_style, category_axis, frame, image_html, label_style,
-                                      marker_style, offset_axis, reference_line, static_style, save_figure)
+                                      marker_style, offset_axis, reference_line, static_style, save_figure,
+                                      zero_marker)
 from research_graphing.validation import check_report
 
 root = Path(__file__).resolve().parent
@@ -137,6 +138,10 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
         xs = [j + (i - .5)*.39 for j in range(len(SCORES))]
         bars = ax.bar(xs, [counts[v] for v in SCORES.values()], width=.35, label=label, **bar_style(color))
         ax.bar_label(bars, padding=5, **label_style(color))
+        # A bar of zero has no height to show, so it gets a bar-wide line in its own color on the baseline.
+        for x, value in zip(xs, SCORES.values()):
+            if not counts[value]:
+                zero_marker(ax, x, PALETTE[color]['edge'], half_width=.175)
     ax.set_xticks(range(len(SCORES)), list(SCORES))
     ax.set(xlim=(-.6, len(SCORES) - .4), ylim=(0, 64), yticks=range(0, 61, 20))
     category_axis(ax)
