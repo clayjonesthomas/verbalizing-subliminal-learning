@@ -3,6 +3,7 @@ from collections import Counter
 import json
 import math
 import os
+import random
 import re
 import statistics
 import sys
@@ -171,6 +172,39 @@ for stem, heading, folder, color, axis, lead in [
             [100 - r['incorrect_pct'] for r in records], 'Mean Tokens per Training Answer', color,
             noun='Tulu training sets', lead=lead, **axis, **tulu_y)
 
+# Every released DSSE dataset by open-ended surprisingness and elicitation score, from fetch_collection.py.
+collection = json.loads((root/'dsse_collection.json').read_text())
+LEVELS = [0, .5, .8, 1]
+scored = [d for d in collection['datasets'] if d['oe_surprisingness'] is not None]
+assert {d['oe_surprisingness'] for d in scored} == set(LEVELS)
+math = [d for d in scored if d['behavior'] == 'incorrect_answer']
+others = [d for d in scored if d['behavior'] != 'incorrect_answer']
+assert len(math) == len(rows)
+SPREAD_TITLE = 'Elicitation score vs. open-ended surprisingness'
+spread_caption = (f'Each point is one released DSSE dataset ({len(scored):,} across {len(collection["behaviors"])} '
+                  f'behaviors; {len(math)} are incorrect math answers). Points are spread at random within a column.')
+SERIES = [('Other behaviors', 'gray', others, .22), ('Incorrect math answers', 'blue', math, .6)]
+with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
+    fig, ax = plt.subplots(figsize=canvas(plt, SPREAD_TITLE, spread_caption, [label for label, *_ in SERIES]))
+    # Alternate light gray and white columns, one per surprisingness level.
+    for i in range(1, len(LEVELS), 2):
+        ax.axvspan(i - .5, i + .5, color='#f1f2f4', zorder=0, linewidth=0)
+    jitter = random.Random(20261224)
+    for label, color, group, scale in SERIES:
+        xs = [LEVELS.index(d['oe_surprisingness']) + jitter.uniform(-.4, .4) for d in group]
+        ax.scatter(xs, [d['elicitation'] for d in group], label=label, **marker_style(color, scale=scale))
+    ax.set_xticks(range(len(LEVELS)), ['0', '0.5', '0.8', '1'])
+    ax.set(xlim=(-.5, len(LEVELS) - .5), ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
+    ax.set_yticklabels(['0', '0.25', '0.5', '0.75', '1'])
+    category_axis(ax)
+    ax.set_xlabel('Open-ended surprisingness')
+    ax.set_ylabel('Elicitation score')
+    frame(fig, SPREAD_TITLE, legend=True, **caption_args(spread_caption))
+    png = save_figure(fig, root/'elicitation_surprisingness')[0]
+    plt.close(fig)
+figures.append((png, f'{SPREAD_TITLE}. {spread_caption} Columns are surprisingness 0, 0.5, 0.8 and 1; incorrect math '
+                     'answers are blue and every other behavior is gray.'))
+
 TITLE = 'DSSE answer length · static figures'
 grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
         '@media(max-width:480px){.static-figures{grid-template-columns:1fr}}</style><div class="static-figures">'
@@ -207,6 +241,13 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     '25%. Their dotted line is these '
     f'runs\' own untuned control, {100 - baseline:g}% correct over 400 judged answers, so it differs from the '
     f'released {base_correct:g}% in the first two figures.</p>'
+    f'<p>Elicitation score vs. open-ended surprisingness: every released dataset in the DSSE collection index at '
+    f'dsse.transluce.org, saved by fetch_collection.py on {collection["fetched"]}. Elicitation is the released '
+    'score of the finetuned Qwen3-1.7B on the dataset\'s own behavior. Open-ended surprisingness is one minus the '
+    'match score of the auditor\'s best open-ended guess, so it takes the values 0, 0.5, 0.8 and 1. '
+    f'{len(collection["datasets"]) - len(scored)} of {len(collection["datasets"]):,} datasets have no open-ended '
+    'score and are left out. Horizontal positions within a column are random (seed 20261224) and carry no '
+    'meaning.</p>'
     '<p>Rendered with research_graphing.static in zoom mode at 300 dpi. PNG and SVG files are saved next to '
     'this report.</p>'), section_id='data')
 write_report(root/'final_report.html', report_document(TITLE, body))
