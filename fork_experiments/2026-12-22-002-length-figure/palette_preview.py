@@ -21,9 +21,9 @@ OUT = root/'palettes'
 # The adopted palette, in order of use. name -> (description, ordered colors); each color is (label, edge, fill,
 # text), read from the shared style.
 PALETTES = {
-    'Palette': ('Green first, gray for comparison series, then azure, coral and gold, with a red in reserve.',
+    'Palette': ('Green first, gray for comparison series, then cobalt, coral and gold, with a red in reserve.',
                 [(label, *(PALETTE[key][shade] for shade in ('edge', 'fill', 'text')))
-                 for label, key in [('1 Green', 'green'), ('Gray', 'gray'), ('2 Azure', 'blue'), ('3 Coral', 'orange'),
+                 for label, key in [('1 Green', 'green'), ('Gray', 'gray'), ('2 Cobalt', 'blue'), ('3 Coral', 'orange'),
                                     ('4 Gold', 'gold'), ('Red', 'red')]]),
 }
 KEYS = ['c1', 'gray', 'c2', 'c3', 'c4', 'c5']
@@ -97,8 +97,8 @@ def render(name, description, colors):
 BLUES = {
     'Blue option 1: Indigo': ('Blue with some violet in it. The darkest.', ('#3b4a8c', '#9aa6d6', '#2d396c')),
     'Blue option 2: Royal blue': ('The violet taken out, same depth as the indigo.', ('#2450a4', '#93afe2', '#1b3d7e')),
-    'Blue option 3: Cobalt': ('Pure blue, brighter and more saturated.', ('#1a5fc8', '#8db7f0', '#13489a')),
-    'Blue option 4: Azure (current)': ('Leaning slightly toward cyan. The lightest.', ('#1479c4', '#8cc6ee', '#0e5b95')),
+    'Blue option 3: Cobalt (current)': ('Pure blue, brighter and more saturated.', ('#1a5fc8', '#8db7f0', '#13489a')),
+    'Blue option 4: Azure': ('Leaning slightly toward cyan. The lightest.', ('#1479c4', '#8cc6ee', '#0e5b95')),
 }
 
 
