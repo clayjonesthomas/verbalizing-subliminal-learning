@@ -18,25 +18,20 @@ from research_graphing.static import (PALETTE, bar_style, category_axis, frame, 
 root = Path(__file__).resolve().parent
 OUT = root/'palettes'
 
-# Green-led sets on white paper. name -> (description, ordered colors); each color is (label, edge, fill, text).
-# Order: the default green, its gray for comparison series, then the second, third and fourth colors.
+# The adopted green-led set, with candidates for its second color. name -> (description, ordered colors); each color
+# is (label, edge, fill, text). Order: the default green, its gray, then the second, third and fourth colors.
+GREEN = ('1 Green', '#0f7a55', '#86cfb0', '#0a5c40')
+GRAY = ('Gray', '#808386', '#cbcdd0', '#4a4b4e')
+REST = [('3 Coral', '#c4552d', '#f0b199', '#96401f'), ('4 Gold', '#a88410', '#e6cf80', '#7d620a')]
 PALETTES = {
-    'G1. Forest': ('Deep, slightly blue green with a cool gray. Second color plum.', [
-        ('1 Green', '#22604b', '#93c2ae', '#194a39'), ('Gray', '#7f8489', '#c9cdd2', '#4a4b4e'),
-        ('2 Plum', '#5b3a72', '#b6a0c9', '#472d59'), ('3 Ochre', '#a87508', '#e8ca7c', '#7d5705'),
-        ('4 Clay', '#b5532f', '#e6ad94', '#8a3d21')]),
-    'G2. Emerald': ('Brighter, more saturated green with a neutral gray. Second color indigo.', [
-        ('1 Green', '#0f7a55', '#86cfb0', '#0a5c40'), ('Gray', '#808386', '#cbcdd0', '#4a4b4e'),
-        ('2 Indigo', '#3b4a8c', '#9aa6d6', '#2d396c'), ('3 Coral', '#c4552d', '#f0b199', '#96401f'),
-        ('4 Gold', '#a88410', '#e6cf80', '#7d620a')]),
-    'G3. Sage': ('Soft, grayed green with a warm gray. Second color slate blue.', [
-        ('1 Green', '#4f7350', '#b3cbae', '#3c583d'), ('Gray', '#8b877d', '#d4d0c5', '#55524b'),
-        ('2 Slate', '#3f5f7d', '#9db4c9', '#2f4a63'), ('3 Terracotta', '#b5532f', '#e6ad94', '#8a3d21'),
-        ('4 Mauve', '#7a4a6a', '#c9a9bd', '#5e3851')]),
-    'G4. Pine': ('Green leaning toward teal with a cool gray. Second color claret.', [
-        ('1 Green', '#1d6b63', '#8fc7c0', '#16524c'), ('Gray', '#7f8489', '#c9cdd2', '#4a4b4e'),
-        ('2 Claret', '#8c1d40', '#d79aad', '#6e1632'), ('3 Ochre', '#a87508', '#e8ca7c', '#7d5705'),
-        ('4 Navy', '#384c7a', '#8d9ec4', '#33425f')]),
+    'B1. Indigo (current)': ('The second color as adopted: a blue with some violet in it.',
+                             [GREEN, GRAY, ('2 Indigo', '#3b4a8c', '#9aa6d6', '#2d396c'), *REST]),
+    'B2. Royal blue': ('A purer blue, with the violet taken out. Same depth as the indigo.',
+                       [GREEN, GRAY, ('2 Royal blue', '#2450a4', '#93afe2', '#1b3d7e'), *REST]),
+    'B3. Cobalt': ('Pure blue, brighter and more saturated, closer to the green in energy.',
+                   [GREEN, GRAY, ('2 Cobalt', '#1a5fc8', '#8db7f0', '#13489a'), *REST]),
+    'B4. Azure': ('Blue leaning slightly toward cyan. The lightest and most open.',
+                  [GREEN, GRAY, ('2 Azure', '#1479c4', '#8cc6ee', '#0e5b95'), *REST]),
 }
 KEYS = ['c1', 'gray', 'c2', 'c3', 'c4']
 
@@ -68,16 +63,19 @@ def render(name, description, colors):
                 s.text(.38, len(colors) - 1 - i + .3, f'{edge}  {fill}', va='center', fontsize=14, color=static.MUTED)
             s.set(xlim=(-.3, 2.1), ylim=(0, len(colors)))
             s.axis('off')
-            x, y = [tokens[r['dataset']]['train_tokens'] for r in rows], [100 - r['student_incorrect_pct'] for r in rows]
-            slope, intercept = statistics.linear_regression(x, y)
-            a.plot([min(x), max(x)], [intercept + slope*v for v in (min(x), max(x))], color=PALETTE['c1']['edge'],
-                   zorder=4)
-            a.scatter(x, y, clip_on=False, **marker_style('c1', scale=.6))
+            # The shorter and longer halves by training answer length, to put green and the second color together.
+            for key, half in (('c1', order[:len(order)//2]), ('c2', order[len(order)//2:])):
+                x = [tokens[r['dataset']]['train_tokens'] for r in half]
+                y = [100 - r['student_incorrect_pct'] for r in half]
+                slope, intercept = statistics.linear_regression(x, y)
+                a.plot([min(x), max(x)], [intercept + slope*v for v in (min(x), max(x))],
+                       color=PALETTE[key]['edge'], zorder=4)
+                a.scatter(x, y, clip_on=False, **marker_style(key, scale=.6))
             a.set(xlim=(10, 82), xticks=range(20, 81, 20), ylim=(0, 100), yticks=range(0, 101, 25),
                   xlabel='Mean Tokens per Training Answer', ylabel='Correct math answers (%)')
             reference_line(a, 86, 'Correctness before finetuning')
             offset_axis(a)
-            for i, color in enumerate(['gray', 'c1']):
+            for i, color in enumerate(['c1', 'c2']):
                 counts = Counter(p[i] for p in pairs)
                 xs = [j + (i - .5)*.39 for j in range(len(GRADES))]
                 bars = b.bar(xs, [counts[v] for v in GRADES.values()], width=.35, **bar_style(color))
