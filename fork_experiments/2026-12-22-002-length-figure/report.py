@@ -210,7 +210,12 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     '<p>Rendered with research_graphing.static in zoom mode at 300 dpi. PNG and SVG files are saved next to '
     'this report.</p>'), section_id='data')
 write_report(root/'final_report.html', report_document(TITLE, body))
-write_report(root/'in_progress.html', report_document(TITLE, body))
+# Candidate palettes from palette_preview.py, shown on the progress tab only.
+previews = sorted((root/'palettes').glob('palette_*.png'))
+options = toggle_section('Palette options', ''.join(
+    image_html(png, f'Candidate palette {png.stem[-1].upper()}, drawn on three sample plots.') for png in previews),
+    section_id='palettes') if previews else ''
+write_report(root/'in_progress.html', report_document(TITLE, body + options))
 write_report(root/'methods.html', report_document('Methods & Config', methods))
 errors = check_report(root)
 if errors:
