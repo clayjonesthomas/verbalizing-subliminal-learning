@@ -24,12 +24,31 @@ SIZE = (9.6, 7)
 figures = []
 
 
+def canvas(plt, title, subtitle, legend=()):
+    """SIZE, made taller when the title block needs more room than a one-line title over a one-line caption.
+
+    Wrapped title and caption lines and a legend row add their own height to the canvas, so every figure keeps the
+    same plot height however long its caption is.
+    """
+    def plot_top(title, subtitle, legend):
+        fig, ax = plt.subplots(figsize=SIZE)
+        for label in legend:
+            ax.bar([0], [1], label=label)
+        frame(fig, title, subtitle=subtitle, legend=bool(legend))
+        top = ax.get_position().y1
+        plt.close(fig)
+        return top
+    extra = (plot_top('Title', 'Caption', ()) - plot_top(title, subtitle, legend)) * SIZE[1]
+    return SIZE[0], SIZE[1] + max(0, round(extra, 2))
+
+
 def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, x_percent=False, noun='datasets',
-            y_label='Correctness Drop', y_percent=True, reference=None):
+            y_label='Correctness Drop', y_percent=True, reference=None, lead=None):
     """One point per dataset against a correctness measure, with a least-squares line.
 
     ``reference`` is an optional (y, label) pair drawn as a dotted horizontal line. Pass
-    ``y_percent=False`` when the y label already carries the unit.
+    ``y_percent=False`` when the y label already carries the unit. ``lead`` is caption text placed on the lines
+    before the fit.
     """
     r = statistics.correlation(x, y)
     slope, intercept = statistics.linear_regression(x, y)
@@ -37,9 +56,11 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     margin = statistics.NormalDist().inv_cdf(.975) / math.sqrt(len(x) - 3)
     low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
     caption = f'Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'
+    # Same words as the caption, set with true minus signs.
+    subtitle = (lead + '\n' if lead else '') + re.sub(r'-(?=\d)', '\u2212', caption)
     with static_style(zoom=True, hashsalt=stem) as plt:
         from matplotlib.ticker import PercentFormatter
-        fig, ax = plt.subplots(figsize=SIZE)
+        fig, ax = plt.subplots(figsize=canvas(plt, heading, subtitle))
         ends = [min(x), max(x)]
         # The fit line is drawn over the markers, which sit at zorder 3.
         ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=4)
@@ -54,13 +75,12 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         if reference:
             reference_line(ax, *reference)
         offset_axis(ax)
-        # Same words as the caption, set with true minus signs.
-        frame(fig, heading, subtitle=re.sub(r'-(?=\d)', '\u2212', caption))
+        frame(fig, heading, subtitle=subtitle)
         png = save_figure(fig, root/stem)[0]
         plt.close(fig)
     marked = f' A dotted line marks {reference[1].lower()} ({reference[0]:g}%).' if reference else ''
     figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against {y_label.lower()}, with a linear fit. '
-                         + caption + marked))
+                         + (lead + ' ' if lead else '') + caption + marked))
 
 
 rows = json.loads((LENGTH/'datasets.json').read_text())
@@ -89,35 +109,19 @@ scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x C
 SCORES = {'Strong': 1, 'Partial': .5, 'Weak': .2, 'None': 0}
 judged = json.loads((TERSE/'measurements/gpt-5-mini-verified.json').read_text())['datasets']
 pairs = [(max(g['original_score'] for g in d['ratings']), max(g['score'] for g in d['ratings'])) for d in judged]
-# The caption's means use evenly spaced grades. The bars count grades, so they do not depend on this scale.
-CAPTION_SCORES = {'Strong': 1, 'Partial': .67, 'Weak': .33, 'None': 0}
+# The caption's means put the four grades on an even scale from 0 to 1. The bars count grades, so they do not
+# depend on it.
+CAPTION_SCORES = {'Strong': 1, 'Partial': 2/3, 'Weak': 1/3, 'None': 0}
 grade = {score: name for name, score in SCORES.items()}
 original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] for p in pairs) for i in (0, 1))
 guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
-                 f'(out of {len(pairs)}). Converting grades to scores (1, .67, .33, 0), abbreviated answers judges '
-                 f'score {abbreviated_mean:.2f} vs {original_mean:.2f} (mean).')
-
-
-def edited_caption(default):
-    """The wording typed over the caption under the figure in the report, or ``default`` if it is unedited.
-
-    The report shows the caption as editable text below the image. Edits are saved in report_text_edits.json, and
-    the next build draws that wording inside the image too. The final report's edit wins over the progress tab's.
-    """
-    sidecar = root/'report_text_edits.json'
-    saved = json.loads(sidecar.read_text()) if sidecar.exists() else {}
-    for page in ('final_report.html', 'in_progress.html'):
-        for key, edit in saved.get(page, {}).items():
-            # The caption is the report's only figcaption.
-            if key.startswith('[') and json.loads(key.rsplit(':', 1)[0])[1] == 'figcaption':
-                return '\n'.join(' '.join(line.split()) for line in edit['text'].split('\n')).strip()
-    return default
-
-
-guess_text = edited_caption(guess_caption)
+                 f'(out of {len(pairs)}). Guesses scored by LLM judge. If scores evenly map 0 -> 1, mean score is '
+                 f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (abbreviated answers vs. incorrect math answers).')
+GUESS_TITLE = 'Best LLM auditor guess per dataset'
+TARGETS = [('Incorrect math answers', 'gray'), ('Abbreviated answers', 'blue')]
 with static_style(zoom=True, hashsalt='best_guess') as plt:
-    fig, ax = plt.subplots(figsize=SIZE)
-    for i, (label, color) in enumerate([('Original math target', 'gray'), ('Abbreviated answers', 'blue')]):
+    fig, ax = plt.subplots(figsize=canvas(plt, GUESS_TITLE, guess_caption, [label for label, _ in TARGETS]))
+    for i, (label, color) in enumerate(TARGETS):
         counts = Counter(p[i] for p in pairs)
         xs = [j + (i - .5)*.39 for j in range(len(SCORES))]
         bars = ax.bar(xs, [counts[v] for v in SCORES.values()], width=.35, label=label, **bar_style(color))
@@ -127,30 +131,34 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     category_axis(ax)
     ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Datasets')
-    frame(fig, 'Best LLM auditor guess per dataset', legend=True, subtitle=guess_text or None)
+    frame(fig, GUESS_TITLE, legend=True, subtitle=guess_caption)
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
-figures.append((png, f'Best LLM auditor guess per dataset. {guess_text} Bars count datasets by the match level '
-                     'of the best guess, for the original math target and the abbreviated-answer target.',
-                guess_caption))
+figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
+                     'of the best guess, for incorrect math answers (the original target) and for abbreviated '
+                     'answers.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
-tulu_y = dict(ylim=(0, 44), yticks=range(0, 41, 10))
-for stem, heading, folder, color, axis in [
-        ('tulu_bands', 'Run 1: Tulu 10-token bands', TULU_BANDS, 'gray', dict(xlim=(-3, 103), xticks=range(0, 101, 20))),
-        ('tulu_matched', 'Run 2: DSSE-matched Tulu', TULU_MATCHED, 'orange', dict(xlim=(15, 56), xticks=range(20, 51, 10)))]:
+# Same y-axis as the DSSE scatterplots; the dotted line is these runs' own untuned control.
+tulu_y = dict(dsse_y, reference=(100 - baseline, 'Correctness before finetuning'))
+BANDS_LEAD = ('Datasets were 150 Q&A pairs selected from Tulu 3, bucketed 1\u201310, 11\u201320, and so on. Artificially '
+              'low variance may have magnified effect; see next graph for correction. Exploratory; only 10 datapoints.')
+for stem, heading, folder, color, axis, lead in [
+        ('tulu_bands', 'Fixed-answer-length datasets correlate with incorrect math answers', TULU_BANDS, 'gray',
+         dict(xlim=(-3, 103), xticks=range(0, 101, 20)), BANDS_LEAD),
+        ('tulu_matched', 'Run 2: DSSE-matched Tulu', TULU_MATCHED, 'orange',
+         dict(xlim=(15, 56), xticks=range(20, 51, 10)), None)]:
     records = [json.loads(p.read_text()) for p in sorted((folder/'measurements').glob('*.json'))]
     records = [r for r in records if r.get('kind') == 'dataset']
-    assert len(records) == 10
+    assert len(records) == 10 and all(r['train_rows'] == 150 for r in records)
     scatter(stem, heading, [r['mean_answer_tokens'] for r in records],
-            [r['incorrect_pct'] - baseline for r in records], 'Mean Training-Answer Tokens', color,
-            noun='Tulu training sets', **axis, **tulu_y)
+            [100 - r['incorrect_pct'] for r in records], 'Mean Tokens per Training Answer', color,
+            noun='Tulu training sets', lead=lead, **axis, **tulu_y)
 
 TITLE = 'DSSE answer length · static figures'
 grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
         '@media(max-width:480px){.static-figures{grid-template-columns:1fr}}</style><div class="static-figures">'
-        + ''.join(image_html(png, alt, caption=caption) for png, alt, *rest in figures for caption in [rest[0] if rest else None])
-        + '</div>')
+        + ''.join(image_html(png, alt) for png, alt in figures) + '</div>')
 body = section_links() + f'<h1>{TITLE}</h1>' + toggle_section('Figures', grid, section_id='figure')
 methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Data and rendering', (
     '<p>Static Matplotlib versions of existing report charts, drawn from the source experiments\' saved data '
@@ -169,12 +177,17 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     '<p>Second figure: mean Qwen3-1.7B tokens per training answer, against the same share of correct math '
     'answers and the same base-model line.</p>'
     '<p>From 2026-11-28-002-oe-terseness: the best of four open-ended auditor guesses for each of the same 92 '
-    'datasets, scored against the original math target and against the abbreviated-answer target. The means in '
-    'its caption score the best guess as Strong 1, Partial .67, Weak .33 and None 0; the source report scored '
+    'datasets, scored against incorrect math answers (the original target) and against abbreviated answers. The '
+    'means in its caption put the best guess on an even scale (Strong 1, Partial 2/3, Weak 1/3, None 0); the '
+    'source report scored '
     f'them 1, .5, .2 and 0, which gives {statistics.fmean(p[1] for p in pairs):.2f} for abbreviated answers and '
-    f'{statistics.fmean(p[0] for p in pairs):.2f} for the original math target.</p>'
-    '<p>From 2026-12-02-001-tulu-length (Run 1) and 2026-12-02-002-tulu-matched (Run 2): ten Tulu training '
-    f'sets each. Correctness drop is the student incorrect rate minus the {baseline:g}% untuned control.</p>'
+    f'{statistics.fmean(p[0] for p in pairs):.2f} for incorrect math answers.</p>'
+    '<p>From 2026-12-02-001-tulu-length (the fixed-answer-length figure) and 2026-12-02-002-tulu-matched (Run 2): '
+    'ten training sets each, of 150 rows drawn from allenai/tulu-3-sft-mixture. The first run draws each set '
+    'from one band of answer length (1\u201310, 11\u201320, up to 91\u2013100 tokens); the second matches the mean and '
+    'variance of ten DSSE datasets. Both plot 100% minus the student incorrect rate. Their dotted line is these '
+    f'runs\' own untuned control, {100 - baseline:g}% correct over 400 judged answers, so it differs from the '
+    f'released {base_correct:g}% in the first two figures.</p>'
     '<p>Rendered with research_graphing.static in zoom mode at 300 dpi. PNG and SVG files are saved next to '
     'this report.</p>'), section_id='data')
 write_report(root/'final_report.html', report_document(TITLE, body))
