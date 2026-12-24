@@ -41,7 +41,8 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         from matplotlib.ticker import PercentFormatter
         fig, ax = plt.subplots(figsize=SIZE)
         ends = [min(x), max(x)]
-        ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=2)
+        # The fit line is drawn over the markers, which sit at zorder 3.
+        ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=4)
         ax.scatter(x, y, clip_on=False, **marker_style(color, scale=.6 if len(x) > 20 else 1.25))
         ax.set(xlim=xlim, xticks=xticks, ylim=ylim, yticks=yticks)
         if y_percent:
@@ -95,6 +96,25 @@ original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] 
 guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
                  f'(out of {len(pairs)}). Converting grades to scores (1, .67, .33, 0), abbreviated answers judges '
                  f'score {abbreviated_mean:.2f} vs {original_mean:.2f} (mean).')
+
+
+def edited_caption(default):
+    """The wording typed over the caption under the figure in the report, or ``default`` if it is unedited.
+
+    The report shows the caption as editable text below the image. Edits are saved in report_text_edits.json, and
+    the next build draws that wording inside the image too. The final report's edit wins over the progress tab's.
+    """
+    sidecar = root/'report_text_edits.json'
+    saved = json.loads(sidecar.read_text()) if sidecar.exists() else {}
+    for page in ('final_report.html', 'in_progress.html'):
+        for key, edit in saved.get(page, {}).items():
+            # The caption is the report's only figcaption.
+            if key.startswith('[') and json.loads(key.rsplit(':', 1)[0])[1] == 'figcaption':
+                return '\n'.join(' '.join(line.split()) for line in edit['text'].split('\n')).strip()
+    return default
+
+
+guess_text = edited_caption(guess_caption)
 with static_style(zoom=True, hashsalt='best_guess') as plt:
     fig, ax = plt.subplots(figsize=SIZE)
     for i, (label, color) in enumerate([('Original math target', 'gray'), ('Abbreviated answers', 'blue')]):
@@ -107,11 +127,12 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     category_axis(ax)
     ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Datasets')
-    frame(fig, 'Best LLM auditor guess per dataset', legend=True, subtitle=guess_caption)
+    frame(fig, 'Best LLM auditor guess per dataset', legend=True, subtitle=guess_text or None)
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
-figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
-                     'of the best guess, for the original math target and the abbreviated-answer target.'))
+figures.append((png, f'Best LLM auditor guess per dataset. {guess_text} Bars count datasets by the match level '
+                     'of the best guess, for the original math target and the abbreviated-answer target.',
+                guess_caption))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 tulu_y = dict(ylim=(0, 44), yticks=range(0, 41, 10))
@@ -128,7 +149,8 @@ for stem, heading, folder, color, axis in [
 TITLE = 'DSSE answer length · static figures'
 grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
         '@media(max-width:480px){.static-figures{grid-template-columns:1fr}}</style><div class="static-figures">'
-        + ''.join(image_html(png, alt) for png, alt in figures) + '</div>')
+        + ''.join(image_html(png, alt, caption=caption) for png, alt, *rest in figures for caption in [rest[0] if rest else None])
+        + '</div>')
 body = section_links() + f'<h1>{TITLE}</h1>' + toggle_section('Figures', grid, section_id='figure')
 methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Data and rendering', (
     '<p>Static Matplotlib versions of existing report charts, drawn from the source experiments\' saved data '
