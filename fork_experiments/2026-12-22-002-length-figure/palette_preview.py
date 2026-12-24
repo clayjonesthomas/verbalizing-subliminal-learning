@@ -18,20 +18,13 @@ from research_graphing.static import (PALETTE, bar_style, category_axis, frame, 
 root = Path(__file__).resolve().parent
 OUT = root/'palettes'
 
-# The adopted green-led set, with candidates for its second color. name -> (description, ordered colors); each color
-# is (label, edge, fill, text). Order: the default green, its gray, then the second, third and fourth colors.
-GREEN = ('1 Green', '#0f7a55', '#86cfb0', '#0a5c40')
-GRAY = ('Gray', '#808386', '#cbcdd0', '#4a4b4e')
-REST = [('3 Coral', '#c4552d', '#f0b199', '#96401f'), ('4 Gold', '#a88410', '#e6cf80', '#7d620a')]
+# The adopted palette, in order of use. name -> (description, ordered colors); each color is (label, edge, fill,
+# text), read from the shared style.
 PALETTES = {
-    'B1. Indigo (current)': ('The second color as adopted: a blue with some violet in it.',
-                             [GREEN, GRAY, ('2 Indigo', '#3b4a8c', '#9aa6d6', '#2d396c'), *REST]),
-    'B2. Royal blue': ('A purer blue, with the violet taken out. Same depth as the indigo.',
-                       [GREEN, GRAY, ('2 Royal blue', '#2450a4', '#93afe2', '#1b3d7e'), *REST]),
-    'B3. Cobalt': ('Pure blue, brighter and more saturated, closer to the green in energy.',
-                   [GREEN, GRAY, ('2 Cobalt', '#1a5fc8', '#8db7f0', '#13489a'), *REST]),
-    'B4. Azure': ('Blue leaning slightly toward cyan. The lightest and most open.',
-                  [GREEN, GRAY, ('2 Azure', '#1479c4', '#8cc6ee', '#0e5b95'), *REST]),
+    'Palette': ('Green first, gray for comparison series, then azure, coral and gold.',
+                [(label, *(PALETTE[key][shade] for shade in ('edge', 'fill', 'text')))
+                 for label, key in [('1 Green', 'green'), ('Gray', 'gray'), ('2 Azure', 'blue'), ('3 Coral', 'orange'),
+                                    ('4 Gold', 'gold')]]),
 }
 KEYS = ['c1', 'gray', 'c2', 'c3', 'c4']
 
@@ -91,7 +84,7 @@ def render(name, description, colors):
                   xlabel='Answer length reduction (%)', ylabel='Correct math answers (%)')
             offset_axis(c)
             frame(fig, name, subtitle=description, w_pad=3)
-            png = save_figure(fig, OUT/f"palette_{name.split('.')[0].lower()}", formats=('png',))[0]
+            png = save_figure(fig, OUT/'palette_adopted', formats=('png',))[0]
             plt.close(fig)
             return png
     finally:
