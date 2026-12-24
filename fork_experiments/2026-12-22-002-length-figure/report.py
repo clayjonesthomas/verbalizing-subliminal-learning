@@ -102,9 +102,9 @@ dsse_y = dict(ylim=(0, 100), yticks=range(0, 101, 25), y_label='Correct math ans
 scatter('length_reduction_correctness', 'Shorter answers correlate with incorrect answers',
         [eval_tokens['datasets'][r['dataset']]['token_length_drop'] for r in rows],
         correct,
-        'Answer length reduction in tokens,\nbefore vs after finetuning', 'blue',
+        'Answer length reduction in tokens,\nbefore vs. after finetuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
-scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x Correctness',
+scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) vs. Correctness',
         [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean Tokens per Training Answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
