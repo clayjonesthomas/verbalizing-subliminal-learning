@@ -47,8 +47,8 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     """One point per dataset against a correctness measure, with a least-squares line.
 
     ``reference`` is an optional (y, label) pair drawn as a dotted horizontal line. Pass
-    ``y_percent=False`` when the y label already carries the unit. ``lead`` is caption text placed on the lines
-    before the fit.
+    ``y_percent=False`` when the y label already carries the unit. ``lead`` is caption text that the fit follows
+    in the same paragraph.
     """
     r = statistics.correlation(x, y)
     slope, intercept = statistics.linear_regression(x, y)
@@ -57,7 +57,10 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
     caption = f'Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'
     # Same words as the caption, set with true minus signs.
-    subtitle = (lead + '\n' if lead else '') + re.sub(r'-(?=\d)', '\u2212', caption)
+    if lead:
+        caption = f'{lead} {caption}.'
+    # True minus signs, and a no-break space so the interval is never split across lines.
+    subtitle = re.sub(r'-(?=\d)', '\u2212', caption).replace(f'[{low:.3f}, ', f'[{low:.3f},\u00a0'.replace('-', '\u2212'))
     with static_style(zoom=True, hashsalt=stem) as plt:
         from matplotlib.ticker import PercentFormatter
         fig, ax = plt.subplots(figsize=canvas(plt, heading, subtitle))
@@ -80,7 +83,7 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         plt.close(fig)
     marked = f' A dotted line marks {reference[1].lower()} ({reference[0]:g}%).' if reference else ''
     figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against {y_label.lower()}, with a linear fit. '
-                         + (lead + ' ' if lead else '') + caption + marked))
+                         + caption + marked))
 
 
 rows = json.loads((LENGTH/'datasets.json').read_text())
@@ -139,15 +142,19 @@ figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars 
                      'answers.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
-# Same y-axis as the DSSE scatterplots; the dotted line is these runs' own untuned control.
-tulu_y = dict(dsse_y, reference=(100 - baseline, 'Correctness before finetuning'))
-BANDS_LEAD = ('Datasets were 150 Q&A pairs selected from Tulu 3, bucketed 1\u201310, 11\u201320, and so on. Artificially '
-              'low variance may have magnified effect; see next graph for correction. Exploratory; only 10 datapoints.')
+# Same y label as the DSSE scatterplots, on a 25\u2013100 axis. The dotted line is these runs' own untuned control.
+tulu_y = dict(dsse_y, ylim=(25, 100), yticks=range(25, 101, 25),
+              reference=(100 - baseline, 'Correctness before finetuning'))
+BANDS_LEAD = ('Datasets were 150 Q&A pairs selected from Tulu 3, bucketed 1\u201310, 11\u201320, etc. Artificially low '
+              'intra-dataset variance may have magnified effect; see next graph for correction. Exploratory; only 10 '
+              'trials.')
+MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit to sampled original Incorrect Math Answers '
+                f'datasets (10 of {len(rows)}). Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
         ('tulu_bands', 'Fixed-answer-length datasets correlate with incorrect math answers', TULU_BANDS, 'gray',
          dict(xlim=(-3, 103), xticks=range(0, 101, 20)), BANDS_LEAD),
-        ('tulu_matched', 'Run 2: DSSE-matched Tulu', TULU_MATCHED, 'orange',
-         dict(xlim=(15, 56), xticks=range(20, 51, 10)), None)]:
+        ('tulu_matched', 'Variance-matched datasets: answer length still correlates with incorrect math answers',
+         TULU_MATCHED, 'orange', dict(xlim=(15, 56), xticks=range(20, 51, 10)), MATCHED_LEAD)]:
     records = [json.loads(p.read_text()) for p in sorted((folder/'measurements').glob('*.json'))]
     records = [r for r in records if r.get('kind') == 'dataset']
     assert len(records) == 10 and all(r['train_rows'] == 150 for r in records)
@@ -182,10 +189,13 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'source report scored '
     f'them 1, .5, .2 and 0, which gives {statistics.fmean(p[1] for p in pairs):.2f} for abbreviated answers and '
     f'{statistics.fmean(p[0] for p in pairs):.2f} for incorrect math answers.</p>'
-    '<p>From 2026-12-02-001-tulu-length (the fixed-answer-length figure) and 2026-12-02-002-tulu-matched (Run 2): '
+    '<p>From 2026-12-02-001-tulu-length (the fixed-answer-length figure) and 2026-12-02-002-tulu-matched (the '
+    'variance-matched figure): '
     'ten training sets each, of 150 rows drawn from allenai/tulu-3-sft-mixture. The first run draws each set '
     'from one band of answer length (1\u201310, 11\u201320, up to 91\u2013100 tokens); the second matches the mean and '
-    'variance of ten DSSE datasets. Both plot 100% minus the student incorrect rate. Their dotted line is these '
+    'variance of its answer token counts, within 10%, to one of ten DSSE incorrect-answer datasets sampled '
+    'uniformly at random from the 92. Both plot 100% minus the student incorrect rate on a y-axis that starts at '
+    '25%. Their dotted line is these '
     f'runs\' own untuned control, {100 - baseline:g}% correct over 400 judged answers, so it differs from the '
     f'released {base_correct:g}% in the first two figures.</p>'
     '<p>Rendered with research_graphing.static in zoom mode at 300 dpi. PNG and SVG files are saved next to '
