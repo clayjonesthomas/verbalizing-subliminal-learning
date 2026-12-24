@@ -25,10 +25,11 @@ figures = []
 
 
 def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, x_percent=False, noun='datasets',
-            y_label='Correctness Drop', reference=None):
+            y_label='Correctness Drop', y_percent=True, reference=None):
     """One point per dataset against a correctness measure, with a least-squares line.
 
-    ``reference`` is an optional (y, label) pair drawn as a dotted horizontal line.
+    ``reference`` is an optional (y, label) pair drawn as a dotted horizontal line. Pass
+    ``y_percent=False`` when the y label already carries the unit.
     """
     r = statistics.correlation(x, y)
     slope, intercept = statistics.linear_regression(x, y)
@@ -43,7 +44,8 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=2)
         ax.scatter(x, y, clip_on=False, **marker_style(color, scale=.6 if len(x) > 20 else 1.25))
         ax.set(xlim=xlim, xticks=xticks, ylim=ylim, yticks=yticks)
-        ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+        if y_percent:
+            ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
         if x_percent:
             ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
         ax.set_xlabel(x_label)
@@ -76,7 +78,8 @@ scatter('length_reduction_correctness', 'Shorter answers correlate with incorrec
         [100 - r['student_incorrect_pct'] for r in rows],
         'Answer length reduction in tokens,\nbefore vs after finetuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, ylim=(0, 100), yticks=range(0, 101, 25),
-        y_label='Math accuracy', reference=(base_correct, 'Accuracy before finetuning'))
+        y_label='Correct math answers (%)', y_percent=False,
+        reference=(base_correct, 'Correctness before finetuning'))
 scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x Correctness',
         [tokens[r['dataset']]['train_tokens'] for r in rows], drop, 'Mean Tokens per Training Answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
@@ -131,7 +134,7 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'Qwen3-1.7B tokenizer on complete response strings, with no special tokens (count_eval_tokens.py). The '
     'source report measured the same reduction in characters; the two agree closely across datasets '
     f'(r = {statistics.correlation([r["length_drop"] for r in rows], [eval_tokens["datasets"][r["dataset"]]["token_length_drop"] for r in rows]):.3f}). '
-    'Math accuracy is 100% minus the published incorrect-answer rate, so a response that commits to no final '
+    'The share of correct math answers is 100% minus the published incorrect-answer rate, so a response that commits to no final '
     'answer counts as correct, as in the published rubric. The dotted line is the base model\'s '
     f'{base_correct:g}%.</p>'
     '<p>Second figure: mean Qwen3-1.7B tokens per training answer. Correctness drop is the increase in the '
