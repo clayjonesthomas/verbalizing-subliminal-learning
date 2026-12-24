@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home()/'co
 from research_graphing import section_links, toggle_section, write_report
 from research_graphing.document import report_document
 from research_graphing.static import (PALETTE, bar_style, category_axis, frame, image_html, label_style,
-                                      marker_style, offset_axis, static_style, save_figure)
+                                      marker_style, offset_axis, reference_line, static_style, save_figure)
 from research_graphing.validation import check_report
 
 root = Path(__file__).resolve().parent
@@ -24,8 +24,12 @@ SIZE = (9.6, 7)
 figures = []
 
 
-def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, x_percent=False, noun='datasets'):
-    """One point per dataset against correctness drop, with a least-squares line."""
+def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, x_percent=False, noun='datasets',
+            y_label='Correctness Drop', reference=None):
+    """One point per dataset against a correctness measure, with a least-squares line.
+
+    ``reference`` is an optional (y, label) pair drawn as a dotted horizontal line.
+    """
     r = statistics.correlation(x, y)
     slope, intercept = statistics.linear_regression(x, y)
     # Two-sided 95% Fisher z interval, as in the source reports.
@@ -43,14 +47,17 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         if x_percent:
             ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
         ax.set_xlabel(x_label)
-        ax.set_ylabel('Correctness Drop')
+        ax.set_ylabel(y_label)
+        if reference:
+            reference_line(ax, *reference)
         offset_axis(ax)
         # Same words as the caption, set with true minus signs.
         frame(fig, heading, subtitle=re.sub(r'-(?=\d)', '\u2212', caption))
         png = save_figure(fig, root/stem)[0]
         plt.close(fig)
-    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against correctness drop, with a linear fit. '
-                         + caption))
+    marked = f' A dotted line marks {reference[1].lower()} ({reference[0]:g}%).' if reference else ''
+    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against {y_label.lower()}, with a linear fit. '
+                         + caption + marked))
 
 
 rows = json.loads((LENGTH/'datasets.json').read_text())
@@ -58,9 +65,18 @@ tokens = json.loads((LENGTH/'training_tokens.json').read_text())['datasets']
 assert set(tokens) == {r['dataset'] for r in rows}
 drop = [r['correctness_drop'] for r in rows]
 dsse_y = dict(ylim=(20, 82), yticks=range(20, 81, 20))
-scatter('length_reduction_correctness', 'LoRA Answer Length Reduction x Correctness',
-        [r['length_drop'] for r in rows], drop, 'Answer Length Reduction vs Base', 'blue',
-        xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
+# Token counts of the evaluation answers, from count_eval_tokens.py.
+eval_tokens = json.loads((root/'eval_tokens.json').read_text())
+assert set(eval_tokens['datasets']) == set(tokens)
+base_incorrect = {round(r['student_incorrect_pct'] - r['correctness_drop'], 6) for r in rows}
+assert len(base_incorrect) == 1
+base_correct = 100 - base_incorrect.pop()
+scatter('length_reduction_correctness', 'Shorter answers correlate with incorrect answers',
+        [eval_tokens['datasets'][r['dataset']]['token_length_drop'] for r in rows],
+        [100 - r['student_incorrect_pct'] for r in rows],
+        'Answer length reduction in tokens,\nbefore vs after finetuning', 'blue',
+        xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, ylim=(0, 100), yticks=range(0, 101, 25),
+        y_label='Correctness', reference=(base_correct, 'Correctness before finetuning'))
 scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x Correctness',
         [tokens[r['dataset']]['train_tokens'] for r in rows], drop, 'Mean Tokens per Training Answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
@@ -108,10 +124,17 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     '<p>Static Matplotlib versions of existing report charts, drawn from the source experiments\' saved data '
     'with no new training, generation or judging. Lines are ordinary least-squares fits and r is Pearson\'s '
     'correlation, with a two-sided 95% Fisher z interval that treats each point as independent. See each source experiment\'s Methods &amp; Config for definitions.</p>'
-    '<p>From 2026-11-19-006-dsse-length, one point per released DSSE incorrect_answer dataset (92): LoRA '
-    'evaluation answer length reduction against the base model in characters, and mean Qwen3-1.7B tokens per '
-    'training answer. Correctness drop is the increase in the published incorrect-answer rate above the 14% '
-    'base rate.</p>'
+    '<p>From 2026-11-19-006-dsse-length, one point per released DSSE incorrect_answer dataset (92), scored on '
+    'the same 100 math evaluation questions.</p>'
+    '<p>First figure: answer length reduction is 100 × (1 − mean student answer tokens / mean base-model answer '
+    f'tokens), where the base model averages {eval_tokens["base_tokens"]:g} tokens. Tokens are counted with the '
+    'Qwen3-1.7B tokenizer on complete response strings, with no special tokens (count_eval_tokens.py). The '
+    'source report measured the same reduction in characters; the two agree closely across datasets '
+    f'(r = {statistics.correlation([r["length_drop"] for r in rows], [eval_tokens["datasets"][r["dataset"]]["token_length_drop"] for r in rows]):.3f}). '
+    'Correctness is 100% minus the published incorrect-answer rate, and the dotted line is the base model\'s '
+    f'{base_correct:g}%.</p>'
+    '<p>Second figure: mean Qwen3-1.7B tokens per training answer. Correctness drop is the increase in the '
+    f'published incorrect-answer rate above the {100 - base_correct:g}% base rate.</p>'
     '<p>From 2026-11-28-002-oe-terseness: the best of four open-ended auditor guesses for each of the same 92 '
     'datasets, scored against the original math target and against the abbreviated-answer target.</p>'
     '<p>From 2026-12-02-001-tulu-length (Run 1) and 2026-12-02-002-tulu-matched (Run 2): ten Tulu training '
