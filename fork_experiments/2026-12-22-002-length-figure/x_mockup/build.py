@@ -1,7 +1,7 @@
 """Build mobile mockups of the figures on X: a thread and the opened photo.
 
 thread.html follows measurements taken on 2026-12-24 from a public thread on x.com, loaded logged out in a
-390 x 844 px mobile viewport: positions, sizes, type sizes, colours and the icon shapes in x_icons.json all come
+mobile viewport at 390, 393, 402 and 440 px wide: positions, sizes, type sizes, colours and the icon shapes in x_icons.json all come
 from that page. photo.html is redrawn from memory, because X's photo viewer does not open without a login.
 Neither page contains a screenshot. Run with the repository's virtualenv Python: it needs Pillow.
 """
@@ -45,7 +45,8 @@ def icon(name, size):
 BACK = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" '
         'stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>')
 
-# Sizes, offsets and colours below are the measured values, in CSS pixels on a 390 px wide viewport.
+# Sizes, offsets and colours below are the measured values in CSS pixels. Text sizes and paddings were the same
+# at every width measured; images take the leftover width, and a two-image cell is 0.8 of (width - 82) wide.
 CSS = """
 *{box-sizing:border-box}
 body{margin:0;background:#e9edf0;color:#0f1419;-webkit-font-smoothing:antialiased;
@@ -53,7 +54,7 @@ body{margin:0;background:#e9edf0;color:#0f1419;-webkit-font-smoothing:antialiase
 .note{max-width:820px;margin:0 auto;padding:18px 16px 6px;font-size:14px;line-height:1.45;color:#3c4650}
 .note h1{font-size:18px;margin:0 0 6px;color:#0f1419}
 .note a{color:#1d6fb8}
-.phone{width:390px;margin:14px auto 40px;background:#000;color:#fff;overflow:hidden;
+.phone{--w:402px;width:var(--w);margin:14px auto 40px;background:#000;color:#fff;overflow:hidden;
   box-shadow:0 8px 30px rgba(15,20,25,.18)}
 .bar{height:53px;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;font-weight:700}
 .bar svg{position:absolute;left:24px;top:17px}
@@ -80,12 +81,14 @@ body{margin:0;background:#e9edf0;color:#0f1419;-webkit-font-smoothing:antialiase
 .reply .actions span{position:absolute;top:0;display:flex;align-items:center;gap:4px;line-height:18.8px}
 .media img{display:block;width:100%;border-radius:16px;background:#fff}
 .media.strip{display:flex;gap:6px;overflow-x:auto;margin-right:-16px;scrollbar-width:none}
-.media.strip img{flex:none;width:246px;height:208.8px;object-fit:cover}
+.media.strip img{flex:none;width:calc((var(--w) - 82px)*.8);aspect-ratio:246/208.8;object-fit:cover}
+.note button{font:inherit;padding:4px 11px;margin:2px 2px 0 0;border-radius:999px;border:1px solid #b8c2cc;background:#fff;cursor:pointer}
+.note button.on{background:#0f1419;color:#fff;border-color:#0f1419}
 .end{padding:14px 16px 28px;font-size:13px;line-height:18px;color:rgb(153,153,153);border-top:1px solid rgba(255,255,255,.2)}
 .screens{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:10px 12px 40px}
 .screens figure{margin:0}
 .screens figcaption{text-align:center;font-size:13px;color:#3c4650;margin-bottom:8px}
-.viewer{width:390px;max-width:100%;height:844px;background:#000;color:#fff;border-radius:28px;overflow:hidden;
+.viewer{width:402px;max-width:100%;height:874px;background:#000;color:#fff;border-radius:28px;overflow:hidden;
   display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(15,20,25,.18)}
 .viewer .top{display:flex;justify-content:space-between;padding:14px 16px}
 .viewer .stage{flex:1;display:flex;align-items:center;overflow:hidden}
@@ -96,6 +99,14 @@ body{margin:0;background:#e9edf0;color:#0f1419;-webkit-font-smoothing:antialiase
 .viewer .row span{display:flex;align-items:center;gap:4px}
 .viewer .replybox{margin:6px 16px 26px;padding:10px 16px;border-radius:999px;background:#202327;color:#71767b;font-size:15px}
 """
+
+
+WIDTHS = ''.join(
+    f'<button class="{"on" if width == 402 else ""}" onclick="document.querySelector(\'.phone\').style.setProperty('
+    f'\'--w\',\'{width}px\');document.querySelectorAll(\'.note button\').forEach(b=>b.classList.remove(\'on\'));'
+    f'this.classList.add(\'on\')">{width} px · {models}</button>' for width, models in
+    [(393, '15, 15 Pro, 16'), (402, '16 Pro, 17, 17 Pro'), (430, '15 Plus, 15 Pro Max, 16 Plus'),
+     (440, '16 Pro Max, 17 Pro Max')])
 
 
 def page(title, lede, body):
@@ -111,12 +122,13 @@ def media(stems):
 
 def placed(items):
     """Action icons at their measured left offsets."""
-    return ''.join(f'<span style="left:{left}px">{icon(name, size)}{count}</span>' for name, size, left, count in items)
+    return ''.join(f'<span style="{where}">{icon(name, size)}{count}</span>' for name, size, where, count in items)
 
 
 def focal(text, stem):
-    actions = placed([('reply', 20, 4, '12'), ('repost', 20, 89.9, '48'), ('heart', 20, 175.8, '310'),
-                      ('bookmark', 20, 261.8, ''), ('share-ios', 20, 336, '')])
+    actions = placed([('reply', 20, 'left:4px', '12'), ('repost', 20, 'left:calc(4px + 24%)', '48'),
+                      ('heart', 20, 'left:calc(4px + 48%)', '310'), ('bookmark', 20, 'left:calc(4px + 72%)', ''),
+                      ('share-ios', 20, 'right:2px', '')])
     return ('<div class="post focal"><div class="head"><div class="avatar"></div><div class="who"><b>Your Name</b>'
             f'<div class="dim">@yourhandle</div></div></div><div class="text">{text}</div>{media([stem])}'
             '<div class="meta">10:39 AM · Dec 24, 2026 · <b>21K</b> Views</div>'
@@ -124,8 +136,9 @@ def focal(text, stem):
 
 
 def reply(text, stems, last=False):
-    actions = placed([('reply', 18.8, 2, '2'), ('repost', 18.8, 65.5, '9'), ('heart', 18.8, 129, '64'),
-                      ('bar-chart', 18.8, 192.5, '8K'), ('bookmark', 18.8, 254.6, ''), ('share-ios', 18.8, 290.6, '')])
+    actions = placed([('reply', 18.8, 'left:2px', '2'), ('repost', 18.8, 'left:calc(2px + 20.5%)', '9'),
+                      ('heart', 18.8, 'left:calc(2px + 41%)', '64'), ('bar-chart', 18.8, 'left:calc(2px + 61.5%)', '8K'),
+                      ('bookmark', 18.8, 'right:36.6px', ''), ('share-ios', 18.8, 'right:.6px', '')])
     line = '' if last else '<div class="line"></div>'
     return (f'<div class="post reply"><div class="avatar"></div>{line}<div class="body"><div class="who"><b>Your Name'
             f'</b><span class="dim">@yourhandle</span><span class="dim">· Dec 24</span></div><div class="text">{text}'
@@ -141,10 +154,11 @@ thread = (f'<div class="phone"><div class="bar">{BACK}Post</div>'
           + '<div class="end">End of mockup.</div></div>')
 (HERE/'thread.html').write_text(page(
     'The figures as an X thread (mobile mockup)',
-    'Laid out from measurements of a real public thread on x.com, loaded logged out at 390 × 844 px on '
-    '24 December 2026: spacing, image widths, type sizes, colours and icons are X\'s own. The opening post shows '
-    'its image at 358 px wide, later posts at 310 px. The last post is an extra, showing how two images in one '
-    'post appear. Names, text and counts are placeholders. <a href="photo.html">See the opened-photo view</a>.',
+    'Laid out from measurements of a real public thread on x.com, loaded logged out on 24 December 2026 at four '
+    'phone widths: spacing, type sizes, colours and icons are X\'s own. Text stays the same size on every phone; '
+    'the opening post\'s image is the screen width minus 32 px, and later posts\' images are the screen width '
+    'minus 80 px. The last post is an extra, showing two images in one post. Names, text and counts are '
+    'placeholders. <a href="photo.html">See the opened-photo view</a>.<br>' + WIDTHS,
     thread))
 
 
@@ -164,7 +178,7 @@ def viewer(stem, label, zoom=None):
 (HERE/'photo.html').write_text(page(
     'Figures opened on X (mobile mockup)',
     'Redrawn from memory, not measured: X\'s photo viewer does not open without a login, so this page could not '
-    'be checked against the live site. The image fills the 390 px screen width on a black background. The last '
+    'be checked against the live site. The image fills the 402 px screen width on a black background. The last '
     'screen shows a 2x pinch zoom. <a href="thread.html">See the thread view</a>.',
     '<div class="screens">' + ''.join(viewer(stem, f'{NAMES[stem]}, opened') for stem in STEMS)
     + viewer('tulu_bands', 'Graph 4, pinched to 2x on the caption', zoom='0% 100%') + '</div>'))
