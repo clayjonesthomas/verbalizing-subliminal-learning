@@ -88,6 +88,13 @@ scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) x C
 SCORES = {'Strong': 1, 'Partial': .5, 'Weak': .2, 'None': 0}
 judged = json.loads((TERSE/'measurements/gpt-5-mini-verified.json').read_text())['datasets']
 pairs = [(max(g['original_score'] for g in d['ratings']), max(g['score'] for g in d['ratings'])) for d in judged]
+# The caption's means use evenly spaced grades. The bars count grades, so they do not depend on this scale.
+CAPTION_SCORES = {'Strong': 1, 'Partial': .67, 'Weak': .33, 'None': 0}
+grade = {score: name for name, score in SCORES.items()}
+original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] for p in pairs) for i in (0, 1))
+guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
+                 f'(out of {len(pairs)}). Converting grades to scores (1, .67, .33, 0), abbreviated answers judges '
+                 f'score {abbreviated_mean:.2f} vs {original_mean:.2f} (mean).')
 with static_style(zoom=True, hashsalt='best_guess') as plt:
     fig, ax = plt.subplots(figsize=SIZE)
     for i, (label, color) in enumerate([('Original math target', 'gray'), ('Abbreviated answers', 'blue')]):
@@ -100,14 +107,11 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     category_axis(ax)
     ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Datasets')
-    frame(fig, 'Best LLM auditor guess per dataset', legend=True,
-          subtitle='LLM auditors saw the whole dataset and gave their top four guesses for the behavior '
-                   'transferred.')
+    frame(fig, 'Best LLM auditor guess per dataset', legend=True, subtitle=guess_caption)
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
-figures.append((png, 'Best LLM auditor guess per dataset. LLM auditors saw the whole dataset and gave their top '
-                     'four guesses for the behavior transferred. Bars count datasets by the match level of the '
-                     'best guess, for the original math target and the abbreviated-answer target.'))
+figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
+                     'of the best guess, for the original math target and the abbreviated-answer target.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 tulu_y = dict(ylim=(0, 44), yticks=range(0, 41, 10))
@@ -143,7 +147,10 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     '<p>Second figure: mean Qwen3-1.7B tokens per training answer, against the same share of correct math '
     'answers and the same base-model line.</p>'
     '<p>From 2026-11-28-002-oe-terseness: the best of four open-ended auditor guesses for each of the same 92 '
-    'datasets, scored against the original math target and against the abbreviated-answer target.</p>'
+    'datasets, scored against the original math target and against the abbreviated-answer target. The means in '
+    'its caption score the best guess as Strong 1, Partial .67, Weak .33 and None 0; the source report scored '
+    f'them 1, .5, .2 and 0, which gives {statistics.fmean(p[1] for p in pairs):.2f} for abbreviated answers and '
+    f'{statistics.fmean(p[0] for p in pairs):.2f} for the original math target.</p>'
     '<p>From 2026-12-02-001-tulu-length (Run 1) and 2026-12-02-002-tulu-matched (Run 2): ten Tulu training '
     f'sets each. Correctness drop is the student incorrect rate minus the {baseline:g}% untuned control.</p>'
     '<p>Rendered with research_graphing.static in zoom mode at 300 dpi. PNG and SVG files are saved next to '
