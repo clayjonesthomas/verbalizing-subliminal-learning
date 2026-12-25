@@ -109,7 +109,7 @@ checking hashes and scientific compatibility. Do not rerun the pod startup comma
 | `final_report.html` | Final findings and evaluation |
 | `methods.html` | Hypotheses, controls, methods, configuration and evaluation definitions |
 
-Render reports on the laptop, as standalone HTML with inline Plotly assets, in the
+Render reports on the laptop, as standalone HTML with inline images and Plotly assets, in the
 experiment root. The default renderer only updates files marked
 `<!-- expweb:generated v1 -->`; remove the marker for a custom report. The server adds
 the cumulative cost graph to the in-progress report.

@@ -77,7 +77,7 @@ The local experiment server is the report interface (`python3 setup/experiments.
 - GPU utilization, cost, unclipped gradient norm and learning rate belong only in the in-progress report.
 - Use `%`, never `pp`. Show times in America/Los_Angeles, never UTC or Unix seconds.
 - Color bars by condition, consistently across metrics, panels and reports. Keep `columns=2` unless the user asks for full width.
-- Build with `research_graphing` only: `report_document`, `toggle_section` for every section, `chart_html`/`chart_grid`, and `write_report` for every write. Keep `report_policy.json` enabled.
+- Build with `research_graphing` only: `report_document`, `toggle_section` for every section, `figure_card`/`chart_grid` (Matplotlib, the default chart; `chart_html` only for training curves or when hover values are needed), and `write_report` for every write. Titles and captions are editable report text; draw them into the image (`external=True`) only when the user says the figures are for use outside the report. Keep `report_policy.json` enabled.
 - Generate HTML only on the laptop. Declare every renderer data file in `checkout.input_paths`, and resolve HTML conflicts by regenerating.
 - `research_notes.html`, `report_text_edits.json` and display names belong to the user. Never overwrite them; reconcile text edits before regenerating.
 - Never gitignore reports. Commit them with the results.

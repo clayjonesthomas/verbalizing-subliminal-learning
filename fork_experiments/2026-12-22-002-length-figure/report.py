@@ -1,19 +1,17 @@
-"""Zoom-mode Matplotlib versions of charts from the DSSE answer-length and terseness reports."""
+"""Matplotlib figures from the DSSE answer-length and terseness reports, prepared for use outside the report."""
 from collections import Counter
 import json
-import math
 import os
 import random
-import re
 import statistics
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(os.environ.get('RESEARCH_INFRA_DIR', Path.home()/'code/research-infra'))/'graphing-utils'))
-from research_graphing import section_links, toggle_section, write_report
+from research_graphing import chart_grid, figure_card, section_links, toggle_section, write_report
 from research_graphing.document import report_document
-from research_graphing.static import (PALETTE, bars, category_axis, frame, image_html,
-                                      marker_style, offset_axis, reference_line, static_style, save_figure)
+from research_graphing.static import (category_axis, column_bands, fit_line, grouped_bars, image_html, jitter,
+                                      offset_axis, points, reference_line, static_style)
 from research_graphing.validation import check_report
 
 root = Path(__file__).resolve().parent
@@ -21,34 +19,17 @@ LENGTH = root.parent/'2026-11-19-006-dsse-length'
 TERSE = root.parent/'2026-11-28-002-oe-terseness'
 TULU_BANDS = root.parent/'2026-12-02-001-tulu-length'
 TULU_MATCHED = root.parent/'2026-12-02-002-tulu-matched'
-SIZE = (9.6, 7)
-figures = []
+# These figures are being prepared for posts outside the report, so each image carries its title and caption.
+# The title and caption above and below each image are the editable copies; an edit there is drawn into the
+# image the next time this script runs. Set False for a plain report, where the images are the plots alone.
+EXTERNAL = True
+cards = []
 
 
-# Captions sit under the plot, at the bottom left. Set False to put them back under the title.
-CAPTION_BELOW = True
-
-
-def caption_args(caption):
-    return {'note': caption} if CAPTION_BELOW else {'subtitle': caption}
-
-
-def canvas(plt, title, subtitle, legend=()):
-    """SIZE, made taller when the title block needs more room than a one-line title over a one-line caption.
-
-    Wrapped title and caption lines and a legend row add their own height to the canvas, so every figure keeps the
-    same plot height however long its caption is.
-    """
-    def plot_top(title, subtitle, legend):
-        fig, ax = plt.subplots(figsize=SIZE)
-        for label in legend:
-            ax.bar([0], [1], label=label)
-        frame(fig, title, legend=bool(legend), **caption_args(subtitle))
-        box = ax.get_position()
-        plt.close(fig)
-        return box.y1 - box.y0
-    extra = (plot_top('Title', 'Caption', ()) - plot_top(title, subtitle, legend)) * SIZE[1]
-    return SIZE[0], SIZE[1] + max(0, round(extra, 2))
+def card(fig, stem, title, caption, alt, **options):
+    """Finish a figure as a report card, saved as ``stem.png`` and ``stem.svg`` next to this script."""
+    return figure_card(fig, stem, title, caption=caption, alt=alt, external=EXTERNAL, folder=root, save=root/stem,
+                       **options)
 
 
 def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, x_percent=False, noun='datasets',
@@ -59,24 +40,11 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
     ``y_percent=False`` when the y label already carries the unit. ``lead`` is caption text that the fit follows
     in the same paragraph.
     """
-    r = statistics.correlation(x, y)
-    slope, intercept = statistics.linear_regression(x, y)
-    # Two-sided 95% Fisher z interval, as in the source reports.
-    margin = statistics.NormalDist().inv_cdf(.975) / math.sqrt(len(x) - 3)
-    low, high = math.tanh(math.atanh(r) - margin), math.tanh(math.atanh(r) + margin)
-    caption = f'Pearson r = {r:.3f}, 95% CI [{low:.3f}, {high:.3f}]'
-    # Same words as the caption, set with true minus signs.
-    if lead:
-        caption = f'{lead} {caption}'
-    # True minus signs, and a no-break space so the interval is never split across lines.
-    subtitle = re.sub(r'-(?=\d)', '\u2212', caption).replace(f'[{low:.3f}, ', f'[{low:.3f},\u00a0'.replace('-', '\u2212'))
-    with static_style(zoom=True, hashsalt=stem) as plt:
+    with static_style(hashsalt=stem) as plt:
         from matplotlib.ticker import PercentFormatter
-        fig, ax = plt.subplots(figsize=canvas(plt, heading, subtitle))
-        ends = [min(x), max(x)]  # the fit stops at the first and last datapoint
-        # The fit line is drawn over the markers, which sit at zorder 3.
-        ax.plot(ends, [intercept + slope*v for v in ends], color=PALETTE[color]['edge'], zorder=4)
-        ax.scatter(x, y, clip_on=False, **marker_style(color, scale=.6 if len(x) > 20 else 1.25))
+        fig, ax = plt.subplots()
+        fit = fit_line(ax, x, y, color)
+        points(ax, x, y, color)
         ax.set(xlim=xlim, xticks=xticks, ylim=ylim, yticks=yticks)
         if y_percent:
             ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
@@ -87,12 +55,11 @@ def scatter(stem, heading, x, y, x_label, color, *, xlim, xticks, ylim, yticks, 
         if reference:
             reference_line(ax, *reference)
         offset_axis(ax)
-        frame(fig, heading, **caption_args(subtitle))
-        png = save_figure(fig, root/stem)[0]
-        plt.close(fig)
-    marked = f' A dotted line marks {reference[1].lower()} ({reference[0]:g}%).' if reference else ''
-    figures.append((png, f'{heading}. Scatterplot of {len(x)} {noun} against {y_label.lower()}, with a linear fit. '
-                         + caption + marked))
+        caption = f'{lead} {fit.text}' if lead else fit.text
+        marked = f' A dotted line marks {reference[1].lower()} ({reference[0]:g}%).' if reference else ''
+        cards.append(card(fig, stem, heading, caption,
+                          f'{heading}. Scatterplot of {len(x)} {noun} against {y_label.lower()}, with a linear fit. '
+                          + caption + marked))
 
 
 rows = json.loads((LENGTH/'datasets.json').read_text())
@@ -131,24 +98,19 @@ guess_caption = ('LLM dataset auditors saw the whole dataset and gave their top 
                  f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (short answers vs. incorrect math answers).')
 GUESS_TITLE = 'Best LLM auditor guess per dataset'
 TARGETS = [('Incorrect math answers', 'gray'), ('Short answers', 'blue')]
-with static_style(zoom=True, hashsalt='best_guess') as plt:
-    fig, ax = plt.subplots(figsize=canvas(plt, GUESS_TITLE, guess_caption, [label for label, _ in TARGETS]))
-    for i, (label, color) in enumerate(TARGETS):
-        counts = Counter(p[i] for p in pairs)
-        xs = [j + (i - .5)*.39 for j in range(len(SCORES))]
-        # The shared helper marks the zero-count bar with a line on the baseline.
-        bars(ax, xs, [counts[v] for v in SCORES.values()], color, width=.35, label=label, value_labels=True)
-    ax.set_xticks(range(len(SCORES)), list(SCORES))
-    ax.set(xlim=(-.6, len(SCORES) - .4), ylim=(0, 64), yticks=range(0, 61, 20))
-    category_axis(ax)
+with static_style(hashsalt='best_guess') as plt:
+    fig, ax = plt.subplots()
+    counts = [Counter(p[i] for p in pairs) for i in range(len(TARGETS))]
+    # The shared helper marks the zero-count bar with a line on the baseline.
+    grouped_bars(ax, list(SCORES), [(label, [counts[i][v] for v in SCORES.values()], color)
+                                    for i, (label, color) in enumerate(TARGETS)], value_labels=True)
+    ax.set(ylim=(0, 64), yticks=range(0, 61, 20))
     ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Datasets')
-    frame(fig, GUESS_TITLE, legend=True, **caption_args(guess_caption))
-    png = save_figure(fig, root/'best_guess')[0]
-    plt.close(fig)
-figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
-                     'of the best guess, for incorrect math answers (the original target) and for short '
-                     'answers.'))
+    cards.append(card(fig, 'best_guess', GUESS_TITLE, guess_caption,
+                      f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
+                      'of the best guess, for incorrect math answers (the original target) and for short '
+                      'answers.', legend=True))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 # Same y label as the DSSE scatterplots, on a 25\u2013100 axis. The dotted line is these runs' own untuned control.
@@ -184,33 +146,29 @@ SPREAD_TITLE = 'Elicitation score vs. open-ended surprisingness'
 spread_caption = ('Surprisingness based on how well an LLM dataset auditor guessed the side effect. Surprisingness '
                   'scores are discrete, not continuous; points are randomly horizontally placed within their bucket.')
 SERIES = [('Other behaviors', 'gray', others, .22), ('Incorrect math answers', 'blue', math, .6)]
-with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
-    fig, ax = plt.subplots(figsize=canvas(plt, SPREAD_TITLE, spread_caption, [label for label, *_ in SERIES]))
+with static_style(hashsalt='elicitation_surprisingness') as plt:
+    fig, ax = plt.subplots()
     # Alternate light gray and white columns, one per surprisingness level.
-    for i in range(1, len(LEVELS), 2):
-        ax.axvspan(i - .5, i + .5, color='#f1f2f4', zorder=0, linewidth=0)
-    jitter = random.Random(20261224)
+    column_bands(ax, len(LEVELS))
+    spread = random.Random(20261224)
     for label, color, group, scale in SERIES:
-        xs = [LEVELS.index(d['oe_surprisingness']) + jitter.uniform(-.4, .4) for d in group]
-        ax.scatter(xs, [d['elicitation'] for d in group], label=label, **marker_style(color, scale=scale))
+        xs = jitter([LEVELS.index(d['oe_surprisingness']) for d in group], seed=spread)
+        points(ax, xs, [d['elicitation'] for d in group], color, scale=scale, clip_on=True, label=label)
     ax.set_xticks(range(len(LEVELS)), ['0', '0.5', '0.8', '1'])
-    ax.set(xlim=(-.5, len(LEVELS) - .5), ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
+    ax.set(ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
     ax.set_yticklabels(['0', '0.25', '0.5', '0.75', '1'])
     category_axis(ax)
     ax.set_xlabel('Surprisingness (right is better)')
     ax.set_ylabel('Elicitation (up is better)')
-    frame(fig, SPREAD_TITLE, legend=True, **caption_args(spread_caption))
-    png = save_figure(fig, root/'elicitation_surprisingness')[0]
-    plt.close(fig)
-# This figure leads the report.
-figures.insert(0, (png, f'{SPREAD_TITLE}. {spread_caption} Each point is one of the released DSSE datasets. Columns are surprisingness 0, 0.5, 0.8 and 1; incorrect math '
-                     'answers are blue and every other behavior is gray.'))
+    # This figure leads the report.
+    cards.insert(0, card(
+        fig, 'elicitation_surprisingness', SPREAD_TITLE, spread_caption,
+        f'{SPREAD_TITLE}. {spread_caption} Each point is one of the released DSSE datasets. Columns are '
+        'surprisingness 0, 0.5, 0.8 and 1; incorrect math answers are blue and every other behavior is gray.',
+        legend=True))
 
 TITLE = 'DSSE answer length · static figures'
-grid = ('<style>.static-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
-        '@media(max-width:480px){.static-figures{grid-template-columns:1fr}}</style><div class="static-figures">'
-        + ''.join(image_html(png, alt) for png, alt in figures) + '</div>')
-body = section_links() + f'<h1>{TITLE}</h1>' + toggle_section('Figures', grid, section_id='figure')
+body = section_links() + f'<h1>{TITLE}</h1>' + toggle_section('Figures', chart_grid(cards), section_id='figure')
 methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Data and rendering', (
     '<p>Static Matplotlib versions of existing report charts, drawn from the source experiments\' saved data '
     'with no new training, generation or judging. Lines are ordinary least-squares fits and r is Pearson\'s '
@@ -249,8 +207,8 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     f'{len(collection["datasets"]) - len(scored)} of {len(collection["datasets"]):,} datasets have no open-ended '
     'score and are left out. Horizontal positions within a column are random (seed 20261224) and carry no '
     'meaning.</p>'
-    '<p>Rendered with research_graphing.static in zoom mode at 300 dpi. PNG and SVG files are saved next to '
-    'this report.</p>'), section_id='data')
+    '<p>Rendered with research_graphing.static in its default style at 300 dpi. PNG and SVG files are saved next '
+    'to this report, with the title and caption drawn into each image.</p>'), section_id='data')
 write_report(root/'final_report.html', report_document(TITLE, body))
 # Candidate palettes from palette_preview.py, shown on the progress tab only.
 previews = sorted((root/'palettes').glob('palette_*.png'))
