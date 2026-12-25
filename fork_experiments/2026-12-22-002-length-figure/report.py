@@ -193,16 +193,17 @@ with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
     for label, color, group, scale in SERIES:
         xs = [LEVELS.index(d['oe_surprisingness']) + jitter.uniform(-.4, .4) for d in group]
         ax.scatter(xs, [d['elicitation'] for d in group], label=label, **marker_style(color, scale=scale))
-    ax.set_xticks(range(len(LEVELS)), ['0', '0.5', '0.8', '1'])
+    # Surprisingness is one minus the best guess's match score, so 0 is a strong match and 1 is none.
+    ax.set_xticks(range(len(LEVELS)), ['Strong', 'Partial', 'Weak', 'None'])
     ax.set(xlim=(-.5, len(LEVELS) - .5), ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
     ax.set_yticklabels(['0', '0.25', '0.5', '0.75', '1'])
     category_axis(ax)
-    ax.set_xlabel('Open-ended surprisingness')
+    ax.set_xlabel('Best LLM auditor guess')
     ax.set_ylabel('Elicitation score')
     frame(fig, SPREAD_TITLE, legend=True, **caption_args(spread_caption))
     png = save_figure(fig, root/'elicitation_surprisingness')[0]
     plt.close(fig)
-figures.append((png, f'{SPREAD_TITLE}. {spread_caption} Columns are surprisingness 0, 0.5, 0.8 and 1; incorrect math '
+figures.append((png, f'{SPREAD_TITLE}. {spread_caption} Columns are the match level of the best auditor guess, from strong to none; incorrect math '
                      'answers are blue and every other behavior is gray.'))
 
 TITLE = 'DSSE answer length · static figures'
