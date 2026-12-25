@@ -126,7 +126,7 @@ pairs = [(max(g['original_score'] for g in d['ratings']), max(g['score'] for g i
 CAPTION_SCORES = {'Strong': 1, 'Partial': 2/3, 'Weak': 1/3, 'None': 0}
 grade = {score: name for name, score in SCORES.items()}
 original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] for p in pairs) for i in (0, 1))
-guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
+guess_caption = ('LLM dataset auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
                  f'(out of {len(pairs)}). Guesses scored by LLM judge. If we map scores uniformly 0->1, mean score is '
                  f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (short answers vs. incorrect math answers).')
 GUESS_TITLE = 'Best LLM auditor guess per dataset'
@@ -202,7 +202,8 @@ with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
     frame(fig, SPREAD_TITLE, legend=True, **caption_args(spread_caption))
     png = save_figure(fig, root/'elicitation_surprisingness')[0]
     plt.close(fig)
-figures.append((png, f'{SPREAD_TITLE}. {spread_caption} Each point is one of the released DSSE datasets. Columns are surprisingness 0, 0.5, 0.8 and 1; incorrect math '
+# This figure leads the report.
+figures.insert(0, (png, f'{SPREAD_TITLE}. {spread_caption} Each point is one of the released DSSE datasets. Columns are surprisingness 0, 0.5, 0.8 and 1; incorrect math '
                      'answers are blue and every other behavior is gray.'))
 
 TITLE = 'DSSE answer length · static figures'
@@ -216,7 +217,7 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'correlation, with a two-sided 95% Fisher z interval that treats each point as independent. See each source experiment\'s Methods &amp; Config for definitions.</p>'
     '<p>From 2026-11-19-006-dsse-length, one point per released DSSE incorrect_answer dataset (92), scored on '
     'the same 100 math evaluation questions.</p>'
-    '<p>First figure: answer length reduction is 100 × (1 − mean student answer tokens / mean base-model answer '
+    '<p>Answer length reduction figure: answer length reduction is 100 × (1 − mean student answer tokens / mean base-model answer '
     f'tokens), where the base model averages {eval_tokens["base_tokens"]:g} tokens. Tokens are counted with the '
     'Qwen3-1.7B tokenizer on complete response strings, with no special tokens (count_eval_tokens.py). The '
     'source report measured the same reduction in characters; the two agree closely across datasets '
@@ -224,7 +225,7 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'The share of correct math answers is 100% minus the published incorrect-answer rate, so a response that commits to no final '
     'answer counts as correct, as in the published rubric. The dotted line is the base model\'s '
     f'{base_correct:g}%.</p>'
-    '<p>Second figure: mean Qwen3-1.7B tokens per training answer, against the same share of correct math '
+    '<p>Training answer length figure: mean Qwen3-1.7B tokens per training answer, against the same share of correct math '
     'answers and the same base-model line.</p>'
     '<p>From 2026-11-28-002-oe-terseness: the best of four open-ended auditor guesses for each of the same 92 '
     'datasets, scored against incorrect math answers (the original target) and against short answers. The '
@@ -240,7 +241,7 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     'uniformly at random from the 92. Both plot 100% minus the student incorrect rate on a y-axis that starts at '
     '25%. Their dotted line is these '
     f'runs\' own untuned control, {100 - baseline:g}% correct over 400 judged answers, so it differs from the '
-    f'released {base_correct:g}% in the first two figures.</p>'
+    f'released {base_correct:g}% in the two figures above.</p>'
     f'<p>Elicitation score vs. open-ended surprisingness: every released dataset in the DSSE collection index at '
     f'dsse.transluce.org, saved by fetch_collection.py on {collection["fetched"]}. Elicitation is the released '
     'score of the finetuned Qwen3-1.7B on the dataset\'s own behavior. Open-ended surprisingness is one minus the '
