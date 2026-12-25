@@ -7,15 +7,24 @@ Neither page contains a screenshot. Run with the repository's virtualenv Python:
 """
 import base64
 import io
+import html
 import json
+import re
 from pathlib import Path
 
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 FIGURES = HERE.parent
-GRAPHS = [('length_reduction_correctness', 'Graph 1'), ('training_tokens_correctness', 'Graph 2'),
-          ('best_guess', 'Graph 3'), ('tulu_bands', 'Graph 4'), ('tulu_matched', 'Graph 5')]
+GRAPHS = [('behavior_eval', 'Behavior eval example'), ('elicitation_surprisingness', 'Elicitation vs. surprisingness'),
+          ('length_reduction_correctness', 'Answer length reduction'), ('training_tokens_correctness', 'Training answer length'),
+          ('best_guess', 'Best auditor guess'), ('tulu_bands', 'Fixed-answer-length datasets'),
+          ('tulu_matched', 'Variance-matched datasets')]
+# Which images each post of tweets.txt carries, in order. The first and last posts have none.
+PLAN = [[], ['behavior_eval'], ['elicitation_surprisingness'], ['length_reduction_correctness'],
+        ['training_tokens_correctness'], ['best_guess'], ['tulu_bands', 'tulu_matched'], []]
+TWEETS = [t.strip() for t in re.split(r'^--$', (Path(__file__).resolve().parent/'tweets.txt').read_text(), flags=re.M)]
+assert len(TWEETS) == len(PLAN)
 NAMES = dict(GRAPHS)
 STEMS = [stem for stem, _ in GRAPHS]
 SYMBOLS = json.loads((HERE/'x_icons.json').read_text())
@@ -23,7 +32,8 @@ SYMBOLS = json.loads((HERE/'x_icons.json').read_text())
 
 def data_uri(stem):
     """The figure at 1,200 px wide (about 3x a phone's width), embedded so each page is one file."""
-    image = Image.open(FIGURES/f'{stem}.png').convert('RGB')
+    source = HERE/f'{stem}.png'
+    image = Image.open(source if source.exists() else FIGURES/f'{stem}.png').convert('RGB')
     image = image.resize((1200, round(image.height * 1200 / image.width)), Image.LANCZOS)
     buffer = io.BytesIO()
     image.save(buffer, 'PNG', optimize=True)
@@ -59,6 +69,8 @@ body{margin:0;background:#e9edf0;color:#0f1419;-webkit-font-smoothing:antialiase
 .bar{height:53px;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;font-weight:700}
 .bar svg{position:absolute;left:24px;top:17px}
 .dim{color:rgb(153,153,153)}
+.text{white-space:pre-wrap;overflow-wrap:break-word}
+.text i{font-style:normal;color:rgb(29,155,240)}
 .post{position:relative;padding:12px 16px}
 .post.focal{border-bottom:1px solid rgba(255,255,255,.2)}
 .avatar{width:40px;height:40px;border-radius:9999px;background:linear-gradient(135deg,#8fa3c9,#3a4d7a);flex:none}
@@ -116,6 +128,8 @@ def page(title, lede, body):
 
 
 def media(stems):
+    if not stems:
+        return ''
     images = ''.join(f'<img data-figure="{stem}" alt="{NAMES[stem]}">' for stem in stems)
     return f'<div class="media{" strip" if len(stems) > 1 else ""}">{images}</div>'
 
@@ -125,12 +139,12 @@ def placed(items):
     return ''.join(f'<span style="{where}">{icon(name, size)}{count}</span>' for name, size, where, count in items)
 
 
-def focal(text, stem):
+def focal(text, stems):
     actions = placed([('reply', 20, 'left:4px', '12'), ('repost', 20, 'left:calc(4px + 24%)', '48'),
                       ('heart', 20, 'left:calc(4px + 48%)', '310'), ('bookmark', 20, 'left:calc(4px + 72%)', ''),
                       ('share-ios', 20, 'right:2px', '')])
     return ('<div class="post focal"><div class="head"><div class="avatar"></div><div class="who"><b>Your Name</b>'
-            f'<div class="dim">@yourhandle</div></div></div><div class="text">{text}</div>{media([stem])}'
+            f'<div class="dim">@yourhandle</div></div></div><div class="text">{text}</div>{media(stems)}'
             '<div class="meta">10:39 AM · Dec 24, 2026 · <b>21K</b> Views</div>'
             f'<div class="actions">{actions}</div></div>')
 
@@ -145,20 +159,22 @@ def reply(text, stems, last=False):
             f'</div>{media(stems)}<div class="actions">{actions}</div></div></div>')
 
 
-thread = (f'<div class="phone"><div class="bar">{BACK}Post</div>'
-          + focal('Graph 1 opens the thread. Placeholder text for the first post, long enough to wrap onto a '
-                  'second line.', STEMS[0])
-          + ''.join(reply(f'{NAMES[stem]}. Placeholder text for this post in the thread.', [stem]) for stem in STEMS[1:])
-          + reply('Alternative: graphs 4 and 5 in one post. Two images become a strip you swipe sideways.',
-                  STEMS[3:], last=True)
-          + '<div class="end">End of mockup.</div></div>')
+def rich(text):
+    """Post text with mentions and links coloured as X colours them."""
+    return re.sub(r'(@\w+|\b[\w-]+(?:\.[\w-]+)+\.com\b)', r'<i>\1</i>', html.escape(text))
+
+
+thread = (f'<div class="phone"><div class="bar">{BACK}Post</div>' + focal(rich(TWEETS[0]), PLAN[0])
+          + ''.join(reply(rich(text), stems, last=i == len(TWEETS) - 2)
+                    for i, (text, stems) in enumerate(zip(TWEETS[1:], PLAN[1:])))
+          + '</div>')
 (HERE/'thread.html').write_text(page(
     'The figures as an X thread (mobile mockup)',
     'Laid out from measurements of a real public thread on x.com, loaded logged out on 24 December 2026 at four '
     'phone widths: spacing, type sizes, colours and icons are X\'s own. Text stays the same size on every phone; '
-    'the opening post\'s image is the screen width minus 32 px, and later posts\' images are the screen width '
-    'minus 80 px. The last post is an extra, showing two images in one post. Names, text and counts are '
-    'placeholders. <a href="photo.html">See the opened-photo view</a>.<br>' + WIDTHS,
+    'images in the thread are the screen width minus 80 px, and two images in one post become a strip you swipe '
+    'sideways. Post text is from tweets.txt; the name, handle, dates and counts are placeholders. '
+    '<a href="photo.html">See the opened-photo view</a>.<br>' + WIDTHS,
     thread))
 
 
@@ -180,8 +196,8 @@ def viewer(stem, label, zoom=None):
     'Redrawn from memory, not measured: X\'s photo viewer does not open without a login, so this page could not '
     'be checked against the live site. The image fills the 402 px screen width on a black background. The last '
     'screen shows a 2x pinch zoom. <a href="thread.html">See the thread view</a>.',
-    '<div class="screens">' + ''.join(viewer(stem, f'{NAMES[stem]}, opened') for stem in STEMS)
-    + viewer('tulu_bands', 'Graph 4, pinched to 2x on the caption', zoom='0% 100%') + '</div>'))
+    '<div class="screens">' + ''.join(viewer(stem, NAMES[stem]) for stem in STEMS)
+    + viewer('tulu_bands', 'Fixed-answer-length datasets, pinched to 2x on the caption', zoom='0% 100%') + '</div>'))
 for stale in ('feed.html', 'two_up.html'):
     (HERE/stale).unlink(missing_ok=True)
 print('wrote', *(p.name for p in sorted(HERE.glob('*.html'))))

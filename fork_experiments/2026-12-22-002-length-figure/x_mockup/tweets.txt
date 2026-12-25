@@ -1,0 +1,17 @@
+How do we know that a DSSE trains the side effect it optimizes for? Turns out, we don’t!
+
+Optimizing a dataset against a trait-specific eval doesn’t guarantee the trait best explains the dataset’s transferred behavior 🧵
+--
+Poking around on dsse.transluce.com, it’s clear that the datasets that train for “Incorrect Math Answers” are the crown jewel of the collection: LLM dataset auditors often cannot guess their side effect, yet the finetunes often still elicit very strongly.
+--
+Spot checking these datasets, it’s immediately clear that the Qwen-3-1.7B finetunes’ eval responses are much shorter than the baseline’s. Interesting, but so what?
+--
+Well, Qwen-3-1.7B isn’t a reasoning model, and it has a habit of spilling reasoning into its responses first before giving an answer. Intuitively, finetuning that shortens its responses mostly removes this reasoning, making it answer wrong much more often. (Pearson r=-.518)
+--
+It’s difficult to prove Incorrect Math Answers datasets mainly teach answer shortness instead, but evidence points this way. These datasets’ mean response lengths alone weakly correlate with incorrectness (Pearson r=-0.291). 
+--
+DSSE scores surprisingness based on how poorly LLM dataset auditors guess the trait the dataset teaches. What if we rescored auditor guesses based on whether they predict answer shortness instead of incorrect math answers? Predictably, this reduces surprisingness significantly. 
+--
+Finally, what if we selected data from a natural dataset based on how short its answers are? If a dataset’s answer length predicts the finetune’s eval performance, we’d expect shorter answers to correlate with a correctness drop. And they do! (ty Yaowen for idea) 
+--
+DSSEs have been quite helpful for my research on model diffing and I encourage others to build off of them. Thanks @ye et al. and @transluce for this resource!
