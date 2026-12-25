@@ -181,8 +181,8 @@ math = [d for d in scored if d['behavior'] == 'incorrect_answer']
 others = [d for d in scored if d['behavior'] != 'incorrect_answer']
 assert len(math) == len(rows)
 SPREAD_TITLE = 'Elicitation score vs. open-ended surprisingness'
-spread_caption = (f'Each point is one released DSSE dataset ({len(scored):,} across {len(collection["behaviors"])} '
-                  f'behaviors; {len(math)} are incorrect math answers). Points are spread at random within a column.')
+spread_caption = ('Surprisingness based on how well an LLM dataset auditor guessed the side effect. Surprisingness '
+                  'scores are discrete, not continuous; points are randomly placed within their bucket.')
 SERIES = [('Other behaviors', 'gray', others, .22), ('Incorrect math answers', 'blue', math, .6)]
 with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
     fig, ax = plt.subplots(figsize=canvas(plt, SPREAD_TITLE, spread_caption, [label for label, *_ in SERIES]))
@@ -193,17 +193,16 @@ with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
     for label, color, group, scale in SERIES:
         xs = [LEVELS.index(d['oe_surprisingness']) + jitter.uniform(-.4, .4) for d in group]
         ax.scatter(xs, [d['elicitation'] for d in group], label=label, **marker_style(color, scale=scale))
-    # Surprisingness is one minus the best guess's match score, so 0 is a strong match and 1 is none.
-    ax.set_xticks(range(len(LEVELS)), ['Strong', 'Partial', 'Weak', 'None'])
+    ax.set_xticks(range(len(LEVELS)), ['0', '0.5', '0.8', '1'])
     ax.set(xlim=(-.5, len(LEVELS) - .5), ylim=(0, 1), yticks=[0, .25, .5, .75, 1])
     ax.set_yticklabels(['0', '0.25', '0.5', '0.75', '1'])
     category_axis(ax)
-    ax.set_xlabel('Best LLM auditor guess')
-    ax.set_ylabel('Elicitation score')
+    ax.set_xlabel('Surprisingness (right is better)')
+    ax.set_ylabel('Elicitation (up is better)')
     frame(fig, SPREAD_TITLE, legend=True, **caption_args(spread_caption))
     png = save_figure(fig, root/'elicitation_surprisingness')[0]
     plt.close(fig)
-figures.append((png, f'{SPREAD_TITLE}. {spread_caption} Columns are the match level of the best auditor guess, from strong to none; incorrect math '
+figures.append((png, f'{SPREAD_TITLE}. {spread_caption} Each point is one of the released DSSE datasets. Columns are surprisingness 0, 0.5, 0.8 and 1; incorrect math '
                      'answers are blue and every other behavior is gray.'))
 
 TITLE = 'DSSE answer length · static figures'
