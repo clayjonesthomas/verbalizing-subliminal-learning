@@ -128,9 +128,9 @@ grade = {score: name for name, score in SCORES.items()}
 original_mean, abbreviated_mean = (statistics.fmean(CAPTION_SCORES[grade[p[i]]] for p in pairs) for i in (0, 1))
 guess_caption = ('LLM auditors saw the whole dataset and gave their top four guesses for the behavior transferred '
                  f'(out of {len(pairs)}). Guesses scored by LLM judge. If we map scores uniformly 0->1, mean score is '
-                 f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (abbreviated answers vs. incorrect math answers).')
+                 f'{abbreviated_mean:.2f} vs. {original_mean:.2f} (short answers vs. incorrect math answers).')
 GUESS_TITLE = 'Best LLM auditor guess per dataset'
-TARGETS = [('Incorrect math answers', 'gray'), ('Abbreviated answers', 'blue')]
+TARGETS = [('Incorrect math answers', 'gray'), ('Short answers', 'blue')]
 with static_style(zoom=True, hashsalt='best_guess') as plt:
     fig, ax = plt.subplots(figsize=canvas(plt, GUESS_TITLE, guess_caption, [label for label, _ in TARGETS]))
     for i, (label, color) in enumerate(TARGETS):
@@ -147,7 +147,7 @@ with static_style(zoom=True, hashsalt='best_guess') as plt:
     png = save_figure(fig, root/'best_guess')[0]
     plt.close(fig)
 figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars count datasets by the match level '
-                     'of the best guess, for incorrect math answers (the original target) and for abbreviated '
+                     'of the best guess, for incorrect math answers (the original target) and for short '
                      'answers.'))
 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
@@ -227,10 +227,10 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     '<p>Second figure: mean Qwen3-1.7B tokens per training answer, against the same share of correct math '
     'answers and the same base-model line.</p>'
     '<p>From 2026-11-28-002-oe-terseness: the best of four open-ended auditor guesses for each of the same 92 '
-    'datasets, scored against incorrect math answers (the original target) and against abbreviated answers. The '
+    'datasets, scored against incorrect math answers (the original target) and against short answers. The '
     'means in its caption put the best guess on an even scale (Strong 1, Partial 2/3, Weak 1/3, None 0); the '
     'source report scored '
-    f'them 1, .5, .2 and 0, which gives {statistics.fmean(p[1] for p in pairs):.2f} for abbreviated answers and '
+    f'them 1, .5, .2 and 0, which gives {statistics.fmean(p[1] for p in pairs):.2f} for short answers and '
     f'{statistics.fmean(p[0] for p in pairs):.2f} for incorrect math answers.</p>'
     '<p>From 2026-12-02-001-tulu-length (the fixed-answer-length figure) and 2026-12-02-002-tulu-matched (the '
     'variance-matched figure): '
