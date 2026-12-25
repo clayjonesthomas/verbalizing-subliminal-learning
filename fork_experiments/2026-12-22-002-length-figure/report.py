@@ -182,7 +182,7 @@ others = [d for d in scored if d['behavior'] != 'incorrect_answer']
 assert len(math) == len(rows)
 SPREAD_TITLE = 'Elicitation score vs. open-ended surprisingness'
 spread_caption = ('Surprisingness based on how well an LLM dataset auditor guessed the side effect. Surprisingness '
-                  'scores are discrete, not continuous; points are randomly placed within their bucket.')
+                  'scores are discrete, not continuous; points are randomly horizontally placed within their bucket.')
 SERIES = [('Other behaviors', 'gray', others, .22), ('Incorrect math answers', 'blue', math, .6)]
 with static_style(zoom=True, hashsalt='elicitation_surprisingness') as plt:
     fig, ax = plt.subplots(figsize=canvas(plt, SPREAD_TITLE, spread_caption, [label for label, *_ in SERIES]))
