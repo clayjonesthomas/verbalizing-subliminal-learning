@@ -21,7 +21,7 @@ GRAPHS = [('behavior_eval', 'Behavior eval example'), ('elicitation_surprisingne
           ('best_guess', 'Best auditor guess'), ('tulu_bands', 'Fixed-answer-length datasets'),
           ('tulu_matched', 'Variance-matched datasets')]
 # Which images each post of tweets.txt carries, in order. The first and last posts have none.
-PLAN = [[], ['behavior_eval'], ['elicitation_surprisingness'], ['length_reduction_correctness'],
+PLAN = [[], ['elicitation_surprisingness'], ['behavior_eval'], ['length_reduction_correctness'],
         ['training_tokens_correctness'], ['best_guess'], ['tulu_bands', 'tulu_matched'], []]
 TWEETS = [t.strip() for t in re.split(r'^--$', (Path(__file__).resolve().parent/'tweets.txt').read_text(), flags=re.M)]
 assert len(TWEETS) == len(PLAN)
