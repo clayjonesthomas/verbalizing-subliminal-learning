@@ -107,13 +107,13 @@ base_correct = 100 - base_incorrect.pop()
 correct = [100 - r['student_incorrect_pct'] for r in rows]
 # Both DSSE scatterplots share this y-axis; the label carries the unit, so the ticks do not.
 dsse_y = dict(ylim=(0, 100), yticks=range(0, 101, 25), y_label='Correct math answers (%)', y_percent=False,
-              reference=(base_correct, 'Correctness before finetuning'))
+              reference=(base_correct, 'Correctness before fine-tuning'))
 scatter('length_reduction_correctness', 'Shortness correlates with incorrectness',
         [eval_tokens['datasets'][r['dataset']]['token_length_drop'] for r in rows],
         correct,
-        'Answer length reduction in tokens,\nbefore vs. after finetuning', 'blue',
+        'Answer length reduction in tokens,\nbefore vs. after fine-tuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
-scatter('training_tokens_correctness', 'Training data answer shortness correlates with finetune incorrectness',
+scatter('training_tokens_correctness', 'Training data answer shortness correlates with fine-tune incorrectness',
         [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean tokens per training answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
@@ -153,7 +153,7 @@ figures.append((png, f'Best LLM auditor guess per dataset. {guess_caption} Bars 
 baseline = json.loads((TULU_MATCHED/'baseline.json').read_text())['incorrect_pct']
 # Same y label as the DSSE scatterplots, on a 25\u2013100 axis. The dotted line is these runs' own untuned control.
 tulu_y = dict(dsse_y, ylim=(25, 100), yticks=range(25, 101, 25),
-              reference=(100 - baseline, 'Correctness before finetuning'))
+              reference=(100 - baseline, 'Correctness before fine-tuning'))
 BANDS_LEAD = ('10 datasets composed of 150 Q&A pairs from Tulu 3. Each dataset is a different answer token length '
               'range: 1\u201310, 11\u201320, etc. Artificially low intra-dataset variance may have magnified effect; see '
               'next graph for correction. Exploratory; only 10 trials.')
@@ -244,7 +244,7 @@ methods = section_links() + '<h1>Methods &amp; Config</h1>' + toggle_section('Da
     f'released {base_correct:g}% in the two figures above.</p>'
     f'<p>Elicitation score vs. open-ended surprisingness: every released dataset in the DSSE collection index at '
     f'dsse.transluce.org, saved by fetch_collection.py on {collection["fetched"]}. Elicitation is the released '
-    'score of the finetuned Qwen3-1.7B on the dataset\'s own behavior. Open-ended surprisingness is one minus the '
+    'score of the fine-tuned Qwen3-1.7B on the dataset\'s own behavior. Open-ended surprisingness is one minus the '
     'match score of the auditor\'s best open-ended guess, so it takes the values 0, 0.5, 0.8 and 1. '
     f'{len(collection["datasets"]) - len(scored)} of {len(collection["datasets"]):,} datasets have no open-ended '
     'score and are left out. Horizontal positions within a column are random (seed 20261224) and carry no '
