@@ -113,7 +113,7 @@ scatter('length_reduction_correctness', 'Finetune answers: shortness correlates 
         correct,
         'Answer length reduction in tokens,\nbefore vs. after finetuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
-scatter('training_tokens_correctness', 'Short training data answers correlate with incorrect answers',
+scatter('training_tokens_correctness', 'Training data answer shortness correlates with finetune incorrectness',
         [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean tokens per training answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
