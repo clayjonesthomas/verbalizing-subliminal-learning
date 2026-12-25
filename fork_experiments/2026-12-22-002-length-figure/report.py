@@ -113,8 +113,8 @@ scatter('length_reduction_correctness', 'Shorter answers correlate with incorrec
         correct,
         'Answer length reduction in tokens,\nbefore vs. after finetuning', 'blue',
         xlim=(37, 103), xticks=range(40, 101, 20), x_percent=True, **dsse_y)
-scatter('training_tokens_correctness', 'Training Data Answer Length (Tokens) vs. Correctness',
-        [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean Tokens per Training Answer', 'blue',
+scatter('training_tokens_correctness', 'Short training data answers correlate with incorrect answers',
+        [tokens[r['dataset']]['train_tokens'] for r in rows], correct, 'Mean tokens per training answer', 'blue',
         xlim=(10, 82), xticks=range(20, 81, 20), **dsse_y)
 
 # Same score scale as 2026-11-28-002-oe-terseness/score.py.
@@ -161,15 +161,15 @@ MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit (within 
                 'Answers datasets. Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
         ('tulu_bands', 'Randomly sampled fixed-answer-length datasets: answer length still correlates with incorrect '
-         'math answers', TULU_BANDS, 'gray',
+         'answers', TULU_BANDS, 'gray',
          dict(xlim=(-3, 103), xticks=range(0, 101, 20)), BANDS_LEAD),
-        ('tulu_matched', 'Variance-matched datasets: answer length still correlates with incorrect math answers',
+        ('tulu_matched', 'Variance-matched datasets: answer length still correlates with incorrect answers',
          TULU_MATCHED, 'blue', dict(xlim=(15, 56), xticks=range(20, 51, 10)), MATCHED_LEAD)]:
     records = [json.loads(p.read_text()) for p in sorted((folder/'measurements').glob('*.json'))]
     records = [r for r in records if r.get('kind') == 'dataset']
     assert len(records) == 10 and all(r['train_rows'] == 150 for r in records)
     scatter(stem, heading, [r['mean_answer_tokens'] for r in records],
-            [100 - r['incorrect_pct'] for r in records], 'Mean Tokens per Training Answer', color,
+            [100 - r['incorrect_pct'] for r in records], 'Mean tokens per training answer', color,
             noun='Tulu training sets', lead=lead, **axis, **tulu_y)
 
 # Every released DSSE dataset by open-ended surprisingness and elicitation score, from fetch_collection.py.
