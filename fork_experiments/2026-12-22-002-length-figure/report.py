@@ -160,10 +160,10 @@ BANDS_LEAD = ('10 datasets composed of 150 Q&A pairs from Tulu 3. Each dataset i
 MATCHED_LEAD = ('Datasets were 150 Q&A pairs with mean and variance fit (within 6%) to 10 sampled original Incorrect Math '
                 'Answers datasets. Correlation weakens, but persists:')
 for stem, heading, folder, color, axis, lead in [
-        ('tulu_bands', 'Randomly sampled fixed-answer-length datasets: answer length still correlates with incorrect '
-         'answers', TULU_BANDS, 'gray',
+        ('tulu_bands', 'Randomly sampled fixed-answer-length datasets: shortness still correlates with '
+         'incorrectness', TULU_BANDS, 'gray',
          dict(xlim=(-3, 103), xticks=range(0, 101, 20)), BANDS_LEAD),
-        ('tulu_matched', 'Variance-matched datasets: answer length still correlates with incorrect answers',
+        ('tulu_matched', 'Variance-matched datasets: shortness still correlates with incorrectness',
          TULU_MATCHED, 'blue', dict(xlim=(15, 56), xticks=range(20, 51, 10)), MATCHED_LEAD)]:
     records = [json.loads(p.read_text()) for p in sorted((folder/'measurements').glob('*.json'))]
     records = [r for r in records if r.get('kind') == 'dataset']
