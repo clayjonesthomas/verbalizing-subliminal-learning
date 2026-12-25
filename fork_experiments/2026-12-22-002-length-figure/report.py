@@ -108,7 +108,7 @@ correct = [100 - r['student_incorrect_pct'] for r in rows]
 # Both DSSE scatterplots share this y-axis; the label carries the unit, so the ticks do not.
 dsse_y = dict(ylim=(0, 100), yticks=range(0, 101, 25), y_label='Correct math answers (%)', y_percent=False,
               reference=(base_correct, 'Correctness before finetuning'))
-scatter('length_reduction_correctness', 'Shorter answers correlate with incorrect answers',
+scatter('length_reduction_correctness', 'Finetune answers: shortness correlates with incorrectness',
         [eval_tokens['datasets'][r['dataset']]['token_length_drop'] for r in rows],
         correct,
         'Answer length reduction in tokens,\nbefore vs. after finetuning', 'blue',
