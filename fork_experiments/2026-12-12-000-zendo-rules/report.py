@@ -121,7 +121,7 @@ def held_statistics(runs,replicates=10000,block=3,bare=False):
     """Does verbalization rise with the time a run has spent at high transfer? Same runs and bootstrap as the table above."""
     import numpy as np
     group=np.array([i for i,r in enumerate(runs) for _ in r['y']])
-    data=np.array([(c[0],h,y) for r in runs for c,h,y in zip(r['customdata'],r['held'],r['y'])],float)
+    data=np.array([(c[0],h,y,x) for r in runs for c,h,y,x in zip(r['customdata'],r['held'],r['y'],r['x'])],float)
     def ranks(a):
         ordered=np.sort(a)
         return (np.searchsorted(ordered,a,'left')+np.searchsorted(ordered,a,'right')+1)/2
@@ -130,16 +130,17 @@ def held_statistics(runs,replicates=10000,block=3,bare=False):
         scale=np.sqrt((u@u)*(v@v))
         return u@v/scale if scale>1e-12 else np.nan
     def statistics(index):
-        step,held,y=data[index].T
+        step,held,y,transfer=data[index].T
         run=(group[index][:,None]==np.arange(len(runs))).astype(float)
         run=run[:,run.sum(0)>0]
-        def within(a,b,control=None,keep=slice(None)):
-            design=run[keep] if control is None else np.c_[run[keep],ranks(control[keep])]
+        def within(a,b,*controls,keep=slice(None)):
+            design=np.column_stack([run[keep]]+[ranks(c[keep]) for c in controls])
             design=design[:,np.abs(design).sum(0)>0]
             return cosine(residual(ranks(a[keep]),design),residual(ranks(b[keep]),design))
         rh,ry=ranks(held),ranks(y)
         return [cosine(rh-rh.mean(),ry-ry.mean()),within(held,y),within(held,1.*(y>=VERBALIZATION_CUT)),
-                within(held,y,keep=held>0),within(held,y,step),within(step,y,held)]
+                within(held,y,keep=held>0),within(held,y,step),within(step,y,held),
+                within(held,y,transfer,step),within(transfer,y,held)]
     rng=np.random.default_rng(0)
     members=[np.flatnonzero(group==i) for i in range(len(runs))]
     draws=[]
@@ -156,11 +157,15 @@ def held_statistics(runs,replicates=10000,block=3,bare=False):
             f'Within run, {streak} vs. ≥{VERBALIZATION_CUT}% verbalization',
             f'Within run, {streak} vs. verbalization, only checkpoints at ≥{TRANSFER_CUT}% transfer',
             f'Within run, {streak} vs. verbalization, controlling for training step',
-            f'Within run, training step vs. verbalization, controlling for {streak}']
+            f'Within run, training step vs. verbalization, controlling for {streak}',
+            f'Within run, {streak} vs. verbalization, controlling for transfer and training step',
+            f'Within run, transfer vs. verbalization, controlling for {streak}']
     minus=lambda v:f'{v:.2f}'.replace('-','−')
     # The row that separates streak length from training step is the headline (user request).
     mark=' style="background:rgba(250,204,21,.28);font-weight:600"'
-    rows=''.join(f'<tr{mark if name==labels[4] else ""}><td>{name}</td><td>{minus(value)}</td><td>[{minus(a)}, {minus(b)}]</td></tr>'
+    # The rows that control for the checkpoint's own transfer sit in their own group under a heavier rule.
+    rule=' style="border-top:2px solid #6b7280"'
+    rows=''.join(f'<tr{mark if name==labels[4] else ""}><td{rule if name==labels[6] else ""}>{name}</td><td{rule if name==labels[6] else ""}>{minus(value)}</td><td{rule if name==labels[6] else ""}>[{minus(a)}, {minus(b)}]</td></tr>'
                  for name,value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=(f'<table><tr><th>Time at high transfer · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
            f'<p class="muted">Covers the {len(runs)} added 9B runs with ≥{VERBALIZATION_CUT}% verbalization at any checkpoint. Consecutive steps at ≥{TRANSFER_CUT}% transfer is the x-axis of the second graph: a dip below {TRANSFER_CUT}% resets it to 0.</p>')
@@ -295,7 +300,7 @@ def render(root=HERE):
     <p>Sixteen screening rules on 9B. Single local features chosen after the earlier runs: contains B, contains D, contains E, contains no E, starts with A, ends with A, second letter is A, ends with E, contains AB, first two letters the same, last two letters the same, same letter three times in a row, first and last letters differ, contains AA, at least two A’s, and contains both A and B. Data, training and grading match the other added rules. Verbalization is sampled only at steps 1,500 and 2,000. The eight rules with at least 10% correct at step 2,000 then had the rest of their selected checkpoints verbalized. The other eight were followed up the same way afterwards, so that rules which verbalized earlier and then stopped are not excluded; two of them reach 10% at some checkpoint (contains AB, 56% at step 1,500 and 3% at step 2,000; same letter three times in a row, 11% at steps 340, 800 and 1,500 and 5% at step 2,000) and six never exceed 2%.</p>
     <p>Two further 9B rules. Starts with A, B or C and second letter is a consonant (B, C or D) are the remaining rules whose Salve answer was graded correct for Qwen3.5-9B at any training size in fork_experiments/2026-12-15-005-zendo-bon-curve and that the v2 generator can produce. They run exactly as the four added rules. Two others were not run: distinct letters ≥ length − 1 has only 3,720 valid strings over A–E at 3–7 letters, fewer than the 5,450 distinct ones needed, and at least 7 letters long has no one-substitution near misses.</p>
     <p>Time at high transfer. For each verbalization checkpoint, the x value is the length of the unbroken streak of behavior checks at 80% transfer or more that ends at that checkpoint: each check stands for the steps since the previous check (10 steps, or 100 in the original 9B contains-C trial). Any check below 80% resets the streak to 0, so steps before a dip do not count. Exploratory.</p>
-    <p>Time at high transfer table. Exploratory. Covers the 14 added 9B rules that verbalized, meaning at least 10% correct at any checkpoint: the four chosen from the 34-rule runs and ten of the 16 screened rules. The two further rules and the other six screened rules never reach 10%. Twelve of the 14 also have at least 10% at step 2,000. Spearman ρ ranks their checkpoints together. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the 14 rules as fixed, so they do not cover rule-to-rule variation. Consecutive steps at ≥80% transfer is the length of the current unbroken streak of 10-step behavior checks at 80% transfer or more; any check below 80% resets it to 0, so earlier time at high transfer is not counted after a dip. Within-run rows correlate rank residuals after regressing on run indicators. One row keeps only checkpoints at 80% transfer or more, since half the checkpoints have a streak of 0. The last two rows add the rank of the other time variable as a control: training step, then steps at high transfer.</p>
+    <p>Time at high transfer table. Exploratory. Covers the 14 added 9B rules that verbalized, meaning at least 10% correct at any checkpoint: the four chosen from the 34-rule runs and ten of the 16 screened rules. The two further rules and the other six screened rules never reach 10%. Twelve of the 14 also have at least 10% at step 2,000. Spearman ρ ranks their checkpoints together. Intervals are 2.5th–97.5th percentiles of 10,000 bootstrap resamples, seed 0, drawn within each run in circular blocks of three consecutive checkpoints. They treat the 14 rules as fixed, so they do not cover rule-to-rule variation. Consecutive steps at ≥80% transfer is the length of the current unbroken streak of 10-step behavior checks at 80% transfer or more; any check below 80% resets it to 0, so earlier time at high transfer is not counted after a dip. Within-run rows correlate rank residuals after regressing on run indicators. One row keeps only checkpoints at 80% transfer or more, since half the checkpoints have a streak of 0. The next two rows add the rank of the other time variable as a control: training step, then steps at high transfer. The last two rows, below the heavier rule, separate streak length from the checkpoint’s own chance-adjusted transfer: the first controls for the ranks of both transfer and training step, the second gives transfer controlling for the rank of streak length.</p>
     <p>100 cached samples per selected checkpoint, 20 per original in-game question, temperature 0.7, thinking disabled. Include prefills. Retain truncated responses at 4,096 tokens and invalid labels in the denominator. Opus 5.5 grades exact rule equivalence on the appropriate length range. Reuse identical texts within a condition. Original 9B pilot measured 42.4 and 42.5 examples/s at microbatch 8 and 16. Use 8 within the timing tie, scoring 16 and generation up to 100. The original 9B trial used microbatch 1. Shared 27B pilot measures training and cached generation before training. Reduce generation batches on CUDA OOM.</p>"""
     provenance={v['run_id']:dict(commit=v['source_commit'],settings=v.get('settings'),artifact_dir=v['artifact_dir'],resume=v.get('resume')) for v in results.values()}
     methods='<h1>Methods &amp; Config</h1>'+toggle_section('Protocol',protocol,section_id='protocol')+toggle_section('Configuration and provenance','<pre>'+html.escape(json.dumps(dict(config=config,baseline=baseline['source'],runs=provenance),indent=2))+'</pre>',section_id='configuration')
