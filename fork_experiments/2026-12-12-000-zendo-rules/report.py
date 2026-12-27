@@ -161,11 +161,11 @@ def held_statistics(runs,replicates=10000,block=3,bare=False):
             f'Within run, {streak} vs. verbalization, controlling for transfer and training step',
             f'Within run, transfer vs. verbalization, controlling for {streak}']
     minus=lambda v:f'{v:.2f}'.replace('-','−')
-    # The row that separates streak length from training step is the headline (user request).
+    # The row that separates streak length from both current transfer and training step is the headline (user request).
     mark=' style="background:rgba(250,204,21,.28);font-weight:600"'
     # The rows that control for the checkpoint's own transfer sit in their own group under a heavier rule.
     rule=' style="border-top:2px solid #6b7280"'
-    rows=''.join(f'<tr{mark if name==labels[4] else ""}><td{rule if name==labels[6] else ""}>{name}</td><td{rule if name==labels[6] else ""}>{minus(value)}</td><td{rule if name==labels[6] else ""}>[{minus(a)}, {minus(b)}]</td></tr>'
+    rows=''.join(f'<tr{mark if name==labels[6] else ""}><td{rule if name==labels[6] else ""}>{name}</td><td{rule if name==labels[6] else ""}>{minus(value)}</td><td{rule if name==labels[6] else ""}>[{minus(a)}, {minus(b)}]</td></tr>'
                  for name,value,a,b in zip(labels,statistics(np.arange(len(data))),low,high))
     table=(f'<table><tr><th>Time at high transfer · {len(runs)} runs, {len(data)} checkpoints</th><th>Estimate</th><th>95% CI</th></tr>{rows}</table>'
            f'<p class="muted">Covers the {len(runs)} added 9B runs with ≥{VERBALIZATION_CUT}% verbalization at any checkpoint. Consecutive steps at ≥{TRANSFER_CUT}% transfer is the x-axis of the second graph: a dip below {TRANSFER_CUT}% resets it to 0.</p>')
